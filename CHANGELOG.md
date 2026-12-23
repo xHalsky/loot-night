@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+**The couch: Paweł's popcorn bowl, his new picture of her watching, and the fakeout's tell (#589).** His three pictures, at his own size and place in the living room.
+- The normal couch night's snack bowl is his, on the couch's back in front of her, in place of the code-drawn one on the arm. It stays full all show (the old one emptied); how long her show has left is still on the TV: the line along its bottom, and its intro, episode, climax and credits. A release build keeps the code-drawn bowl.
+- The second couch picture is his `couch_2_new`: her elbow on the couch's back, her tee over its edge.
+- On the fakeout night her tell has its own picture, her head turned; it showed her back until now.
+- Her old noticing picture had another bowl painted in, with her hand in it: cut out, or there would be two.
+- Pictures only: the seeded sims are byte for byte the same.
+
 ## 0.413.0 (2026-12-23)
 
 - **The couch fakeout has new pictures, made for the new living room** (Fixes #588; Paweł's two, 18:17): she sits and leans exactly where his guides put her, at his size. From behind she is cut

@@ -98,7 +98,7 @@ async def main():
             await ev("g.timeScale = 0.001; n.lean.lookT = 99; n.lean.t = 9; 0")
             for name, fake, js, want in [('A0_stage1_built', False, "n.apt.t=55; n.apt.dur=60; n.lean.look='busy'; ", 'her_lean_couch_1'),
                                          ('A1_stage', True, "n.apt.t=30; n.apt.dur=60; n.lean.look='busy'; ", 'her_lean_fakea_1'),
-                                         ('A1_tell', True, "n.lean.look='tell'; ", 'her_lean_fakea_1'),
+                                         ('A1_tell', True, "n.lean.look='tell'; ", 'her_lean_fakea_tell'),
                                          ('A2_spotted', True, "n.lean.look='sees'; ", 'her_lean_fakea_spotted'),
                                          ('A0_spotted_built', False, "n.lean.look='sees'; ", 'her_lean_couch_spotted')]:
                 await ev(f"n.fake = {repr('A') if fake else 'undefined'}; n.apt.activity='tv'; n.apt.moving=0; n.lean.lookT = 99; " + js + CLOSE + "0")

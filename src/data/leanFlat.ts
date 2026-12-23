@@ -26,6 +26,8 @@ export const leanRoomAt = (x: number) => LEAN_ROOMS.find(r => x < r.x + r.w) ?? 
 /** The bedroom (#581): her box when she sleeps ([x0, y0, x1, y1] in lean_room_asleep, a whole picture: what of it is in the slit counts as seeing her), and
  *  where her shadow on the duvet goes when she reads (lean_bed_shadow's top left). */
 export const LEAN_BED = { asleep: [300, 238, 480, 335], shadow: [336, 164] } as const;
+/** The snack bowl on the couch's back (#589, lean_couch_bowl): its top left in the living room, where Paweł put it. */
+export const COUCH_BOWL = { x: 359, y: 247 } as const;
 /** The bath's wine glass and candles (#578, lean_bath_props): their cells [column, width], where each stands on the tub's rim (its left edge in the
  *  bathroom), a row of cells a stage, and each candle's first wax row (over it is the flame, which flickers). */
 export const BATH_PROPS = { cellH: 48, y: 306, glass: { cx: 0, w: 22, x: 542 }, candles: [{ cx: 22, w: 18, x: 295, wax: [14, 23, 34] }, { cx: 40, w: 18, x: 312, wax: [14, 25, 36] }] };

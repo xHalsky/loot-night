@@ -100,11 +100,11 @@ export const bedroomPick = (day: number, seed = 0): 'call' | 'read' => (nightCoi
  *  back; 'rim' (the bath): that row on the tub's rim. One size for her in every room: 379 px standing, eyes to chin 24 to 26 px (docs/design/lean-rooms.md, Her size). */
 export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'rim']> = {
   her_lean_yoga_1: [29, 453, 'floor'], her_lean_yoga_spotted: [79, 393, 'floor'], her_lean_yoga_2: [217, 186, 'floor'], her_lean_yoga_3: [175, 78, 'floor'],
-  her_lean_couch_1: [40, 79, 'couch'], her_lean_couch_2: [24, 46, 'couch'], her_lean_couch_3: [86, 182, 'couch'], her_lean_couch_spotted: [31, 68, 'couch'],
+  her_lean_couch_1: [40, 79, 'couch'], her_lean_couch_2: [84, 117, 'floor'], her_lean_couch_3: [86, 182, 'couch'], her_lean_couch_spotted: [31, 68, 'couch'],
   her_lean_yoga_tell: [77, 383, 'floor'], her_lean_couch_tell: [28, 123, 'couch'],
   // the fakeout A (#527), Paweł's two made for this room (2026-12-23), where he put her in it (tools/art/fake_couch_pass.py). A2 is in front of the
   // couch's back, her forearms and the bowl on it: 'floor', nothing cut
-  her_lean_fakea_1: [50, 111, 'couch'], her_lean_fakea_spotted: [54, 149, 'floor'],
+  her_lean_fakea_1: [50, 111, 'couch'], her_lean_fakea_tell: [49, 113, 'couch'], her_lean_fakea_spotted: [54, 149, 'floor'],
   // batch 5 (watching her H3, #480): yoga's poses 2, 3 and 5 and a tell for each pose; 'floor' at her hips' column on the mat's row, so a
   // tell sits where its pose does (the dog and the bridge by their feet, at the picture's right edge)
   her_lean_yoga_warrior: [190, 325, 'floor'], her_lean_yoga_tell_warrior: [113, 361, 'floor'],
@@ -161,9 +161,9 @@ export const LAP_LEVELS = [0, 1, 2, 3] as const;
 export const lapLightId = (f: LapFace, level: number) => `her_lap_${f}_L${level}`;
 export const LAP_LIGHT_IDS = LAP_FACES.flatMap(f => LAP_LEVELS.map(l => lapLightId(f, l)));
 
-/** The fakeouts (#527; claude/loot-night-fakeouts.md). A: on its night every couch frame is A1 and spotted
- *  is A2. D: the tease's escalation pose is D1, the reveal D2. Without all of a fakeout's pictures it doesn't play. */
-export const FAKE_A = { frame: 'her_lean_fakea_1', spotted: 'her_lean_fakea_spotted' } as const;
+/** The fakeouts (#527; claude/loot-night-fakeouts.md). A: on its night every couch frame is A1, her tell
+ *  A1 with her head turned (#589) and spotted A2. D: the tease's escalation pose is D1, the reveal D2. Without all of a fakeout's pictures it doesn't play. */
+export const FAKE_A = { frame: 'her_lean_fakea_1', tell: 'her_lean_fakea_tell', spotted: 'her_lean_fakea_spotted' } as const;
 export const FAKE_A_FILES = Object.values(FAKE_A);
 /** The drop beat (E4, #537; tools/art/eclipse_pass.py): the three pictures share one origin, so her head stays put as they step. All
  *  three loaded, or the built tease's poses play. */

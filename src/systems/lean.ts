@@ -41,7 +41,7 @@ export function leanAct(): string {
     default: return 'none';
   }
 }
-/** The lean's picture (0 1 2) for her stage (H3: the kettle's three by its boil, the couch's bowl by the show, yoga by its pose);
+/** The lean's picture (0 1 2) for her stage (H3: the kettle's three by its boil, the couch by the show, yoga by its pose);
  *  an activity without a table: just started, about halfway, the last stretch, as before. */
 export function leanStage(): number {
   const a = N().apt, map = LEAN_PICTURE[herStageSet()];

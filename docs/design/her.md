@@ -164,7 +164,7 @@ shut bath). **The bedroom** (0.409.0, #581, [lean-bedroom.md](lean-bedroom.md)):
 crack, the door open a slit.
 
 **Her timers** (step 12) are drawn into her scene, three stages each (just started, about halfway, the last
-stretch): her yoga (standing, on the floor, lying flat; the video's line), the couch (the bowl empties, the credits),
+stretch): her yoga (standing, on the floor, lying flat; the video's line), the couch (the TV's intro, episode, climax and credits, the line along its bottom),
 the bath through the door ajar (the foam, the wine, the candles), the kitchen (she waits; reaches up to the
 high shelf for a mug; holds it once the water is poured), the sheet mask (smoothing it, scrolling, peeling it off). The shower and the toilet: the door shut.
 Seen, never told: nothing in the UI says where she is or how long she'll be.
@@ -178,7 +178,8 @@ set; a release build shows the rig.
 
 **The rooms' pictures** (0.407.0, `render/leanRooms.ts`). In playtest builds four AI placeholders, `lean_room_<id>`, 480 px tall and 1120 or 853 wide, each in its own 48
 colours (24 turned the mugs brown), no dither: the view scrolls and a dither would crawl. `tools/art/lean_rooms_pass.py` makes them. The shut door is code-drawn. The TV, the
-snack bowl, the wine and the candles are drawn over them by her stage. Paweł's own must keep the size and the furniture's places. Missing (a release): flat blocks of the same
+wine and the candles are drawn over them by her stage; the snack bowl is Paweł's picture on the couch's back (`lean_couch_bowl`, `COUCH_BOWL`, 0.414.0),
+always full (the code-drawn one emptied by the show; a release still has it). Paweł's own must keep the size and the furniture's places. Missing (a release): flat blocks of the same
 rooms (`LEAN_CODE`) and the rig. Replaces the one painting from the door's real point (0.263.0): it was true to his eye, but it had to be wide, and wide gave her away.
 
 **She can see you.** From where she sits she glances at your door after `LEAN_LOOK_GAP` (2 to 4.5) s of him watching her, then every
@@ -456,7 +457,7 @@ shows the code-drawn her; every sprite is in `AI_PLACEHOLDERS`, so the release i
 
 **The fakeouts** (0.377.0, #527; spec `claude/loot-night-fakeouts.md`, `systems/fakeouts.ts`). Three once-a-save moments where he sees
 part of her, thinks she's undressed, and she isn't; each a variant of a built moment, no new system. **A** (unknowing): the first lean of
-a night from Tuesday that opens on her at the couch with her show; every couch frame is A1 for the rest of that night (from behind,
+a night from Tuesday that opens on her at the couch with her show; every couch frame is A1 for the rest of that night, her tell A1 with her head turned (0.414.0, #589) (from behind,
 slumped, her hair, bare shoulders and the bowl above the couch back) and spotted is A2 (turned round,
 kneeling, forearms on the couch back, the tube top); the spotted visit as built. **B** (unknowing): a weekday photo, `fake_couch`, on the
 couch at any TV stage from Tuesday, "Saved you a spot.", riding the selfie rules; its bubble is its own picture (74 x 54, painted whole,

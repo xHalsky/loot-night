@@ -38,7 +38,7 @@ export function herStageAt(set: string, t: number, dur: number): number {
 }
 
 /** The lean's three pictures per stage (stage index, the end cue last): the kettle: she waits (the tap to boil 1), reaches for
- *  a mug (boil 2 and 3), and holds it only once the water is poured (the end cue), the couch's bowl empties over the show, the sheet mask and the routine by what she does. */
+ *  a mug (boil 2 and 3), and holds it only once the water is poured (the end cue), her pose on the couch changes over the show, the sheet mask and the routine by what she does. */
 export const LEAN_PICTURE: Record<string, number[]> = {
   tea: [0, 0, 0, 1, 1, 2], tv: [0, 1, 2, 2], mask: [0, 0, 1, 2, 2], mirror: [0, 1, 2, 2], phone: [0, 0, 0, 1, 1], read: [0], yoga: [0, 0, 1, 1, 2, 2, 2],
 };

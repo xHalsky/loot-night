@@ -154,7 +154,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, 379 px standing in every room (#579), snapped to her 24
     python3 tools/art/bed_pass.py <keyed folder> <bed_asleep.jpg>  # her in the bedroom, her asleep, her shadow on the duvet (#581)
     python3 tools/art/lean_rooms_pass.py <living> <kitchen> <bedroom> <bathroom>  # the lean's four rooms, 480 tall, 48 colours each, and the shut door (#579)
-    python3 tools/art/fake_couch_pass.py <A1_fakeout.png> <A2_fakeout.png>  # the couch fakeout's two pictures, where Paweł's guides put her in the flat living room (#588)
+    python3 tools/art/fake_couch_pass.py [a1=..] [a2=..] [tell=..] [couch2=..] [bowl=..]  # Paweł's pictures on the living room's own canvas: the couch fakeout's three, couch_2, the snack bowl (#588, #589)
     python3 tools/art/couch_tell_pass.py <couch_tell.jpg>  # her couch tell, the couch cut away by polygons (#577)
     npx tsx test/herVoice.ts         # her voice on the desk (#372, 0.264.0): her questions type, murmur once (never the same twice), her timers start at the last letter, the headset, the bubble's hold
     python3 test/hervoice.py         # her voice in Chrome: the blip per letter, one murmur, no blip on the A2 blink, the headset silent; stills at x2 (0.264.0)

@@ -54,8 +54,8 @@ on a lean. No timer, number or bar anywhere.
 | **TV** (living room) | intro (20%): the show's theme, bright title colours flashing · episode (45%): dialogue, slow cuts · climax (35%): tense music, fast cuts, stronger light | credits: the theme again, the screen dark with rolling white lines |
 | **Yoga** (living room) | six poses in order, equal shares: standing arms up · warrior · downward dog · seated reach · bridge · lying flat | the credits on the video |
 
-The lean's pictures by stage: the kettle's three (the tap; boil 1 and 2 on tiptoe with the mug; boil 3 the steam), the couch's bowl
-over the show, the sheet mask (packet and tap; quiet; the peel), the routine (brushing, cream, the bun), yoga's six. **Her tell shows the
+The lean's pictures by stage: the kettle's three (the tap; boil 1 and 2 on tiptoe with the mug; boil 3 the steam), her pose on the
+couch over the show, the sheet mask (packet and tap; quiet; the peel), the routine (brushing, cream, the bun), yoga's six. **Her tell shows the
 curious picture of the pose she is in** (yoga); spotted stays one picture.
 
 ## 5. The lean's cost

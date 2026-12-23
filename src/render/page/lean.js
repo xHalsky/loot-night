@@ -301,7 +301,7 @@ function drawLean(o) {
         const art = o.art, k = o.look === 'sees' ? (o.poseSpot && art[o.poseSpot] ? o.poseSpot : 'spotted') : o.look === 'tell' ? (o.poseTell && art[o.poseTell] ? o.poseTell : 'tell') : (o.poseKey && art[o.poseKey] ? o.poseKey : String(o.stage + 1));
         leanSprite(art[k], hx, hy, xl, xr);
       } else leanRig(o, hx, hy, xl, xr);
-      leanProps(S, rx0, top, xl, xr, o.t || 0, o.bathProps);
+      leanProps(S, rx0, top, xl, xr, o.t || 0, o.bathProps, o.bowl);
     }
   }
   // how many pixels of her this frame really shows: the red bar's rule reads it (systems/lean.ts)
@@ -341,10 +341,13 @@ function leanRig(o, hx, hy, xl, xr) {
   const F = herFigure(n[o.stage], LEAN.her, o.look, { flip: false }), dy = LEAN_RIG_DY[o.act] || 0, x0 = Math.round(hx - F.ax), y0 = Math.round(hy + dy - F.ay);
   for (let j = 0; j < F.h; j++) { if (dy && y0 + j > hy) break; for (let i = 0; i < F.w; i++) { const c = F.I[j * F.w + i]; if (c >= 0) leanPut(x0 + i, y0 + j, LEAN_INT[c], xl, xr, true); } }
 }
-// small things over the rooms: the snack bowl on the couch's right arm, the wine and the candles on the tub's rim
-function leanProps(S, rx0, top, xl, xr, t, props) {
+// small things over the rooms: the snack bowl on the couch's back (without its picture: code-drawn, on the right arm), the wine and the candles on the tub's rim
+function leanProps(S, rx0, top, xl, xr, t, props, bowl) {
   const k = LEAN_K, put = (x, y, c) => leanPut(Math.round(x), Math.round(y), LEAN_INT[c], xl, xr, false);
-  if (S.bowl != null) {
+  if (S.bowl != null && bowl && bowl.img) {   // Paweł's bowl on the couch's back (#589), in front of her
+    const { w, h, px } = herSpritePix(bowl.img);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = (j * w + i) * 4; if (px[p + 3] >= 128) leanPut(rx0 + bowl.at.x + i, bowl.at.y + j - top, (px[p] << 16) | (px[p + 1] << 8) | px[p + 2], xl, xr, false); }
+  } else if (S.bowl != null) {
     const sx = rx0 + 498, base = 332 - top, rw = 1.9 * k, rh = 1.5 * k, y0 = base - rh;
     for (let j = 0; j <= rh; j++) { const hw = rw * Math.sqrt(Math.max(0, 1 - (j / rh) ** 2)) * (1 - j / rh * 0.25); for (let i = -hw; i <= hw; i++) put(sx + i, y0 + j, Math.abs(Math.abs(i) - hw) < 1 || j >= rh - 0.6 ? HC.plum : (i < -hw * 0.3 ? HC.pink : HC.rose)); }
     const fill = S.bowl, mh = fill * 1.3 * k;   // the chips: a mound over the rim, then level, then crumbs
