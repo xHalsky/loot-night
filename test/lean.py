@@ -57,10 +57,9 @@ async def main():
         t0 = time.time(); await pg.wait_for_timeout(1000); fr = await ev("0")
         await shot('3_wide', 400)
         await pg.mouse.down(button='right'); await pg.wait_for_timeout(300)
-        check(await ev("n.lean.focus"), 'the right button: closer')
-        await shot('4_focus', 400)
+        check(await ev("!!n.lean && !('focus' in n.lean)"), 'the right button does nothing (#577)')
         await pg.mouse.up(button='right'); await pg.wait_for_timeout(200)
-        check(await ev("!!n.lean && !n.lean.focus"), 'right button up: back, still leaning')
+        check(await ev("!!n.lean"), 'right button up: still leaning')
         # her tell
         await ev("n.lean.safe = 0; n.lean.lookT = 0.01; 0"); await pg.wait_for_timeout(400)
         check(await ev("n.lean.look") == 'tell' and await ev("(L.tut.cur() || {}).id") == 'lean3', 'her tell: coach mark 3')

@@ -55,16 +55,16 @@ async def main():
             check(all(x[3] == 'block' for x in seen if x[1] > 0), f'x{k} A: the slide is on screen the whole turn (no cut, no pop)')
             check(seen[-1][2], f'x{k} A: past LEAN_DELAY he leans in')
             check(await ev("!!L.pk.leanHand()"), f'x{k} D: his hand is on the door from the turn on')
-            # C: it opens on the hallway, then drifts to her (yoga: 0.55, on her)
+            # C: it opens on the hallway, then drifts to her (where her pose is framed, T.LEAN_FRAME), and closes in
             u0 = await ev("n.lean.u0"); check(abs(u0 - 0.38) < 1e-6, f'x{k} C: the lean opens on the hallway (u {u0})')
             await ev("g.timeScale = 1; 0"); await pg.wait_for_timeout(1300)
-            check(abs(await ev("n.lean.u") - 0.55) < 0.01, f'x{k} C: then drifts to her ({await ev("n.lean.u")})')
+            check(abs(await ev("n.lean.u - L.leanFrame()[0]")) < 0.01 and await ev("n.lean.close === 1"), f'x{k} C: then drifts to her ({await ev("n.lean.u")})')
             # B: no pointer; the mouse moves his head from where it is, relative
             info = await ev("L.pointer.info()"); check(not info['shown'], f'x{k} B: leaned in, no pointer')
             check(await ev("!!L.pk.leanHint()"), f'x{k} E: the move hint is up before the first move')
             u1 = await ev("n.lean.u"); await pg.mouse.move(door[0] + 50, door[1], steps=5); await pg.wait_for_timeout(200)
             du = await ev("n.lean.u") - u1; feel[k] = du
-            check(abs(du + 50 / 400) < 0.01, f'x{k} B: 50 px right from the door turns the view right: u falls by 50/400 ({du:.3f}), the sign (#390)')
+            check(-50 / 400 < du < -0.04, f'x{k} B: 50 px right from the door turns the view right: u falls, slower round her than 50/400 (#577) ({du:.3f}), the sign (#390)')
             u2 = await ev("n.lean.u"); await pg.mouse.move(door[0] - 20, door[1], steps=5); await pg.wait_for_timeout(120)
             check(await ev("n.lean.u") > u2 + 0.04, f'x{k} B: and left turns it back (u rises; #390)')
             check(not await ev("L.pointer.info().shown"), f'x{k} B: still no pointer after the move')

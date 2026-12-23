@@ -1,6 +1,6 @@
 # Her lean-view sprites (0.239.0, #339; 0.240.0, #341; batch 4 0.259.0, #366; docs/design/her-sprites.md) in the browser: yoga, the couch,
-# the kitchen, the sheet mask, the bedtime routine at the mirror and the bath, each stage, her tell, spotted (she sees you) and focus (the
-# closer framing), drawn 1:1 against their PNGs (raw, in her 24, z-tested: what is nearer hides her), at x2 and x3 through the stage. The
+# the kitchen, the sheet mask, the bedtime routine at the mirror and the bath, each stage, her tell, spotted (she sees you), in the closer
+# view (#577), drawn 1:1 against their PNGs (raw, in her 24, z-tested: what is nearer hides her), at x2 and x3 through the stage. The
 # routine's reflection in the hall mirror, clear and fogged; the sheet mask's stays the rig's. `python3 test/leansprites.py release` builds a release
 # (every own/ file faked) and checks the rig shows. Stills: test/shots/leansprites_*.png and test/shots/leansprites_sheet_x2/x3.png.
 import asyncio, os, io, sys, json, base64, subprocess, tempfile, re
@@ -16,10 +16,11 @@ ACT = {'yoga': "n.apt.activity='yoga'; n.apt.room='living'; ", 'couch': "n.apt.a
        'mirror': "window.__lnBed='mirror'; n.apt.activity='mask'; n.apt.room='bathroom'; "}   # the routine: the rules' `mask` slot, tonight's pick the mirror
 STAGE = ["n.apt.t=55; n.apt.dur=60; ", "n.apt.t=30; n.apt.dur=60; ", "n.apt.t=5; n.apt.dur=60; "]
 KSTAGE = ["n.apt.t=55; n.apt.dur=60; ", "n.apt.t=14; n.apt.dur=60; ", "n.apt.t=2; n.apt.dur=60; "]   # the kettle: she waits, reaches for a mug at boil 2, holds it in the end cue
-CASES = [(a, f) for a in ('yoga', 'couch', 'kitchen', 'mask', 'mirror', 'bath') for f in ('1', '2', '3', 'tell', 'spotted', 'focus')]   # tell and the kitchen and mask 0.240.0; the routine and the bath 0.259.0
+CASES = [(a, f) for a in ('yoga', 'couch', 'kitchen', 'mask', 'mirror', 'bath') for f in ('1', '2', '3', 'tell', 'spotted')]   # tell and the kitchen and mask 0.240.0; the routine and the bath 0.259.0
 U = {'yoga': 0.5, 'couch': 0.62, 'kitchen': 0.1, 'mask': 0.38, 'mirror': 0.38, 'bath': 0.38}
 FILE = {('mirror', '1'): 'brush', ('mirror', '2'): 'creme', ('mirror', '3'): 'bun', ('bath', '2'): '1', ('bath', '3'): '1'}   # data/herSprites.ts LEAN_FILE
 FILE[('kitchen', 'tell')] = 'tell_empty'; FILE[('kitchen', 'spotted')] = 'spotted_empty'   # at stage 1 she has no mug yet (batch 6)
+CLOSE = "(() => { const f = L.leanFrame(); Object.assign(n.lean, {drift: -1, moved: 1, close: f ? 1 : 0}); if (f) { n.lean.u = f[0]; n.lean.frameZ = f[1]; } })(); "   # the closer view (#577), framed for the picture she is in; none in the kitchen
 LOOK = {'tell': 'tell', 'spotted': 'sees'}
 PAL = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in json.load(open('docs/design/her-sprites-palette.json'))}
 fails = []
@@ -62,7 +63,7 @@ async def main():
             sheet = []
             for act, fr in CASES:
                 st = int(fr) - 1 if fr.isdigit() else 0
-                await ev(ACT[act] + (KSTAGE if act == 'kitchen' else STAGE)[st] + f"n.apt.moving=0; n.lean.u={U.get(act, 0.1)}; n.lean.focus={'true' if fr == 'focus' else 'false'}; n.lean.look='{LOOK.get(fr, 'busy')}'; n.lean.lookT = 99; 0")
+                await ev(ACT[act] + (KSTAGE if act == 'kitchen' else STAGE)[st] + f"n.apt.moving=0; n.lean.u={U.get(act, 0.1)}; n.fake='B'; n.lean.look='{LOOK.get(fr, 'busy')}'; n.lean.lookT = 99; " + CLOSE + '0')
                 await pg.wait_for_timeout(350)
                 her = await ev("L.leanHer()"); look = await ev("n.lean.look")
                 if REL:
@@ -85,10 +86,6 @@ async def main():
                         vis += 1; px = tuple(can[y, x])
                         if px == tuple(spr[j, i, :3]): same += 1
                         elif px in PAL: off += 1   # one of her colours but not hers here: a wrong pixel
-                if fr == 'focus' and act in ('yoga', 'mask', 'mirror'):   # the close-ups cut at the bottom (0.245.0, #346): the cut on the view's bottom edge, never mid-frame
-                    check(her['y'] + her['h'] == 360, f'{act} focus: the cut on the view\'s bottom edge (rows {her["y"]}..{her["y"] + her["h"]})')
-                if fr == 'focus' and act == 'bath':   # the bath's close-up (0.259.0): the rim on the bottom edge, all of her picture in view
-                    check(her['y'] >= 0 and her['y'] + her['h'] <= 361, f'bath focus: all of her picture in view (rows {her["y"]}..{her["y"] + her["h"]})')
                 if act == 'couch' and fr in ('1', '3', 'tell', 'spotted'):   # sitting behind the couch's back (0.246.0, #347): her picture's cut (its last 4 rows) all hidden (2 sat low already; its last rows hold the couch's own blue)
                     j0 = spr.shape[0] - 4; cut = sum(1 for j in range(j0, spr.shape[0]) for i in range(spr.shape[1]) if spr[j, i, 3] >= 128 and 0 <= her['x'] + i < 492 and 0 <= her['y'] + j < 360 and tuple(can[her['y'] + j, her['x'] + i]) == tuple(spr[j, i, :3]))
                     check(cut == 0, f'couch {fr}: the couch\'s back hides her cut ({cut} px of its last rows showing)')
@@ -106,7 +103,7 @@ async def main():
             # the hall mirror (batch 4): on a routine night her reflection is mirror_her (clear: 1:1; fogged: only her outline in the fog);
             # on a sheet mask night it stays the rig's
             if not REL:
-                await ev("g.owned.includes('mirror') || g.owned.push('mirror'); " + ACT['mirror'] + STAGE[1] + "n.apt.moving=0; n.lean.u=0.84; n.lean.focus=false; n.lean.look='busy'; n.leanFog=0; 0")
+                await ev("g.owned.includes('mirror') || g.owned.push('mirror'); " + ACT['mirror'] + STAGE[1] + "n.apt.moving=0; n.lean.u=0.84; n.lean.close=0; n.lean.look='busy'; n.leanFog=0; 0")
                 await pg.wait_for_timeout(350)
                 her = await ev("L.leanHer()"); mode = await ev("L.S.g.night.lean && L.S.g.night.lean.u")
                 check(her is not None and her.get('refl') and abs(her['h'] - her['want']) <= 2, f'x{k} the hall mirror, the routine: her reflection is mirror_her ({her and her["w"]} x {her and her["h"]}; the rig would be {her and her.get("want")} px tall)')

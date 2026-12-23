@@ -13,11 +13,9 @@ ACT = {'yoga': "n.apt.activity='yoga'; n.apt.room='living'; ", 'couch': "n.apt.a
        'mask': "window.__lnBed='mask'; n.apt.activity='mask'; n.apt.room='bathroom'; ", 'bath': "n.apt.activity='bath'; n.apt.room='bathroom'; n.apt.ajar=true; ",
        'mirror': "window.__lnBed='mirror'; n.apt.activity='mask'; n.apt.room='bathroom'; "}   # the routine: the rules' `mask` slot, tonight's pick the mirror
 STAGE = ["n.apt.t=55; n.apt.dur=60; ", "n.apt.t=30; n.apt.dur=60; ", "n.apt.t=5; n.apt.dur=60; "]
-CASES = [(a, f) for a in ('yoga', 'couch', 'kitchen', 'mask', 'mirror', 'bath') for f in ('1', '2', '3', 'tell', 'spotted', 'focus')]   # tell and the kitchen and mask 0.240.0; the routine and the bath 0.259.0
-U = {'yoga': 0.5, 'couch': 0.62, 'kitchen': 0.1, 'mask': 0.38, 'mirror': 0.38, 'bath': 0.38}
-FILE = {('mirror', '1'): 'brush', ('mirror', '2'): 'creme', ('mirror', '3'): 'bun', ('bath', '2'): '1', ('bath', '3'): '1'}   # data/herSprites.ts LEAN_FILE
 LOOK = {'tell': 'tell', 'spotted': 'sees'}
 PAL = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in json.load(open('docs/design/her-sprites-palette.json'))}
+CLOSE = "(() => { const f = L.leanFrame(); Object.assign(n.lean, {drift: -1, moved: 1, close: f ? 1 : 0}); if (f) { n.lean.u = f[0]; n.lean.frameZ = f[1]; } })(); "   # the closer view (#577), framed for each pose
 fails = []
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)
@@ -46,14 +44,14 @@ async def main():
                 if door: break
             check(door is not None, f'x{k}: the door in the webcam')
             if not door: continue
-            await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(900)
+            await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(1500)
             check(await ev("!!n.lean"), f'x{k}: leaning in')
             await ev("g.timeScale = 0.001; n.lean.lookT = 99; n.lean.slit = 160; n.lean.t = 9; n.lean.drift = -1; 0")
             rows = {'busy': [], 'tell': []}
             for i in range(6):
                 t = 3.5 + 56.5 * (1 - (i + 0.5) / 6)
                 for look in ('busy', 'tell'):
-                    await ev(ACT['yoga'] + f"n.apt.t={t}; n.apt.dur=60; n.apt.moving=0; n.lean.u={os.environ.get('YU', '0.64')}; n.lean.focus=false; n.lean.look='{look}'; n.lean.lookT=99; 0")
+                    await ev(ACT['yoga'] + f"n.apt.t={t}; n.apt.dur=60; n.apt.moving=0; n.lean.look='{look}'; n.lean.lookT=99; " + CLOSE + '0')
                     await pg.wait_for_timeout(350)
                     her = await ev("L.leanHer()"); want = (FILES if look == 'busy' else TELLS)[i]
                     spr = np.asarray(Image.open(f'src/assets/her/placeholder/{want}.png').convert('RGBA'))
@@ -76,7 +74,7 @@ async def main():
             # the TV's four stages (H3): intro, episode, climax, credits, each a different picture on the set; stills test/shots/yoga/tv<n>_x<k>.png
             tvs = []
             for i, t in enumerate((3.5 + 56.5 * 0.9, 3.5 + 56.5 * 0.55, 3.5 + 56.5 * 0.15, 2.0)):
-                await ev(ACT['couch'] + f"n.apt.t={t}; n.apt.dur=60; n.apt.moving=0; n.lean.u=0.57; n.lean.focus=false; n.lean.look='busy'; n.lean.lookT=99; 0")
+                await ev(ACT['couch'] + f"n.apt.t={t}; n.apt.dur=60; n.apt.moving=0; n.lean.u=0.57; n.lean.close=0; n.lean.look='busy'; n.lean.lookT=99; 0")
                 await pg.wait_for_timeout(400)
                 back = png(await pg.evaluate("()=>__lnScale().backing()"))[..., :3]
                 tvs.append(back); Image.fromarray(back[:, 148 * k:]).save(f'test/shots/yoga/tv{i + 1}_x{k}.png')

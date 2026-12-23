@@ -14,7 +14,6 @@ STOPS = [('stop1', 0.1), ('stop2', 0.38), ('stop3', 0.64), ('stop_mirror', 0.84)
 SHOTS = [(n, 'couch', 1, u, False, False) for n, u in STOPS] + [
     ('bath', 'bath', 1, 0.38, False, False), ('kitchen', 'kitchen', 1, 0.1, False, False), ('couch', 'couch', 1, 0.62, False, False),
     ('yoga', 'yoga', 0, 0.5, False, False), ('shower_shut', 'shut', 1, 0.38, False, False),
-    ('focus_couch', 'couch', 1, 0.62, True, False), ('focus_kitchen', 'kitchen', 1, 0.1, True, False), ('focus_bath', 'bath', 1, 0.38, True, False), ('focus_yoga', 'yoga', 0, 0.5, True, False),
     ('mirror_owned', 'mirror', 1, 0.84, False, True), ('mirror_none', 'mirror', 1, 0.84, False, False)]
 def png(u): return Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB')
 async def main():
@@ -28,8 +27,8 @@ async def main():
         print('painting ready:', await pg.evaluate("()=>!!window.__lootnight.leanPano()"))
         # timing: the lean renderer alone, with and without the painting
         tm = await pg.evaluate("""()=>{ const L = window.__lootnight, P = L.leanPano(), res = {};
-          for (const [name, focus] of [['main', false], ['focus', true]]) for (const [k, pano] of [['code', null], ['painted', P]]) {
-            const o = { act: 'couch', stage: 1, u: 0.38, slit: 160, focus, mirror: 'off', look: 'busy', bar: 0, t: 1, pano };
+          for (const [name, close] of [['main', 0], ['close', 1]]) for (const [k, pano] of [['code', null], ['painted', P]]) {
+            const o = { act: 'couch', stage: 1, u: 0.38, slit: 160, close, closeK: 2.4, frameZ: 19, mirror: 'off', look: 'busy', bar: 0, t: 1, pano };
             for (let i = 0; i < 5; i++) L.pk.lean(o);
             const ts = []; for (let i = 0; i < 40; i++) { const a = performance.now(); L.pk.lean(o); ts.push(performance.now() - a); }
             ts.sort((x, y) => x - y); res[name + ' ' + k] = +ts[20].toFixed(2); }
@@ -45,9 +44,9 @@ async def main():
             if door: break
         await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(900)
         await ev("g.timeScale = 0.001; n.lean.lookT = 99; n.lean.slit = 160; 0")
-        for name, act, st, u, focus, mirror in SHOTS:
+        for name, act, st, u, _, mirror in SHOTS:
             a = ACT.get(act, "n.apt.activity='shower'; n.apt.room='bathroom'; ")
-            await ev(a + STAGE[st] + f"n.apt.moving=0; n.lean.u={u}; n.lean.focus={'true' if focus else 'false'}; n.lean.look='busy'; n.lean.lookT=99; " + ("if (!g.owned.includes('mirror')) g.owned.push('mirror'); " if mirror else "g.owned = g.owned.filter(x => x !== 'mirror'); ") + "0")
+            await ev(a + STAGE[st] + f"n.apt.moving=0; n.lean.u={u}; n.lean.close=0; n.lean.look='busy'; n.lean.lookT=99; " + ("if (!g.owned.includes('mirror')) g.owned.push('mirror'); " if mirror else "g.owned = g.owned.filter(x => x !== 'mirror'); ") + "0")
             await pg.wait_for_timeout(400)
             im = png(await pg.evaluate("()=>document.getElementById('rsSmall').toDataURL()")); im.save(f'test/shots/leanpano_{name}.png'); tiles.append((name, im))
         print('page errors:', errs); await b.close()

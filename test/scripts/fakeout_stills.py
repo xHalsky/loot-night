@@ -1,5 +1,5 @@
 # STILLS (#527, the fakeouts; checks only that each picture is the one drawn): at x3 (1920 x 1080) in the playtest build.
-#   A: the lean at the couch on A's night: A1 at a stage, the tell, the focus; A2 when she spots him; the built stage beside them.
+#   A: the lean at the couch on A's night: A1 at a stage, the tell; A2 when she spots him; the built stage beside them.
 #   B: the photo's bubble (B_preview, its own picture, painted whole) in her thread, then opened (B).
 #   D: the tease's escalation as built (tease_stretch) and as D1; the kiss as built (blown_kiss) and as D2.
 # test/shots/fakeouts/. Uses the dev state only (n.fake, n.visit.fakeout): the rules that set them are not this script's.
@@ -18,6 +18,7 @@ def check(ok, what):
     if not ok: fails.append(what)
 def png(u): return np.asarray(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA'))
 
+CLOSE = "(() => { const f = L.leanFrame(); Object.assign(n.lean, {drift: -1, moved: 1, close: f ? 1 : 0}); if (f) { n.lean.u = f[0]; n.lean.frameZ = f[1]; } })(); "   # the closer view (#577)
 async def main():
     os.makedirs(OUT, exist_ok=True)
     async with async_playwright() as p:
@@ -95,13 +96,12 @@ async def main():
             await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(900)
             check(await ev("!!n.lean"), 'A: leaning in')
             await ev("g.timeScale = 0.001; n.lean.lookT = 99; n.lean.slit = 160; n.lean.t = 9; n.lean.drift = -1; 0")
-            for name, fake, js, want in [('A0_stage1_built', False, "n.apt.t=55; n.apt.dur=60; n.lean.focus=false; n.lean.look='busy'; ", 'her_lean_couch_1'),
-                                         ('A1_stage', True, "n.apt.t=30; n.apt.dur=60; n.lean.focus=false; n.lean.look='busy'; ", 'her_lean_fakea_1'),
-                                         ('A1_tell', True, "n.lean.focus=false; n.lean.look='tell'; ", 'her_lean_fakea_1'),
-                                         ('A1_focus', True, "n.lean.focus=true; n.lean.look='busy'; ", 'her_lean_fakea_focus'),
-                                         ('A2_spotted', True, "n.lean.focus=false; n.lean.look='sees'; ", 'her_lean_fakea_spotted'),
-                                         ('A0_spotted_built', False, "n.lean.focus=false; n.lean.look='sees'; ", 'her_lean_couch_spotted')]:
-                await ev(f"n.fake = {repr('A') if fake else 'undefined'}; n.apt.activity='tv'; n.apt.moving=0; n.lean.u=0.62; n.lean.lookT = 99; " + js + "0")
+            for name, fake, js, want in [('A0_stage1_built', False, "n.apt.t=55; n.apt.dur=60; n.lean.look='busy'; ", 'her_lean_couch_1'),
+                                         ('A1_stage', True, "n.apt.t=30; n.apt.dur=60; n.lean.look='busy'; ", 'her_lean_fakea_1'),
+                                         ('A1_tell', True, "n.lean.look='tell'; ", 'her_lean_fakea_1'),
+                                         ('A2_spotted', True, "n.lean.look='sees'; ", 'her_lean_fakea_spotted'),
+                                         ('A0_spotted_built', False, "n.lean.look='sees'; ", 'her_lean_couch_spotted')]:
+                await ev(f"n.fake = {repr('A') if fake else 'undefined'}; n.apt.activity='tv'; n.apt.moving=0; n.lean.lookT = 99; " + js + CLOSE + "0")
                 await pg.wait_for_timeout(400)
                 hs = await ev("L.leanHer()")
                 spr = np.asarray(Image.open(f'src/assets/her/placeholder/{want}.png').convert('RGBA'))

@@ -53,8 +53,9 @@ async def main():
                 await pg.mouse.up(); await pg.wait_for_timeout(350)
             # the report: the couch, pointing at the doorway (0.64, where the head used to drift)
             await ev("n.apt.activity='tv'; n.apt.room='living'; n.apt.t=50; 0"); await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(1700)
-            await pg.mouse.move(door[0] + 10, door[1], steps=4); await pg.wait_for_timeout(120); await ev("n.lean.u=0.64; n.lean.look='sees'; n.lean.lookT=9; n.lean.bar=0.3; 0"); await pg.wait_for_timeout(300)
-            check(await ev("n.lean.bar < 0.3 && Math.abs(n.lean.u - 0.64) < 0.01"), f'x{k} the couch, the doorway (0.64): the bar does not rise'); await pg.mouse.up()
+            await pg.mouse.move(door[0] + 10, door[1], steps=4); await pg.wait_for_timeout(120); await ev("n.lean.u=0.64; n.lean.look='sees'; n.lean.lookT=9; 0"); await pg.wait_for_timeout(500)   # the view widens again off her (#577)
+            check(await ev("n.lean.close === 0"), f'x{k} the couch, the doorway: the view is wide again'); await ev("n.lean.bar=0.3; 0"); await pg.wait_for_timeout(300)
+            check(await ev("n.lean.bar < 0.3 && Math.abs(n.lean.u - 0.64) < 0.01"), f'x{k} the couch, the doorway (0.64): the bar does not rise ({await ev("[n.lean.bar, n.lean.u, n.lean.close]")})'); await pg.mouse.up()
             await pg.wait_for_timeout(350); await ev("g.owned.includes('mirror') || g.owned.push('mirror'); 0")
             for bed in ('mask', 'mirror'):
                 for fog in (0, 20):
