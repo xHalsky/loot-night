@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.409.0 (2026-12-23)
+
+- **The bedroom is in the lean** (Fixes #581; Paweł's eight pictures, 2026-12-23). Each night she is on the phone or she reads in bed; later she sleeps, the lamp off. Until now its
+  door was shut.
+- She can glance at your door from there, by the same rules as the other rooms. Asleep she never does.
+- **Reading has its own sounds:** pages, quicker and quicker, then the book shuts. On those nights nothing says she is on the phone.
+- Her reply to a text fits what she is doing in there.
+- The dev panel's Real life tab has the call, reading and asleep.
+- The seeded sims are byte for byte the same.
+
 ## 0.408.0 (2026-12-23)
 
 - **The bath has Paweł's three new pictures** (Fixes #580), made for the new bathroom: relaxed, noticing, spotted. She sits where he put her on the tub's rim.

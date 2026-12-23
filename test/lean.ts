@@ -8,7 +8,7 @@
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
-import { updateLean, leanNotch, leanPush, leanHer, leanView, leanStage, leanAct, spotMult, leanSee } from '../src/systems/lean';
+import { updateLean, leanNotch, leanPush, leanHer, leanView, leanStage, leanAct, spotMult, leanSee, setLeanBedroom } from '../src/systems/lean';
 import { LEAN_FLAT, LEAN_SPOT, leanRoomAt, leanX } from '../src/data/leanFlat';
 import { abilitiesLocked } from '../src/systems/battle';
 import { setTutLive, tutClose, tutDid, updateTutorial, tutCur, tutReset, tutFlag } from '../src/systems/tutorial';
@@ -18,7 +18,10 @@ const closeCoach = () => { const c = tutCur(); if (c?.kind === 'do') tutDid(c.id
 const show = () => updateTutorial(0.01);
 const settle = (sec: number) => updateTutorial(sec);   // A1 (0.247.0): the tutorial's clock on past its clear window (the night's start) or its 2 s gap
 import { ROOM_DISTANCE } from '../src/data/apartment';
-import { updateApartment } from '../src/systems/apartment';
+import { updateApartment, bedReads, herStageSet } from '../src/systems/apartment';
+import { herLook } from '../src/systems/wardrobe';
+import { bedroomPick, bedRoutine } from '../src/data/herSprites';
+import { HER_REPLIES } from '../src/data/preemptive';
 import { bedAt, voiceNote } from '../src/systems/week';
 
 let fails = 0;
@@ -103,7 +106,18 @@ n = open('tv', 'living'); leanPush(-5000); run(0.5); const v1 = n.lean!.v; leanP
 leanPush(T.LEAN_REST_PX - 5); run(0.5); ok(n.lean!.v === 0, '...and his hand coming to rest leaves it still'); leanPush(100); run(0.5); ok(n.lean!.v > 0, '...past that he pushes the other way');
 leanPush(5000); run(20); ok(n.lean!.u === 1, 'the far end: it stops');
 for (const a of ['yoga', 'tv', 'tea', 'mask', 'bath']) { open(a, 'living'); ok(!!leanHer() && leanRoomAt(leanHer()!.x).id === LEAN_SPOT[a === 'tv' ? 'couch' : a === 'tea' ? 'kitchen' : a].room, `${a}: she is in her room`); }
-open('shower', 'bathroom'); ok(leanHer() === null && leanView(0).shut === 'bathroom', 'the shower: the bathroom door is shut'); open('phone', 'bedroom'); ok(leanHer() === null && leanView(0).shut === 'bedroom', 'on her phone in the bedroom: its door is shut (no pictures yet)');
+open('shower', 'bathroom'); ok(leanHer() === null && leanView(0).shut === 'bathroom', 'the shower: the bathroom door is shut'); open('phone', 'bedroom'); ok(leanHer() === null && leanView(0).shut === 'bedroom', 'the bedroom without its pictures (a release, the sims): its door is shut');
+// the bedroom (#581): the call or reading, by the night; asleep
+{ const G = globalThis as { __lnBedroom?: string }; setLeanBedroom(() => true); n = open('phone', 'bedroom');
+  G.__lnBedroom = 'call'; ok(leanAct() === 'call' && leanView(0).shut === null && leanRoomAt(leanHer()!.x).id === 'bedroom', 'with them: the call, she is on her bed');
+  const pics = [66, 60, 50, 20, 2].map(t => { n.apt.t = t; return leanStage(); }); ok(pics.join() === '0,0,0,1,1', `the call: her first picture to the murmur, laughing from the laugh to the goodbye (${pics})`);
+  leanSee(T.LEAN_SEE_PX); n.apt.t = 60; n.lean!.lookT = 0.01; run(0.05); ok(n.lean!.look === 'tell', 'she can glance at the door from the bedroom, her tell first');
+  G.__lnBedroom = 'read'; ok(leanAct() === 'read' && herStageSet() === 'read' && bedReads() && herLook('phone').item === 'none', 'a reading night: she reads, no phone in her hand at the door');
+  n.apt.t = T.END_CUE_SEC + 0.01; n.apt.cued = false; n.apt.calm = 99; n.apt.calmHard = true; const before = n.apt.heardWhat; for (let i = 0; i < 6; i++) updateApartment(1 / 60); ok(n.apt.heardWhat !== before && /BOOK/.test(String(n.apt.heardWhat)), `the end cue in her panel: ${n.apt.heardWhat}`);
+  Object.assign(n.apt, { activity: 'sleep', asleep: true, room: 'bedroom', t: 99999 }); n.lean!.look = 'busy'; n.lean!.lookT = 0.01; n.lean!.bar = 0; leanSee(9999); run(3); ok(leanAct() === 'asleep' && leanHer() !== null && n.lean?.look === 'busy' && n.lean?.bar === 0, 'asleep: she is there, she never looks, no red bar');
+  G.__lnBedroom = undefined; setLeanBedroom(() => false); n.peeking = false; run(0.1);
+  const p = Array.from({ length: 200 }, (_, d) => bedroomPick(d)), r = p.filter(x => x === 'read').length; ok(r > 70 && r < 130 && p.some((x, d) => (x === 'read') !== (bedRoutine(d) === 'mirror')), `the pick over 200 nights: both come up (reading ${r}), not tied to the mirror's`);
+  for (const [k, no] of [['phone', /reading/], ['read', /scroll|phone/]] as const) ok(HER_REPLIES[k].every(l => !no.test(l)), `her reply to a text, ${k}: nothing the picture denies`); }
 n = night(0); Object.assign(n.apt, { activity: 'tv', room: 'living', moving: 0 }); n.peeking = true; run(T.LEAN_DELAY + 0.05); ok(Math.abs(leanX(n.lean!.u) - leanHer()!.x - T.LEAN_FIRST_AWAY) < 1, `the first lean ever opens ${T.LEAN_FIRST_AWAY} px from her`);
 
 // --- her timers' stages ---

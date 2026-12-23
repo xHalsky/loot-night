@@ -27,4 +27,5 @@ hardest; it redoes 0.406.0 and delays the playtest.
 
 - 0.407.0, #579: the patch as sent. `data/leanFlat.ts` (the rooms, her spots), `systems/lean.ts` (`leanPush`, `scroll`, `wantTop`), `render/leanRooms.ts`, `render/page/lean.js`.
 - Her kitchen, sheet mask and mirror pictures are cut again from Paweł's full-size files at 379 px, so none is a shrunk copy.
+- 0.408.0, #580 and #578: the bath's three pictures and the wine and candles on this bathroom. 0.409.0, #581: the bedroom ([lean-bedroom.md](lean-bedroom.md)).
 - Checked: `test/leanflat.py`, `test/scripts/leanflat_stills.py` (every picture 1:1), Chrome at x2 and x3. Firefox and the feel by hand: not checked.

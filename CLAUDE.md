@@ -150,6 +150,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 tools/art/her_wear_pass.py <towel> <towel_leave> <tank_leave> <the old her_tease_stretch.png> <towel_happy>  # her outfits at the door and leaving (#569); pink_door_pass.py, fake_leave_pass.py and peek_up_pass.py (the peek, #571) bake the others
     python3 tools/art/bath_flat_pass.py <bath> <bath_tell> <bath_spotted> <wine_candle_sheet>  # her in the bath on the flat bathroom's own grid (#580), and the wine glass and candles (#578)
     python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, 379 px standing in every room (#579), snapped to her 24
+    python3 tools/art/bed_pass.py <keyed folder> <bed_asleep.jpg>  # her in the bedroom, her asleep, her shadow on the duvet (#581)
     python3 tools/art/lean_rooms_pass.py <living> <kitchen> <bedroom> <bathroom>  # the lean's four rooms, 480 tall, 48 colours each, and the shut door (#579)
     python3 tools/art/couch_tell_pass.py <couch_tell.jpg>  # her couch tell, the couch cut away by polygons (#577)
     npx tsx test/herVoice.ts         # her voice on the desk (#372, 0.264.0): her questions type, murmur once (never the same twice), her timers start at the last letter, the headset, the bubble's hold

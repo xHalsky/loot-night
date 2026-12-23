@@ -301,3 +301,6 @@ drawn any more (the hall mirror is parked). `test/scripts/leanflat_stills.py` ch
 `'floor'`, nothing cut), spotted (her knees drawn up; the foam at the rim from the relaxed picture, as in his guide). One relaxed picture for the three stages: how far along she is, the wine and the
 candles tell. Those are his sheet's now (`lean_bath_props`, 58 x 144, a row a stage; `BATH_PROPS`): the glass on the rim's right, clear where it is empty, the candles on the left, their flames
 flickering by a pixel. A release keeps the code-drawn ones. Replaces the wet-haired three of 0.403.0.
+
+**0.409.0, the bedroom (#581; [lean-bedroom.md](lean-bedroom.md)).** Batch 7, `tools/art/bed_pass.py`: the call's four on one 111 x 311 canvas (seated 311 px), reading's three on one 227 x 214 canvas,
+her 24; `lean_room_asleep`, a whole room in its own 48 colours; `lean_bed_shadow` under her when she reads.

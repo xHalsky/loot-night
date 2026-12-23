@@ -159,8 +159,8 @@ dark wall in the middle, never on her. There is no pointer: **pushing the mouse 
 back (`leanPush`; touching the screen's edge is a full push), at `LEAN_SPEED` (360 px a second) at most, so a quick swipe finds nothing; at `LEAN_ON_HER`
 (0.35) of that while she is in the slit. Near her the view slides up or down to her picture (`LEAN_NEAR`), never before. Under the slit the four rooms with a gold tick, and a
 gold "move" until the player has looked round once (banked). Search times at full push, the right way first: kitchen 0.9 s, sheet mask 2.7, yoga 3.0,
-bath 3.5, couch 4.5. The first lean ever opens 420 px from her. A room she is in with its door shut shows the shut door (the shower, the toilet, a
-shut bath; the bedroom). Let go of the door and you're back. While you lean: **Eyes busy**
+bath 3.5, couch 4.5, the bedroom about 1. The first lean ever opens 420 px from her. A room she is in with its door shut shows the shut door (the shower, the toilet, a
+shut bath). **The bedroom** (0.409.0, #581, [lean-bedroom.md](lean-bedroom.md)): each night she is on the phone or she reads, and later she sleeps, the lamp off. Let go of the door and you're back. While you lean: **Eyes busy**
 (no skills, no Flow), the battle and the desk out of view; in the webcam he turns round in his chair, leaning to the
 crack, the door open a slit.
 
