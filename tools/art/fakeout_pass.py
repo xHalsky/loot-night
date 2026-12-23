@@ -6,7 +6,7 @@ Every output is an AI placeholder listed in AI_PLACEHOLDERS (src/config/placehol
     it alone, Paweł 2026-12-21 12:22): keyed by colour (the green, then the couch's own pixels
     above its top edge, the bowl kept), cut at the couch back's top edge like the built couch frames (her_lean_pass.py). Sized by the
     built couch measure, her hair mass 22 px wide (A1's is 520 src px); A2 at A1's factor (the two share one couch in the source), so
-    she doesn't change size between them. The focus is A1 at 2.4 x (the lean pass's focus lens). The anchor row (LEAN_ANCHOR 'couch')
+    she doesn't change size between them. Both at CLOSE times that, the closer view's size (0.406.0). The anchor row (LEAN_ANCHOR 'couch')
     is the cut row: A1 where her shoulders go behind the couch, A2 under her forearms, so they rest on the game couch's top edge.
   D1 (the peek, green with a grey slab): keyed by colour (the green AND the slab), so her fingertips over the slab stay and draw over
     the game's door frame. Sized so her head matches D2's (D1 has no feet). The slab's left edge is the cut edge (CUT_COL in the
@@ -21,12 +21,12 @@ Her sprites (A, D) snap to her shared 24 colours (docs/design/her-sprites-palett
 than 22 in Lab), 1-bit alpha.
    python3 tools/art/fakeout_pass.py <folder with A1.jpg A2.jpg B.jpg B_preview.jpg D1.jpg D2.jpg>"""
 import sys, os, json, itertools, numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fit_polaroids import to_lab, levels, adaptive_palette, snap
-from her_lean_pass import resize
+from her_lean_pass import resize, CLOSE
 from selfie_pass import crop_3_4
 
 HER = os.path.join(ROOT, 'src/assets/her/placeholder'); SCN = os.path.join(ROOT, 'src/assets/scenes/placeholder')
@@ -34,7 +34,9 @@ A_HAIR, A_F = 520, 22 / 520            # A1's hair mass (src px) and the couch m
 A2_TOP = (0xee, 0x66, 0x88)   # A2's and D2's tube top: rose, her panel's pink (render/page/her.js PC98[5]), the one colour added to her 24 for it
 D2_TOP_BOX = (730, 1110, 830, 1040)   # D2's tube top (src px: x0, x1, y0, y1), found by its white rows 840 to 1020
 A_CUT = {'A1': 1860, 'A2': 1918}       # the couch back's top edge under her (A1: her shoulders go behind it; A2: under her forearms)
-A_BOWL = {'A1': [(1260, 1320, 1612, 1525), (1260, 1525, 1556, 1610)], 'A2': [(1285, 1715, 1625, 1925)]}   # the bowl, kept whole
+A_BOWL = {'A1': [(1260, 1320, 1612, 1525), (1260, 1525, 1556, 1610)], 'A2': []}   # the bowl, kept whole
+A2_BOWL = [(1205, 1620), (1215, 1590), (1260, 1562), (1365, 1550), (1470, 1562), (1518, 1590), (1527, 1622), (1515, 1670), (1480, 1730), (1440, 1765), (1440, 1785), (1400, 1792),
+           (1330, 1792), (1292, 1785), (1292, 1762), (1240, 1710), (1212, 1660)]   # A2's by its outline (x 1.0612, below): in a box a corner of the couch came with it
 DW, DH, FEET_ROW, TALL = 106, 159, 154, 148
 # her eyes' centres (src px), read by hand off labelled close-ups: D1's head is tilted, so the two are matched by the distance between
 # her eyes, not by hair-to-chin. D1's eyes sit PEEK_DROP rows under D2's (the built peek_around's head is 8 rows under standing).
@@ -85,7 +87,10 @@ def couch_cut(src, name):
     h, w = alpha.shape; cut = A_CUT[name]
     bowl = np.zeros((h, w), bool)
     for x0, y0, x1, y1 in A_BOWL[name]: bowl[y0:y1, x0:x1] = True
+    if name == 'A2':
+        m = Image.new('1', (w, h)); ImageDraw.Draw(m).polygon([(x * 1.0612, y * 1.0612) for x, y in A2_BOWL], fill=1); bowl |= np.asarray(m)
     couch = ~green & ~dark & ~skin & ~bowl                          # the couch's own fabric (light, unsaturated)
+    couch[:1520] = False                                          # nothing of the couch is that high: the whites of her eyes stay
     keep = ~green & ~couch
     near = ndimage.binary_dilation(skin | (bowl & ~green), iterations=5)
     thick = ndimage.binary_opening(dark, iterations=4)               # her hair; the couch's thin outlines drop out
@@ -102,7 +107,7 @@ def couch_cut(src, name):
 
 def a_pass(src, pal):
     out = {}
-    for name, outs in (('A1', [('her_lean_fakea_1', 1.0), ('her_lean_fakea_focus', 2.4)]), ('A2', [('her_lean_fakea_spotted', 1.0)])):
+    for name, outs in (('A1', [('her_lean_fakea_1', CLOSE)]), ('A2', [('her_lean_fakea_spotted', CLOSE)])):
         rgba, cut = couch_cut(src, name)
         ys, xs = np.where(rgba[..., 3] > 127); x0, x1, y0 = xs.min(), xs.max(), ys.min()
         for oid, m in outs:

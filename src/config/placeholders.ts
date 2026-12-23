@@ -61,20 +61,20 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   ...(['pink_door', 'towel_happy', 'stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed', 'towel', 'peek_around', 'ask', 'suspicious', 'tea', 'hurt'] as const).map(p => ({
     id: `her_${p}`, what: `AI PLACEHOLDER: her doorway sprite, ${p.replace(/_/g, ' ')} (0.238.0; 106 x 159, her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
     placeholder: `src/assets/her/placeholder/her_${p}.png`, own: `src/assets/her/own/her_${p}.png` })),
-  // her lean view (0.239.0, #339; the kitchen, the sheet mask and every tell 0.240.0, #341): 3 stages, her tell, spotted and focus each,
+  // her lean view (0.239.0, #339; the kitchen, the sheet mask and every tell 0.240.0, #341): 3 stages, her tell and spotted each,
   // at their size for the lean camera, her 24 colours
-  ...(['yoga', 'couch', 'kitchen', 'mask'] as const).flatMap(a => (['1', '2', '3', 'tell', 'spotted', 'focus'] as const).map(f => ({
+  ...(['yoga', 'couch', 'kitchen', 'mask'] as const).flatMap(a => (['1', '2', '3', 'tell', 'spotted'] as const).map(f => ({
     id: `her_lean_${a}_${f}`, what: `AI PLACEHOLDER: her lean view, ${a} ${/\d/.test(f) ? 'stage ' + f : f} (tools/art/her_lean_pass.py, her shared 24 colours)`, fallback: 'the lean rig (render/page/lean.js)',
     placeholder: `src/assets/her/placeholder/her_lean_${a}_${f}.png`, own: `src/assets/her/own/her_lean_${a}_${f}.png` }))),
   ...([['tell_empty', 'her tell with no mug'], ['spotted_empty', 'spotted with no mug']] as const).map(([n, w]) => ({
     id: `her_lean_kitchen_${n}`, what: `AI PLACEHOLDER: her lean view, the kitchen, ${w} (tools/art/her_lean_pass.py, her shared 24 colours)`, fallback: 'the pair with the mug',
     placeholder: `src/assets/her/placeholder/her_lean_kitchen_${n}.png`, own: `src/assets/her/own/her_lean_kitchen_${n}.png` })),
-  // batch 4 (0.259.0, #366): the bedtime routine at the mirror (3 stages, her tell, spotted, focus), its reflection in the hall mirror
-  // (and its focus size), the bath (one picture for the stages, its tell, spotted, the focus cut from bath_1; her hair wet, tools/art/bath_wet_pass.py, #574)
+  // batch 4 (0.259.0, #366): the bedtime routine at the mirror (3 stages, her tell, spotted), its reflection in the hall mirror,
+  // the bath (one picture for the stages, its tell, spotted; her hair wet, tools/art/bath_wet_pass.py, #574)
   ...([['mirror_brush', 'the routine, brushing her hair (stage 1)'], ['mirror_creme', 'the routine, face cream (stage 2)'], ['mirror_bun', 'the routine, tying her hair up (stage 3)'],
-    ['mirror_tell', 'the routine, her tell'], ['mirror_spotted', 'the routine, spotted'], ['mirror_focus', 'the routine, focus (cut from mirror_creme)'],
-    ['mirror_her', "the routine's reflection in the hall mirror"], ['mirror_her_focus', "the routine's reflection, focus size"],
-    ['bath_1', 'the bath, every stage'], ['bath_tell', 'the bath, her tell'], ['bath_spotted', 'the bath, spotted'], ['bath_focus', 'the bath, focus (cut from bath_1)']] as const).map(([n, w]) => ({
+    ['mirror_tell', 'the routine, her tell'], ['mirror_spotted', 'the routine, spotted'],
+    ['mirror_her', "the routine's reflection in the hall mirror"],
+    ['bath_1', 'the bath, every stage'], ['bath_tell', 'the bath, her tell'], ['bath_spotted', 'the bath, spotted']] as const).map(([n, w]) => ({
     id: `her_lean_${n}`, what: `AI PLACEHOLDER: her lean view, ${w} (0.259.0; tools/art/her_lean_pass.py, her shared 24 colours)`,
     fallback: n.startsWith('bath') ? 'the lean rig (render/page/lean.js)' : n.startsWith('mirror_her') ? "the rig's reflection (render/page/lean.js mirrorMask)" : 'the sheet mask sprites, else the lean rig',
     placeholder: `src/assets/her/placeholder/her_lean_${n}.png`, own: `src/assets/her/own/her_lean_${n}.png` })),
@@ -92,7 +92,6 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
     placeholder: 'src/assets/her/placeholder/her_leaving_smile.png', own: 'src/assets/her/own/her_leaving_smile.png' },
   // the fakeouts (#527; claude/loot-night-fakeouts.md; tools/art/fakeout_pass.py, her shared 24 colours): without them the built moment plays as before
   ...([['her_lean_fakea_1', 'the fakeout A, A1: from behind on the couch, only her hair and bare shoulders above its back (her lean view, every couch frame but spotted)'],
-    ['her_lean_fakea_focus', "the fakeout A, A1's close-up for the focus lens"],
     ['her_lean_fakea_spotted', 'the fakeout A, A2: turned round, kneeling, forearms on the couch back, a white tube top (spotted)'],
     ['her_fake_peek', 'the fakeout D, D1: peeking round the door frame, her fingers over it (106 x 159)'],
     ['her_fake_jump', 'the fakeout D, D2: jumped into the doorway, arms wide, a white tube top and shorts (117 x 159, her arms past the doorway)']] as const).map(([id, w]) => ({

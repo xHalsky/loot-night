@@ -4,13 +4,14 @@ batch 4's (her hair up in a bun). AI placeholders; never run on his final art. H
 One canvas for all three (123 x 139, the size batch 4's had), the foam's flat bottom edge its last row, the foam's middle on column 61, so
 nothing moves when she looks up. The dark line under the foam goes; the drops that hang loose beside her hair go.
   bath_1: the foam 123 px wide, the tub's width. bath_tell, bath_spotted: their source is framed wider, so they are sized to put the top of
-  her head on bath_1's row. bath_focus: bath_1 at 2.4 times, on 295 x 333.
-   python3 tools/art/bath_wet_pass.py <bath> <bath_tell> <bath_spotted> [scale] [out folder]   (scale 2.4: the three at the close size)"""
+  her head on bath_1's row.
+   python3 tools/art/bath_wet_pass.py <bath> <bath_tell> <bath_spotted> [scale] [out folder]   (made at the closer view's size, CLOSE, unless a scale is given)"""
 import sys, os, numpy as np
 from PIL import Image
 from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fakeout_pass import her_palette, her_snap, resize, HER
+from her_lean_pass import CLOSE
 PAL = her_palette(); W, H, MID = 123, 139, 61
 
 def cut(p):
@@ -23,14 +24,13 @@ def cut(p):
     return np.dstack([a, al * 255]).clip(0, 255).astype(np.uint8), ys.min(), ys.max(), xs.min(), xs.max(), (foot.min() + foot.max()) / 2
 
 def put(name, c, f, k, out):
-    px, y0, y1, x0, x1, mid = c; rgb, al = resize(px[y0:y1 + 1, x0:x1 + 1], f); h, w = al.shape; cw, ch = int(W * k), int(H * k)
+    px, y0, y1, x0, x1, mid = c; rgb, al = resize(px[y0:y1 + 1, x0:x1 + 1], f); h, w = al.shape; cw, ch = round(W * k), round(H * k)
     al[-1] = np.where(al[-1] > 0.2, 1, al[-1])   # the foam's bottom edge a whole row
     ox, oy = min(cw - w, max(0, round((MID + 0.5) * k - (mid - x0) * f))), ch - h; assert ox >= 0 and oy >= 0, (name, w, h, cw, ch)
     im = np.zeros((ch, cw, 4), np.uint8); im[oy:, ox:ox + w] = her_snap(rgb, al, PAL, ox, oy)
     Image.fromarray(im).save(os.path.join(out, f'her_lean_{name}.png')); print(name, f'her {w} x {h} at {ox}, {oy} of {cw} x {ch}, factor {f:.4f}')
 
 if __name__ == '__main__':
-    k = float(sys.argv[4]) if len(sys.argv) > 4 else 1; out = sys.argv[5] if len(sys.argv) > 5 else HER
+    k = float(sys.argv[4]) if len(sys.argv) > 4 else CLOSE; out = sys.argv[5] if len(sys.argv) > 5 else HER
     c = dict(zip(('bath_1', 'bath_tell', 'bath_spotted'), map(cut, sys.argv[1:4]))); b = c['bath_1']; f = W / (b[4] - b[3] + 1); tall = b[2] - b[1] + 1
     for n, x in c.items(): put(n, x, f * k * (1 if n == 'bath_1' else tall / (x[2] - x[1] + 1)), k, out)
-    if k == 1: put('bath_focus', b, f * 2.4, 2.4, out)

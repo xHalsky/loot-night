@@ -31,12 +31,12 @@ ok(DOOR_POSES.length === 16 && !DOOR_POSES.includes('leaving' as never) && !DOOR
 ok(AI_PLACEHOLDERS.includes('her_leaving'), 'leaving (batch 3): an AI placeholder');
 ok(HER_SPRITE_PAL.length === 24 && JSON.stringify(HER_SPRITE_PAL) === JSON.stringify(JSON.parse(readFileSync('docs/design/her-sprites-palette.json', 'utf8'))), 'her 24 colours: the same set as the pass wrote');
 ok(DOOR_POSES.every(p => HER_SPRITE_IDS.includes(`her_${p}`) && AI_PLACEHOLDERS.includes(`her_${p}`)), 'every doorway sprite is an AI placeholder');
-ok(LEAN_SETS.every(a => LEAN_FRAMES.every(f => AI_PLACEHOLDERS.includes(leanSpriteId(a, f)) && LEAN_ANCHOR[leanSpriteId(a, f)])), 'the lean view: yoga, couch, kitchen, sheet mask, the routine and the bath, 6 frames each, AI placeholders with their anchors (0.240.0, 0.259.0)');
+ok(LEAN_SETS.every(a => LEAN_FRAMES.every(f => AI_PLACEHOLDERS.includes(leanSpriteId(a, f)) && LEAN_ANCHOR[leanSpriteId(a, f)])), 'the lean view: yoga, couch, kitchen, sheet mask, the routine and the bath, 5 frames each, AI placeholders with their anchors (0.240.0, 0.259.0)');
 // batch 4 (0.259.0, #366): the frames that share a file; tonight's bedtime pick
 ok(leanSpriteId('mirror', '1') === 'her_lean_mirror_brush' && leanSpriteId('mirror', '2') === 'her_lean_mirror_creme' && leanSpriteId('mirror', '3') === 'her_lean_mirror_bun'
   && leanSpriteId('bath', '2') === 'her_lean_bath_1' && leanSpriteId('bath', '3') === 'her_lean_bath_1' && leanSpriteId('bath', 'spotted') === 'her_lean_bath_spotted'
-  && leanSpriteId('bath', 'focus') === 'her_lean_bath_focus' && leanSpriteId('mask', '2') === 'her_lean_mask_2', 'the routine\'s stages in order (brushing, cream, the bun); the bath: bath_1 for every stage, its own tell and spotted');
-ok(LEAN_FILES.every(id => existsSync(`src/assets/her/placeholder/${id}.png`)) && [LEAN_REFL.img, LEAN_REFL.focus.img].every(id => AI_PLACEHOLDERS.includes(id) && existsSync(`src/assets/her/placeholder/${id}.png`)), 'every lean file and the reflection\'s two exist and are AI placeholders');
+  && leanSpriteId('mask', '2') === 'her_lean_mask_2', 'the routine\'s stages in order (brushing, cream, the bun); the bath: bath_1 for every stage, its own tell and spotted');
+ok(LEAN_FILES.every(id => existsSync(`src/assets/her/placeholder/${id}.png`)) && [LEAN_REFL.img].every(id => AI_PLACEHOLDERS.includes(id) && existsSync(`src/assets/her/placeholder/${id}.png`)), 'every lean file and the reflection exist and are AI placeholders');
 { const picks = Array.from({ length: 200 }, (_, d) => bedRoutine(d)), m = picks.filter(p => p === 'mirror').length;
   ok(m > 70 && m < 130, `tonight's bedtime pick over 200 nights: both come up (the routine ${m}, the sheet mask ${200 - m})`);
   ok(picks.every((p, d) => bedRoutine(d) === p) && Array.from({ length: 50 }, (_, d) => bedRoutine(d, 12345)).some((p, d) => p !== picks[d]), 'the pick is the same on a reload (a function of the night) and differs between saves (their evening dice)'); }

@@ -61,14 +61,14 @@ function teePose(v: PoseVisit, inFor: number, peekSec: number): DoorPose {
   return 'stand_neutral';
 }
 
-/** The lean view's activities with a full set: 3 stages, her tell, spotted, focus (yoga and couch batch 1, the kitchen and the sheet
+/** The lean view's activities with a full set: 3 stages, her tell, spotted (yoga and couch batch 1, the kitchen and the sheet
  *  mask batch 2, each activity's tell batch 2: 0.240.0, #341; the mirror routine and the bath batch 4: 0.259.0, #366). */
 export const LEAN_SETS = ['yoga', 'couch', 'kitchen', 'mask', 'mirror', 'bath'] as const;
 export type LeanSet = typeof LEAN_SETS[number];
-export const LEAN_FRAMES = ['1', '2', '3', 'tell', 'spotted', 'focus'] as const;
+export const LEAN_FRAMES = ['1', '2', '3', 'tell', 'spotted'] as const;
 export type LeanFrame = typeof LEAN_FRAMES[number];
 /** Batch 4 (0.259.0, #366): the file a frame shows where it isn't `her_lean_<set>_<frame>`. The mirror routine's stages are named for
- *  what she does (brushing, cream, the bun); the bath: `bath_1` for every stage (its focus cut from it), its own tell and spotted
+ *  what she does (brushing, cream, the bun); the bath: `bath_1` for every stage, its own tell and spotted
  *  (her hair wet, 0.403.0, #574). */
 const LEAN_FILE: Partial<Record<LeanSet, Partial<Record<LeanFrame, string>>>> = {
   mirror: { 1: 'brush', 2: 'creme', 3: 'bun' },
@@ -90,42 +90,37 @@ export function bedRoutine(day: number, seed = 0): 'mask' | 'mirror' {
   t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) % 2 ? 'mirror' : 'mask';
 }
-/** The routine's reflection in the hall mirror (batch 4): `mirror_her`, a front view, at the rig's mirrorMask spot reflected; its own
- *  picture for the focus lens. Anchor: her feet's centre on that spot ('floor'). The sheet mask keeps the rig's reflection. */
-export const LEAN_REFL = { img: 'her_lean_mirror_her', ax: 20, ay: 135, focus: { img: 'her_lean_mirror_her_focus', ax: 51, ay: 325 } } as const;
+/** The routine's reflection in the hall mirror (batch 4): `mirror_her`, a front view, at the rig's mirrorMask spot reflected. Anchor: her feet's centre on that spot ('floor'). The sheet mask keeps the rig's reflection. */
+export const LEAN_REFL = { img: 'her_lean_mirror_her', ax: 20, ay: 135 } as const;
 /** Each lean sprite's anchor (render/page/lean.js leanSprite): [column, row, how]. 'floor': that pixel on the point she stands or sits on
  *  (her feet's centre standing; her seat sitting and lying; her hips over the stool's spot for the sheet mask); 'couch': that column on
- *  her, that row on the couch back's top edge (the rows under it behind the back: she sits behind it, Pawel's mockup, 0.246.0); 'aim': the picture centred on the focus framing; 'head': that pixel (her hair's
- *  middle) on the focus framing's aim (the kitchen's, aimed at her head); 'frame' (a close-up cut at the bottom, 0.245.0): that column
- *  on the framing's centre, its bottom row on the view's bottom edge, the framing re-aimed so the row's height on her (the number, in
- *  plan units) lands there: the cut never shows and the room behind her matches; 'rim' (the bath, 0.259.0): that row one pixel under the
- *  tub's near rim at her column, drawn just behind the rim so it covers the foam's bottom edge. Rows count from the top; the sizes are tools/art/her_lean_pass.py's. */
-export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'aim' | 'head' | 'frame' | 'rim']> = {
-  her_lean_yoga_1: [12, 188, 'floor'], her_lean_yoga_spotted: [33, 163, 'floor'], her_lean_yoga_2: [82, 70, 'floor'], her_lean_yoga_3: [73, 32, 'floor'],
-  her_lean_yoga_focus: [91, 1, 'frame'],
-  her_lean_couch_1: [13, 26, 'couch'], her_lean_couch_2: [8, 15, 'couch'], her_lean_couch_3: [28, 59, 'couch'], her_lean_couch_spotted: [10, 22, 'couch'],
-  her_lean_couch_focus: [32, 41, 'couch'],
-  her_lean_yoga_tell: [32, 159, 'floor'], her_lean_couch_tell: [9, 40, 'couch'],
+ *  her, that row on the couch back's top edge (the rows under it behind the back: she sits behind it, Pawel's mockup, 0.246.0); 'rim' (the bath, 0.259.0): that row one pixel under the
+ *  tub's near rim at her column, drawn just behind the rim so it covers the foam's bottom edge. Rows count from the top; the sizes are tools/art/her_lean_pass.py's: every
+ *  picture but the kitchen's is made for the closer view (T.LEAN_CLOSE times the lean's own lens; #577), and so are these numbers. */
+export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'rim']> = {
+  her_lean_yoga_1: [29, 453, 'floor'], her_lean_yoga_spotted: [79, 393, 'floor'], her_lean_yoga_2: [197, 169, 'floor'], her_lean_yoga_3: [175, 78, 'floor'],
+  her_lean_couch_1: [31, 62, 'couch'], her_lean_couch_2: [19, 36, 'couch'], her_lean_couch_3: [67, 142, 'couch'], her_lean_couch_spotted: [24, 53, 'couch'],
+  her_lean_yoga_tell: [77, 383, 'floor'], her_lean_couch_tell: [22, 96, 'couch'],
   // the fakeout A (#527): her source's centre column, the cut row on the couch back's top edge (A2: under her forearms)
-  her_lean_fakea_1: [17, 33, 'couch'], her_lean_fakea_focus: [41, 79, 'couch'], her_lean_fakea_spotted: [18, 49, 'couch'],
+  her_lean_fakea_1: [41, 79, 'couch'], her_lean_fakea_spotted: [43, 117, 'couch'],
   // batch 5 (watching her H3, #480): yoga's poses 2, 3 and 5 and a tell for each pose; 'floor' at her hips' column on the mat's row, so a
   // tell sits where its pose does (the dog and the bridge by their feet, at the picture's right edge)
-  her_lean_yoga_warrior: [79, 135, 'floor'], her_lean_yoga_tell_warrior: [47, 150, 'floor'],
-  her_lean_yoga_dog: [83, 88, 'floor'], her_lean_yoga_tell_dog: [84, 93, 'floor'],
-  her_lean_yoga_tell_sit: [80, 70, 'floor'],
-  her_lean_yoga_bridge: [77, 55, 'floor'], her_lean_yoga_tell_bridge: [68, 55, 'floor'],
-  her_lean_yoga_tell_lie: [74, 32, 'floor'],
+  her_lean_yoga_warrior: [190, 325, 'floor'], her_lean_yoga_tell_warrior: [113, 361, 'floor'],
+  her_lean_yoga_dog: [199, 213, 'floor'], her_lean_yoga_tell_dog: [202, 225, 'floor'],
+  her_lean_yoga_tell_sit: [192, 169, 'floor'],
+  her_lean_yoga_bridge: [185, 133, 'floor'], her_lean_yoga_tell_bridge: [163, 133, 'floor'],
+  her_lean_yoga_tell_lie: [178, 78, 'floor'],
   // the kitchen: 25 columns right of her feet's centre, so her face is in the slit and not behind the door's edge (2026-12-22)
   her_lean_kitchen_1: [116, 672, 'floor'], her_lean_kitchen_2: [82, 744, 'floor'], her_lean_kitchen_3: [72, 680, 'floor'],
-  her_lean_kitchen_tell: [75, 667, 'floor'], her_lean_kitchen_spotted: [75, 671, 'floor'], her_lean_kitchen_focus: [239, 515, 'head'],
+  her_lean_kitchen_tell: [75, 667, 'floor'], her_lean_kitchen_spotted: [75, 671, 'floor'],
   her_lean_kitchen_tell_empty: [75, 666, 'floor'], her_lean_kitchen_spotted_empty: [79, 671, 'floor'],   // no mug yet: she waits or reaches (batch 6)
-  her_lean_mask_1: [40, 167, 'floor'], her_lean_mask_2: [24, 167, 'floor'], her_lean_mask_3: [22, 167, 'floor'],
-  her_lean_mask_tell: [36, 167, 'floor'], her_lean_mask_spotted: [22, 167, 'floor'], her_lean_mask_focus: [58, 14, 'frame'],
-  // batch 4 (0.259.0): the routine standing in the sheet mask's slot (her feet's centre); its focus cut 9.3 u up her (340 of 492 rows)
-  her_lean_mirror_brush: [23, 204, 'floor'], her_lean_mirror_creme: [23, 204, 'floor'], her_lean_mirror_bun: [27, 204, 'floor'],
-  her_lean_mirror_tell: [23, 204, 'floor'], her_lean_mirror_spotted: [23, 204, 'floor'], her_lean_mirror_focus: [51, 9.3, 'frame'],
+  her_lean_mask_1: [96, 402, 'floor'], her_lean_mask_2: [58, 402, 'floor'], her_lean_mask_3: [53, 402, 'floor'],
+  her_lean_mask_tell: [86, 402, 'floor'], her_lean_mask_spotted: [53, 402, 'floor'],
+  // batch 4 (0.259.0): the routine standing in the sheet mask's slot (her feet's centre)
+  her_lean_mirror_brush: [55, 491, 'floor'], her_lean_mirror_creme: [55, 491, 'floor'], her_lean_mirror_bun: [65, 491, 'floor'],
+  her_lean_mirror_tell: [55, 491, 'floor'], her_lean_mirror_spotted: [55, 491, 'floor'],
   // the bath ('rim'): that column on her, that row (the foam's flat bottom edge) one pixel under the tub's near rim, behind it
-  her_lean_bath_1: [61, 138, 'rim'], her_lean_bath_tell: [61, 138, 'rim'], her_lean_bath_spotted: [61, 138, 'rim'], her_lean_bath_focus: [147, 332, 'rim'],
+  her_lean_bath_1: [146, 333, 'rim'], her_lean_bath_tell: [146, 333, 'rim'], her_lean_bath_spotted: [146, 333, 'rim'],
 };
 
 /** Her at the kitchen counter in the webcam's crack, one per lean stage: [the column between her soles, the soles' row] (tools/art/her_kitchen_far.py). */
@@ -160,9 +155,9 @@ export const LAP_LEVELS = [0, 1, 2, 3] as const;
 export const lapLightId = (f: LapFace, level: number) => `her_lap_${f}_L${level}`;
 export const LAP_LIGHT_IDS = LAP_FACES.flatMap(f => LAP_LEVELS.map(l => lapLightId(f, l)));
 
-/** The fakeouts (#527; claude/loot-night-fakeouts.md). A: on its night every couch frame is A1 (its close-up for the focus) and spotted
+/** The fakeouts (#527; claude/loot-night-fakeouts.md). A: on its night every couch frame is A1 and spotted
  *  is A2. D: the tease's escalation pose is D1, the reveal D2. Without all of a fakeout's pictures it doesn't play. */
-export const FAKE_A = { frame: 'her_lean_fakea_1', focus: 'her_lean_fakea_focus', spotted: 'her_lean_fakea_spotted' } as const;
+export const FAKE_A = { frame: 'her_lean_fakea_1', spotted: 'her_lean_fakea_spotted' } as const;
 export const FAKE_A_FILES = Object.values(FAKE_A);
 /** The drop beat (E4, #537; tools/art/eclipse_pass.py): the three pictures share one origin, so her head stays put as they step. All
  *  three loaded, or the built tease's poses play. */

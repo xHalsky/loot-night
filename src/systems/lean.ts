@@ -59,12 +59,35 @@ export function leanMirror(): 'off' | 'clear' | 'fog' {
 }
 const inMirror = () => leanMirror() !== 'off' && leanAct() === 'mask';
 
+/** The closer view's framing of the picture she is in (T.LEAN_FRAME); none in the kitchen (near enough) or with her out of reach. */
+let bedMirror = () => false;   // main.ts says which bedtime picture tonight shows (view only)
+export const setLeanBed = (f: () => boolean) => { bedMirror = f; };
+const leanFrameIx = () => leanPose() ?? leanStage();
+export function leanFrame(): [number, number] | null {
+  const a = leanAct(), t = T.LEAN_FRAME[a === 'mask' && bedMirror() ? 'mirror' : a];
+  const f = t ? t[Math.min(leanFrameIx(), t.length - 1)] : null;
+  if (!f || a !== 'yoga') return f;
+  const look = N().lean?.look ?? 'busy';   // spotted she stands up, where the view is (page/lean.js SPOT_Y): only the height changes
+  return [leanPose() === 4 && look !== 'busy' ? T.LEAN_FRAME_BRIDGE_FACE : f[0], look === 'sees' ? t[0][1] : f[1]];
+}
+/** The lens: it closes in once he is on her and widens when he looks away or she goes; her next pose is framed again while he hasn't moved. */
+function closeIn(l: LeanState, dt: number) {
+  const f = leanFrame(), off = f ? Math.abs(l.u - f[0]) : 9;
+  const act = leanAct();   // her next pose, the same activity, and his head still where the drift left it: it follows. Never to another room
+  if (f && act === l.act && f[0] !== l.fr && l.moved === 0 && l.drift < 0 && Math.abs(l.u - l.to) < 1e-3 && l.to === l.fr) { l.u0 = l.u; l.to = f[0]; l.drift = 0; }
+  l.act = act; l.fr = f?.[0] ?? -1;
+  const want = f && l.t >= T.LEAN_OPEN_SEC && leanMirror() === 'off' && (l.drift < 0 || l.close > 0) && off < (l.close > 0.5 ? T.LEAN_CLOSE_OUT : T.LEAN_CLOSE_IN) ? 1 : 0;
+  const s = dt / T.LEAN_CLOSE_SEC; l.close = want ? Math.min(1, l.close + s) : Math.max(0, l.close - s);
+  if (f) l.frameZ += (f[1] - l.frameZ) * Math.min(1, dt / 0.12);
+}
+
 function start() {
   const n = N(), first = !S.g.tipsSeen.includes('lean:first');
   // where she is: each activity's stop (C, #381: every lean opens on the hallway, then drifts there); in no room the lean reaches, the hallway
-  const act = n.apt.activity, to = leanAct() === 'none' ? T.LEAN_HALL_U : T.LEAN_AIM[act === 'mask' && owns('mirror') ? 'maskMirror' : act] ?? (n.apt.room === 'bathroom' ? T.LEAN_HALL_U : 0.64);
+  const act = n.apt.activity, to = act !== 'mask' || !owns('mirror') ? leanFrame()?.[0] ?? leanTo0() : leanTo0();
+  function leanTo0() { return leanAct() === 'none' ? T.LEAN_HALL_U : T.LEAN_AIM[act === 'mask' && owns('mirror') ? 'maskMirror' : act] ?? (n.apt.room === 'bathroom' ? T.LEAN_HALL_U : 0.64); }
   const u = T.LEAN_HALL_U;
-  n.lean = { u, u0: u, to, drift: to === u ? -1 : 0, moved: 0, slit: T.LEAN_SLIT_START, focus: false, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, seen: true, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
+  n.lean = { u, u0: u, to, drift: to === u ? -1 : 0, moved: 0, slit: T.LEAN_SLIT_START, close: 0, frameZ: leanFrame()?.[1] ?? 21, act: leanAct(), fr: leanFrame()?.[0] ?? -1, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, seen: true, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
   if (first) S.g.tipsSeen.push('lean:first');
   if (n.apt.activity === 'tv' && fakeOk('A')) fakeStart('A');   // the fakeout A (#527): A1 on the couch for the rest of tonight
   tutDid('lean1'); tut('lean2');   // leaning in: the door's Lesson is done (or banked, if he found it alone)
@@ -87,6 +110,7 @@ export function updateLean(dt: number) {
     l.drift = Math.min(1, l.drift + dt / T.LEAN_DRIFT_SEC); const e = l.drift * l.drift * (3 - 2 * l.drift);
     l.u = l.u0 + (l.to - l.u0) * e; if (l.drift >= 1) l.drift = -1;
   }
+  closeIn(l, dt);
   l.safe = Math.max(0, l.safe - dt);
   // her glances: busy, her tell (let go now), then she looks; only from where she can see your door
   // ...and only while he sees her: with her out of the slit her next glance waits, and a look already begun fills nothing
@@ -106,10 +130,10 @@ export function updateLean(dt: number) {
 }
 /** The view says whether he sees her: LEAN_SEE_PX of her drawn in the slit this frame. No view (the sims, the rule tests): he does. */
 export function leanSee(px: number) { const l = N()?.lean; if (l) l.seen = px >= T.LEAN_SEE_PX; }
-/** How fast the red bar fills: the slit's width, the closer framing, the mirror. */
+/** How fast the red bar fills: the slit's width, the mirror. */
 export function spotMult(l: LeanState): number {
   const k = (l.slit - T.LEAN_SLIT[0]) / (T.LEAN_SLIT[1] - T.LEAN_SLIT[0]);
-  return (T.LEAN_SPOT_MIN + (T.LEAN_SPOT_MAX - T.LEAN_SPOT_MIN) * k) * (l.focus ? T.LEAN_FOCUS_SPOT : 1) * (inMirror() ? T.MIRROR_SPOT : 1);
+  return (T.LEAN_SPOT_MIN + (T.LEAN_SPOT_MAX - T.LEAN_SPOT_MIN) * k) * (inMirror() ? T.MIRROR_SPOT : 1);
 }
 
 /** The red bar is full (watching her H4, A): her line, then she gets up and comes to check, a peek from the room she's in. No reward
@@ -130,7 +154,14 @@ function spotted() {
 let gainPx = T.LEAN_GAIN_PX;
 export const leanGainPx = () => gainPx;
 export function setLeanGainPx(v: number) { gainPx = clamp(Math.round(v), T.LEAN_GAIN_RANGE[0], T.LEAN_GAIN_RANGE[1]); }
-export function leanMove(du: number) { const l = N()?.lean; if (!l || !du) return; const was = l.u; l.u = clamp(l.u + du, 0, 1); l.drift = -1; l.moved += Math.abs(l.u - was); }
+/** Round her the head turns slower, as the closer view needs; by where he looks, not by the lens, so the same way back brings him back to her. */
+function slowMove(u: number, du: number): number {
+  const f = leanFrame(); if (!f || leanMirror() !== 'off') return u + du;
+  const n = Math.max(1, Math.ceil(Math.abs(du) / 0.004)), d = du / n;
+  for (let i = 0; i < n; i++) { const k = clamp(1.5 - Math.abs(u - f[0]) / T.LEAN_CLOSE_OUT, 0, 1); u += d / (1 + (T.LEAN_CLOSE - 1) * k); }
+  return u;
+}
+export function leanMove(du: number) { const l = N()?.lean; if (!l || !du) return; const was = l.u; l.u = clamp(slowMove(l.u, du), 0, 1); l.drift = -1; l.moved += Math.abs(l.u - was); }
 /** Sets the lean outright (the tests, the dev panel); stops the drift. */
 export function leanTo(u: number) { const l = N()?.lean; if (l) { l.u = clamp(u, 0, 1); l.drift = -1; } }
 /** The player has moved his head (E's hint goes; the Lesson counts this, never the drift). */
@@ -145,11 +176,10 @@ export function leanNotch(dir: number) {
   if (l.t - l.notchAt < T.LEAN_CREAK_SEC) { noiseAdd(T.LEAN_CREAK_NOISE, 'creak'); sfx.creak(); }
   l.notchAt = l.t;
 }
-export function leanFocus(on: boolean) { const l = N()?.lean; if (l) l.focus = on; }
 /** The lean's view for the renderer. */
 export function leanView(t: number) {
   const l = N().lean!;
   const pose = leanPose(), noMug = leanAct() === 'kitchen' && leanStage() < 2;   // the mug is in her hands only once the water is poured
   const tvStage = N().apt.activity === 'tv' ? Math.min(3, herStage()) : undefined;   // the show's stage: intro, episode, climax, credits (H3)
-  return { act: leanAct(), stage: leanStage(), pose: pose ?? undefined, tvStage, poseKey: pose == null ? undefined : YOGA_POSE_FRAME[pose], poseTell: noMug ? 'tell_empty' : pose == null ? undefined : YOGA_POSE_TELL[pose], poseSpot: noMug ? 'spotted_empty' : undefined, u: l.u, slit: l.slit, focus: l.focus, mirror: leanMirror(), look: l.look, bar: l.bar, t, open: clamp(l.t / T.LEAN_OPEN_SEC, 0, 1) };
+  return { act: leanAct(), stage: leanStage(), pose: pose ?? undefined, tvStage, poseKey: pose == null ? undefined : YOGA_POSE_FRAME[pose], poseTell: noMug ? 'tell_empty' : pose == null ? undefined : YOGA_POSE_TELL[pose], poseSpot: noMug ? 'spotted_empty' : undefined, u: l.u, slit: l.slit, close: l.close * l.close * (3 - 2 * l.close), closeK: T.LEAN_CLOSE, frameZ: l.frameZ, mirror: leanMirror(), look: l.look, bar: l.bar, t, open: clamp(l.t / T.LEAN_OPEN_SEC, 0, 1) };
 }

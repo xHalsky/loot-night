@@ -45,28 +45,27 @@ Batch 6 (2026-12-23, green-screen JPEGs keyed by tools/art/key_green.py first): 
    python3 tools/art/her_lean_pass.py <batch 1's lean_cutouts_fullres> <batch 2's lean_cut>   (writes src/assets/her/placeholder/her_lean_*.png;
    a cutout is looked for in each folder in turn)
    python3 tools/art/her_lean_pass.py --only mirror_,bath_focus <batch 4's lean_cut> <batch 4's bath_cut>   (only the names starting so)"""
-import sys, os, json, itertools, numpy as np
+import sys, os, re, json, itertools, numpy as np
 from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fit_polaroids import to_lab
 H = 158
-SIZE = {'yoga_1': H / 1853, 'yoga_spotted': H / 2107, 'yoga_2': H / 3130, 'yoga_3': H / 2450, 'yoga_focus': 2.4 * H / (3130 * 1.35),
-        'couch_1': 22 / 480, 'couch_2': 22 / 645, 'couch_3': 22 / 387, 'couch_spotted': 22 / 554, 'couch_focus': 2.4 * 22 / 1068,
+SIZE = {'yoga_1': H / 1853, 'yoga_spotted': H / 2107, 'yoga_2': H / 3130, 'yoga_3': H / 2450,
+        'couch_1': 22 / 480, 'couch_2': 22 / 645, 'couch_3': 22 / 387, 'couch_spotted': 22 / 554,
         'yoga_tell': H / 2153,
         'kitchen_1': 667 / 2288, 'kitchen_2': 646 / 2035, 'kitchen_tell_empty': 667 / 2286, 'kitchen_spotted_empty': 667 / 2286, 'kitchen_3': 675 / 2286, 'kitchen_tell': 667 / 2283, 'kitchen_spotted': 667 / 2287,
-        'kitchen_focus': 2.4 * 646 / 2019 / 2.0,
         'mask_1': 168 / 2159, 'mask_2': 168 / 2081, 'mask_3': 168 / 2081, 'mask_tell': 168 / 2107, 'mask_spotted': 168 / 2081,
-        'mask_focus': 2.4 * 168 / 2081 / 2.75,
         'mirror_brush': 205 / 2148, 'mirror_creme': 205 / 2148, 'mirror_bun': 205 / 2195, 'mirror_tell': 205 / 2133, 'mirror_spotted': 205 / 2133,
-        'mirror_focus': 2.4 * 205 / 2148, 'mirror_her': 136 / 2169, 'mirror_her_focus': 326 / 2169, 'bath_focus': 2.4 * 0.092,
+        'mirror_her': 136 / 2169,
         'yoga_warrior': 76 / 830, 'yoga_tell_warrior': 76 / 1080, 'yoga_dog': 76 / 1141, 'yoga_tell_dog': 76 / 931,
         'yoga_bridge': 76 / 1200, 'yoga_tell_bridge': 76 / 981, 'yoga_tell_sit': 80 / 1621, 'yoga_tell_lie': 67 / 977}
-SRC = {'mirror_focus': 'mirror_creme', 'mirror_her_focus': 'mirror_her', 'bath_focus': 'bath_1',
-       'yoga_tell_warrior': 'yoga_warrior_curious', 'yoga_dog': 'yoga_downward_dog', 'yoga_tell_dog': 'yoga_downward_dog_curious',
-       'yoga_tell_bridge': 'yoga_bridge_curious', 'yoga_tell_sit': 'yoga_sitting_curious', 'yoga_tell_lie': 'yoga_laying_curious'}   # a focus cut from another picture's cutout
-KEEP_ROWS = {'mirror_focus': 340}   # the close-up cut at the bottom ('frame')
-WHOLE = {'bath_focus'}   # the canvas kept whole (not cropped to her): the foam's bottom edge is its last row
+# The closer view (claude/loot-night-lean-closer.md): every lean picture but the kitchen's is made CLOSE times bigger, for the lens she is seen through.
+# The sizes above are the lean's own lens (she is sampled down to it while the lens closes in). The reflection stays at the mirror's size.
+CLOSE = 2.4
+SIZE = {k: v * (1 if re.search('kitchen|mirror_her', k) else CLOSE) for k, v in SIZE.items()}
+SRC = {'yoga_tell_warrior': 'yoga_warrior_curious', 'yoga_dog': 'yoga_downward_dog', 'yoga_tell_dog': 'yoga_downward_dog_curious',
+       'yoga_tell_bridge': 'yoga_bridge_curious', 'yoga_tell_sit': 'yoga_sitting_curious', 'yoga_tell_lie': 'yoga_laying_curious'}   # a batch's own file name
 
 def resize(rgba, f):   # area downscale of a premultiplied cutout (gfpass.resize)
     a = rgba[..., :3].astype(np.float32); al = rgba[..., 3].astype(np.float32) / 255
@@ -88,9 +87,8 @@ def main(*args):
         if only and not any(n.startswith(o) for o in only): continue
         sn = SRC.get(n, n); src = next(d for d in srcs if os.path.exists(os.path.join(d, sn + '.png')))
         rgba = np.asarray(Image.open(os.path.join(src, sn + '.png')).convert('RGBA'))
-        if n not in WHOLE: ys, xs = np.where(rgba[..., 3] > 127); rgba = rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        ys, xs = np.where(rgba[..., 3] > 127); rgba = rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         rgb, a = resize(rgba, f)
-        if n in KEEP_ROWS: rgb, a = rgb[:KEEP_ROWS[n]], a[:KEEP_ROWS[n]]
         L = to_lab(rgb); h, w, _ = L.shape
         best = (np.linalg.norm(L[:, :, None] - cl[None, None], axis=-1) + pen).argmin(-1)
         out = np.zeros((h, w, 4), np.uint8)

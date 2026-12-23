@@ -490,33 +490,29 @@ function herPlace(act, stage, mirror) {
 }
 POSES.bathLeg = { view: 'front', head: null, tr: [0.05, 0.05, 0.05], fit: 'bath',
   j: { kn: [0.03, 0.22], an: [0.0, 0.035], toe: [-0.012, 0.1] } };
-// what the closer framing aims at (focus): plan x, y, z
-const FOCUS_AIM = { yoga: [[22, 114, 20], [17, 116, 7], [22, 112, 2.5]], couch: [30.5, 134.5, 15], bath: [40, 93, 11], kitchen: [114.5, 66, 27], mask: [48, 91.5, 19], mirror: [15, 64.5, 23] };
 
 const LEANBUF = { idx: null, depth: null, fx: null, fy: null, raw: null, pano: null };
 // the tub's near rim (LBOX's foot end: its inner edge x 44.5, its top z 10): the bath picture's foam sits on it (batch 4, 0.259.0)
 const TUB_RIM = [44.5, 10];
 // Her sprites (0.239.0, #339; docs/design/her-sprites.md): for an activity with its whole set (o.art: frame -> {img, ax, ay, mode}), she
 // is a picture at its own size for this camera instead of the rig, drawn RAW in her shared 24 colours into LEANBUF.raw (packed RGB,
-// -1 none), z-tested like the rig (whatever is nearer hides her; a prop drawn over her clears it). The frame: the focus framing's
-// picture when cut closer, spotted while she sees you, her tell's own picture during the tell (0.240.0), else the stage's. Its anchor: 'floor' (row ay, column
-// ax on what she stands or sits on), 'couch' (its bottom row on the couch back's top edge: the cast couch hides the cut), 'aim' (the
-// focus framing's centre, on her), 'frame' (the close-up cut at the bottom: its bottom row on the view's bottom edge, the framing
-// re-aimed in drawLean so that row's height on her lands there; 0.245.0).
+// -1 none), z-tested like the rig (whatever is nearer hides her; a prop drawn over her clears it). The frame:
+// spotted while she sees you, her tell's own picture during the tell (0.240.0), else the stage's. Its anchor: 'floor' (row ay, column
+// ax on what she stands or sits on), 'couch' (its bottom row on the couch back's top edge: the cast couch hides the cut), 'rim'
+// (the bath's foam on the tub's near rim).
 function leanSprite(a, C, at, xl, xr) {
   if (!a || !a.img) return;
-  const { w, h, px } = herSpritePix(a.img), pr = camProj(C, at[0], at[1], at[2]); if (pr.d <= 1) return;
+  const pic = herSpritePix(a.img), pr = camProj(C, at[0], at[1], at[2]); if (pr.d <= 1) return;
+  // drawn 1:1 at the closer view; while the lens closes in (and before) the picture is sampled down to the camera, on the grid
+  const k = a.big ? C.f / (LEAN.f * a.big) : 1, w = Math.round(pic.w * k), h = Math.round(pic.h * k), px = pic.px, W0 = pic.w, H0 = pic.h; if (k !== 1) a = { ...a, ax: a.ax * k, ay: a.mode === 'couch' ? a.ay * k : (a.ay + 1) * k - 1 };
   let x0, y0;
-  if (a.mode === 'aim') { x0 = Math.round(C.cx - w / 2); y0 = Math.round(180 - h / 2); }
-  else if (a.mode === 'frame') { x0 = Math.round(C.cx - a.ax); y0 = LEAN.H - h; }
-  else if (a.mode === 'head') { x0 = Math.round(C.cx - a.ax); y0 = 180 - a.ay; }
-  else if (a.mode === 'couch') { const pc = camProj(C, 35, at[1], 16); x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pc.sy) + 1 - a.ay; }
-  else if (a.mode === 'rim') { const pc = camProj(C, TUB_RIM[0], at[1], TUB_RIM[1]); x0 = Math.round(pc.sx - a.ax); y0 = Math.round(pc.sy) + 1 - a.ay; }
-  else { x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pr.sy) - a.ay; }
+  if (a.mode === 'couch') { const pc = camProj(C, 35, at[1], 16); x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pc.sy + 1 - a.ay); }
+  else if (a.mode === 'rim') { const pc = camProj(C, TUB_RIM[0], at[1], TUB_RIM[1]); x0 = Math.round(pc.sx - a.ax); y0 = Math.round(pc.sy + 1 - a.ay); }
+  else { x0 = Math.round(pr.sx - a.ax); y0 = Math.round(pr.sy - a.ay); }
   const W = LEAN.W, { depth, raw } = LEANBUF, d = a.mode === 'rim' ? camProj(C, TUB_RIM[0], at[1], TUB_RIM[1]).d + 0.6 : pr.d;   // the bath: just behind the rim, so the rim covers the foam's edge and she covers the tub's inside
   LEAN_LAST.her = { src: a.img.src, x: x0, y: y0, w, h };
   for (let j = 0; j < h; j++) { const y = y0 + j; if (y < 0 || y >= LEAN.H) continue;
-    for (let i = 0; i < w; i++) { const x = x0 + i, p = (j * w + i) * 4; if (x < xl || x >= xr || px[p + 3] < 128) continue;
+    for (let i = 0; i < w; i++) { const x = x0 + i, p = (k === 1 ? j * w + i : Math.min(H0 - 1, Math.floor((j + 0.5) / k)) * W0 + Math.min(W0 - 1, Math.floor((i + 0.5) / k))) * 4; if (x < xl || x >= xr || px[p + 3] < 128) continue;
       const q = y * W + x, dz = depth[q]; if (dz > 0 && d < dz + 0.5) raw[q] = (px[p] << 16) | (px[p + 1] << 8) | px[p + 2]; } }
 }
 
@@ -532,8 +528,10 @@ function leanSpriteRefl(a, C, at, xl, xr, fog) {
     for (let i = 0; i < w; i++) { const x = x0 + i, p = (j * w + i) * 4; if (x < xl || x >= xr || px[p + 3] < 128) continue;
       const q = y * W + x, dz = depth[q]; if (dz < 0 && d < -dz + 0.5) { her[q] = 1; if (!fog) raw[q] = (px[p] << 16) | (px[p + 1] << 8) | px[p + 2]; } } }
 }
+// spotted at yoga she stands up in the middle of the view her pose is framed in (T.LEAN_FRAME), whichever pose it was: her place along the mat
+const SPOT_Y = [111.5, 112.4, 119.3, 113.7, 119.5, 118.3];
 let LEAN_CANVAS = null;
-// o: { act, stage, u (the lean, 0..1), slit (px), focus, mirror: 'off' | 'clear' | 'fog', look, t, grid }
+// o: { act, stage, u (the lean, 0..1), slit (px), close (0 wide .. 1 the closer view), closeK, frameZ, mirror: 'off' | 'clear' | 'fog', look, t, grid }
 function drawLean(o) {
   const W = LEAN.W, H = LEAN.H;
   if (!LEAN_CANVAS) { LEAN_CANVAS = document.createElement('canvas'); LEAN_CANVAS.width = W; LEAN_CANVAS.height = H; LEANBUF.idx = new Int16Array(W * H); LEANBUF.depth = new Float32Array(W * H); LEANBUF.her = new Uint8Array(W * H); LEANBUF.raw = new Int32Array(W * H); LEANBUF.pano = new Int32Array(W * H); }
@@ -542,14 +540,11 @@ function drawLean(o) {
   if (mirror !== 'off') { S.lights.push({ p: [36, 70, 46], c: 0.9, r: 34 }); S.boxes = S.boxes.filter((b) => b.m !== 'door'); }
   const extra = { walls: LWALLS.concat(S.doors.map(doorSeg)), boxes: LBOX.concat(S.boxes), mirror: mirror !== 'off', t: o.t };
   const eyeY = leanEye(o.u);
-  let C = leanCam(eyeY), herK = 1;
-  if (o.focus) {   // a cut to a closer framing: the same eye, a longer lens aimed at her, drawn again (never a zoom)
-    const aimA = FOCUS_AIM[mirror !== 'off' ? 'mirror' : o.act], aim = Array.isArray(aimA[0]) ? aimA[o.stage] : aimA;
-    let ax = aim[0], ay = aim[1]; if (mirror !== 'off') ay = 2 * MIRROR.y - ay;
-    C = leanCam(eyeY, LEAN.f * 2.4, [ax, ay]); const d = Math.hypot(ax - C.E[0], ay - C.E[1]); C.hy = 180 + C.f * (aim[2] - C.z) / d; herK = 2.4;
-    const fa = o.art && mirror === 'off' && o.art.focus;   // a close-up cut at the bottom ('frame'): re-aimed so the cut's height on her is the view's bottom edge
-    if (fa && fa.mode === 'frame') C.hy += H - camProj(C, ax, ay, fa.ay).sy;
-    else if (fa && fa.mode === 'rim') C.hy += H - 1 - camProj(C, TUB_RIM[0], 94.2, TUB_RIM[1]).sy;   // the bath's close-up (0.259.0): the rim on the view's bottom edge, so all of her picture shows
+  let C = leanCam(eyeY);
+  if (o.close) {   // the closer view: the same eye and direction, a longer lens, her framed height at the view's middle
+    const K = 1 + (o.closeK - 1) * o.close, at = (herPlace(o.act, o.stage, 'off')[0] || { at: [48, 92, 0] }).at;
+    C = leanCam(eyeY, LEAN.f * K); const d = camProj(C, at[0], at[1], 0).d;
+    C.hy = LEAN.hy + (180 + C.f * (o.frameZ - C.z) / d - LEAN.hy) * o.close;
   }
   if (o.pano) { extra.pano = C.f > 900 ? o.pano.hi : o.pano.lo; extra.panoEye = o.pano.eye; extra.panoZ = o.pano.z; }   // the close-up samples the full picture
   // the slit as the door opens it (#381): from shut (the turn's door) to the dragged width over LEAN_OPEN_SEC, an even number of px so it opens round its middle
@@ -566,10 +561,10 @@ function drawLean(o) {
   const place = herPlace(o.act, o.stage, mirror), art = o.art && mirror === 'off' ? o.art : null;
   for (const h of place) {
     if (h.leg) { if (!art) bathLeg(C, xl, xr); continue; }   // the bath picture has her leg
-    if (h.refl && o.refl) { leanSpriteRefl(o.focus ? o.refl.focus : o.refl, C, h.at, xl, xr, mirror === 'fog'); continue; }
+    if (h.refl && o.refl) { leanSpriteRefl(o.refl, C, h.at, xl, xr, mirror === 'fog'); continue; }
     if (art) {   // her tell its own picture (0.240.0); yoga's six poses, each with its own tell (watching her H3), when the set has them
-      const k = o.focus ? 'focus' : o.look === 'sees' ? (o.poseSpot && art[o.poseSpot] ? o.poseSpot : 'spotted') : o.look === 'tell' ? (o.poseTell && art[o.poseTell] ? o.poseTell : 'tell') : (o.poseKey && art[o.poseKey] ? o.poseKey : String(o.stage + 1));
-      leanSprite(art[k], C, h.at, xl, xr); continue;
+      const k = o.look === 'sees' ? (o.poseSpot && art[o.poseSpot] ? o.poseSpot : 'spotted') : o.look === 'tell' ? (o.poseTell && art[o.poseTell] ? o.poseTell : 'tell') : (o.poseKey && art[o.poseKey] ? o.poseKey : String(o.stage + 1));
+      leanSprite(art[k], C, k === 'spotted' && o.act === 'yoga' && o.pose != null ? [h.at[0], SPOT_Y[o.pose], h.at[2]] : h.at, xl, xr); continue;
     }
     let [px, py, pz] = h.at; const refl = !!h.refl; if (refl) py = 2 * MIRROR.y - py;
     const pr = camProj(C, px, py, pz); if (pr.d <= 1) continue;
@@ -691,10 +686,10 @@ function leanGrid(ctx, C, xl, xr) {
   }
 }
 // the UI over the lean: the red bar (she can see you) at the top, over the slit, where the eyes are; the lean's stops
-// at the bottom. The bar fills faster the wider the slit (x1 at 24 px to x2.5 at 160), x1.5 more while you focus.
+// at the bottom. The bar fills faster the wider the slit (x1 at 24 px to x2.5 at 160).
 function leanUI(ctx, o, w, xl, xr) {
   const crim = '#d23c5a', t = o.t || 0, look = o.look || 'busy';
-  const rate = (1 + 1.5 * (w - 24) / 136) * (o.focus ? 1.5 : 1);
+  const rate = (1 + 1.5 * (w - 24) / 136);
   const fill = o.bar != null ? o.bar : look === 'sees' ? Math.min(1, (t % 3.2) * 0.28 * rate) : 0;   // the game passes its bar
   const bw = 72, bx = Math.round(LEAN.cx - bw / 2 + 7), by = 9;
   // the eye: shut while she's busy, half open at her tell, open and red when she sees you

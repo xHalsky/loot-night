@@ -8,7 +8,7 @@
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
-import { updateLean, leanNotch, leanTo, leanFocus, leanMirror, leanStage, leanAct, spotMult, leanSee } from '../src/systems/lean';
+import { updateLean, leanNotch, leanTo, leanMirror, leanStage, leanAct, spotMult, leanSee } from '../src/systems/lean';
 import { abilitiesLocked } from '../src/systems/battle';
 import { setTutLive, tutClose, tutDid, updateTutorial, tutCur, tutReset, tutFlag } from '../src/systems/tutorial';
 setTutLive(true);   // the tutorial (#194): lean in's three Lessons
@@ -47,9 +47,9 @@ run(3); ok(n.lean!.look === 'tell' && n.lean!.bar === 0, 'the first tell crawls 
 n.peeking = false; run(0.05); show(); ok(!n.lean && !cur(), 'let go: back to the game');
 
 // --- the red bar ---
-const bar = (slit: number, focus = false) => {
+const bar = (slit: number) => {
   const n = night(1); yoga(); S.g.tipsSeen.push('lean:first', 'coach:tell', 'coach:leanview', 'coach:lean'); n.peeking = true; run(T.LEAN_DELAY + 0.05);
-  n.lean!.slit = slit; n.lean!.focus = focus; n.lean!.lookT = 0.01; const m0 = n.mood, g0 = S.g.goodwill;
+  n.lean!.slit = slit; n.lean!.lookT = 0.01; const m0 = n.mood, g0 = S.g.goodwill;
   run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC + 0.05); return { lean: n.lean, m: n.mood - m0, g: S.g.goodwill - g0, sp: n.leanSpotted };
 };
 const narrow = bar(24);
@@ -59,7 +59,6 @@ ok(!wide.lean && !!wide.sp && wide.m === 0 && wide.g === 0, '160 px: spotted, "E
 ok(N().visit.stage === 'hall' && N().visit.cause === 'spotted' && N().visit.kind === 'peek' && !N().visit.fake && !N().visit.lean && !!N().visit.near, 'H4 (A): she comes to check: a peek from the living room (near: the hallway first), never a fake-out');
 ok(N().catches === 0, 'never a catch');
 S.g = initialState();
-const focus = bar(24, true); ok(!focus.lean, 'the closer framing: x1.5, spotted at 24 px');
 // Goodwill 40+: flustered
 n = night(1); yoga(); S.g.goodwill = 50; S.g.tipsSeen.push('lean:first', 'coach:tell'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.slit = 160; n.lean!.lookT = 0.01;
 run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC); ok(!!n.leanSpotted && S.g.goodwill === 50, 'Goodwill 50: spotted, no Goodwill either (H4)');
@@ -98,7 +97,6 @@ S.g.owned.push('mirror'); ok(leanMirror() === 'clear', 'the hall mirror (bought)
 n.apt.activity = 'shower'; n.apt.moving = 0; run(0.1); ok(leanMirror() === 'fog', 'her shower steam fogs it');
 n.apt.activity = 'tv'; run(T.MIRROR_DEFOG_SEC - 1); ok(leanMirror() === 'fog', '...a while');
 run(1.5); ok(leanMirror() === 'clear', `...clears ${T.MIRROR_DEFOG_SEC} s later`);
-leanFocus(true); ok(n.lean!.focus, 'the right button: the closer framing');
 
 // --- her timers' stages ---
 yoga(85); ok(leanStage() === 0, 'yoga, just started: standing'); yoga(40); ok(leanStage() === 1, 'halfway: on the floor'); yoga(10); ok(leanStage() === 2, 'the last stretch: lying flat');

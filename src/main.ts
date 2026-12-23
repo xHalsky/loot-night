@@ -109,7 +109,7 @@ import { shotData } from './render/eclipseView';
 import { SHOTS } from './data/voice';
 import { devHer, devHerTick, devVisit, devAct, devPhoto, devText, devNote, devMood, devGoodwill, devMorning } from './systems/devher';
 import { setLeanTurn } from './ui/leanTurn';
-import { leanMove, leanMoved, leanSee, leanNotch, leanFocus, leanView, leanGainPx, setLeanGainPx } from './systems/lean';
+import { setLeanBed, leanMove, leanMoved, leanSee, leanNotch, leanView, leanGainPx, setLeanGainPx } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
@@ -1024,28 +1024,30 @@ function herHitAt(ev: PointerEvent) {
 /** Her lean sprites for an activity (0.239.0): the whole set of five or null (the rig: a release build, or an activity not done yet).
  *  Her bedtime bathroom slot (`mask`) shows tonight's pick (0.259.0): the routine at the mirror, else (or without its files) the sheet mask. */
 const bedNow = () => (window as unknown as { __lnBed?: 'mask' | 'mirror' }).__lnBed ?? bedRoutine(S.g.day ?? 0, S.g.evening?.seed ?? 0);   // __lnBed: the browser tests pick the night's routine
+setLeanBed(() => bedNow() === 'mirror');
 function leanArt(act: string): ReturnType<typeof leanSet> {
   if (act === 'couch' && S.g.night?.fake === 'A') { const a = fakeA(); if (a) return a; }   // the fakeout A's night (#527)
   if (act === 'mask' && bedNow() === 'mirror') return leanSet('mirror') ?? leanSet('mask');
   return leanSet(act);
 }
-/** The routine's reflection in the hall mirror (0.259.0): both sizes loaded, on a routine night; else the rig's. */
+/** The routine's reflection in the hall mirror (0.259.0): loaded, on a routine night; else the rig's. */
 function leanRefl(act: string) {
-  if (act !== 'mask' || bedNow() !== 'mirror' || !allLoaded([LEAN_REFL.img, LEAN_REFL.focus.img]) || !leanSet('mirror')) return null;
+  if (act !== 'mask' || bedNow() !== 'mirror' || !allLoaded([LEAN_REFL.img]) || !leanSet('mirror')) return null;
   const R = LEAN_REFL;
-  return { img: stillImage(R.img), ax: R.ax, ay: R.ay, focus: { img: stillImage(R.focus.img), ax: R.focus.ax, ay: R.focus.ay } };
+  return { img: stillImage(R.img), ax: R.ax, ay: R.ay };
 }
-/** The fakeout A (#527): A1 for every couch frame but spotted (A2) and the focus (A1's close-up); all three loaded, or null. */
+/** The fakeout A (#527): A1 for every couch frame but spotted (A2); both loaded, or null. */
 function fakeA() {
   if (!allLoaded(FAKE_A_FILES)) return null;
-  return Object.fromEntries(LEAN_FRAMES.map(f => { const id = f === 'spotted' ? FAKE_A.spotted : f === 'focus' ? FAKE_A.focus : FAKE_A.frame, [ax, ay, mode] = LEAN_ANCHOR[id]; return [f, { img: stillImage(id), ax, ay, mode }]; }));
+  return Object.fromEntries(LEAN_FRAMES.map(f => { const id = f === 'spotted' ? FAKE_A.spotted : FAKE_A.frame, [ax, ay, mode] = LEAN_ANCHOR[id]; return [f, { img: stillImage(id), ax, ay, mode, big: T.LEAN_CLOSE }]; }));
 }
 function leanSet(act: string) {
   const set = (LEAN_SETS as readonly string[]).includes(act) ? LEAN_FRAMES.map(f => leanSpriteId(act as LeanSet, f)) : null;
   if (!set || !allLoaded(set)) return null;
-  const out: Record<string, { img: ReturnType<typeof stillImage>; ax: number; ay: number; mode: string }> = Object.fromEntries(LEAN_FRAMES.map((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[set[i]]; return [f, { img: stillImage(set[i]), ax, ay, mode }]; }));
+  const big = act === 'kitchen' ? undefined : T.LEAN_CLOSE;   // the kitchen is near enough: its pictures are drawn at the lean's own lens
+  const out: Record<string, { img: ReturnType<typeof stillImage>; ax: number; ay: number; mode: string; big?: number }> = Object.fromEntries(LEAN_FRAMES.map((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[set[i]]; return [f, { img: stillImage(set[i]), ax, ay, mode, big }]; }));
   const names: readonly string[] = act === 'yoga' ? YOGA_EXTRA : act === 'kitchen' ? KITCHEN_EXTRA : [], extra = names.map(f => `her_lean_${act}_${f}`);   // yoga's six poses (H3): all or none
-  if (extra.length && allLoaded(extra)) names.forEach((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[extra[i]]; out[f] = { img: stillImage(extra[i]), ax, ay, mode }; });
+  if (extra.length && allLoaded(extra)) names.forEach((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[extra[i]]; out[f] = { img: stillImage(extra[i]), ax, ay, mode, big }; });
   return out;
 }
 /** Her voice on the desk (0.264.0): the blip for each letter of what she types (her question in her window, or her bubble), whether or not her panel
@@ -1110,7 +1112,6 @@ document.addEventListener('pointerup', () => { if (S.g.night) setPeeking(false);
 const leanButtons = (ev: PointerEvent) => {
   const n = S.g.night;
   if (!n?.lean || ev.pointerType !== 'mouse') return;
-  leanFocus((ev.buttons & 2) !== 0);
   if (!(ev.buttons & 1) && n.peeking) setPeeking(false);   // let go of the door (the right button may still be down)
 };
 // B (#381): leaned in, the mouse moves his head from wherever it is: relative, horizontal, in CSS px (the same feel at x2 and x3), never
@@ -1782,7 +1783,7 @@ function leanTurnTick(n: Night | null, now: number) {
 const leanHintOn = () => !leanMoved() && !tutFlagged('leanmove') && !tutIsOff();
 function drawLeanTurn(t: number) {
   const k = leanTurn, off = Math.round(k * 492), lv = leanLastView;
-  const door = PK.lean({ act: lv?.act ?? 'none', stage: lv?.stage ?? 0, u: lv?.u ?? T.LEAN_HALL_U, slit: lv?.slit ?? T.LEAN_SLIT_START, focus: false, mirror: 'off', look: 'busy', bar: 0, t, open: 0, ui: false, hand: stillImage('lean_hand') });
+  const door = PK.lean({ act: lv?.act ?? 'none', stage: lv?.stage ?? 0, u: lv?.u ?? T.LEAN_HALL_U, slit: lv?.slit ?? T.LEAN_SLIT_START, mirror: 'off', look: 'busy', bar: 0, t, open: 0, ui: false, hand: stillImage('lean_hand') });
   rsSmallCtx.clearRect(0, 0, 492, 360);
   rsSmallCtx.drawImage(rsCanvas, off, 0);            // the battle slides off to the right
   rsSmallCtx.drawImage(door, off - 492, 0);          // the inside of the door slides in from the left

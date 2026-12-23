@@ -220,6 +220,12 @@ export const T = {
   LEAN_OPEN_SEC: 0.3,             // the slit opens from shut to the dragged width (view only)
   LEAN_HALL_U: 0.38,              // stop 2: straight down the hallway, the bathroom door ahead
   LEAN_AIM: { yoga: 0.55, tv: 0.73, tea: 0.1, mask: 0.39, maskMirror: 0.84, bath: 0.4 } as Record<string, number>,   // where that is: she is in a 64 px slit there, in every pose (test/leansee.py)
+  // The closer view (claude/loot-night-lean-closer.md): once he is on her the lens closes in to LEAN_CLOSE times, framed for the picture she is
+  // in; off her it widens again. The kitchen is near enough already. [the lean that puts her in the slit's middle, the height (plan units) at the view's middle]
+  LEAN_CLOSE: 2.4, LEAN_CLOSE_SEC: 0.3, LEAN_CLOSE_IN: 0.05, LEAN_CLOSE_OUT: 0.09,
+  LEAN_FRAME: { yoga: [[0.527, 21], [0.532, 15], [0.573, 11], [0.539, 11], [0.544, 11], [0.566, 11]], couch: [[0.731, 19]], mask: [[0.4, 17], [0.36, 17], [0.358, 17]],
+    mirror: [[0.35, 21]], bath: [[0.423, 18]] } as Record<string, [number, number][]>,
+  LEAN_FRAME_BRIDGE_FACE: 0.574,  // the bridge is framed on her raised hips (on her head it looks like lying flat); when she notices, the view slides to her face
   LEAN_SEE_PX: 40,                // her pixels in the slit before he sees her: only then can she notice him
   LEAN_DRIFT_SEC: 0.5,            // then his head drifts on its own to where she is, eased; any mouse move takes over
   LEAN_GAIN_PX: 400,              // mouse px (CSS) for the whole lean, 0 to 1 (0.274.0, #390: was 250; the dev panel's slider sets it live, 200 to 800)
@@ -232,7 +238,7 @@ export const T = {
   LEAN_LOOK_SEC: 1.6,             // then she looks this long
   LEAN_SPOT_RATE: 0.45,           // the red bar a second while she looks, at the narrowest slit...
   LEAN_SPOT_MIN: 1, LEAN_SPOT_MAX: 2.5,   // ...x this at 24 px to x this at 160
-  LEAN_FOCUS_SPOT: 1.5, MIRROR_SPOT: 2,   // the closer framing; in the mirror (it works both ways)
+  MIRROR_SPOT: 2,   // in the mirror (it works both ways)
   LEAN_SPOT_DECAY: 0.25,          // the bar drains this fast while she's busy
   LEAN_FIRST_SAFE_SEC: 6,         // the first lean ever: no tell this soon
   // spotted (watching her H4, #481): "Enjoying the view?", then she comes to check, a peek from the room she's in (near or far);
