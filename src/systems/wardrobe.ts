@@ -5,6 +5,7 @@
 // the newest the night after you buy it, then one at random; the first time she wears one, Goodwill +20. What's on
 // her feet changes her footsteps (visits.ts): slippers are heard 2 s earlier and louder, socks 2 s later and quieter,
 // the fluffy socks not at all (only the handle).
+import { bedReads } from './apartment';
 import { T } from '../config/tuning';
 import { S, N } from '../core/state';
 import { OUTFIT_BY_ACTIVITY, type Outfit, type Item, type Feet } from '../ui/her';
@@ -60,7 +61,7 @@ export function herLook(from: string): { outfit: Outfit; item: Item; feet: Feet 
   const w = n?.wear;
   if (w?.top && !water && !yours) outfit = GIFTS[w.top as GiftId].outfit!;
   if (w?.feet && !water) feet = GIFTS[w.feet as GiftId].feet!;
-  return { outfit, item: base.item, feet };
+  return { outfit, item: from === 'phone' && bedReads() ? 'none' : base.item, feet };   // a reading night (#581): no phone in her hand
 }
 /** Monday to Friday before WORK_CLOTHES_UNTIL she is still in her work blouse (week two too: she works weekdays). */
 export const workClothes = () => { const n = N(); return !!n && S.g.day % 7 < 5 && n.clock < T.WORK_CLOTHES_UNTIL; };

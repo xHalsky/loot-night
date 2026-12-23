@@ -13,6 +13,8 @@ export const HER_STAGES: Record<string, HerStage[]> = {
   toilet: [{ id: 'lock', share: 0.2, once: 'lock' }, { id: 'flush', share: 0.8, once: 'flush' }],
   phone: [{ id: 'ring', share: 0.1, once: 'ring' }, { id: 'hey', share: 0.1, once: 'her_hey' }, { id: 'murmur', share: 0.5, loop: 'her_murmur' },
     { id: 'laugh', share: 0.3, once: 'her_laugh', loop: 'her_murmur' }],
+  // the bedroom slot on a reading night (bedroomPick, #581): the book opens, then she turns pages, quicker and quicker: how far along she is
+  read: [{ id: 'open', share: 0.1, once: 'page' }, { id: 'slow', share: 0.4, tick: ['page', 3.6] }, { id: 'quicker', share: 0.3, tick: ['page', 2.2] }, { id: 'quick', share: 0.2, tick: ['page', 1.2] }],
   shower: [{ id: 'pipes', share: 0.1, once: 'pipes' }, { id: 'water', share: 0.4, loop: 'shower' }, { id: 'hum', share: 0.35, loop: 'shower', tick: ['hum', 2.4] },
     { id: 'off', share: 0.15, once: 'curtain' }],
   bath: [{ id: 'fill', share: 0.15, loop: 'bath_fill' }, { id: 'song1', share: 0.28, loop: 'bath' }, { id: 'song2', share: 0.28, loop: 'bath_b' },
@@ -38,7 +40,7 @@ export function herStageAt(set: string, t: number, dur: number): number {
 /** The lean's three pictures per stage (stage index, the end cue last): the kettle: she waits (the tap to boil 1), reaches for
  *  a mug (boil 2 and 3), and holds it only once the water is poured (the end cue), the couch's bowl empties over the show, the sheet mask and the routine by what she does. */
 export const LEAN_PICTURE: Record<string, number[]> = {
-  tea: [0, 0, 0, 1, 1, 2], tv: [0, 1, 2, 2], mask: [0, 0, 1, 2, 2], mirror: [0, 1, 2, 2], yoga: [0, 0, 1, 1, 2, 2, 2],
+  tea: [0, 0, 0, 1, 1, 2], tv: [0, 1, 2, 2], mask: [0, 0, 1, 2, 2], mirror: [0, 1, 2, 2], phone: [0, 0, 0, 1, 1], read: [0], yoga: [0, 0, 1, 1, 2, 2, 2],
 };
 /** Yoga's six poses: the picture of each (the lean's frame key) and its own tell (watching her H3, GF batch 5). */
 export const YOGA_POSE_FRAME = ['1', 'warrior', 'dog', '2', 'bridge', '3'] as const;

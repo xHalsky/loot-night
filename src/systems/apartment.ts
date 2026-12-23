@@ -9,7 +9,7 @@ import { S, N, type ActivityId, type Room } from '../core/state';
 import { ACTIVITIES, ACT_BY_ID, ROOM_DISTANCE, ROOM_NAME, wet } from '../data/apartment';
 import { FAKEOUT_LINE } from '../data/content';
 import { herStageAt, HER_STAGES } from '../data/herStages';
-import { bedRoutine } from '../data/herSprites';
+import { bedRoutine, bedroomPick } from '../data/herSprites';
 import { askFree, startAsk } from './asks';
 import { rand, weighted, chance, clamp } from '../core/rng';
 import { moodZone, addMood } from './meters';
@@ -108,8 +108,11 @@ export function hearing(): number {
 export function herStageSet(): string {
   const a = N().apt;
   if (a.activity === 'mask') return ((globalThis as { __lnBed?: string }).__lnBed ?? bedRoutine(S.g.day ?? 0, S.g.evening?.seed ?? 0)) === 'mirror' ? 'mirror' : 'mask';
+  if (a.activity === 'phone' && bedReads()) return 'read';
   return a.activity;
 }
+/** Tonight she reads in the bedroom instead of being on the phone (#581): the same slot, length and rules; only what is seen and heard differs. */
+export const bedReads = () => ((globalThis as { __lnBedroom?: string }).__lnBedroom ?? bedroomPick(S.g.day ?? 0, S.g.evening?.seed ?? 0)) === 'read';
 /** Her stage now (data/herStages.ts): from her timer, no dice. The end cue is the last index. */
 export const herStage = () => { const a = N().apt; return herStageAt(herStageSet(), a.t, a.dur || a.t || 1); };
 let stageKey = '', stageTick = 0;
@@ -173,7 +176,8 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   if (a.activity === 'bath' && (a.wineAt ?? -1) >= 0 && a.t <= a.wineAt! && askFree()) { a.wineAt = -1; startAsk('wine'); return null; }
   if (wet(a.activity) && a.towelAsk && a.t <= T.END_CUE_SEC) { a.towelAsk = false; if (askFree()) { startAsk('towel'); return null; } }
   if (!a.cued && a.t <= T.END_CUE_SEC && act.end) {      // the tell: this activity is ending, she is about to move
-    a.cued = true; sfx.endCue(act.id, a.room, n.clock >= T.COCOA_CLOCK); hear(act.room, act.end);
+    const read = herStageSet() === 'read';
+    a.cued = true; sfx.endCue(read ? 'read' : act.id, a.room, n.clock >= T.COCOA_CLOCK); hear(act.room, read ? 'BOOK SHUT' : act.end);
   }
   // how often she comes is the week's (#56): x1 Monday to x1.6 Sunday; the gaps shrink and her odds grow with it
   const gap = n.threat - a.lastVisitEnd, vm = rules().visits / easeVisitTimer() * (S.g.owned.includes('lav') ? T.SHOP_LAV_VISITS : 1),   // the lavender diffuser (O8)

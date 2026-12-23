@@ -40,8 +40,9 @@ if len(__import__('sys').argv) > 1: URL = 'file://' + os.path.abspath(__import__
 RELEASE = len(__import__('sys').argv) > 1
 HER = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in json.load(open('docs/design/her-sprites-palette.json'))}
 CASES = [('yoga %d' % (i + 1), 'yoga', 'living', t, None) for i, t in enumerate((85, 70, 55, 40, 26, 10))] + [('couch %d' % (i + 1), 'tv', 'living', t, None) for i, t in enumerate((85, 50, 12))] + [('couch, the fakeout', 'tv', 'living', 50, None)] + \
-        [('kitchen %d' % (i + 1), 'tea', 'kitchen', t, None) for i, t in enumerate((85, 20, 2))] + [('sheet mask', 'mask', 'bathroom', 50, 'mask'), ('mirror routine', 'mask', 'bathroom', 50, 'mirror'), ('bath', 'bath', 'bathroom', 50, None)]
-SET = lambda act, room, t, bed=None, fake='B': (f"window.__lnBed='{bed}'; " if bed else '') + f"n.apt.activity='{act}'; n.apt.room='{room}'; n.apt.ajar=true; n.apt.moving=0; n.apt.asleep=false; n.apt.dur=90; n.apt.t={t}; n.apt.calm=99; n.apt.calmHard=true; n.fake='{fake}'; g.tipsSeen.push('lean:first'); "
+        [('kitchen %d' % (i + 1), 'tea', 'kitchen', t, None) for i, t in enumerate((85, 20, 2))] + [('sheet mask', 'mask', 'bathroom', 50, 'mask'), ('mirror routine', 'mask', 'bathroom', 50, 'mirror'), ('bath', 'bath', 'bathroom', 50, None)] + \
+        ([] if RELEASE else [('on the phone', 'phone', 'bedroom', 80, 'call'), ('on the phone, laughing', 'phone', 'bedroom', 12, 'call'), ('reading', 'phone', 'bedroom', 50, 'read')])
+SET = lambda act, room, t, bed=None, fake='B': (f"window.__lnBedroom='{bed}'; " if act == 'phone' else f"window.__lnBed='{bed}'; " if bed else '') + f"n.apt.activity='{act}'; n.apt.room='{room}'; n.apt.ajar=true; n.apt.moving=0; n.apt.asleep=false; n.apt.dur=90; n.apt.t={t}; n.apt.calm=99; n.apt.calmHard=true; n.fake='{fake}'; g.tipsSeen.push('lean:first'); "
 X = "(3615 * n.lean.u + 32)"
 async def firstlean(b):
     ctx = await b.new_context(viewport={'width': 1280, 'height': 720}); pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
@@ -96,7 +97,11 @@ async def main():
                 bar = "(()=>{n.lean.look='sees'; n.lean.lookT=9; n.lean.bar=0.3; g.timeScale=1; return 0})()"
                 await ev(bar); await pg.wait_for_timeout(300); up = await ev("n.lean && n.lean.bar"); check(up and up > 0.35, f'x{k} {name}: she looks and he sees her: the bar rises ({up})')
                 await ev(f"n.lean.u += {-0.12 if act in ('mask', 'bath') else 0.12}; n.lean.bar=0; 0"); await pg.wait_for_timeout(150); await ev(bar); await pg.wait_for_timeout(300); dn = await ev("n.lean.bar"); check(dn < 0.3, f'x{k} {name}: looking elsewhere, it drains ({dn:.2f})'); await off()
-            for act, room in (('shower', 'bathroom'), ('phone', 'bedroom')):
+            if not RELEASE:   # asleep: a picture of the whole room; he finds her, the view slows on her, she never notices
+                await lean(SET('sleep', 'bedroom', 50).replace('asleep=false', 'asleep=true')); await ev("n.lean.u=L.leanSpot().u; n.lean.lookT=0.1; n.lean.bar=0; 0"); await pg.wait_for_timeout(1500)
+                s = await ev("[L.leanSeen(), n.lean.look, n.lean.bar, n.lean.seen]"); check(s[0] > 1500 and s[1] == 'busy' and s[2] == 0 and s[3], f'x{k} asleep: she is seen, never looks up, no red bar ({s})'); await off()
+                await ev("n.apt.asleep=false; 0")
+            for act, room in (('shower', 'bathroom'),) + ((('phone', 'bedroom'),) if RELEASE else ()):
                 await lean(SET(act, room, 50)); check(await ev("L.leanSpot() === null && L.leanSeen() === 0 && n.lean.look === 'busy'"), f'x{k} {act}: she is behind a shut door'); await off()
             await lean(SET('yoga', 'living', 40)); await pg.mouse.move(-400, 200); await pg.mouse.up(); await pg.wait_for_timeout(500); check(await ev("!n.lean && !n.peeking"), f'x{k}: let go outside the window: the lean ends')
             await pg.mouse.move(*door); await pg.wait_for_timeout(100); await ev("g.timeScale = 0.25; 0"); await pg.mouse.down(); await pg.wait_for_timeout(1000); held = await ev("n.leanHold"); await pg.mouse.up(); await pg.wait_for_timeout(500); check(0.1 < held < 0.6 and not await ev("!!n.lean"), f'x{k}: let go at {held:.2f} s: no lean')

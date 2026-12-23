@@ -31,7 +31,8 @@ export const PRE_BY_ID = Object.fromEntries(PRE_ACTIONS.map(a => [a.id, a])) as 
 export const HER_REPLIES: Record<string, string[]> = {
   tv: ['watching bake off, the cake collapsed', 'shh, episode 4', 'tv. the detective is SO dumb'],
   tea: ['making tea, want one?', 'kettle is on', 'kitchen, stealing your crisps'],
-  phone: ['in bed scrolling, you?', 'lying down, reading', 'bed. come later?'],
+  phone: ['in bed scrolling, you?', 'bed. come later?'],
+  read: ['lying down, reading', 'bed. come later?'],   // the bedroom on a reading night (#581)
   toilet: ['busy lol', 'bathroom, gimme a sec', 'can\'t talk, bathroom'],
   moving: ['coming to you actually', 'omw to you', 'hold on, coming over'],
   shower: ['in the shower!! talk after'],

@@ -28,12 +28,14 @@ import { LEAN_FLAT, LEAN_SPOT, LEAN_TOP, LEAN_YOGA_UP_TOP, leanRoomAt, leanU, le
 /** What the lean shows of her: the page's activity names (lean.js leanScene and herPlace). */
 export function leanAct(): string {
   const a = N().apt;
-  if (a.asleep || a.moving > 0) return 'none';
+  if (a.asleep) return a.moving <= 0 && bedroomArt() ? 'asleep' : 'none';
+  if (a.moving > 0) return 'none';
   switch (a.activity) {
     case 'yoga': return 'yoga';
     case 'tv': return 'couch';
     case 'tea': return 'kitchen';
     case 'mask': return 'mask';
+    case 'phone': return a.room === 'bedroom' && bedroomArt() ? (herStageSet() === 'read' ? 'read' : 'call') : 'none';   // the bedroom (#581)
     case 'bath': return a.ajar ? 'bath' : 'shut';
     case 'shower': case 'toilet': return 'shut';
     default: return 'none';
@@ -50,10 +52,13 @@ export function leanStage(): number {
 /** Yoga's pose (0..5, watching her H3): six equal stages, the last held through the credits; null for any other activity. */
 export const leanPose = (): number | null => (N().apt.activity === 'yoga' ? Math.min(5, herStage()) : null);
 /** She can glance at your door from where she is (she's in a room the lean reaches, doing her thing). */
-const canLook = () => ['yoga', 'couch', 'kitchen', 'bath', 'mask'].includes(leanAct());
+const canLook = () => ['yoga', 'couch', 'kitchen', 'bath', 'mask', 'call', 'read'].includes(leanAct());   // never asleep
 /** Tonight's bedtime picture is the mirror routine (main.ts says; view only). */
 let bedMirror = () => false;
 export const setLeanBed = (f: () => boolean) => { bedMirror = f; };
+/** The bedroom's pictures are all in (main.ts says). Without them (a release, the sims) its door is shut while she is in it. */
+let bedroomArt = () => false;
+export const setLeanBedroom = (f: () => boolean) => { bedroomArt = f; };
 /** Where she is in the flat: her spot's x along it, her row, and the view's top there; null when no room shows her. */
 export function leanHer(): { x: number; y: number; top: number } | null {
   const a = leanAct(), s = LEAN_SPOT[a === 'mask' && bedMirror() ? 'mirror' : a]; if (!s) return null;
@@ -171,8 +176,8 @@ export function leanView(t: number) {
   const pose = leanPose(), noMug = leanAct() === 'kitchen' && leanStage() < 2;   // the mug is in her hands only once the water is poured
   const tvStage = N().apt.activity === 'tv' ? Math.min(3, herStage()) : undefined;   // the show's stage: intro, episode, climax, credits (H3)
   const h = leanHer(), a = N().apt, x = leanX(l.u);
-  // a room with its door shut: the bathroom while she's in there and it's shut, the bedroom while she's in it (no pictures of her there yet)
-  const shut = leanAct() === 'shut' ? 'bathroom' : a.room === 'bedroom' && a.moving <= 0 ? 'bedroom' : null;
+  // a room with its door shut: the bathroom while she's in there and it's shut, the bedroom while she's in it, if its pictures aren't in
+  const shut = leanAct() === 'shut' ? 'bathroom' : a.room === 'bedroom' && a.moving <= 0 && !bedroomArt() ? 'bedroom' : null;
   return { act: leanAct(), stage: leanStage(), pose: pose ?? undefined, tvStage, poseKey: pose == null ? undefined : YOGA_POSE_FRAME[pose], poseTell: noMug ? 'tell_empty' : pose == null ? undefined : YOGA_POSE_TELL[pose], poseSpot: noMug ? 'spotted_empty' : undefined,
     u: l.u, x, top: Math.round(l.top), her: h && { x: l.look === 'sees' && l.spotX != null ? l.spotX : h.x, y: h.y }, rooms: LEAN_ROOMS, flat: LEAN_FLAT, shut, push: l.stick / T.LEAN_PUSH_PX, slit: l.slit, look: l.look, bar: l.bar, t, open: clamp(l.t / T.LEAN_OPEN_SEC, 0, 1) };
 }

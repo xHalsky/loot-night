@@ -1,8 +1,8 @@
-// The lean's rooms as plain pixels (data/leanFlat.ts): each picture read once, off the lean's frames, into packed RGB. All five or none:
+// The lean's rooms as plain pixels (data/leanFlat.ts): each picture read once, off the lean's frames, into packed RGB. All six or none:
 // without them (a release) the page draws its own flat rooms (render/page/lean.js LEAN_CODE).
 import { stillImage } from './stillArt';
 import { LEAN_FLAT } from '../data/leanFlat';
-export const LEAN_ROOM_ART = ['living', 'kitchen', 'bedroom', 'bathroom', 'shut'] as const;
+export const LEAN_ROOM_ART = ['living', 'kitchen', 'bedroom', 'bathroom', 'shut', 'asleep'] as const;
 export type LeanRoomPix = Record<string, { w: number; px: Int32Array }>;
 let rooms: LeanRoomPix | null = null;
 export function leanRooms(): LeanRoomPix | null {

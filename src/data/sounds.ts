@@ -11,7 +11,7 @@ export const MIX: Record<string, number> = {
   // her activities in stages (watching her H3, #480; tools/sfx/her_stages.py, synthesised placeholders): tune by ear
   kettle_fill: 0.4, kettle_base: 0.5, kettle_boil1: 0.35, kettle_boil2: 0.4, kettle_pour: 0.45, stir_tea: 0.4, stir_cocoa: 0.4,
   lock: 0.5, ring: 0.45, her_hey: 0.65, her_murmur: 0.45, her_laugh: 0.6, her_okay: 0.65, pipes: 0.5, curtain: 0.45,
-  bath_fill: 0.45, bath_b: 0.5, bath_c: 0.5, packet: 0.45, peel: 0.4, scroll: 0.3, brush: 0.35, jar: 0.45, hairtie: 0.45, tv_tense: 0.3,
+  bath_fill: 0.45, bath_b: 0.5, bath_c: 0.5, packet: 0.45, peel: 0.4, scroll: 0.3, page: 0.5, bookshut: 0.6, brush: 0.35, jar: 0.45, hairtie: 0.45, tv_tense: 0.3,
   // the desk
   buzz: 0.55, buzzmsg: 0.55, can: 0.6, fridge: 0.45, tin: 0.45, bin: 0.4, key: 0.35,
   // Goblin Fuel's drink (#404, tools/sfx/fuel_pour.py): the preview mix's levels on the baked files (the glug as loud as the fizz,
@@ -100,7 +100,7 @@ export const LOOP_PAD = 0.25;
 /** Her activity -> its continuous sound while she is at it. */
 export const AMBIENCE: Record<string, string> = { tv: 'tv', tea: 'kettle', shower: 'shower', bath: 'bath', yoga: 'tv' };   // yoga: the video on the TV
 /** Her activity -> the cue that it is ending (END_CUE_SEC before she moves). */
-export const END_CUE: Record<string, string> = { tv: 'credits', tea: 'kettleoff', toilet: 'tap', shower: 'dryer', bath: 'drain', phone: 'bye', yoga: 'credits', mask: 'tap' };
+export const END_CUE: Record<string, string> = { tv: 'credits', tea: 'kettleoff', toilet: 'tap', shower: 'dryer', bath: 'drain', phone: 'bye', read: 'bookshut', yoga: 'credits', mask: 'tap' };
 
 /** The fallen (#154, #155): each kind's own crumble, by enemy id (the bat by its look: Ironwing or Vigil). */
 export const DIE_CUE: Record<string, string> = {

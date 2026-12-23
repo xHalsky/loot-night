@@ -1,3 +1,4 @@
+import { bedReads } from '../systems/apartment';
 import { S } from '../core/state';
 import { eyesBusy } from '../systems/eyes';
 import { onLap } from '../systems/lapsit';
@@ -418,10 +419,11 @@ function drawHallway(c: CanvasRenderingContext2D, x: number, y: number, w: numbe
   // --- the bedroom door, further along the right wall (medium crack). The plan as approved for lean in (#77, 7l): the
   // bedroom off the hallway, the bathroom at the far end facing your crack, the living room through the arch on the left
   const bq = wallQuad(182, 200, 0.2);
-  const inBed = room === 'bedroom', phoneGlow = inBed && act === 'phone' && !a.asleep;
+  const inBed = room === 'bedroom', phoneGlow = inBed && act === 'phone' && !a.asleep && !bedReads();   // a reading night (#581): her lamp, warm, no phone
   const ajarB = inBed ? 0.35 : 0;
   fillPoly(c, bq, '#0c0a10');                                                                     // inside (seen when ajar)
   if (phoneGlow) fillPoly(c, wallQuad(182, 182 + 18 * ajarB, 0.2), '#5a78c8');
+  else if (inBed && act === 'phone' && !a.asleep) fillPoly(c, wallQuad(182, 182 + 18 * ajarB, 0.2), '#e0a860');
   fillPoly(c, wallQuad(182 + 18 * ajarB, 200, 0.2), '#9a8a78');                                   // the door
   if (inBed && !a.asleep) {   // her bedside lamp: a light strip under the door
     c.fillStyle = phoneGlow ? '#a8c0ff' : '#ffe9a8'; c.beginPath(); c.moveTo(182, yBot(182) - 1); c.lineTo(200, yBot(200) - 1); c.lineTo(200, yBot(200) + 1); c.lineTo(182, yBot(182) + 1); c.fill();

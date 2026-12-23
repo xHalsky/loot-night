@@ -179,6 +179,24 @@ def register(cue, write, M):
         D.seed(4620); x = np.zeros(secs(0.3)); place(x, D.click(0.015, 2500, 7000, 0.002) * 0.5, 0.0); place(x, D.click(0.015, 2500, 7000, 0.002) * 0.3, 0.09)
         write('scroll', x, 'wall')
 
+    # ---- reading in bed (the bedroom, #581): a page turned (three takes) and the book shutting, both from the CC0 recordings already here
+    # (Kenney's cloth and leather: a soft swish and a flat thud), no synthesis but a page's crisp edge
+    from aoj_sfx import rec
+    def page(k):
+        D.seed(4650 + k); x = np.zeros(secs(0.6)); d = 0.3 - 0.03 * k
+        sw = rec(('cloth_1', 'cloth_2', 'cloth_1')[k], (5, 6, 7)[k], lo=1400, cut=d); sw = D.fade(sw, 0.05, 0.12); place(x, sw / np.max(np.abs(sw)) * 0.8, 0.0)
+        cr = D.bp(D.white(0.16), 2500, 9000) * (D.smooth_rand(0.16, 90, 0, 1) > 0.55) * D.env_lin(0.16, [(0, 0), (0.05, 1), (0.16, 0)]); place(x, D.smooth_rand(0.16, 200, 0.7, 1)[:len(cr)] * cr * 0.25, d * 0.45)   # the paper's crackle as it bends
+        return D.reverb(x, 0.3, 0.18, 8000)
+    @c('page')
+    def _page():
+        for k in range(3): write(f'page_{k + 1}', page(k), 'wall')
+
+    @c('bookshut')
+    def _bookshut():
+        x = np.zeros(secs(0.8)); a = page(2); place(x, a, 0.0, 0.5)
+        th = rec('drop_leather', 3, 0.09, 0.03, lo=90, cut=0.35); place(x, th / np.max(np.abs(th)), 0.24)
+        write('bookshut', D.reverb(x, 0.35, 0.22, 6000), 'wall')
+
     # ---- the routine at the mirror (bathroom): brush strokes, a jar lid, the hair tie
     @c('brush')
     def _brush():

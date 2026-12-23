@@ -36,7 +36,7 @@ export const DEV_VISITS: [string, Btn[]][] = [
   ['She teases', [['tease', 'Tease'], ['tease2', 'Tease, asks again'], ['fakeD', 'Fakeout: made you look'], ['bed', 'Come to bed'], ['beat', 'Eclipse: Baby, wait.']]],
 ];
 /** What she is doing, stage by stage: hold your door to watch. */
-export const DEV_ACTS: { id: string; label: string; act: ActivityId; bed?: 'mask' | 'mirror'; stages: string[] }[] = [
+export const DEV_ACTS: { id: string; label: string; act: ActivityId; bed?: 'mask' | 'mirror'; bedroom?: 'call' | 'read'; stages: string[] }[] = [
   { id: 'tv', label: 'TV', act: 'tv', stages: ['intro', 'episode', 'climax', 'credits'] },
   { id: 'fakeA', label: 'TV, fakeout', act: 'tv', stages: ['on'] },
   { id: 'yoga', label: 'Yoga', act: 'yoga', stages: ['arms', 'warrior', 'dog', 'seated', 'bridge', 'flat'] },
@@ -45,7 +45,8 @@ export const DEV_ACTS: { id: string; label: string; act: ActivityId; bed?: 'mask
   { id: 'mirror', label: 'Mirror', act: 'mask', bed: 'mirror', stages: ['brush', 'cream', 'bun'] },
   { id: 'bath', label: 'Bath', act: 'bath', stages: ['fills', 'song 1', 'song 2', 'song 3'] },
   { id: 'shower', label: 'Shower (his daydream)', act: 'shower', stages: ['pipes', 'water', 'hums', 'off'] },
-  { id: 'phone', label: 'On her phone', act: 'phone', stages: ['rings', 'hey', 'talks', 'laughs'] },
+  { id: 'phone', label: 'On her phone', act: 'phone', bedroom: 'call', stages: ['rings', 'hey', 'talks', 'laughs'] },
+  { id: 'read', label: 'Reading in bed', act: 'phone', bedroom: 'read', stages: ['opens', 'slow', 'quicker', 'quick'] },
   { id: 'toilet', label: 'Bathroom', act: 'toilet', stages: ['lock', 'flush'] },
   { id: 'sleep', label: 'Asleep', act: 'sleep', stages: ['on'] },
 ];
@@ -127,8 +128,8 @@ export function devVisit(id: string) {
 export function devAct(id: string, stage: number) {
   const n = N(), a = n.apt, x = DEV_ACTS.find(d => d.id === id); if (!x || n.unplugged) return;
   clear();
-  const dur = (ACT_BY_ID[x.act].dur[0] + ACT_BY_ID[x.act].dur[1]) / 2, set = x.bed ?? x.act, st = HER_STAGES[set];
-  (globalThis as { __lnBed?: string }).__lnBed = x.bed;
+  const dur = (ACT_BY_ID[x.act].dur[0] + ACT_BY_ID[x.act].dur[1]) / 2, set = x.bed ?? (x.bedroom === 'read' ? 'read' : x.act), st = HER_STAGES[set];
+  (globalThis as { __lnBed?: string }).__lnBed = x.bed; (globalThis as { __lnBedroom?: string }).__lnBedroom = x.bedroom;
   let t = dur;
   if (id === 'fakeA') t = dur * 0.6;
   else if (st) {   // the middle of the stage; past the last one, her end cue (the TV's credits)

@@ -282,13 +282,21 @@ function drawLean(o) {
     for (let x = xl; x < xr; x++) {
       const fx = x + off, R = o.rooms.find((r) => fx >= r.x && fx < r.x + r.w);
       if (!R) { for (let y = 0; y < H; y++) raw[y * W + x] = LEAN_INT[LC.s1]; continue; }
-      const id = o.shut === R.id ? 'shut' : R.id, P = o.roomPix ? o.roomPix[id] : leanRoomCode(id, R.w, o.flat.h), rx = fx - R.x;
+      const id = o.shut === R.id ? 'shut' : o.act === 'asleep' && R.id === 'bedroom' && o.roomPix ? 'asleep' : R.id, P = o.roomPix ? o.roomPix[id] : leanRoomCode(id, R.w, o.flat.h), rx = fx - R.x;
       for (let y = 0; y < H; y++) raw[y * W + x] = P.px[(y + top) * P.w + rx];
       if (R.id === 'living' && S.tv && rx >= LEAN_TV[0] && rx < LEAN_TV[0] + LEAN_TV[2]) for (let j = 0; j < LEAN_TV[3]; j++) { const y = LEAN_TV[1] + j - top; if (y >= 0 && y < H) raw[y * W + x] = LEAN_INT[tvPixel(S, rx - LEAN_TV[0], j, o.t || 0, tvPic)]; }
     }
     if (o.her) {
       const R = o.rooms.find((r) => o.her.x >= r.x && o.her.x < r.x + r.w), rx0 = R.x - off, hx = Math.round(o.her.x) - off, hy = o.her.y - top;
-      if (o.art) {   // her tell its own picture (0.240.0); yoga's six poses, each with its own tell (watching her H3), when the set has them
+      if (o.act === 'asleep') {   // she is in the room's picture: what of her box shows counts as seeing her
+        const [x0, y0, x1, y1] = o.bed.asleep;
+        for (let y = Math.max(0, y0 - top); y < Math.min(H, y1 - top); y++) for (let x = Math.max(xl, rx0 + x0); x < Math.min(xr, rx0 + x1); x++) her[y * W + x] = 1;
+      } else if (o.act === 'read' && o.bedShadow) {   // her shadow on the duvet, under her
+        const { w: sw, h: sh, px } = herSpritePix(o.bedShadow), sx = rx0 + o.bed.shadow[0], sy = o.bed.shadow[1] - top;
+        for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) { const p = (j * sw + i) * 4; if (px[p + 3] >= 128) leanPut(sx + i, sy + j, (px[p] << 16) | (px[p + 1] << 8) | px[p + 2], xl, xr, false); }
+      }
+      if (o.act === 'asleep') { /* drawn already */ }
+      else if (o.art) {   // her tell its own picture (0.240.0); yoga's six poses, each with its own tell (watching her H3), when the set has them
         const art = o.art, k = o.look === 'sees' ? (o.poseSpot && art[o.poseSpot] ? o.poseSpot : 'spotted') : o.look === 'tell' ? (o.poseTell && art[o.poseTell] ? o.poseTell : 'tell') : (o.poseKey && art[o.poseKey] ? o.poseKey : String(o.stage + 1));
         leanSprite(art[k], hx, hy, xl, xr);
       } else leanRig(o, hx, hy, xl, xr);

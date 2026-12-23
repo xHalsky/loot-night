@@ -12,6 +12,7 @@ SETS = {
     'tea': ('tea', 'kitchen', [('kettle_fill', None), (None, 'kettle_base'), ('kettle_boil1', None), ('kettle_boil2', None), ('kettle', None)], ['kettleoff', 'kettle_pour', 'stir_tea'], [.25, .1, .2, .2, .25]),
     'toilet': ('toilet', 'bathroom', [(None, 'lock'), (None, 'flush')], ['tap'], [.2, .8]),
     'phone': ('phone', 'bedroom', [(None, 'ring'), (None, 'her_hey'), ('her_murmur', None), ('her_murmur', 'her_laugh')], ['her_okay', 'bye'], [.1, .1, .5, .3]),
+    'read': ('phone', 'bedroom', [(None, 'page'), (None, None), (None, None), (None, None)], ['bookshut'], [.1, .4, .3, .2]),
     'shower': ('shower', 'bathroom', [(None, 'pipes'), ('shower', None), ('shower', None), (None, 'curtain')], ['dryer'], [.1, .4, .35, .15]),
     'bath': ('bath', 'bathroom', [('bath_fill', None), ('bath', None), ('bath_b', None), ('bath_c', None)], ['drain'], [.15, .28, .28, .29]),
     'mask': ('mask', 'bathroom', [(None, 'packet'), (None, 'tap'), (None, None), (None, 'peel')], ['tap'], [.1, .1, .6, .2]),
@@ -44,6 +45,7 @@ async def main():
         HOLD = "n.apt.asleep=false; n.apt.calm=9999; n.apt.calmHard=true; n.apt.lastVisitEnd=n.threat; n.apt.forceDoor=false; n.visit.stage='idle'; n.noise=0; n.herAsk=null; n.apt.towelAsk=false; n.apt.wineAt=-1; "
         for name, (act, room, stages, ends, shares) in SETS.items():
             bed = "window.__lnBed='mirror'; " if name == 'mirror' else "window.__lnBed='mask'; "
+            bed += "window.__lnBedroom='%s'; " % ('read' if name == 'read' else 'call')
             await ev(bed + HOLD + f"n.apt.activity='{act}'; n.apt.room='{room}'; n.apt.dur=40; n.apt.t=40; n.apt.cued=false; n.apt.ajar=true; n.apt.moving=0.2; n.clock=22*60; 0")
             await ev("L.audio.soundLogT(true); 0")   # cleared before she arrives: stage 1's one-shot plays as she does
             await pg.wait_for_timeout(400)
@@ -58,6 +60,7 @@ async def main():
                 if once: check(once in log, f'{name} stage {i + 1}: {once} as it starts ({log})')
             await ev(HOLD + f"n.apt.t={END + 0.3}; 0"); await pg.wait_for_timeout(2600)
             log = [c for c, _ in await ev("L.audio.soundLogT(true)")]
+            if name == 'read': check(not {'ring', 'her_hey', 'her_murmur', 'her_laugh', 'her_okay', 'bye'} & set(sum(heard, []) + log), f'reading: no phone sound ({heard})')
             check(all(e in log for e in ends) and [log.index(e) for e in ends] == sorted(log.index(e) for e in ends), f'{name} end cue: {ends} in order ({log})')
         # cocoa after 23:00
         await ev("window.__lnBed='mask'; " + HOLD + "n.apt.activity='tea'; n.apt.room='kitchen'; n.apt.dur=40; n.apt.t=" + str(END + 0.3) + "; n.apt.cued=false; n.apt.moving=0; n.clock=23*60+20; L.audio.soundLogT(true); 0")

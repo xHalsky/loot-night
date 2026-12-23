@@ -1,3 +1,4 @@
+import { herStageSet } from './apartment';
 import { T } from '../config/tuning';
 import { askLanded, askIgnored } from './asks';
 import { wet } from '../data/apartment';
@@ -91,7 +92,7 @@ function land(id: PreId) {
     if (p.outcome === 'moving') { a.forceKind = 'chat'; a.forceDoor = true; a.t = Math.min(a.t, T.PRE_TEXT_SOON); reply('moving'); return; }
     if (p.outcome === 'shower') { a.forceKind = 'chat'; a.forceDoor = true; reply(a.activity === 'bath' ? 'bath' : 'shower'); return; }
     a.calm += T.PRE_TEXT_CALM * p.mult; addMood(T.PRE_TEXT_MOOD * p.mult);   // pushes her next visit: adds up
-    reply(a.activity);
+    reply(herStageSet() === 'read' ? 'read' : a.activity);
     return;
   }
   // the raid pass: paid with Goodwill, the strongest calm, and noise does not end it

@@ -1,6 +1,7 @@
 // The scene frame's cards as data (0.200.0; claude/loot-night-scene-frame.md): the when card and her card, read from the live state
 // where it exists, so a cutscene can show the same real numbers. Reading only, no rules. Every field can be hidden per scene
 // (`hide`), and a scene can override what it knows better than the state (the opener's clock is 19:58, before the night's 20:00).
+import { herStageSet } from '../systems/apartment';
 import { S, N } from '../core/state';
 import { T } from '../config/tuning';
 import { dayName } from '../systems/week';
@@ -24,7 +25,7 @@ export function whenCard(o: { time: string; hide?: Partial<Record<WhenField, boo
 export function herCard(o: { portrait: { img: HTMLImageElement | null; sx: number; sy: number }; activity?: string; where?: string; hide?: Partial<Record<HerField, boolean>>; mood?: number; goodwill?: number }) {
   const n = S.g.night ? N() : null, mood = o.mood ?? n?.mood ?? 0;   // mood, goodwill: a scene before the night shows the night's numbers (J3)
   const zone = moodZone(mood);
-  const act = n ? ACT_BY_ID[n.apt.activity]?.label.toLowerCase() : undefined;
+  const act = n ? (herStageSet() === 'read' ? 'reading in bed' : ACT_BY_ID[n.apt.activity]?.label.toLowerCase()) : undefined;
   const where = n?.apt.heard ? ROOM_NAME[n.apt.heard] : undefined;
   return {
     portrait: o.portrait, mood: o.mood == null && n?.apt.asleep ? 'asleep' : zone === 'green' ? 'happy' : zone === 'yellow' ? 'annoyed' : 'furious',

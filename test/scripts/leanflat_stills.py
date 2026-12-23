@@ -17,8 +17,9 @@ L3 = ('busy', 'tell', 'sees')
 CASES = [(f'yoga{i + 1}', 'yoga', 'living', t, None, L3) for i, t in enumerate((85, 70, 55, 40, 26, 10))] + [(f'couch{i + 1}', 'tv', 'living', t, None, L3 if i == 1 else ('busy',)) for i, t in enumerate((85, 50, 12))] + \
         [('fakeout', 'tv', 'living', 50, None, ('busy', 'sees'))] + [(f'kitchen{i + 1}', 'tea', 'kitchen', t, None, L3) for i, t in enumerate((85, 20, 2))] + \
         [(f'mask{i + 1}', 'mask', 'bathroom', t, 'mask', L3 if i == 1 else ('busy',)) for i, t in enumerate((85, 50, 12))] + [(f'mirror{i + 1}', 'mask', 'bathroom', t, 'mirror', L3 if i == 1 else ('busy',)) for i, t in enumerate((85, 50, 12))] + \
+        [(f'call{i + 1}', 'phone', 'bedroom', t, 'call', L3 if i else ('busy',)) for i, t in enumerate((85, 12))] + [('read', 'phone', 'bedroom', 50, 'read', L3), ('asleep', 'sleep', 'bedroom', 50, None, ('busy',))] + \
         [(f'bath{i + 1}', 'bath', 'bathroom', t, None, L3) for i, t in enumerate((85, 50, 12))]
-SET = lambda act, room, t, bed, fake: (f"window.__lnBed='{bed}'; " if bed else '') + f"n.apt.activity='{act}'; n.apt.room='{room}'; n.apt.ajar=true; n.apt.moving=0; n.apt.asleep=false; n.apt.dur=90; n.apt.t={t}; n.apt.calm=99; n.apt.calmHard=true; n.fake='{fake}'; "
+SET = lambda act, room, t, bed, fake: (f"window.__lnBedroom='{bed}'; " if act == 'phone' else f"window.__lnBed='{bed}'; " if bed else '') + f"n.apt.activity='{act}'; n.apt.room='{room}'; n.apt.ajar=true; n.apt.moving=0; n.apt.asleep={'true' if act == 'sleep' else 'false'}; n.apt.dur=90; n.apt.t={t}; n.apt.calm=99; n.apt.calmHard=true; n.fake='{fake}'; "
 async def main():
     os.makedirs(OUT, exist_ok=True)
     async with async_playwright() as p:
@@ -35,6 +36,8 @@ async def main():
                         await ev(f'n.lean.slit={slit}; 0'); await pg.wait_for_timeout(130)
                         im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB').resize((640, 360), 0); pics.append(im)
                     can = np.asarray(pics[1])[:, 148:]; tag = f'x{k} {name} {look}'
+                    if name == 'asleep': check(await ev('L.leanSeen()') > 4000 and her is None, f'{tag}: she is in the picture of the room, seen')
+                    else: check(her is not None, f'{tag}: a picture of her is drawn')
                     if her:
                         spr = np.asarray(Image.open(io.BytesIO(base64.b64decode(her['src'].split(',')[1]))).convert('RGBA')); same = vis = 0
                         for j in range(spr.shape[0]):

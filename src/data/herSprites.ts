@@ -63,18 +63,20 @@ function teePose(v: PoseVisit, inFor: number, peekSec: number): DoorPose {
 
 /** The lean view's activities with a full set: 3 stages, her tell, spotted (yoga and couch batch 1, the kitchen and the sheet
  *  mask batch 2, each activity's tell batch 2: 0.240.0, #341; the mirror routine and the bath batch 4: 0.259.0, #366). */
-export const LEAN_SETS = ['yoga', 'couch', 'kitchen', 'mask', 'mirror', 'bath'] as const;
+export const LEAN_SETS = ['yoga', 'couch', 'kitchen', 'mask', 'mirror', 'bath', 'call', 'read'] as const;
 export type LeanSet = typeof LEAN_SETS[number];
 export const LEAN_FRAMES = ['1', '2', '3', 'tell', 'spotted'] as const;
 export type LeanFrame = typeof LEAN_FRAMES[number];
 /** Batch 4 (0.259.0, #366): the file a frame shows where it isn't `her_lean_<set>_<frame>`. The mirror routine's stages are named for
  *  what she does (brushing, cream, the bun); the bath: `bath_1` for every stage, its own tell and spotted
- *  (her hair wet, 0.403.0, #574). */
+ *  (0.408.0). The bedroom (batch 7, #581): the call's two pictures, reading's one, each set its own tell and spotted. */
 const LEAN_FILE: Partial<Record<LeanSet, Partial<Record<LeanFrame, string>>>> = {
   mirror: { 1: 'brush', 2: 'creme', 3: 'bun' },
   bath: { 2: '1', 3: '1' },
+  call: { 1: 'bed_call_1', 2: 'bed_call_2', 3: 'bed_call_2', tell: 'bed_tell', spotted: 'bed_spotted' },
+  read: { 1: 'bed_read', 2: 'bed_read', 3: 'bed_read', tell: 'bed_read_tell', spotted: 'bed_read_spotted' },
 };
-export const leanSpriteId = (a: LeanSet, f: LeanFrame) => `her_lean_${a}_${LEAN_FILE[a]?.[f] ?? f}`;
+export const leanSpriteId = (a: LeanSet, f: LeanFrame) => a === 'call' || a === 'read' ? `her_lean_${LEAN_FILE[a]![f]}` : `her_lean_${a}_${LEAN_FILE[a]?.[f] ?? f}`;
 /** The kitchen's tell and spotted while she has no mug (the first two pictures); both or none, else the mug pair. */
 export const KITCHEN_EXTRA = ['tell_empty', 'spotted_empty'] as const;
 /** Every lean file (a file several frames share is listed once). */
@@ -85,11 +87,14 @@ export const LEAN_FILES = [...new Set([...LEAN_SETS.flatMap(a => LEAN_FRAMES.map
 /** Her bedtime bathroom slot (the rules' `mask` activity): each night shows the sheet mask or the routine at the mirror (batch 3's
  *  decision, built 0.259.0). View only: a hash of the night and the save's own evening dice, never the game's stream, written nowhere,
  *  so a reload shows the same and the seeded sims can't move. */
-export function bedRoutine(day: number, seed = 0): 'mask' | 'mirror' {
-  let t = (0x2545f491 ^ Math.imul(day + 1, 0x9e3779b1) ^ Math.imul(seed | 0, 0x85ebca6b)) >>> 0;
+const nightCoin = (salt: number, day: number, seed: number) => {
+  let t = (salt ^ Math.imul(day + 1, 0x9e3779b1) ^ Math.imul(seed | 0, 0x85ebca6b)) >>> 0;
   t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return ((t ^ (t >>> 14)) >>> 0) % 2 ? 'mirror' : 'mask';
-}
+  return ((t ^ (t >>> 14)) >>> 0) % 2 === 1;
+};
+export const bedRoutine = (day: number, seed = 0): 'mask' | 'mirror' => (nightCoin(0x2545f491, day, seed) ? 'mirror' : 'mask');
+/** Her slot in the bedroom (the rules' `phone` activity): each night she is on the phone or she reads (#581), the same way: view and sound only. */
+export const bedroomPick = (day: number, seed = 0): 'call' | 'read' => (nightCoin(0x6a09e667, day, seed) ? 'read' : 'call');
 /** Each lean sprite's anchor (render/page/lean.js leanSprite): [column, row, how], put on her spot in the flat apartment (data/leanFlat.ts).
  *  'floor': that pixel on the point she stands or sits on; 'couch': that row on the couch back's top edge, the rows under it hidden by the
  *  back; 'rim' (the bath): that row on the tub's rim. One size for her in every room: 379 px standing. */
@@ -117,6 +122,9 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'r
   her_lean_mirror_tell: [42, 378, 'floor'], her_lean_mirror_spotted: [42, 378, 'floor'],
   // the bath (Paweł's three, 0.408.0): one canvas on the bathroom's own grid (tools/art/bath_flat_pass.py), so they swap without moving her. The
   // tell's leg hangs over the rim, in front of the tub: 'floor', nothing cut
+  // the bedroom (batch 7): the call's canvas at (374, 131) in the bedroom, reading's at (330, 130) (tools/art/bed_pass.py); nothing cut
+  her_lean_bed_call_1: [53, 310, 'floor'], her_lean_bed_call_2: [53, 310, 'floor'], her_lean_bed_tell: [53, 310, 'floor'], her_lean_bed_spotted: [53, 310, 'floor'],
+  her_lean_bed_read: [54, 201, 'floor'], her_lean_bed_read_tell: [54, 201, 'floor'], her_lean_bed_read_spotted: [54, 201, 'floor'],
   her_lean_bath_1: [48, 96, 'rim'], her_lean_bath_tell: [48, 96, 'floor'], her_lean_bath_spotted: [48, 96, 'rim'],
 };
 
