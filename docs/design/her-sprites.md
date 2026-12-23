@@ -63,12 +63,12 @@ come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt, `leaving
 
 **Hallway (built 0.241, 0.244):** hallway_far, hallway_near, hallway_caught.
 
-**Lean view (6 per activity: 3 stages, tell, spotted, focus):**
+**Lean view (5 per activity: 3 stages, tell, spotted; the focus pictures went in 0.406.0):**
 | Activity | Status |
 |---|---|
 | Yoga, couch, kitchen, sheet mask | built (0.239 to 0.246) |
-| Bedtime routine (mirror) | built 0.259.0: `mirror_brush`, `mirror_creme`, `mirror_bun`, `mirror_tell`, `mirror_spotted`, the focus cut from `mirror_creme`; the reflection `mirror_her` |
-| Bath | `bath_1` (every stage, the focus cut from it), `bath_tell`, `bath_spotted`; her hair wet since 0.403.0 (#574) |
+| Bedtime routine (mirror) | built 0.259.0: `mirror_brush`, `mirror_creme`, `mirror_bun`, `mirror_tell`, `mirror_spotted`; the reflection `mirror_her` |
+| Bath | `bath_1` (every stage), `bath_tell`, `bath_spotted`; her hair wet since 0.403.0 (#574) |
 
 **Batch 3 (built):** her questions (5), the evening faces (6), caught_2 and caught_3, the lap sit (4 faces + the back of her head),
 `leaving`.
@@ -284,3 +284,10 @@ tiptoe, replaces batch 2's), `kitchen_tell_empty` and `kitchen_spotted_empty` (n
 She waits to the first boil, reaches at the second and third, holds the mug only after the click (`LEAN_PICTURE.tea`). Her pictures stand 25 px further
 right, so her face is in the slit at the start. The webcam's crack shows the same three at 72 px (`her_hall_kitchen_1` to `_3`,
 `tools/art/her_kitchen_far.py`), where the code-drawn her from behind stood; a release keeps her. No steam in either view.
+
+**0.406.0, the closer view (#577; [lean-closer.md](lean-closer.md)).** The normal view of her is the old right button's, so every lean picture but the
+kitchen's is made at 2.4 times the sizes above from Paweł's full-size cutouts and drawn 1:1 when the lens is closed in; while it is wide the same picture is
+sampled down on the grid. The eight focus pictures are gone. By script: `her_lean_pass.py` (yoga, couch, sheet mask, the routine; `CLOSE`),
+`couch_tell_pass.py` (the couch's outlines cut away by hand-set polygons), `bath_wet_pass.py` (its default scale), `fakeout_pass.py` (A1 and A2; A2's
+bowl by its outline, and the whites of her eyes kept from the couch key). `mirror_her`, her reflection, keeps its size: the mirror keeps the wide view.
+The anchors in `LEAN_ANCHOR` are the big pictures'.

@@ -26,6 +26,7 @@ section in place; never append "round N" notes.
 | [lean-control.md](lean-control.md) | The lean's control (#381): the hold is the turn, the mouse looks, it opens on the hallway, his hand, the move hint |
 | [her-sprites.md](her-sprites.md) | Her placeholder sprites (doorway, lean view): the sets, the shared 24 colours, which pose shows when |
 | [desk.md](desk.md) | The phone and interrupts, Excel and alt-tab, Goblin Fuel, the dog and cables, the status row |
+| [lean-closer.md](lean-closer.md) | The kitchen in the lean, and the lean's view closing in on her (#576, #577) |
 | [lean-sight.md](lean-sight.md) | The lean's red bar rises only while he really sees her; the drift ends on her (#566) |
 | [leave-outfits.md](leave-outfits.md) | She leaves in what she wore at the door; the towel, the tank top, the pink tube top (#569 to #571) |
 | [watch-her.md](watch-her.md) | Watching her: near and far, the fixed lag, her activities in stages (sound and picture), the lean's cost |

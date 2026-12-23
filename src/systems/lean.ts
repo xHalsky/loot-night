@@ -1,7 +1,7 @@
 // Lean in (fan-service steps 7 and 12, V12 #77; grid doc 7l; docs/design/her.md, Lean in). From Monday (O4, #460: holding the door always means the lean, the quick glance is gone), holding your
 // door open past LEAN_DELAY turns the right screen into his view through the crack: a slit of her flat as wide as the
-// door is open. The mouse leans (the plan's 1 2 3 and the mirror), the wheel opens the door a notch, the right button
-// looks closer. What she's doing is drawn into her scene in three stages (her timers): how far along she is tells you
+// door is open. The mouse leans (the plan's 1 2 3 and the mirror), the wheel opens the door a notch, and the view
+// closes in on her by itself (#577). What she's doing is drawn into her scene in three stages (her timers): how far along she is tells you
 // how long you're safe. It costs Eyes busy and the game screen, and she can see you: now and then she glances at your
 // door (her tell first: let go), and while she looks the red bar fills, faster the wider the slit. Full: "Enjoying the
 // view?" Never a catch (she sees you, not the game): flustered at Goodwill 40+ (+10), teasing below (Mood +5).

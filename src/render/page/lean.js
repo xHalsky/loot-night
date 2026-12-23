@@ -310,7 +310,7 @@ function tvPixel(S, u, v, x, y, t) {
 // Her prototype look (long straight black hair, blunt bangs, the pink clip, green eyes, no glasses), as capsules and
 // ellipses through the phone's vector painter: lit from the upper left, a checker between two tones, a 1 px line. Poses
 // are joints in her height (H = 1, y up from what she stands or sits on, x across the picture). A placeholder until
-// Paweł draws her (the art list: one per activity and stage, and a closer framing each).
+// Paweł draws her (the art list: one per activity and stage).
 const HC = C9;
 const KIT = {
   skin: { fill: HC.skin, shade: HC.tan, line: HC.brown, cut: 0.38 }, skinF: { fill: HC.beige, shade: HC.tan, line: HC.brown, cut: 0.1 },

@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.406.0 (2026-12-23)
+
+- **The lean closes in on her** (Fixes #577; Paweł, 2026-12-23): once his head is on her the view goes to 2.4 times in 0.3 s, framed for each pose, and
+  widens again when he looks away. It was the right button's view; that button does nothing now. The kitchen and the hall mirror keep their size.
+- The mouse is slower round her, so she is easy to keep in the slit.
+- **Every picture of her in the lean is cut again from Paweł's full-size files**, so she is sharp this close. The eight old close-up pictures are gone.
+- The old close-up's x1.5 on the red bar is gone with it: watching her this close costs what the wide view did.
+- View and the lean's feel only: the seeded sims are byte for byte the same.
+
 ## 0.405.0 (2026-12-23)
 
 - **The kitchen in the webcam shows her new look** (Fixes #576; Paweł, 2026-12-22 and 23): waiting for the kettle, reaching for a mug, holding it.

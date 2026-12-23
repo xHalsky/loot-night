@@ -5,31 +5,25 @@ removed, transparent) set to their size for the lean camera and snapped to her s
 it is docs/design/her-sprites-palette.json, the same 24 as the doorway sprites. Never run on a finished sprite (no rescaling).
 
 The sizes (src px -> grid px), measured against the lean camera (render/page/lean.js: f 650, the third stop, her at the yoga mat and
-the couch d about 122 u, so her full height 30 u is 158 px; the focus framing is the lens x 2.4):
+the couch d about 122 u, so her full height 30 u is 158 px). Since 0.406.0 (#577) every picture but
+the kitchen's and mirror_her is made CLOSE (2.4) times these, for the lean's closer view:
   yoga_1, yoga_spotted: head top to soles 158 px (1853 and 2107 src px of her standing)
   yoga_2 (sitting), yoga_3 (lying): her full height 158 px (3130 and 2450 src px, from her leg length heel to seat, 0.54 of her)
-  yoga_focus: 2.4 x yoga_2 (the same pose, 1.35 x larger in its source)
   couch_1, _2, _3, _spotted: her hair mass 22 px wide (480, 645, 387, 554 src px), the rig's head being 24 px tall
-  couch_focus: 2.4 x that (1068 src px)
 Batch 2 (0.240.0, #341; lean_cut/ in GF_batch_2.zip):
   kitchen_1, _3, _tell, _spotted: head top to soles = her full height at the stage's spot from the first stop (667, 675, 667, 667 px;
     the kitchen is 2 m from the door, so the slit shows her from the waist up; 2288, 2286, 2283, 2287 src px of her)
-  kitchen_2 (on tiptoe, reaching): 646 px over 2019 src px; kitchen_focus: 2.4 x kitchen_2 (the same pose, her hair 2.0 x larger)
+  kitchen_2 (on tiptoe, reaching): 646 px over 2019 src px
   mask_1, _2, _3, _tell, _spotted: seated, head top to soles = 0.82 of her full height (the rig's seated head) at the bathroom spot
     from the second stop (205 px): 168 px (2159, 2081, 2081, 2107, 2081 src px)
-  mask_focus: 2.4 x mask_2 (the sheet mask is 2.75 x wider in its source)
   yoga_tell: head top to soles 158 px (2153 src px)
-  couch_tell is NOT made here: its full-res cutout keeps the couch's outlines; the batch's own 51 x 51 sprite (cut at the couch's top,
-    its hair 24 px wide against the set's 22) is used as it is.
+  couch_tell is NOT made here: its full-res cutout keeps the couch's outlines (tools/art/couch_tell_pass.py).
 Batch 4 (0.259.0, #366; lean_cut/ and bath_cut/ in GF_batch_4.zip):
   mirror_brush, _creme, _bun, _tell, _spotted (the routine at the mirror, standing in the sheet mask's slot): head top to soles = her full
     height at the bathroom spot from the second stop, 205 px (2148, 2148, 2195, 2133, 2133 src px)
-  mirror_focus: 2.4 x mirror_creme, its top 340 rows kept (the cut at the bottom, 'frame': 152 rows under it, 9.3 u of her 30)
   mirror_her (her reflection in the hall mirror, the rig's mirrorMask spot (15, 64.5) reflected across y 108): her full height at that
-    distance from the mirror stop, 650 x 30 / 143.4 = 136 px (2169 src px); mirror_her_focus: the focus lens, 1560 x 30 / 143.4 = 326 px
-  bath_focus: 2.4 x bath_1 on the whole canvas (not cropped, so the foam's bottom edge stays the last row): 0.092 x 2.4 of bath_cut's
-    1336 x 1507. All three bath pictures
-    are tools/art/bath_wet_pass.py's since 0.403.0 (#574, her hair wet); don't run bath_focus here.
+    distance from the mirror stop, 650 x 30 / 143.4 = 136 px (2169 src px)
+  The bath's three are tools/art/bath_wet_pass.py's since 0.403.0 (#574, her hair wet).
 Batch 5 (watching her H3, #480; GF_batch_5.zip, green-screen JPEGs keyed by tools/art/key_green.py first): yoga's six poses, each with
   its own tell. Sized by her leg length, hip joint to heel along the leg, matched to the same landmarks measured on the built sprites
   (yoga_tell 76 px standing, yoga_2 80, yoga_3 67), so each tell matches its pose's stage picture:
@@ -44,7 +38,7 @@ Batch 6 (2026-12-23, green-screen JPEGs keyed by tools/art/key_green.py first): 
    python3 tools/art/her_lean_pass.py --only kitchen_2,kitchen_tell_empty,kitchen_spotted_empty <batch 6's keyed folder>
    python3 tools/art/her_lean_pass.py <batch 1's lean_cutouts_fullres> <batch 2's lean_cut>   (writes src/assets/her/placeholder/her_lean_*.png;
    a cutout is looked for in each folder in turn)
-   python3 tools/art/her_lean_pass.py --only mirror_,bath_focus <batch 4's lean_cut> <batch 4's bath_cut>   (only the names starting so)"""
+   python3 tools/art/her_lean_pass.py --only mirror_ <batch 4's lean_cut>   (only the names starting so)"""
 import sys, os, re, json, itertools, numpy as np
 from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')

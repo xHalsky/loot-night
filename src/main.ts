@@ -1107,7 +1107,7 @@ herCanvas.addEventListener('pointerleave', () => { if (herHover) herDirty = true
 el('headHit').addEventListener('pointermove', ev => { const p = toStage(ev); hover.key = S.g.night ? `text:${herTip('headset')}` : ''; hover.x = p.x; hover.y = p.y; hover.src = 'her'; });
 el('headHit').addEventListener('pointerleave', () => { hover.key = ''; });
 document.addEventListener('pointerup', () => { if (S.g.night) setPeeking(false); });
-// lean in (#77): the mouse across the right screen leans, the wheel opens the door a notch, the right button looks closer
+// lean in (#77): the mouse across the right screen leans, the wheel opens the door a notch
 // the buttons as pointer events report them (a second button pressed or let go fires pointermove, not down or up)
 const leanButtons = (ev: PointerEvent) => {
   const n = S.g.night;

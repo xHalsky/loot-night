@@ -157,8 +157,10 @@ stays on the hallway. Leaned in there is no pointer: the mouse moves his head fr
 following the mouse (`LEAN_GAIN_PX` 400 CSS px for the whole lean, the same at every scale; no pointer lock), and any move takes over from the drift:
 1 the kitchen, 2 the bathroom through its door, 3 the living room, then the hall mirror; a gold "move" with two arrows under
 the slit until the player has moved his head once (banked in the settings). The wheel opens or closes the door a notch
-(`LEAN_NOTCH` 8 px; two within `LEAN_CREAK_SEC` creak, Noise +`LEAN_CREAK_NOISE`); the right button cuts to a closer
-framing (a longer lens, drawn again, never a zoom). Let go of the door and you're back. While you lean: **Eyes busy**
+(`LEAN_NOTCH` 8 px; two within `LEAN_CREAK_SEC` creak, Noise +`LEAN_CREAK_NOISE`). **The view closes in on her** (0.406.0, #577,
+[lean-closer.md](lean-closer.md)): once his head is on her the lens goes to `LEAN_CLOSE` (2.4) times in `LEAN_CLOSE_SEC` (0.3 s), framed for each pose
+(`LEAN_FRAME`), and widens when he looks away; the mouse is slower round her. Not in the kitchen (she is already that close) and not in the hall mirror.
+The right button does nothing. Let go of the door and you're back. While you lean: **Eyes busy**
 (no skills, no Flow), the battle and the desk out of view; in the webcam he turns round in his chair, leaning to the
 crack, the door open a slit.
 
@@ -170,10 +172,9 @@ Seen, never told: nothing in the UI says where she is or how long she'll be.
 
 **Her lean sprites** (0.239.0, #339; the kitchen, the sheet mask and the tells 0.240.0, #341; `docs/design/her-sprites.md`). In
 playtest builds yoga, the couch, the kitchen and the sheet mask show Paweł's placeholder sprites instead of the rig: three stages, her
-tell (her head turning: the warning), spotted (when she sees you) and focus (the closer framing; the same picture for every stage),
-each at its own size for the lean camera (`tools/art/her_lean_pass.py`: her standing 158 px on the mat, her head on the couch 24 px,
-her full height about 660 px in the kitchen, 2 m off, so the slit shows her from the waist up; seated 168 px at the sheet mask; the
-focus framing x 2.4, as the lens), drawn raw in her shared 24 colours and z-tested like the rig (the couch back hides her below its
+tell (her head turning: the warning) and spotted (when she sees you),
+each made for the closer view (2.4 x these sizes, 0.406.0) and sampled down on the grid while the lens is wide (`tools/art/her_lean_pass.py`: her standing 158 px on the mat, her head on the couch 24 px,
+her full height about 660 px in the kitchen, 2 m off, so the slit shows her from the waist up; seated 168 px at the sheet mask), drawn raw in her shared 24 colours and z-tested like the rig (the couch back hides her below its
 top edge; the snack bowl stays code-drawn, over her; no steam: it covered her, and the water is heard, Paweł, 0.405.0). The bath keeps the rig. An activity shows only its whole
 set; a release build shows the rig.
 
@@ -192,8 +193,8 @@ all of them), pre-dithering the painting (resampling breaks a checker), new colo
 
 **She can see you.** From where she sits she glances at your door every `LEAN_LOOK_GAP` (5 to 12) s: her tell first
 (`SPOT_TELL_SEC` 0.5: she pauses, her head turns; the eye over the slit half opens, blinking), then she looks for
-`LEAN_LOOK_SEC` (1.6 s) and, **while he sees her** (#566, Paweł 2026-12-22; [lean-sight.md](lean-sight.md)), the red bar fills: `LEAN_SPOT_RATE` (0.45) a second x1 at a 24 px slit to x2.5 at 160, x1.5
-in the closer framing, x2 when she's in the mirror (it works both ways); it drains while she's busy. Let go during her
+`LEAN_LOOK_SEC` (1.6 s) and, **while he sees her** (#566, Paweł 2026-12-22; [lean-sight.md](lean-sight.md)), the red bar fills: `LEAN_SPOT_RATE` (0.45) a second x1 at a 24 px slit to x2.5 at 160,
+x2 when she's in the mirror (it works both ways); it drains while she's busy. Let go during her
 tell and nothing fills. He sees her when the slit really shows `LEAN_SEE_PX` (40) of her pixels, whatever hides the rest; with her out of the slit
 her next glance waits, the bar drains and the eye over the slit is shut. No view (the sims) counts as seen. Full: "Enjoying the view?", you let go (the door shuts), and **she comes to check** (watching her
 H4, 0.343.0, [watch-her.md](watch-her.md)): a peek walking from the room she's in, near or far, never a fake-out, her doorway
@@ -210,7 +211,7 @@ bathroom (her at the basin in her sheet mask) and the bedroom; her shower or bat
 meanwhile), the tutorial's three Lessons: `lean1` at the door ("She's busy. Hold your door open to lean in and
 watch."; holding the door ends its crawl), `lean2` on the slit ("The mouse looks around. Let go to play.", till you
 lean through a stop or let go), `lean3` at her first tell ("Let go now, or she sees you.", the game crawls till you let
-go: it never spots you; it waits until she is in the slit, on the next lean if he lets go first). The wheel and the right button are in the pause record and the door's tooltip. The first lean
+go: it never spots you; it waits until she is in the slit, on the next lean if he lets go first). The wheel is in the pause record and the door's tooltip. The first lean
 can't be told on in its first `LEAN_FIRST_SAFE_SEC` (6 s).
 
 **Visit telegraph.**
@@ -467,7 +468,7 @@ shows the code-drawn her; every sprite is in `AI_PLACEHOLDERS`, so the release i
 **The fakeouts** (0.377.0, #527; spec `claude/loot-night-fakeouts.md`, `systems/fakeouts.ts`). Three once-a-save moments where he sees
 part of her, thinks she's undressed, and she isn't; each a variant of a built moment, no new system. **A** (unknowing): the first lean of
 a night from Tuesday that opens on her at the couch with her show; every couch frame is A1 for the rest of that night (from behind,
-slumped, her hair, bare shoulders and the bowl above the couch back; its close-up for the focus) and spotted is A2 (turned round,
+slumped, her hair, bare shoulders and the bowl above the couch back) and spotted is A2 (turned round,
 kneeling, forearms on the couch back, the tube top); the spotted visit as built. **B** (unknowing): a weekday photo, `fake_couch`, on the
 couch at any TV stage from Tuesday, "Saved you a spot.", riding the selfie rules; its bubble is its own picture (74 x 54, painted whole,
 `SELFIE_ART.preview`), the only bubble that isn't a crop of its photo (Paweł, 2026-12-21 11:38). **D** (knowing): the first tease

@@ -1,6 +1,6 @@
 # Lean in (V12, #77; grid doc 7l), with the real mouse: Tuesday, her yoga; hold the door in the webcam view and past
 # 0.6 s the right screen is his view through the crack (the tutorial's Lessons, #194); the mouse leans 1 2 3 and the mirror, the
-# wheel opens the door, the right button looks closer; her tell and the red bar; the plan on the approved layout;
+# wheel opens the door, the right button does nothing; her tell and the red bar; the plan on the approved layout;
 # her other timers (the couch, the kitchen, the bath ajar, the sheet mask). Screens test/shots/lean_*.png.
 import asyncio, os, time, re, json
 from playwright.async_api import async_playwright

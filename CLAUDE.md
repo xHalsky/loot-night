@@ -142,15 +142,16 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/morningline.ts      # her morning line (J6): the eight cases, first match wins, every line fits her window
     npx tsx test/herpose.ts          # her doorway sprites' pose table, the placeholders (0.238.0)
     python3 test/doorsprites.py      # her doorway and hallway sprites and the shower daydream in Chrome: each 1:1 raw in its colours, at x2 and x3, the cut edges, the fog; `release` checks the code-drawn art (0.238.0, hallway 0.241.0, daydream 0.243.0)
-    python3 test/leansprites.py      # her lean sprites in Chrome: yoga, couch, kitchen, sheet mask, the bedtime routine, the bath; each stage, tell, spotted and focus, 1:1 raw, x2 and x3; the routine's reflection in the hall mirror, clear and fogged; `release` checks the rig (0.240.0, batch 4 0.259.0)
+    python3 test/leansprites.py      # her lean sprites in Chrome: yoga, couch, kitchen, sheet mask, the bedtime routine, the bath; each stage, tell and spotted in the closer view (#577), 1:1 raw, x2 and x3; the routine's reflection in the hall mirror, clear and fogged; `release` checks the rig (0.240.0, batch 4 0.259.0)
     python3 test/herbatch3.py        # her sprites batch 3 in Chrome at x2 and x3: the lean-in's faces, the lap sit (webcam faces, the back of her head), the evening faces, caught's rungs, leaving; `release` checks the code-drawn art (0.252.0 on)
     npx tsx test/lapLight.ts         # the lap sit's monitor light (0.256.0): idle L0/L1, the flash and its restart, the hooks, reduced motion, never Math.random
     python3 test/laplight.py         # the lap sit's light in Chrome at x2 and x3: every face at all four levels 1:1 in place, the flicker, the flashes, the fallback
     python3 test/scripts/leave_stills.py  # the leave beat (V2, #524) in Chrome: her line, her walking away, the door shut at x2 and x3, a GIF at x2 and the sound log (test/shots/leave/)
     python3 tools/art/her_door_pass.py <keyed folder>  # her leaving sprites (V2) from Paweł's keyed walking_out pair: the doorway canvas, the planted foot on the feet line
     python3 tools/art/her_wear_pass.py <towel> <towel_leave> <tank_leave> <the old her_tease_stretch.png> <towel_happy>  # her outfits at the door and leaving (#569); pink_door_pass.py, fake_leave_pass.py and peek_up_pass.py (the peek, #571) bake the others
-    python3 tools/art/bath_wet_pass.py <bath> <bath_tell> <bath_spotted> [scale] [out]  # her in the bath with wet hair (#574) on one canvas; scale 2.4 for the closer view
-    python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, sized for the lean camera, snapped to her 24
+    python3 tools/art/bath_wet_pass.py <bath> <bath_tell> <bath_spotted> [scale] [out]  # her in the bath with wet hair (#574) on one canvas, at the closer view's 2.4
+    python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, sized for the lean's closer view (CLOSE, #577), snapped to her 24
+    python3 tools/art/couch_tell_pass.py <couch_tell.jpg>  # her couch tell, the couch cut away by polygons (#577)
     npx tsx test/herVoice.ts         # her voice on the desk (#372, 0.264.0): her questions type, murmur once (never the same twice), her timers start at the last letter, the headset, the bubble's hold
     python3 test/hervoice.py         # her voice in Chrome: the blip per letter, one murmur, no blip on the A2 blink, the headset silent; stills at x2 (0.264.0)
     npx tsx test/thought.ts          # his thoughts (T7, 0.258.0): every page fits two rows, his voice, the word lint over every player string (her guardrail 11), no Heads-up left
