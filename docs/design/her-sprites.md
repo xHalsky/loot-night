@@ -288,8 +288,7 @@ right, so her face is in the slit at the start. The webcam's crack shows the sam
 **0.406.0, the closer view (#577; [lean-closer.md](lean-closer.md)).** The normal view of her is the old right button's, so every lean picture but the
 kitchen's is made at 2.4 times the sizes above from Paweł's full-size cutouts and drawn 1:1 when the lens is closed in; while it is wide the same picture is
 sampled down on the grid. The eight focus pictures are gone. By script: `her_lean_pass.py` (yoga, couch, sheet mask, the routine; `CLOSE`),
-`couch_tell_pass.py` (the couch's outlines cut away by hand-set polygons), `bath_wet_pass.py` (its default scale), `fakeout_pass.py` (A1 and A2; A2's
-bowl by its outline, and the whites of her eyes kept from the couch key). `mirror_her`, her reflection, keeps its size: the mirror keeps the wide view.
+`couch_tell_pass.py` (the couch's outlines cut away by hand-set polygons), `bath_wet_pass.py` (its default scale), `fake_couch_pass.py` (the couch fakeout's two, since 0.413.0). `mirror_her`, her reflection, keeps its size: the mirror keeps the wide view.
 The anchors in `LEAN_ANCHOR` are the big pictures'.
 
 **0.407.0, one size in the flat apartment (#579; [lean-rooms.md](lean-rooms.md)).** She stands 379 px in every room. The living room's pictures already did; the kitchen's (667 before)

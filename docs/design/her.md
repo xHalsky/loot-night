@@ -467,7 +467,7 @@ of `tease_stretch`; looked at for `TEASE_LOOK_SEC`, D2 (jumped into the doorway,
 one a night (`n.fake`); A spent at the lean's start, B when sent, D at the escalation; no dice (each the first moment it fits); no cost
 beyond the built moment's. Only with every one of its pictures loaded (the browser says, `setFakeArt`): the sims and a release carry
 none, so they never meet one and the built moment plays as before. No Gallery (2026-11-20), so nothing unlocks. Her sprites in her 24
-(`tools/art/fakeout_pass.py`); A2's tube top is flat rose, her panel's pink, the one colour added to her 24 for it (her 24 have no pink; snapped, it went to a
+(`tools/art/fakeout_pass.py`; A's two since 0.413.0 `fake_couch_pass.py`, #588: Paweł redrew them for the flat living room, at his place and size, the snack bowl in her picture, so the code-drawn one is hidden that night); A2's tube top is flat rose, her panel's pink, the one colour added to her 24 for it (her 24 have no pink; snapped, it went to a
 skin tone and A2 read as topless; Paweł 12:22). B and its bubble picture: their own 24, and her face's skin in 48 colours of its own (Paweł
 12:08 and 12:22: her blush), the bubble's face unlevelled. Accepted losses on A's night: no couch stages and no
 tell (the built tell is in the white tee and would give it away). Rejected: a skin-tone outfit, the bath or a shower silhouette.

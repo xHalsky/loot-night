@@ -1032,10 +1032,10 @@ function leanArt(act: string): ReturnType<typeof leanSet> {
   if (act === 'mask' && bedNow() === 'mirror') return leanSet('mirror') ?? leanSet('mask');
   return leanSet(act);
 }
-/** The fakeout A (#527): A1 for every couch frame but spotted (A2); both loaded, or null. */
+/** The fakeout A (#527): A1 for every couch frame but spotted (A2); both loaded, or null. She has the snack bowl with her, so the code-drawn one goes. */
 function fakeA() {
   if (!allLoaded(FAKE_A_FILES)) return null;
-  return Object.fromEntries(LEAN_FRAMES.map(f => { const id = f === 'spotted' ? FAKE_A.spotted : FAKE_A.frame, [ax, ay, mode] = LEAN_ANCHOR[id]; return [f, { img: stillImage(id), ax, ay, mode }]; }));
+  return Object.fromEntries(LEAN_FRAMES.map(f => { const id = f === 'spotted' ? FAKE_A.spotted : FAKE_A.frame, [ax, ay, mode] = LEAN_ANCHOR[id]; return [f, { img: stillImage(id), ax, ay, mode, bowl: true }]; }));
 }
 function leanSet(act: string) {
   const set = (LEAN_SETS as readonly string[]).includes(act) ? LEAN_FRAMES.map(f => leanSpriteId(act as LeanSet, f)) : null;

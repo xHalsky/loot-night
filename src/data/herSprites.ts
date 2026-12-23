@@ -102,8 +102,9 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'r
   her_lean_yoga_1: [29, 453, 'floor'], her_lean_yoga_spotted: [79, 393, 'floor'], her_lean_yoga_2: [217, 186, 'floor'], her_lean_yoga_3: [175, 78, 'floor'],
   her_lean_couch_1: [40, 79, 'couch'], her_lean_couch_2: [24, 46, 'couch'], her_lean_couch_3: [86, 182, 'couch'], her_lean_couch_spotted: [31, 68, 'couch'],
   her_lean_yoga_tell: [77, 383, 'floor'], her_lean_couch_tell: [28, 123, 'couch'],
-  // the fakeout A (#527): her source's centre column, the cut row on the couch back's top edge (A2: under her forearms)
-  her_lean_fakea_1: [51, 98, 'couch'], her_lean_fakea_spotted: [53, 145, 'couch'],
+  // the fakeout A (#527), Paweł's two made for this room (2026-12-23), where he put her in it (tools/art/fake_couch_pass.py). A2 is in front of the
+  // couch's back, her forearms and the bowl on it: 'floor', nothing cut
+  her_lean_fakea_1: [50, 111, 'couch'], her_lean_fakea_spotted: [54, 149, 'floor'],
   // batch 5 (watching her H3, #480): yoga's poses 2, 3 and 5 and a tell for each pose; 'floor' at her hips' column on the mat's row, so a
   // tell sits where its pose does (the dog and the bridge by their feet, at the picture's right edge)
   her_lean_yoga_warrior: [190, 325, 'floor'], her_lean_yoga_tell_warrior: [113, 361, 'floor'],

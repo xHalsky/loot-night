@@ -27,12 +27,12 @@ sheet mask she sits on the cabinet.
 ## Her size
 
 One size in every room: 379 px standing, and by her face 24 to 26 px from the eyes to the chin. A picture sized by anything else (her hair, her legs, the source's own
-room) is checked against that and corrected (`FIT` in `tools/art/her_lean_pass.py`, `A_FIT` in `fakeout_pass.py`, `K` in `bath_flat_pass.py`, the 0.9 in `bed_pass.py`). 0.410.0, #583:
+room) is checked against that and corrected (`FIT` in `tools/art/her_lean_pass.py`, `K` in `bath_flat_pass.py`, the 0.9 in `bed_pass.py`). 0.410.0, #583:
 
 | Pictures | Were, against standing | Now |
 |---|---|---|
 | The couch's five | about 0.78 | x 1.28 |
-| The fakeout on the couch, both | about 0.84 | x 1.24, so she matches the couch's |
+| The fakeout on the couch, both | about 0.84 | x 1.24; since 0.413.0 (#588) Paweł's two new pictures, his own size and place in the room (`tools/art/fake_couch_pass.py`) |
 | Reading, all three | about 1.24 (bigger than sitting on the same bed) | x 0.8, further back on the bed: a little smaller than sitting |
 | The bath, all three | about 1.2 | x 0.87 round her place on the rim |
 | Yoga, sitting, and its tell | about 0.82 | x 1.1 (more would make her legs too long) |

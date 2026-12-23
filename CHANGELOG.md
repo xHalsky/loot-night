@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.413.0 (2026-12-23)
+
+- **The couch fakeout has new pictures, made for the new living room** (Fixes #588; Paweł's two, 18:17): she sits and leans exactly where his guides put her, at his size. From behind she is cut
+  along the couch's own outline; turned round, her forearms and the popcorn are on top of the couch, not behind it.
+- On that night the code-drawn snack bowl on the armrest is gone: she has the popcorn with her.
+- The seeded sims are byte for byte the same.
+
 ## 0.412.1 (2026-12-23)
 
 - **Spotted in the lean in Monday's first hour, the feed no longer says "She gets up."** (Fixes #587; Paweł, 19:24). She may not come to him that hour, so she says "Enjoying the view?" and stays on the couch.

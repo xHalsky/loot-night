@@ -51,7 +51,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/leanflat.py [html]  # the lean as a search (#579) in Chrome at x2 and x3, the real mouse: opens on the middle wall, a quick swipe doesn't find her, the scroll's speed, every activity, tell and spotted in the slit, the bar only while he sees her, shut doors, Monday's first lean; [html] another build (a release)
     npx tsx test/scripts/stare.ts    # how long he can watch her in the lean before she spots him: holding on, letting go and back in, looking off her (#586)
     python3 test/leanstare.py        # the same in Chrome with the real door: every activity, on her and a little off her, she always spots him
-    python3 test/scripts/leanflat_stills.py [2 3] [--only=bath,kitchen]  # every lean picture 1:1 against its PNG, and a sheet at the narrow and the wide slit (test/shots/leanflat/)
+    python3 test/scripts/leanflat_stills.py [2 3] [--only=bath,kitchen]  # every lean picture 1:1 against its PNG, and a sheet (test/shots/leanflat/)
     python3 test/leancost.py         # the lean's cost (H4) in Chrome at x2 and x3, the real mouse on the door: the slit opening's creak into her Noise bar from Tuesday (a chip at the door), none in the turn or on Monday; spotted: her line, her walk (near), her spotted door line, no Goodwill; stills test/shots/leancost/
     python3 test/herwear.py          # she leaves in what she wore (#569) in Chrome at x2 and x3: every kind of visit from every room, the door and the walk-away in one outfit; a snack run from the kitchen at 22:00; a cuddle ask after a shower; the couch fakeout from a real lean to the door; sheets test/shots/herwear/
     LEAN=careless LEANHOLD=12 npx tsx test/sim.ts good  # the good bot also leans in to watch her (careless: ignores her tell; watch: lets go at it; LEANEVERY s apart): leanBouts, leanSpots in its JSON
@@ -154,6 +154,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, 379 px standing in every room (#579), snapped to her 24
     python3 tools/art/bed_pass.py <keyed folder> <bed_asleep.jpg>  # her in the bedroom, her asleep, her shadow on the duvet (#581)
     python3 tools/art/lean_rooms_pass.py <living> <kitchen> <bedroom> <bathroom>  # the lean's four rooms, 480 tall, 48 colours each, and the shut door (#579)
+    python3 tools/art/fake_couch_pass.py <A1_fakeout.png> <A2_fakeout.png>  # the couch fakeout's two pictures, where Paweł's guides put her in the flat living room (#588)
     python3 tools/art/couch_tell_pass.py <couch_tell.jpg>  # her couch tell, the couch cut away by polygons (#577)
     npx tsx test/herVoice.ts         # her voice on the desk (#372, 0.264.0): her questions type, murmur once (never the same twice), her timers start at the last letter, the headset, the bubble's hold
     python3 test/hervoice.py         # her voice in Chrome: the blip per letter, one murmur, no blip on the A2 blink, the headset silent; stills at x2 (0.264.0)

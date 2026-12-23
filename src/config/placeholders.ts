@@ -102,8 +102,8 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   { id: 'her_leaving_smile', what: 'AI PLACEHOLDER: her doorway sprite, leaving with a smile over her shoulder (V2, 0.375.0; 106 x 159, her shared 24 colours)', fallback: 'her_leaving, or none: she goes as before',
     placeholder: 'src/assets/her/placeholder/her_leaving_smile.png', own: 'src/assets/her/own/her_leaving_smile.png' },
   // the fakeouts (#527; claude/loot-night-fakeouts.md; tools/art/fakeout_pass.py, her shared 24 colours): without them the built moment plays as before
-  ...([['her_lean_fakea_1', 'the fakeout A, A1: from behind on the couch, only her hair and bare shoulders above its back (her lean view, every couch frame but spotted)'],
-    ['her_lean_fakea_spotted', 'the fakeout A, A2: turned round, kneeling, forearms on the couch back, a white tube top (spotted)'],
+  ...([['her_lean_fakea_1', 'the fakeout A, A1: from behind on the couch, only her braid, bare shoulders and the bowl above its back (her lean view, every couch frame but spotted)'],
+    ['her_lean_fakea_spotted', 'the fakeout A, A2: turned round, kneeling, forearms on the couch back, a pink tube top, the bowl by her (spotted)'],
     ['her_fake_peek', 'the fakeout D, D1: peeking round the door frame, her fingers over it (106 x 159)'],
     ['her_fake_jump', 'the fakeout D, D2: jumped into the doorway, arms wide, a white tube top and shorts (117 x 159, her arms past the doorway)']] as const).map(([id, w]) => ({
     id, what: `AI PLACEHOLDER: ${w} (#527)`, fallback: 'the built moment (the couch set, tease_stretch, blown_kiss)',

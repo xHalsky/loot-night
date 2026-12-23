@@ -279,6 +279,7 @@ function drawLean(o) {
   if (w && o.rooms) {
     const tvA = o.act === 'yoga' && o.art && (o.art[o.poseKey] || o.art[String(o.stage + 1)]), tvPic = tvA && herSpritePix(tvA.img);   // the instructor: her pose's outline
     const S = leanScene(o.act, o.stage, o), top = o.top, off = Math.round(o.x) - LEAN.cx;   // the flat's x at the canvas's x 0
+    if (o.art && o.art[1] && o.art[1].bowl) S.bowl = null;   // the couch fakeout: the bowl is in her picture
     for (let x = xl; x < xr; x++) {
       const fx = x + off, R = o.rooms.find((r) => fx >= r.x && fx < r.x + r.w);
       if (!R) { for (let y = 0; y < H; y++) raw[y * W + x] = LEAN_INT[LC.s1]; continue; }
