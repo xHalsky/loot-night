@@ -67,11 +67,11 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
     id: `her_lean_${a}_${f}`, what: `AI PLACEHOLDER: her lean view, ${a} ${/\d/.test(f) ? 'stage ' + f : f} (tools/art/her_lean_pass.py, her shared 24 colours)`, fallback: 'the lean rig (render/page/lean.js)',
     placeholder: `src/assets/her/placeholder/her_lean_${a}_${f}.png`, own: `src/assets/her/own/her_lean_${a}_${f}.png` }))),
   // batch 4 (0.259.0, #366): the bedtime routine at the mirror (3 stages, her tell, spotted, focus), its reflection in the hall mirror
-  // (and its focus size), the bath (one picture for the stages, its tell, the focus cut from bath_1)
+  // (and its focus size), the bath (one picture for the stages, its tell, spotted, the focus cut from bath_1; her hair wet, tools/art/bath_wet_pass.py, #574)
   ...([['mirror_brush', 'the routine, brushing her hair (stage 1)'], ['mirror_creme', 'the routine, face cream (stage 2)'], ['mirror_bun', 'the routine, tying her hair up (stage 3)'],
     ['mirror_tell', 'the routine, her tell'], ['mirror_spotted', 'the routine, spotted'], ['mirror_focus', 'the routine, focus (cut from mirror_creme)'],
     ['mirror_her', "the routine's reflection in the hall mirror"], ['mirror_her_focus', "the routine's reflection, focus size"],
-    ['bath_1', 'the bath, every stage'], ['bath_tell', 'the bath, her tell (spotted too, for now)'], ['bath_focus', 'the bath, focus (cut from bath_1)']] as const).map(([n, w]) => ({
+    ['bath_1', 'the bath, every stage'], ['bath_tell', 'the bath, her tell'], ['bath_spotted', 'the bath, spotted'], ['bath_focus', 'the bath, focus (cut from bath_1)']] as const).map(([n, w]) => ({
     id: `her_lean_${n}`, what: `AI PLACEHOLDER: her lean view, ${w} (0.259.0; tools/art/her_lean_pass.py, her shared 24 colours)`,
     fallback: n.startsWith('bath') ? 'the lean rig (render/page/lean.js)' : n.startsWith('mirror_her') ? "the rig's reflection (render/page/lean.js mirrorMask)" : 'the sheet mask sprites, else the lean rig',
     placeholder: `src/assets/her/placeholder/her_lean_${n}.png`, own: `src/assets/her/own/her_lean_${n}.png` })),

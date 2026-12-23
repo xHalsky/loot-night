@@ -28,7 +28,8 @@ Batch 4 (0.259.0, #366; lean_cut/ and bath_cut/ in GF_batch_4.zip):
   mirror_her (her reflection in the hall mirror, the rig's mirrorMask spot (15, 64.5) reflected across y 108): her full height at that
     distance from the mirror stop, 650 x 30 / 143.4 = 136 px (2169 src px); mirror_her_focus: the focus lens, 1560 x 30 / 143.4 = 326 px
   bath_focus: 2.4 x bath_1 on the whole canvas (not cropped, so the foam's bottom edge stays the last row): 0.092 x 2.4 of bath_cut's
-    1336 x 1507. bath_1 and bath_tell are the batch's own 123 x 139 pictures (0.092, one canvas), used as they are.
+    1336 x 1507. All three bath pictures
+    are tools/art/bath_wet_pass.py's since 0.403.0 (#574, her hair wet); don't run bath_focus here.
 Batch 5 (watching her H3, #480; GF_batch_5.zip, green-screen JPEGs keyed by tools/art/key_green.py first): yoga's six poses, each with
   its own tell. Sized by her leg length, hip joint to heel along the leg, matched to the same landmarks measured on the built sprites
   (yoga_tell 76 px standing, yoga_2 80, yoga_3 67), so each tell matches its pose's stage picture:

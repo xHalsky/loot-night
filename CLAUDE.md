@@ -148,6 +148,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/leave_stills.py  # the leave beat (V2, #524) in Chrome: her line, her walking away, the door shut at x2 and x3, a GIF at x2 and the sound log (test/shots/leave/)
     python3 tools/art/her_door_pass.py <keyed folder>  # her leaving sprites (V2) from Paweł's keyed walking_out pair: the doorway canvas, the planted foot on the feet line
     python3 tools/art/her_wear_pass.py <towel> <towel_leave> <tank_leave> <the old her_tease_stretch.png> <towel_happy>  # her outfits at the door and leaving (#569); pink_door_pass.py, fake_leave_pass.py and peek_up_pass.py (the peek, #571) bake the others
+    python3 tools/art/bath_wet_pass.py <bath> <bath_tell> <bath_spotted> [scale] [out]  # her in the bath with wet hair (#574) on one canvas; scale 2.4 for the closer view
     python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, sized for the lean camera, snapped to her 24
     npx tsx test/herVoice.ts         # her voice on the desk (#372, 0.264.0): her questions type, murmur once (never the same twice), her timers start at the last letter, the headset, the bubble's hold
     python3 test/hervoice.py         # her voice in Chrome: the blip per letter, one murmur, no blip on the A2 blink, the headset silent; stills at x2 (0.264.0)

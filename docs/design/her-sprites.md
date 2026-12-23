@@ -68,7 +68,7 @@ come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt, `leaving
 |---|---|
 | Yoga, couch, kitchen, sheet mask | built (0.239 to 0.246) |
 | Bedtime routine (mirror) | built 0.259.0: `mirror_brush`, `mirror_creme`, `mirror_bun`, `mirror_tell`, `mirror_spotted`, the focus cut from `mirror_creme`; the reflection `mirror_her` |
-| Bath | built 0.259.0: `bath_1` (every stage, the focus cut from it), `bath_tell`; spotted shows `bath_tell` |
+| Bath | `bath_1` (every stage, the focus cut from it), `bath_tell`, `bath_spotted`; her hair wet since 0.403.0 (#574) |
 
 **Batch 3 (built):** her questions (5), the evening faces (6), caught_2 and caught_3, the lap sit (4 faces + the back of her head),
 `leaving`.
@@ -77,7 +77,7 @@ come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt, `leaving
 
 **Batch 4 (built 0.259.0):** the mirror set (6, incl. `mirror_her`), the bath (2), `still_wine` (`scenes/wine.png`).
 
-**Not done, on purpose:** a proper `bath_spotted` (the re-roll came from the wrong base; Paweł stopped), `still_towel` as a new picture.
+**Not done, on purpose:** `still_towel` as a new picture.
 
 ## 4. The pass (`gfpass.py`, `run3.py`, `run4.py`, `run5.py`, `head_swap.py`, `lap_relight.py`; in the batch zips)
 
@@ -103,7 +103,7 @@ their picture's own colours: the daydream its own 24; the evening faces `intro_s
 - **Mirror set (batch 4):** standing at the mirror, three-quarter, facing right; `mirror_tell` and `mirror_spotted` share one body
   (hair down, a brush in her lowered hand) so they work for every stage; they differ in the face only. `mirror_her` is a front view
   for a reflection. `lean_cut/` holds them at source size for `her_lean_pass.py`.
-- **Bath (batch 4):** `bath_1` and `bath_tell` on one 123 x 139 canvas (0.092: the foam 128 px wide, the old rig's tub), the foam's
+- **Bath (batch 4, replaced in 0.403.0, §0.403.0 below):** `bath_1` and `bath_tell` on one 123 x 139 canvas (0.092: the foam 128 px wide, the old rig's tub), the foam's
   flat bottom edge on the tub's rim. `bath_tell` is `bath_1`'s body with the face and hair of a second generation swapped on
   (`head_swap.py`); the seam is in her neck. Foam to just under her collarbones.
 - **`still_wine`:** 492 x 360, her right-aligned crop of a 16:9 generation, the right screen as the towel still is.
@@ -272,3 +272,9 @@ follows the browser's `prefers-reduced-motion` (held at L1, my call). All 16 or 
 rose: `towel` (replaced: wet hair, annoyed), `towel_happy`, `leaving_towel`, `leaving_tank` (`tools/art/her_wear_pass.py`), `pink_door`
 (`tools/art/pink_door_pass.py`), `fake_leaving` (`tools/art/fake_leave_pass.py`). All 106 x 159 on the doorway's feet line. Which walk-away goes with
 which pose: `LEAVE_WEAR` and `FAKE_LEAVE` in `data/herSprites.ts`. A release has none of them.
+
+**0.403.0, the bath with wet hair (#574).** Paweł's three pictures (2026-12-23) replace batch 4's, where her hair was up in a bun: `bath_1` for every
+stage, `bath_tell`, and `bath_spotted`, which has its own picture now. `tools/art/bath_wet_pass.py`: batch 4's canvas and anchor (123 x 139, `'rim'`),
+the foam the tub's 123 px wide; the tell and spotted come from a wider framing, so they are sized to put the top of her head on the same row, and she
+doesn't jump when she looks up. `bath_focus` is cut from `bath_1` at 2.4. The script also makes all three at 2.4 for the closer view. The wine still
+(`scenes/placeholder/wine.png`) still has her hair up.

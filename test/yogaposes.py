@@ -15,7 +15,7 @@ ACT = {'yoga': "n.apt.activity='yoga'; n.apt.room='living'; ", 'couch': "n.apt.a
 STAGE = ["n.apt.t=55; n.apt.dur=60; ", "n.apt.t=30; n.apt.dur=60; ", "n.apt.t=5; n.apt.dur=60; "]
 CASES = [(a, f) for a in ('yoga', 'couch', 'kitchen', 'mask', 'mirror', 'bath') for f in ('1', '2', '3', 'tell', 'spotted', 'focus')]   # tell and the kitchen and mask 0.240.0; the routine and the bath 0.259.0
 U = {'yoga': 0.5, 'couch': 0.62, 'kitchen': 0.1, 'mask': 0.38, 'mirror': 0.38, 'bath': 0.38}
-FILE = {('mirror', '1'): 'brush', ('mirror', '2'): 'creme', ('mirror', '3'): 'bun', ('bath', '2'): '1', ('bath', '3'): '1', ('bath', 'spotted'): 'tell'}   # data/herSprites.ts LEAN_FILE
+FILE = {('mirror', '1'): 'brush', ('mirror', '2'): 'creme', ('mirror', '3'): 'bun', ('bath', '2'): '1', ('bath', '3'): '1'}   # data/herSprites.ts LEAN_FILE
 LOOK = {'tell': 'tell', 'spotted': 'sees'}
 PAL = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in json.load(open('docs/design/her-sprites-palette.json'))}
 fails = []

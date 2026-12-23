@@ -73,11 +73,11 @@ export type LeanSet = typeof LEAN_SETS[number];
 export const LEAN_FRAMES = ['1', '2', '3', 'tell', 'spotted', 'focus'] as const;
 export type LeanFrame = typeof LEAN_FRAMES[number];
 /** Batch 4 (0.259.0, #366): the file a frame shows where it isn't `her_lean_<set>_<frame>`. The mirror routine's stages are named for
- *  what she does (brushing, cream, the bun); the bath has two pictures: `bath_1` for every stage (its focus cut from it), `bath_tell` for
- *  the tell and, until a proper one exists, spotted (her-sprites.md §3). */
+ *  what she does (brushing, cream, the bun); the bath: `bath_1` for every stage (its focus cut from it), its own tell and spotted
+ *  (her hair wet, 0.403.0, #574). */
 const LEAN_FILE: Partial<Record<LeanSet, Partial<Record<LeanFrame, string>>>> = {
   mirror: { 1: 'brush', 2: 'creme', 3: 'bun' },
-  bath: { 2: '1', 3: '1', spotted: 'tell' },
+  bath: { 2: '1', 3: '1' },
 };
 export const leanSpriteId = (a: LeanSet, f: LeanFrame) => `her_lean_${a}_${LEAN_FILE[a]?.[f] ?? f}`;
 /** Every lean file (a file several frames share is listed once). */
@@ -126,7 +126,7 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'a
   her_lean_mirror_brush: [23, 204, 'floor'], her_lean_mirror_creme: [23, 204, 'floor'], her_lean_mirror_bun: [27, 204, 'floor'],
   her_lean_mirror_tell: [23, 204, 'floor'], her_lean_mirror_spotted: [23, 204, 'floor'], her_lean_mirror_focus: [51, 9.3, 'frame'],
   // the bath ('rim'): that column on her, that row (the foam's flat bottom edge) one pixel under the tub's near rim, behind it
-  her_lean_bath_1: [61, 138, 'rim'], her_lean_bath_tell: [61, 138, 'rim'], her_lean_bath_focus: [147, 332, 'rim'],
+  her_lean_bath_1: [61, 138, 'rim'], her_lean_bath_tell: [61, 138, 'rim'], her_lean_bath_spotted: [61, 138, 'rim'], her_lean_bath_focus: [147, 332, 'rim'],
 };
 
 /** Her questions, the lean-in (batch 3, 0.252.0, #356): five whole pictures, 220 or 248 x 330, their right and bottom edges the frame's

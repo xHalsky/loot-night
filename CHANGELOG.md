@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.403.0 (2026-12-23)
+
+- **In the bath her hair is wet** (Fixes #574; Paweł's three pictures). They replace the ones with her hair up in a bun. Spotted has a picture of its own;
+  it shared the warning's before.
+- She stays in the same place in the tub when she looks up.
+- View only: the sims are byte for byte the same.
+
 ## 0.402.2 (2026-12-23)
 
 - **The tease fakeout's peek is 1.5 times bigger** (Fixes #571; Paweł: too small, it didn't read). Remade from his picture; its cut edge is still on
