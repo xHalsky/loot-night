@@ -35,10 +35,10 @@ export function herStageAt(set: string, t: number, dur: number): number {
   return st.length - 1;
 }
 
-/** The lean's three pictures per stage (stage index, the end cue last): the kettle keeps its three (the tap; boil 1 and 2 on tiptoe,
- *  the mug; boil 3 the steam), the couch's bowl empties over the show, the sheet mask and the routine by what she does. */
+/** The lean's three pictures per stage (stage index, the end cue last): the kettle: she waits (the tap to boil 1), reaches for
+ *  a mug (boil 2 and 3), and holds it only once the water is poured (the end cue), the couch's bowl empties over the show, the sheet mask and the routine by what she does. */
 export const LEAN_PICTURE: Record<string, number[]> = {
-  tea: [0, 0, 1, 1, 2, 2], tv: [0, 1, 2, 2], mask: [0, 0, 1, 2, 2], mirror: [0, 1, 2, 2], yoga: [0, 0, 1, 1, 2, 2, 2],
+  tea: [0, 0, 0, 1, 1, 2], tv: [0, 1, 2, 2], mask: [0, 0, 1, 2, 2], mirror: [0, 1, 2, 2], yoga: [0, 0, 1, 1, 2, 2, 2],
 };
 /** Yoga's six poses: the picture of each (the lean's frame key) and its own tell (watching her H3, GF batch 5). */
 export const YOGA_POSE_FRAME = ['1', 'warrior', 'dog', '2', 'bridge', '3'] as const;

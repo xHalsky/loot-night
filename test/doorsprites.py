@@ -30,7 +30,8 @@ CASES = [   # name, the visit, the pose the table gives
 HALL = "Object.assign(n.visit, {kind:'peek', result:'', quip:null, chat:null, ask:undefined, from:'tv', lean:false}); n.peek=1; n.peeking=true; n.peekSus=0; n.monitor='game'; "
 HCASES = [('hall_far', "n.visit.stage='far'; n.visit.t=99; n.peekCaught=false; ", 'hallway_far'),
           ('hall_near', "n.visit.stage='hall'; n.visit.t=99; n.peekCaught=false; ", 'hallway_near'),
-          ('hall_caught', "n.visit.stage='hall'; n.visit.t=99; n.peekCaught=true; ", 'hallway_caught')]
+          ('hall_caught', "n.visit.stage='hall'; n.visit.t=99; n.peekCaught=true; ", 'hallway_caught')] + [   # at the kitchen counter through the crack (#576): she waits, reaches for a mug, holds it
+          (f'hall_kitchen_{i + 1}', f"n.visit.stage='idle'; n.peekCaught=false; n.apt.activity='tea'; n.apt.room='kitchen'; n.apt.moving=0; n.apt.dur=60; n.apt.t={t}; ", 'kitchen') for i, t in enumerate((55, 14, 2))]
 PAL = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in json.load(open('docs/design/her-sprites-palette.json'))}
 fails = []
 def check(ok, what):

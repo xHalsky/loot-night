@@ -9,15 +9,18 @@ import { hisLook } from '../systems/him';
 import { T } from '../config/tuning';
 import { sfx, takeDoorShut } from './audio';
 import { on } from '../systems/week';
+import { leanStage } from '../systems/lean';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
 import { drawDisplay } from '../text/atlas';
-import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_POSE_UP, LEAVE_WEAR, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, FAKE_LEAVE, BEAT_DOOR, BEAT_POUT, BEAT_LEAVE, FAKE_PEEK_X, FAKE_JUMP_FEET, type DoorPose } from '../data/herSprites';
+import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_POSE_UP, LEAVE_WEAR, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, FAKE_LEAVE, BEAT_DOOR, BEAT_POUT, BEAT_LEAVE, FAKE_PEEK_X, FAKE_JUMP_FEET, HALL_KITCHEN, type DoorPose } from '../data/herSprites';
 import { lapLightLevel, lapLightOff } from '../render/lapLight';
 const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
 export const CORRIDOR_ART = 'corridor';   // the doorway's painted corridor (0.262.0)
 /** Her hallway sprites (0.241.0, #342): far, near, and caught ("What are you doing?!"); near and caught share one canvas and feet line. */
 type HallPose = 'hallway_far' | 'hallway_near' | 'hallway_caught';
+/** Her at the kitchen counter through the crack (tools/art/her_kitchen_far.py): the lean's three stages, small. Never the code-drawn her next to them. */
+const KITCHEN_IDS = HALL_KITCHEN.map(k => k.id);
 const HALL_IDS = ['her_hallway_far', 'her_hallway_near', 'her_hallway_caught'];
 const LAP_IDS = LAP_FACES.map(lapSpriteId);
 /** The browser's reduced-motion setting (the game has none of its own): the lap's light holds still. */
@@ -56,7 +59,7 @@ export const setDoorSpriteArt = (a: typeof spriteArt) => { spriteArt = a; };
 let inSince = -1;   // when she came into the doorway (the panel's clock): the peek pose while she checks (view only)
 /** Her sprite in the doorway this frame (0.238.0, #338): which pose, where its canvas sits and what clips it, in her panel's grid px.
  *  The panel draws it raw over its dither (render/page/her.js); null while the code-drawn her shows (no sprites: a release build). */
-export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose | 'lap' | 'leaving'; x: number; y: number; clip: [number, number, number, number] }
+export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose | 'kitchen' | 'lap' | 'leaving'; x: number; y: number; clip: [number, number, number, number] }
 let doorSprite: DoorSprite | null = null;
 export const doorSpriteNow = () => doorSprite;
 /** The shower daydream's picture this frame (0.243.0, #344): its centre and the bubble's radius in her panel's grid px, and how thick
@@ -394,10 +397,15 @@ function drawHallway(c: CanvasRenderingContext2D, x: number, y: number, w: numbe
     fillPoly(c, kq, kg);
     c.fillStyle = '#c99a62'; c.fillRect(207, 214, XR - 207, 10); c.fillStyle = '#8a6440'; c.fillRect(207, 224, XR - 207, 70);   // the counter
     c.fillStyle = '#d0d4dc'; c.fillRect(216, 198, 10, 16); c.fillStyle = '#2a2a30'; c.fillRect(215, 196, 12, 3);                  // the kettle
-    for (let i = 0; i < 4; i++) { const k = (t * 0.6 + i / 4) % 1; c.fillStyle = `rgba(255,255,255,${0.35 * (1 - k)})`; c.beginPath(); c.arc(221 + Math.sin(t * 2 + i) * 4, 192 - k * 50, 4 + k * 6, 0, Math.PI * 2); c.fill(); }
     if (act === 'tea') {   // her at the counter, from behind (inside the opening)
-      c.save(); c.beginPath(); kq.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath(); c.clip();
-      drawHerBack(c, 224, 150, 0.6, herLook('tea').outfit); c.restore();
+      if (spriteArt?.ready(KITCHEN_IDS)) {   // her sprite, the picture the lean shows now; drawn raw by the panel, clipped to the gap and the opening
+        const k = HALL_KITCHEN[leanStage()], left = Math.max(x, 207 + X0 - PX);
+        if (herFigure && x + w > left) doorSprite = { id: k.id, img: spriteArt.img(k.id)!, pose: 'kitchen', x: Math.round((224 + X0 - PX + OFF) / 2) - k.feet[0], y: 144 - k.feet[1],
+          clip: [(left + OFF) / 2, (x + w + OFF) / 2, y / 2, (y + h) / 2] };
+      } else {
+        c.save(); c.beginPath(); kq.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath(); c.clip();
+        drawHerBack(c, 224, 150, 0.6, herLook('tea').outfit); c.restore();
+      }
     }
     const spill = c.createLinearGradient(0, yBot(207), 0, BOT); spill.addColorStop(0, 'rgba(255,214,150,.35)'); spill.addColorStop(1, 'rgba(255,214,150,0)');
     fillPoly(c, [[207, yBot(207)], [XR, yBot(XR)], [XR, BOT], [196, BOT]], spill);

@@ -75,11 +75,13 @@ const LEAN_FILE: Partial<Record<LeanSet, Partial<Record<LeanFrame, string>>>> = 
   bath: { 2: '1', 3: '1' },
 };
 export const leanSpriteId = (a: LeanSet, f: LeanFrame) => `her_lean_${a}_${LEAN_FILE[a]?.[f] ?? f}`;
+/** The kitchen's tell and spotted while she has no mug (the first two pictures); both or none, else the mug pair. */
+export const KITCHEN_EXTRA = ['tell_empty', 'spotted_empty'] as const;
 /** Every lean file (a file several frames share is listed once). */
 /** Yoga's six poses (watching her H3, batch 5): the extra frames (her_lean_yoga_<frame>), shown only when all of them are there;
  *  without them yoga keeps its three stages and one tell. */
 export const YOGA_EXTRA = ['warrior', 'dog', 'bridge', 'tell_warrior', 'tell_dog', 'tell_sit', 'tell_bridge', 'tell_lie'] as const;
-export const LEAN_FILES = [...new Set([...LEAN_SETS.flatMap(a => LEAN_FRAMES.map(f => leanSpriteId(a, f))), ...YOGA_EXTRA.map(f => `her_lean_yoga_${f}`)])];
+export const LEAN_FILES = [...new Set([...LEAN_SETS.flatMap(a => LEAN_FRAMES.map(f => leanSpriteId(a, f))), ...YOGA_EXTRA.map(f => `her_lean_yoga_${f}`), ...KITCHEN_EXTRA.map(f => `her_lean_kitchen_${f}`)])];
 /** Her bedtime bathroom slot (the rules' `mask` activity): each night shows the sheet mask or the routine at the mirror (batch 3's
  *  decision, built 0.259.0). View only: a hash of the night and the save's own evening dice, never the game's stream, written nowhere,
  *  so a reload shows the same and the seeded sims can't move. */
@@ -113,8 +115,10 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'a
   her_lean_yoga_tell_sit: [80, 70, 'floor'],
   her_lean_yoga_bridge: [77, 55, 'floor'], her_lean_yoga_tell_bridge: [68, 55, 'floor'],
   her_lean_yoga_tell_lie: [74, 32, 'floor'],
-  her_lean_kitchen_1: [141, 672, 'floor'], her_lean_kitchen_2: [107, 749, 'floor'], her_lean_kitchen_3: [97, 680, 'floor'],
-  her_lean_kitchen_tell: [100, 667, 'floor'], her_lean_kitchen_spotted: [100, 671, 'floor'], her_lean_kitchen_focus: [239, 515, 'head'],
+  // the kitchen: 25 columns right of her feet's centre, so her face is in the slit and not behind the door's edge (2026-12-22)
+  her_lean_kitchen_1: [116, 672, 'floor'], her_lean_kitchen_2: [82, 744, 'floor'], her_lean_kitchen_3: [72, 680, 'floor'],
+  her_lean_kitchen_tell: [75, 667, 'floor'], her_lean_kitchen_spotted: [75, 671, 'floor'], her_lean_kitchen_focus: [239, 515, 'head'],
+  her_lean_kitchen_tell_empty: [75, 666, 'floor'], her_lean_kitchen_spotted_empty: [79, 671, 'floor'],   // no mug yet: she waits or reaches (batch 6)
   her_lean_mask_1: [40, 167, 'floor'], her_lean_mask_2: [24, 167, 'floor'], her_lean_mask_3: [22, 167, 'floor'],
   her_lean_mask_tell: [36, 167, 'floor'], her_lean_mask_spotted: [22, 167, 'floor'], her_lean_mask_focus: [58, 14, 'frame'],
   // batch 4 (0.259.0): the routine standing in the sheet mask's slot (her feet's centre); its focus cut 9.3 u up her (340 of 492 rows)
@@ -123,6 +127,9 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'a
   // the bath ('rim'): that column on her, that row (the foam's flat bottom edge) one pixel under the tub's near rim, behind it
   her_lean_bath_1: [61, 138, 'rim'], her_lean_bath_tell: [61, 138, 'rim'], her_lean_bath_spotted: [61, 138, 'rim'], her_lean_bath_focus: [147, 332, 'rim'],
 };
+
+/** Her at the kitchen counter in the webcam's crack, one per lean stage: [the column between her soles, the soles' row] (tools/art/her_kitchen_far.py). */
+export const HALL_KITCHEN = [{ id: 'her_hall_kitchen_1', feet: [16, 72] }, { id: 'her_hall_kitchen_2', feet: [11, 79] }, { id: 'her_hall_kitchen_3', feet: [9, 73] }] as const;
 
 /** Her questions, the lean-in (batch 3, 0.252.0, #356): five whole pictures, 220 or 248 x 330, their right and bottom edges the frame's
  *  (anchored to the frame's bottom right). Each face carries its own gesture. */

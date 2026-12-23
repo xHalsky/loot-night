@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.405.0 (2026-12-23)
+
+- **The kitchen in the webcam shows her new look** (Fixes #576; Paweł, 2026-12-22 and 23): waiting for the kettle, reaching for a mug, holding it.
+- **In the lean she holds the mug only once the water is poured.** Until then her noticing and spotted pictures have no mug, and reaching up has a new one.
+  Her face is in the slit from the start, not behind the door's edge.
+- **No steam.** It covered her; the water is heard.
+- View only: the sims are byte for byte the same.
+
 ## 0.404.0 (2026-12-23)
 
 - **Her speech bubble's tail points at her head** (Fixes #575; Paweł, 2026-12-23), in every pose, both fakeouts, the walk away and through the crack.

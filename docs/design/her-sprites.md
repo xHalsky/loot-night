@@ -278,3 +278,9 @@ stage, `bath_tell`, and `bath_spotted`, which has its own picture now. `tools/ar
 the foam the tub's 123 px wide; the tell and spotted come from a wider framing, so they are sized to put the top of her head on the same row, and she
 doesn't jump when she looks up. `bath_focus` is cut from `bath_1` at 2.4. The script also makes all three at 2.4 for the closer view. The wine still
 (`scenes/placeholder/wine.png`) still has her hair up.
+
+**0.405.0, the kitchen (#576; the design chat's `claude/loot-night-lean-closer.md` §1 and §2).** Paweł's three pictures (batch 6): `kitchen_2` (reaching on
+tiptoe, replaces batch 2's), `kitchen_tell_empty` and `kitchen_spotted_empty` (no mug), shown until the water is poured; then the pair with the mug.
+She waits to the first boil, reaches at the second and third, holds the mug only after the click (`LEAN_PICTURE.tea`). Her pictures stand 25 px further
+right, so her face is in the slit at the start. The webcam's crack shows the same three at 72 px (`her_hall_kitchen_1` to `_3`,
+`tools/art/her_kitchen_far.py`), where the code-drawn her from behind stood; a release keeps her. No steam in either view.

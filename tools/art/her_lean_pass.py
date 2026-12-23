@@ -38,6 +38,10 @@ Batch 5 (watching her H3, #480; GF_batch_5.zip, green-screen JPEGs keyed by tool
   yoga_bridge 76 / 1200 (thigh and shin); yoga_tell_bridge (yoga_bridge_curious) 76 / 981
   yoga_tell_sit (yoga_sitting_curious; pose 4 is yoga_2): heel to seat 80 / 1621; yoga_tell_lie (yoga_laying_curious; pose 6 is yoga_3): 67 / 977
    python3 tools/art/her_lean_pass.py --only yoga_warrior,yoga_dog,yoga_bridge,yoga_tell_ <batch 5's keyed folder>
+Batch 6 (2026-12-23, green-screen JPEGs keyed by tools/art/key_green.py first): kitchen_2 (on tiptoe, replaces batch 2's), 646 px over 2035
+  src px, crown to toes; kitchen_tell_empty and kitchen_spotted_empty (no mug), one scale for both, 667 px over 2286 (one body: a tuft of
+  hair stands higher in spotted).
+   python3 tools/art/her_lean_pass.py --only kitchen_2,kitchen_tell_empty,kitchen_spotted_empty <batch 6's keyed folder>
    python3 tools/art/her_lean_pass.py <batch 1's lean_cutouts_fullres> <batch 2's lean_cut>   (writes src/assets/her/placeholder/her_lean_*.png;
    a cutout is looked for in each folder in turn)
    python3 tools/art/her_lean_pass.py --only mirror_,bath_focus <batch 4's lean_cut> <batch 4's bath_cut>   (only the names starting so)"""
@@ -50,7 +54,7 @@ H = 158
 SIZE = {'yoga_1': H / 1853, 'yoga_spotted': H / 2107, 'yoga_2': H / 3130, 'yoga_3': H / 2450, 'yoga_focus': 2.4 * H / (3130 * 1.35),
         'couch_1': 22 / 480, 'couch_2': 22 / 645, 'couch_3': 22 / 387, 'couch_spotted': 22 / 554, 'couch_focus': 2.4 * 22 / 1068,
         'yoga_tell': H / 2153,
-        'kitchen_1': 667 / 2288, 'kitchen_2': 646 / 2019, 'kitchen_3': 675 / 2286, 'kitchen_tell': 667 / 2283, 'kitchen_spotted': 667 / 2287,
+        'kitchen_1': 667 / 2288, 'kitchen_2': 646 / 2035, 'kitchen_tell_empty': 667 / 2286, 'kitchen_spotted_empty': 667 / 2286, 'kitchen_3': 675 / 2286, 'kitchen_tell': 667 / 2283, 'kitchen_spotted': 667 / 2287,
         'kitchen_focus': 2.4 * 646 / 2019 / 2.0,
         'mask_1': 168 / 2159, 'mask_2': 168 / 2081, 'mask_3': 168 / 2081, 'mask_tell': 168 / 2107, 'mask_spotted': 168 / 2081,
         'mask_focus': 2.4 * 168 / 2081 / 2.75,

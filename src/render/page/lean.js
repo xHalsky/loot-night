@@ -106,7 +106,7 @@ const LBOX_SET = new Set(LBOX);   // the fixed furniture: the painting has it (0
 
 // what the activity puts in the scene: lights, the doors' angles, props, her
 function leanScene(act, stage, o = {}) {
-  const S = { act, stage, lights: [{ p: [104, 96, 44], c: 1.35, r: 42 }], boxes: [], doors: [], tv: null, steam: 0, foam: null, bowl: null, candles: null, wine: null };
+  const S = { act, stage, lights: [{ p: [104, 96, 44], c: 1.35, r: 42 }], boxes: [], doors: [], tv: null, foam: null, bowl: null, candles: null, wine: null };
   const k = [0.12, 0.5, 0.9][stage];
   // the bathroom's door slides into the wall north of it (a pocket door): ajar for her music during the bath, it
   // opens a gap from the north jamb, so the tub's foot end shows; open otherwise
@@ -128,7 +128,7 @@ function leanScene(act, stage, o = {}) {
     S.lights.push({ p: [45.3, 94.5, 11.8], c: 0.9, r: 20 });
     S.foam = { level: [12.6, 10.3, 8.2][stage], k: [1, 0.55, 0.18][stage] }; S.candles = [2.6, 1.5, 0.5][stage]; S.wine = [0.85, 0.45, 0.06][stage];
   } else S.lights.push({ p: [36, 78, 46], c: act === 'mask' ? 0.85 : 0.35, r: 34 });
-  if (act === 'kitchen') { S.lights.push({ p: [115, 66, 30], c: 1.2, r: 26 }); S.steam = [0.2, 0.6, 1][stage]; }
+  if (act === 'kitchen') { S.lights.push({ p: [115, 66, 30], c: 1.2, r: 26 }); }
   else S.lights.push({ p: [115, 68, 30], c: 0.3, r: 26 });
   S.lights.push({ p: [73, 69, 19], c: 0.5, r: 18 });   // her bedside lamp, on the dresser
   if (S.foam) S.boxes.push({ r: [15.5, 89.5, 44.5, 98], z0: 0, z1: S.foam.level, m: S.foam.k > 0.3 ? 'foam' : 'water', foamK: S.foam.k });
@@ -568,7 +568,7 @@ function drawLean(o) {
     if (h.leg) { if (!art) bathLeg(C, xl, xr); continue; }   // the bath picture has her leg
     if (h.refl && o.refl) { leanSpriteRefl(o.focus ? o.refl.focus : o.refl, C, h.at, xl, xr, mirror === 'fog'); continue; }
     if (art) {   // her tell its own picture (0.240.0); yoga's six poses, each with its own tell (watching her H3), when the set has them
-      const k = o.focus ? 'focus' : o.look === 'sees' ? 'spotted' : o.look === 'tell' ? (o.poseTell && art[o.poseTell] ? o.poseTell : 'tell') : (o.poseKey && art[o.poseKey] ? o.poseKey : String(o.stage + 1));
+      const k = o.focus ? 'focus' : o.look === 'sees' ? (o.poseSpot && art[o.poseSpot] ? o.poseSpot : 'spotted') : o.look === 'tell' ? (o.poseTell && art[o.poseTell] ? o.poseTell : 'tell') : (o.poseKey && art[o.poseKey] ? o.poseKey : String(o.stage + 1));
       leanSprite(art[k], C, h.at, xl, xr); continue;
     }
     let [px, py, pz] = h.at; const refl = !!h.refl; if (refl) py = 2 * MIRROR.y - py;
@@ -631,7 +631,7 @@ function blitFig(F, x0, y0, d, xl, xr, refl) {
       if (refl) { if (dz < 0 && d < -dz + 0.5) { idx[q] = c; LEANBUF.her[q] = 1; } } else if (dz > 0 && d < dz + 0.5) { idx[q] = c; LEANBUF.her[q] = 1; } } }
 }
 // small things, drawn at their size for this camera and z-tested: the snack bowl, the wine glass, the candles' flames,
-// the kettle's steam and its light
+// the kettle's light
 function propAt(C, x, y, z) { const p = camProj(C, x, y, z); return p.d > 1 ? p : null; }
 function propPut(x, y, d, c, xl, xr) {
   x = Math.round(x); y = Math.round(y); if (x < xl || x >= xr || y < 0 || y >= LEAN.H) return;
@@ -662,17 +662,8 @@ function propSprites(S, C, xl, xr, o) {
     const fh = Math.max(3, 1.1 * k), fw = Math.max(1, 0.35 * k);
     for (let j = 0; j < fh; j++) { const hw = fw * Math.sin(Math.PI * (j + 1) / (fh + 1)); for (let i = -hw; i <= hw; i++) propPut(p.sx + i + (j > fh * 0.6 ? fl : 0), p.sy - 1 - j, p.d - 0.2, j < fh * 0.35 ? HC.moon : HC.gold, xl, xr); }
   }
-  // the kettle: its light on while it boils (off at the click), the steam growing
+  // the kettle: its light on while it boils (off at the click). No steam: it covered her, and the water is heard (Paweł, 2026-12-22)
   const kp = propAt(C, 114.6, 63, 18.5); if (kp) propPut(kp.sx, kp.sy, kp.d - 0.1, S.act === 'kitchen' && S.stage < 2 ? HC.cyan : LC.s2, xl, xr);
-  if (S.steam > 0) {
-    const n = Math.round(4 + S.steam * 14);
-    for (let k = 0; k < n; k++) {
-      const ph = ((t * 0.45 + k / n) % 1), rise = ph * (6 + S.steam * 14), sway = Math.sin(ph * 6 + k) * (0.6 + ph * 1.5);
-      const p = propAt(C, 113 + sway * 0.4, 63 + sway, 21 + rise); if (!p) continue;
-      const r = (0.5 + ph * (0.8 + S.steam * 1.6)) * C.f / p.d;
-      for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (i * i + j * j > r * r) continue; const x = Math.round(p.sx + i), y = Math.round(p.sy + j); if (((x + y) & 1) && ph > 0.25) continue; if (ph > 0.7 && (x * 3 + y) % 4) continue; propPut(x, y, p.d, i + j < 0 ? HC.moon : HC.beige, xl, xr); }
-    }
-  }
 }
 // the hall mirror in her steam: a pale wash, only her shape showing through as a darker blur
 function fogMirror(xl, xr, t) {

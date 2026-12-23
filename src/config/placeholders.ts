@@ -66,6 +66,9 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   ...(['yoga', 'couch', 'kitchen', 'mask'] as const).flatMap(a => (['1', '2', '3', 'tell', 'spotted', 'focus'] as const).map(f => ({
     id: `her_lean_${a}_${f}`, what: `AI PLACEHOLDER: her lean view, ${a} ${/\d/.test(f) ? 'stage ' + f : f} (tools/art/her_lean_pass.py, her shared 24 colours)`, fallback: 'the lean rig (render/page/lean.js)',
     placeholder: `src/assets/her/placeholder/her_lean_${a}_${f}.png`, own: `src/assets/her/own/her_lean_${a}_${f}.png` }))),
+  ...([['tell_empty', 'her tell with no mug'], ['spotted_empty', 'spotted with no mug']] as const).map(([n, w]) => ({
+    id: `her_lean_kitchen_${n}`, what: `AI PLACEHOLDER: her lean view, the kitchen, ${w} (tools/art/her_lean_pass.py, her shared 24 colours)`, fallback: 'the pair with the mug',
+    placeholder: `src/assets/her/placeholder/her_lean_kitchen_${n}.png`, own: `src/assets/her/own/her_lean_kitchen_${n}.png` })),
   // batch 4 (0.259.0, #366): the bedtime routine at the mirror (3 stages, her tell, spotted, focus), its reflection in the hall mirror
   // (and its focus size), the bath (one picture for the stages, its tell, spotted, the focus cut from bath_1; her hair wet, tools/art/bath_wet_pass.py, #574)
   ...([['mirror_brush', 'the routine, brushing her hair (stage 1)'], ['mirror_creme', 'the routine, face cream (stage 2)'], ['mirror_bun', 'the routine, tying her hair up (stage 3)'],
@@ -115,6 +118,10 @@ export const PLACEHOLDER_ART: PlaceholderArt[] = [
   ...(['far', 'near', 'caught'] as const).map(p => ({
     id: `her_hallway_${p}`, what: `AI PLACEHOLDER: her in the hallway, ${p} (0.241.0; her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
     placeholder: `src/assets/her/placeholder/her_hallway_${p}.png`, own: `src/assets/her/own/her_hallway_${p}.png` })),
+  // her at the kitchen counter through the webcam's crack: the lean's three stages, 72 px tall
+  ...(['1', '2', '3'] as const).map(n => ({
+    id: `her_hall_kitchen_${n}`, what: `AI PLACEHOLDER: her in the kitchen through the webcam's crack, stage ${n} (tools/art/her_kitchen_far.py, her shared 24 colours)`, fallback: 'the code-drawn her from behind (ui/her.ts drawHerBack)',
+    placeholder: `src/assets/her/placeholder/her_hall_kitchen_${n}.png`, own: `src/assets/her/own/her_hall_kitchen_${n}.png` })),
   // her questions, the lean-in (0.252.0, #356): whole pictures anchored to the frame's bottom right, her shared 24 colours
   ...(['smile', 'blush', 'wink', 'pout', 'neutral'] as const).map(f => ({
     id: `her_leanin_${f}`, what: `AI PLACEHOLDER: her question's lean-in, ${f} (0.252.0; 220 or 248 x 330, her shared 24 colours)`, fallback: 'the code-drawn lean-in (ui/her.ts drawHerPeek)',

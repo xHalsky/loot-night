@@ -15,9 +15,11 @@ ACT = {'yoga': "n.apt.activity='yoga'; n.apt.room='living'; ", 'couch': "n.apt.a
        'mask': "window.__lnBed='mask'; n.apt.activity='mask'; n.apt.room='bathroom'; ", 'bath': "n.apt.activity='bath'; n.apt.room='bathroom'; n.apt.ajar=true; ",
        'mirror': "window.__lnBed='mirror'; n.apt.activity='mask'; n.apt.room='bathroom'; "}   # the routine: the rules' `mask` slot, tonight's pick the mirror
 STAGE = ["n.apt.t=55; n.apt.dur=60; ", "n.apt.t=30; n.apt.dur=60; ", "n.apt.t=5; n.apt.dur=60; "]
+KSTAGE = ["n.apt.t=55; n.apt.dur=60; ", "n.apt.t=14; n.apt.dur=60; ", "n.apt.t=2; n.apt.dur=60; "]   # the kettle: she waits, reaches for a mug at boil 2, holds it in the end cue
 CASES = [(a, f) for a in ('yoga', 'couch', 'kitchen', 'mask', 'mirror', 'bath') for f in ('1', '2', '3', 'tell', 'spotted', 'focus')]   # tell and the kitchen and mask 0.240.0; the routine and the bath 0.259.0
 U = {'yoga': 0.5, 'couch': 0.62, 'kitchen': 0.1, 'mask': 0.38, 'mirror': 0.38, 'bath': 0.38}
 FILE = {('mirror', '1'): 'brush', ('mirror', '2'): 'creme', ('mirror', '3'): 'bun', ('bath', '2'): '1', ('bath', '3'): '1'}   # data/herSprites.ts LEAN_FILE
+FILE[('kitchen', 'tell')] = 'tell_empty'; FILE[('kitchen', 'spotted')] = 'spotted_empty'   # at stage 1 she has no mug yet (batch 6)
 LOOK = {'tell': 'tell', 'spotted': 'sees'}
 PAL = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in json.load(open('docs/design/her-sprites-palette.json'))}
 fails = []
@@ -60,7 +62,7 @@ async def main():
             sheet = []
             for act, fr in CASES:
                 st = int(fr) - 1 if fr.isdigit() else 0
-                await ev(ACT[act] + STAGE[st] + f"n.apt.moving=0; n.lean.u={U.get(act, 0.1)}; n.lean.focus={'true' if fr == 'focus' else 'false'}; n.lean.look='{LOOK.get(fr, 'busy')}'; n.lean.lookT = 99; 0")
+                await ev(ACT[act] + (KSTAGE if act == 'kitchen' else STAGE)[st] + f"n.apt.moving=0; n.lean.u={U.get(act, 0.1)}; n.lean.focus={'true' if fr == 'focus' else 'false'}; n.lean.look='{LOOK.get(fr, 'busy')}'; n.lean.lookT = 99; 0")
                 await pg.wait_for_timeout(350)
                 her = await ev("L.leanHer()"); look = await ev("n.lean.look")
                 if REL:

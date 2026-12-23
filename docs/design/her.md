@@ -131,7 +131,7 @@ tells you what she is doing even where the crack can't see her ([screen.md](scre
 
 | She is | Through the crack | Crack | Can she see you |
 |---|---|---|---|
-| Kitchen, tea | Warm light, kettle steam, her at the counter from behind | Narrow | No |
+| Kitchen, tea | Warm light, her at the counter from behind, as the lean shows her (waiting, reaching for a mug, the mug; 0.405.0) | Narrow | No |
 | Bedroom | The door ajar, a light strip under it (her phone: a cold blue glow) | Medium | No |
 | Asleep | The bedroom door ajar, dark | Medium | No |
 | Bathroom | The far door, light under it | Wide | No |
@@ -164,8 +164,8 @@ crack, the door open a slit.
 
 **Her timers** (step 12) are drawn into her scene, three stages each (just started, about halfway, the last
 stretch): her yoga (standing, on the floor, lying flat; the video's line), the couch (the bowl empties, the credits),
-the bath through the door ajar (the foam, the wine, the candles), the kitchen (the kettle's steam, reaching up to the
-high shelf, a mug), the sheet mask (smoothing it, scrolling, peeling it off). The shower and the toilet: the door shut.
+the bath through the door ajar (the foam, the wine, the candles), the kitchen (she waits; reaches up to the
+high shelf for a mug; holds it once the water is poured), the sheet mask (smoothing it, scrolling, peeling it off). The shower and the toilet: the door shut.
 Seen, never told: nothing in the UI says where she is or how long she'll be.
 
 **Her lean sprites** (0.239.0, #339; the kitchen, the sheet mask and the tells 0.240.0, #341; `docs/design/her-sprites.md`). In
@@ -174,7 +174,7 @@ tell (her head turning: the warning), spotted (when she sees you) and focus (the
 each at its own size for the lean camera (`tools/art/her_lean_pass.py`: her standing 158 px on the mat, her head on the couch 24 px,
 her full height about 660 px in the kitchen, 2 m off, so the slit shows her from the waist up; seated 168 px at the sheet mask; the
 focus framing x 2.4, as the lens), drawn raw in her shared 24 colours and z-tested like the rig (the couch back hides her below its
-top edge; the snack bowl and the kettle's steam stay code-drawn, over her). The bath keeps the rig. An activity shows only its whole
+top edge; the snack bowl stays code-drawn, over her; no steam: it covered her, and the water is heard, Paweł, 0.405.0). The bath keeps the rig. An activity shows only its whole
 set; a release build shows the rig.
 
 **The apartment as one painting** (0.263.0, #371; `render/leanPano.ts`). In playtest builds the lean's rooms are a painted placeholder
