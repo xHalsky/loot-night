@@ -115,8 +115,9 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'r
   // batch 4 (0.259.0): the routine standing in the sheet mask's slot (her feet's centre)
   her_lean_mirror_brush: [42, 378, 'floor'], her_lean_mirror_creme: [42, 378, 'floor'], her_lean_mirror_bun: [50, 378, 'floor'],
   her_lean_mirror_tell: [42, 378, 'floor'], her_lean_mirror_spotted: [42, 378, 'floor'],
-  // the bath ('rim'): that column on her, that row (the foam's flat bottom edge) one pixel under the tub's near rim, behind it
-  her_lean_bath_1: [112, 256, 'rim'], her_lean_bath_tell: [112, 256, 'rim'], her_lean_bath_spotted: [112, 256, 'rim'],
+  // the bath (Paweł's three, 0.408.0): one canvas on the bathroom's own grid (tools/art/bath_flat_pass.py), so they swap without moving her. The
+  // tell's leg hangs over the rim, in front of the tub: 'floor', nothing cut
+  her_lean_bath_1: [48, 96, 'rim'], her_lean_bath_tell: [48, 96, 'floor'], her_lean_bath_spotted: [48, 96, 'rim'],
 };
 
 /** Her at the kitchen counter in the webcam's crack, one per lean stage: [the column between her soles, the soles' row] (tools/art/her_kitchen_far.py). */

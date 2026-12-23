@@ -148,7 +148,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/leave_stills.py  # the leave beat (V2, #524) in Chrome: her line, her walking away, the door shut at x2 and x3, a GIF at x2 and the sound log (test/shots/leave/)
     python3 tools/art/her_door_pass.py <keyed folder>  # her leaving sprites (V2) from Paweł's keyed walking_out pair: the doorway canvas, the planted foot on the feet line
     python3 tools/art/her_wear_pass.py <towel> <towel_leave> <tank_leave> <the old her_tease_stretch.png> <towel_happy>  # her outfits at the door and leaving (#569); pink_door_pass.py, fake_leave_pass.py and peek_up_pass.py (the peek, #571) bake the others
-    python3 tools/art/bath_wet_pass.py <bath> <bath_tell> <bath_spotted> [scale] [out]  # her in the bath with wet hair (#574) on one canvas, at the closer view's 2.4
+    python3 tools/art/bath_flat_pass.py <bath> <bath_tell> <bath_spotted> <wine_candle_sheet>  # her in the bath on the flat bathroom's own grid (#580), and the wine glass and candles (#578)
     python3 tools/art/her_lean_pass.py <cutouts folder>  # her lean sprites from Pawel's full-res cutouts, 379 px standing in every room (#579), snapped to her 24
     python3 tools/art/lean_rooms_pass.py <living> <kitchen> <bedroom> <bathroom>  # the lean's four rooms, 480 tall, 48 colours each, and the shut door (#579)
     python3 tools/art/couch_tell_pass.py <couch_tell.jpg>  # her couch tell, the couch cut away by polygons (#577)

@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.408.0 (2026-12-23)
+
+- **The bath has Paweł's three new pictures** (Fixes #580), made for the new bathroom: relaxed, noticing, spotted. She sits where he put her on the tub's rim.
+- **The wine glass and the candles are his too** (Fixes #578). The glass empties and the candles burn down over the bath, as before, and now they can be read.
+- The view sits lower at the bath, so the tub is in it and less wall.
+- View only: the sims are byte for byte the same.
+
 ## 0.407.0 (2026-12-23)
 
 - **The lean is a search now** (Fixes #579; Paweł, 2026-12-23): one close size, no wide view, a flat apartment of four rooms. He pushes the mouse left or right and the view

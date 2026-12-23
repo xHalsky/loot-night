@@ -23,7 +23,7 @@ Batch 4 (0.259.0, #366; lean_cut/ and bath_cut/ in GF_batch_4.zip):
     height at the bathroom spot from the second stop, 205 px (2148, 2148, 2195, 2133, 2133 src px)
   mirror_her (her reflection in the hall mirror, the rig's mirrorMask spot (15, 64.5) reflected across y 108): her full height at that
     distance from the mirror stop, 650 x 30 / 143.4 = 136 px (2169 src px)
-  The bath's three are tools/art/bath_wet_pass.py's since 0.403.0 (#574, her hair wet).
+  The bath's three are tools/art/bath_flat_pass.py's (#580).
 Batch 5 (watching her H3, #480; GF_batch_5.zip, green-screen JPEGs keyed by tools/art/key_green.py first): yoga's six poses, each with
   its own tell. Sized by her leg length, hip joint to heel along the leg, matched to the same landmarks measured on the built sprites
   (yoga_tell 76 px standing, yoga_2 80, yoga_3 67), so each tell matches its pose's stage picture:

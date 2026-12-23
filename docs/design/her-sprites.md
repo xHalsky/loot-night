@@ -68,7 +68,7 @@ come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt, `leaving
 |---|---|
 | Yoga, couch, kitchen, sheet mask | built (0.239 to 0.246) |
 | Bedtime routine (mirror) | built 0.259.0: `mirror_brush`, `mirror_creme`, `mirror_bun`, `mirror_tell`, `mirror_spotted`; the reflection `mirror_her` |
-| Bath | `bath_1` (every stage), `bath_tell`, `bath_spotted`; her hair wet since 0.403.0 (#574) |
+| Bath | `bath_1` (every stage), `bath_tell`, `bath_spotted`; Paweł's three for the flat bathroom since 0.408.0 (#580) |
 
 **Batch 3 (built):** her questions (5), the evening faces (6), caught_2 and caught_3, the lap sit (4 faces + the back of her head),
 `leaving`.
@@ -295,3 +295,9 @@ The anchors in `LEAN_ANCHOR` are the big pictures'.
 **0.407.0, one size in the flat apartment (#579; [lean-rooms.md](lean-rooms.md)).** She stands 379 px in every room. The living room's pictures already did; the kitchen's (667 before)
 and the bathroom's (492) are cut again from Paweł's full-size files with `her_lean_pass.py`. The anchors in `LEAN_ANCHOR` sit on her spots in `data/leanFlat.ts`. `mirror_her`, her reflection, is not
 drawn any more (the hall mirror is parked). `test/scripts/leanflat_stills.py` checks every picture 1:1 and makes the sheet.
+
+**0.408.0, the bath in the new bathroom (#580, #578).** Paweł's three pictures (2026-12-23, 14:47) are painted on the bathroom's own picture, so the room's scale puts her where he did:
+`tools/art/bath_flat_pass.py`, one canvas of 202 x 125 for all three, `LEAN_SPOT.bath` her face. Relaxed (her feet up on the rim), her tell (a leg over the rim, drawn in front of the tub: anchor
+`'floor'`, nothing cut), spotted (her knees drawn up; the foam at the rim from the relaxed picture, as in his guide). One relaxed picture for the three stages: how far along she is, the wine and the
+candles tell. Those are his sheet's now (`lean_bath_props`, 58 x 144, a row a stage; `BATH_PROPS`): the glass on the rim's right, clear where it is empty, the candles on the left, their flames
+flickering by a pixel. A release keeps the code-drawn ones. Replaces the wet-haired three of 0.403.0.
