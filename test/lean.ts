@@ -86,6 +86,22 @@ leanSee(T.LEAN_SEE_PX - 1); run(0.2); ok(n.lean!.look === 'sees' && n.lean!.bar 
 n = night(1); const a = n.apt; a.activity = 'shower'; a.room = 'bathroom'; a.t = 80; a.moving = 0; S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 0.01;
 run(5); ok(leanAct() === 'shut' && n.lean!.look === 'busy' && n.lean!.bar === 0, 'the shower: the door shut, she never looks');
 
+// --- she notices him (#586): sooner, and staring always ends in being spotted, however he dodges ---
+{
+  const open = () => { const n = night(1); yoga(); S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); leanSee(999); return n; };
+  let worst = 0; for (let i = 0; i < 60; i++) { const n = open(); let t = 0; while (!n.leanSpotted && t < 30) { run(1 / 60); t += 1 / 60; } worst = Math.max(worst, t); }
+  ok(worst < T.LEAN_LOOK_GAP[1] + T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC, `he stares and never lets go: spotted every time, ${worst.toFixed(1)} s at most (60 tries)`);
+  let n = open(); n.lean!.lookT = 0.01; run(0.05); ok(n.lean!.look === 'tell' && Math.abs(n.lean!.bar - T.LEAN_TELL_BAR) < 0.01, `her glance leaves ${T.LEAN_TELL_BAR} on the bar`);
+  n.peeking = false; run(0.3); ok(!n.lean && !!n.leanMem, 'he lets go: she remembers'); n.peeking = true; run(T.LEAN_DELAY + 0.05);
+  ok(n.lean!.bar > T.LEAN_TELL_BAR * 0.7 && n.lean!.looks === 1 && n.lean!.lookT <= T.LEAN_LOOK_AGAIN[1], `straight back in: the bar is still at ${n.lean!.bar.toFixed(2)}, her next glance within ${T.LEAN_LOOK_AGAIN[1]} s`);
+  n.peeking = false; run(0.1); run(T.LEAN_MEMORY_SEC + 1); ok(!n.leanMem, 'left alone, she forgets it');
+  n = open(); n.lean!.lookT = 3; n.peeking = false; run(0.1); n.peeking = true; run(T.LEAN_DELAY + 0.05); ok(n.lean!.lookT <= 3, 'letting go before any glance does not start her wait again');
+  n = open(); n.lean!.bar = 0.5; n.lean!.lookT = 99; run(3); ok(n.lean!.bar === 0.5, 'while he watches her the bar never drains'); leanSee(0); run(2); ok(n.lean!.bar < 0.5, '...off her it does, slowly');
+  for (const how of ['again', 'away']) { const n = open(); let t = 0, tellAt = -1; while (!n.leanSpotted && t < 60) {
+    const l = n.lean; if (!l) { n.peeking = true; tellAt = -1; } else { if (l.look !== 'busy') { if (tellAt < 0) tellAt = t; } else tellAt = -1; const dodge = tellAt >= 0 && t - tellAt > 0.35; if (how === 'again') { leanSee(999); if (dodge) n.peeking = false; } else leanSee(dodge ? 0 : 999); }
+    run(1 / 60); t += 1 / 60; } ok(!!n.leanSpotted && t < 40, how === 'again' ? `lets go at every glance and leans straight back in: spotted after ${t.toFixed(0)} s` : `looks off her at every glance: spotted after ${t.toFixed(0)} s`); }
+}
+
 // --- the door's width ---
 n = night(1); yoga(); S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); ok(leanView(0).slit === T.LEAN_SLIT && T.LEAN_SLIT === 160, 'the door opens to its full width, 160 px, every time (#585)');
 

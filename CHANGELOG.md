@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.412.0 (2026-12-23)
+
+- **She notices him sooner in the lean, and staring always ends in being spotted** (Fixes #586; Paweł, 18:26). Her first glance comes after 2 to 4.5 s of watching (was 5 to 12), the next ones after 1.2 to 2.5 s.
+- **Letting go no longer starts her over.** It used to: letting go and leaning straight back in gave him 280 s of watching in 5 minutes and she never saw him once. Now she remembers, and every glance leaves a mark on the
+  red bar (0.3), dodged or not; the bar drains slowly, and only while he isn't watching her.
+- Watching till spotted, median: holding on 10.6 s to 4.7 s (the save's first lean 19.6 to 9.4), letting go at every glance never to 9.9 s, looking off her at every glance never to 12.1 s.
+- **Sims:** the seeded set is byte for byte the same (its bots don't lean). Bots that lean about 8 times a night, 18 nights each, before (0.410.1) and after: a 3 s look, spotted 0 and 0, visits 5.0 and 5.2, caught 0.00 and 0.06; a 6 s look
+  that ignores her glance, spotted 0 and 5.1, visits 5.1 and 8.3, caught 0.06 and 0.28, stars 2.7 and 2.7.
+- New: `test/scripts/stare.ts`, `test/leanstare.py` (every activity in Chrome with the real door).
+
 ## 0.411.0 (2026-12-23)
 
 - **Leaning in, the door always opens to its full width** (Fixes #585; Paweł, 18:26). The wheel that opened it wider felt awkward and is gone, with its creak. The red bar fills at the rate it had with the door

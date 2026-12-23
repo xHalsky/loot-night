@@ -7,7 +7,7 @@
 // view?" Never a catch (she sees you, not the game): flustered at Goodwill 40+ (+10), teasing below (Mood +5).
 import { easeTellSec } from './ease';
 import { T } from '../config/tuning';
-import { S, N, type LeanState } from '../core/state';
+import { S, N, type LeanState, type LeanMem } from '../core/state';
 import { on } from './week';
 import { rand, clamp } from '../core/rng';
 import { addMood, moodTxt } from './meters';
@@ -72,26 +72,42 @@ function wantTop(x: number): number {
   return base + (h.top - base) * k * k * (3 - 2 * k);
 }
 
+/** Seconds of watching till her next glance: the first, then sooner each time after (#586). */
+const gap = (looks: number) => rand(...(looks ? T.LEAN_LOOK_AGAIN : T.LEAN_LOOK_GAP));
+/** Her look cycle moves on: busy, her tell, she looks, busy again. */
+function turnBack(l: LeanState | LeanMem) { l.look = 'busy'; l.lookT = gap(l.looks); }
+
 function start() {
   const n = N(), first = !S.g.tipsSeen.includes('lean:first');
   // every lean opens on the wall in the flat's middle, never on her. The first one ever opens near her, so its search is short
   const act = n.apt.activity, h = leanHer(), x = first && h ? clamp(h.x + T.LEAN_FIRST_AWAY, 0, LEAN_FLAT.w) : LEAN_FLAT.start, u = leanU(x);
-  n.lean = { u, stick: 0, back: 0, rest: 0, v: 0, top: wantTop(x), spotX: null, moved: 0, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, seen: true, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
+  const m = !first && n.leanMem && n.leanMem.act === act ? n.leanMem : null; n.leanMem = null;   // back at the door: she goes on from where she was
+  n.lean = { u, stick: 0, back: 0, rest: 0, v: 0, top: wantTop(x), spotX: null, moved: 0, look: m?.look ?? 'busy', lookT: m?.lookT ?? gap(0), bar: m?.bar ?? 0, looks: m?.looks ?? 0, seen: true, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
   if (first) S.g.tipsSeen.push('lean:first');
   if (act === 'tv' && fakeOk('A')) fakeStart('A');   // the fakeout A (#527): A1 on the couch for the rest of tonight
   tutDid('lean1'); tut('lean2');   // leaning in: the door's Lesson is done (or banked, if he found it alone)
   if (noiseAdd(T.LEAN_OPEN_NOISE, 'creak') > 0 || on('noise')) sfx.doorOpen();   // H4 (B): the slit opening creaks into her Noise bar, from Tuesday (noiseAdd: Noise's night); a glance let go in the turn never gets here
 }
-export function stopLean() { const n = N(); n.lean = null; n.leanHold = 0; }
+export function stopLean() {
+  const n = N(), l = n.lean; if (l && !l.scripted) n.leanMem = { act: n.apt.activity, t: 0, look: l.look, lookT: l.lookT, bar: l.bar, looks: l.looks };
+  n.lean = null; n.leanHold = 0;
+}
+/** The door shut: her look runs out by itself, the bar drains, and once it is empty and LEAN_MEMORY_SEC are over she has forgotten it. */
+function forget(dt: number) {
+  const n = N(), m = n.leanMem; if (!m) return;
+  m.bar = Math.max(0, m.bar - T.LEAN_SPOT_DECAY * dt);
+  if (m.look !== 'busy' && (m.lookT -= dt) <= 0) turnBack(m);
+  if (((m.t += dt) >= T.LEAN_MEMORY_SEC && !m.bar) || m.act !== n.apt.activity) n.leanMem = null;
+}
 
 /** Every frame (game time): the hold, the scroll, her glances, the red bar. */
 export function updateLean(dt: number) {
   const n = N(), a = n.apt;
   if (n.leanSpotted && (n.leanSpotted.t -= dt) <= 0) n.leanSpotted = null;
   if (on('lean') && !n.lean && (a.activity === 'yoga' || a.activity === 'tv') && a.moving <= 0 && n.visit.stage === 'idle' && !n.game && n.location === 'dungeon' && banked('clear')) tut('lean1');   // the first chance (week one 2b); Monday: after her first visit is dealt with (steps, clear), as the spec's chapter 3 has it (O5 sets it up)
-  if (!n.peeking || !on('lean') || n.visit.stage === 'in' || n.pre?.away) { if (n.lean) stopLean(); n.leanHold = 0; return; }
+  if (!n.peeking || !on('lean') || n.visit.stage === 'in' || n.pre?.away) { if (n.lean) stopLean(); else forget(dt); n.leanHold = 0; return; }
   n.leanHold += dt;
-  if (!n.lean) { if (n.leanHold >= T.LEAN_DELAY) start(); return; }
+  if (!n.lean) { forget(dt); if (n.leanHold >= T.LEAN_DELAY) start(); return; }
   const l = n.lean;
   l.t += dt;
   scroll(l, dt);
@@ -101,15 +117,15 @@ export function updateLean(dt: number) {
   if (!canLook()) { l.look = 'busy'; l.lookT = Math.max(l.lookT, 1); }
   else {
     if (l.seen || l.look !== 'busy') l.lookT -= dt;
-    if (l.look === 'busy' && l.lookT <= 0 && l.safe <= 0) { l.look = 'tell'; l.lookT = T.SPOT_TELL_SEC + easeTellSec(); tut('lean3'); }
+    if (l.look === 'busy' && l.lookT <= 0 && l.safe <= 0) { l.look = 'tell'; l.lookT = T.SPOT_TELL_SEC + easeTellSec(); l.looks++; if (!l.scripted) l.bar += T.LEAN_TELL_BAR; tut('lean3'); }
     else if (l.look === 'tell' && l.lookT <= 0 && tutCur()?.id !== 'lean3') {   // her first tell waits for his step (the step runs the game)
-      if (l.scripted) { l.scripted = false; l.look = 'busy'; l.lookT = rand(...T.LEAN_LOOK_GAP); }   // O5 (§6): the first lean's tell is a lesson: she turns back, never sees him
+      if (l.scripted) { l.scripted = false; l.looks = 0; turnBack(l); }   // O5 (§6): the first lean's tell is a lesson: she turns back, never sees him
       else { l.look = 'sees'; l.lookT = T.LEAN_LOOK_SEC; spotHere(l); }
     }
-    else if (l.look === 'sees' && l.lookT <= 0) { l.look = 'busy'; l.lookT = rand(...T.LEAN_LOOK_GAP); }
+    else if (l.look === 'sees' && l.lookT <= 0) turnBack(l);
   }
   if (l.look === 'sees' && l.seen) l.bar += T.LEAN_SPOT_RATE * dt;
-  else l.bar = Math.max(0, l.bar - T.LEAN_SPOT_DECAY * dt);
+  else if (!l.seen || !canLook()) l.bar = Math.max(0, l.bar - T.LEAN_SPOT_DECAY * dt);
   if (l.bar >= 1) spotted();
 }
 /** The view says whether he sees her: LEAN_SEE_PX of her drawn in the slit this frame. No view (the sims, the rule tests): he does. */
@@ -122,7 +138,7 @@ function spotted() {
   n.leanSpotted = { t: 3.5, good: true };
   say('Enjoying the view?'); toast('"Enjoying the view?" She gets up.', '#ff9ab8'); sfx.kiss();   // her bubble: the window's line gives way to her walk at once
   plog('spotted', { act: n.apt.activity, room: n.apt.room });
-  n.peeking = false; stopLean();   // you let go of the door, red-faced
+  n.peeking = false; stopLean(); n.leanMem = null;   // you let go of the door, red-faced
   n.peek = 0; n.peekSus = 0;   // ...and it's shut: her walk over is the cost, not the hallway's crack (peek.ts) seeing you as she sets out
   if (!scripted) spottedVisit();
 }

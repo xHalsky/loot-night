@@ -227,12 +227,16 @@ export const T = {
   LEAN_SEE_PX: 40,                // her pixels in the slit before he sees her: only then can she notice him
   LEAN_HINT_MOVE: 0.04,           // this much of the flat scrolled counts as "moved": the move hint goes, banked
   LEAN_SLIT: 160,                 // px: the door always opens to its full width (Paweł, 2026-12-23, #585; it was 24 to 160 on the wheel)
-  LEAN_LOOK_GAP: [5, 12] as [number, number],   // her next glance toward your door, while she's somewhere she can see it
+  // Her glances toward your door, in seconds of him watching her (Paweł, 2026-12-23, #586: it was 5 to 12 each time, and a new lean started it over):
+  LEAN_LOOK_GAP: [2, 4.5] as [number, number],    // the first glance
+  LEAN_LOOK_AGAIN: [1.2, 2.5] as [number, number],   // every one after it: she has felt it now
+  LEAN_MEMORY_SEC: 15,            // letting go and leaning back in within this long, or while the bar holds anything: she goes on from where she was
   SPOT_TELL_SEC: 0.5,             // her tell: she pauses, her head turns (let go now)
   LEAN_LOOK_SEC: 1.6,             // then she looks this long
-  LEAN_SPOT_RATE: 1.125,          // the red bar a second while she looks
-  LEAN_SPOT_DECAY: 0.25,          // the bar drains this fast while she's busy
-  LEAN_FIRST_SAFE_SEC: 6,         // the first lean ever: no tell this soon
+  LEAN_TELL_BAR: 0.3,             // every glance leaves this much on the red bar, dodged or not: the 4th or 5th in a row spots him
+  LEAN_SPOT_RATE: 0.7,            // ...and this much a second while she looks: one full look spots him, 1.5 s after her tell begins
+  LEAN_SPOT_DECAY: 0.05,          // the bar drains this fast while he isn't watching her
+  LEAN_FIRST_SAFE_SEC: 4,         // the first lean ever: no tell this soon
   // spotted (watching her H4, #481): "Enjoying the view?", then she comes to check, a peek from the room she's in (near or far);
   // the reward is gone (it was Goodwill +10 at 40+, else Mood +5). The slit opening creaks into her Noise bar, from Tuesday:
   LEAN_OPEN_NOISE: 5,             // x her hearing now (next door x2: +10; far x0.5: +2.5); a chip at your door

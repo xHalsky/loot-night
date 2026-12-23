@@ -181,11 +181,13 @@ colours (24 turned the mugs brown), no dither: the view scrolls and a dither wou
 snack bowl, the wine and the candles are drawn over them by her stage. Paweł's own must keep the size and the furniture's places. Missing (a release): flat blocks of the same
 rooms (`LEAN_CODE`) and the rig. Replaces the one painting from the door's real point (0.263.0): it was true to his eye, but it had to be wide, and wide gave her away.
 
-**She can see you.** From where she sits she glances at your door every `LEAN_LOOK_GAP` (5 to 12) s: her tell first
+**She can see you.** From where she sits she glances at your door after `LEAN_LOOK_GAP` (2 to 4.5) s of him watching her, then every
+`LEAN_LOOK_AGAIN` (1.2 to 2.5) s: her tell first
 (`SPOT_TELL_SEC` 0.5: she pauses, her head turns; the eye over the slit half opens, blinking), then she looks for
-`LEAN_LOOK_SEC` (1.6 s) and, **while he sees her** (#566, Paweł 2026-12-22; [lean-sight.md](lean-sight.md)), the red bar fills: `LEAN_SPOT_RATE` (1.125) a second;
-it drains while she's busy. Let go during her
-tell and nothing fills. He sees her when the slit really shows `LEAN_SEE_PX` (40) of her pixels, whatever hides the rest; with her out of the slit
+`LEAN_LOOK_SEC` (1.6 s) and, **while he sees her** (#566, Paweł 2026-12-22; [lean-sight.md](lean-sight.md)), the red bar fills: `LEAN_SPOT_RATE` (0.7) a second.
+**Every glance leaves `LEAN_TELL_BAR` (0.3) on the bar, dodged or not** (Paweł, 2026-12-23, #586: there were ways to keep looking at her and she did nothing). It drains slowly (`LEAN_SPOT_DECAY` 0.05 a second), only while he
+isn't watching her. Letting go starts nothing over: she keeps her glance, the bar and that she has felt it (`LEAN_MEMORY_SEC` 15, or till the bar is empty). So a stare ends in 4 to 6 s of watching, letting go
+at every glance and leaning straight back in after about 10, looking off her at every glance after about 12 (`test/scripts/stare.ts`; before: 7 to 14 s, never, never). A look of 3 s now and then costs what it did. He sees her when the slit really shows `LEAN_SEE_PX` (40) of her pixels, whatever hides the rest; with her out of the slit
 her next glance waits, the bar drains and the eye over the slit is shut. No view (the sims) counts as seen. Full: "Enjoying the view?", you let go (the door shuts), and **she comes to check** (watching her
 H4, 0.343.0, [watch-her.md](watch-her.md)): a peek walking from the room she's in, near or far, never a fake-out, her doorway
 line one of the spotted ones ("Hi, spy."). Excel up is a pass, the game up a catch. Never in Monday's scripted first lean. Being
@@ -200,7 +202,7 @@ meanwhile), the tutorial's three Lessons: `lean1` at the door ("She's busy. Hold
 watch."; holding the door ends its crawl), `lean2` on the slit ("Push the mouse sideways to look for her. Let go to close the door.", till he finds
 her or lets go), `lean3` at her first tell ("Let go now, or she sees you.", the game crawls till you let
 go: it never spots you; it waits until she is in the slit, on the next lean if he lets go first). The first lean
-can't be told on in its first `LEAN_FIRST_SAFE_SEC` (6 s).
+can't be told on in its first `LEAN_FIRST_SAFE_SEC` (4 s).
 
 **Visit telegraph.**
 
