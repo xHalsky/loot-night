@@ -26,6 +26,8 @@ No new poses, no change to visit rules or timing, no text about her clothes.
 
 - **0.402.0 (#569):** the walk-aways, the two towel pictures, the tee after a cuddle, the pink tube top at the door. `test/herwear.py` checks every
   kind of visit from every room at x2 and x3 (door and leaving in one outfit), and plays the couch fakeout from the lean to the door.
+- **0.402.1 (#570):** the kitchen bug. The kitchen's outfit is his hoodie, and `doorPose` read the hoodie as come to bed, so visits and snack runs
+  from the kitchen showed her sleepy in the tank top. It reads the visit now; the plate and the tea show.
 
 ## Known gaps
 

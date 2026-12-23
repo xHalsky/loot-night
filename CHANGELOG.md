@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.402.1 (2026-12-23)
+
+- **From the kitchen she is awake, with the plate or the tea** (Fixes #570). A visit that started in the kitchen showed her bedtime picture, because
+  the kitchen's outfit and come to bed's were both his hoodie. Come to bed is now read from the visit, not from the outfit.
+- View only: the sims are byte for byte the same.
+
 ## 0.402.0 (2026-12-23)
 
 - **She leaves in what she wore** (Fixes #569; Paweł, 2026-12-23). The walk-away was always the white tee. Now there is one for the towel, the

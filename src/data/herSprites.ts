@@ -51,7 +51,7 @@ export function doorPose(v: PoseVisit, inFor: number, peekSec: number): DoorPose
   return TOWEL_CROSS.includes(pose) ? 'towel' : 'towel_happy';
 }
 function teePose(v: PoseVisit, inFor: number, peekSec: number): DoorPose {
-  if (v.outfit === 'bighoodie' || v.kind === 'night' || (v.kind === 'tease' && v.bed)) return 'come_to_bed';   // his hoodie: come to bed, the walk-by
+  if (v.kind === 'night' || (v.kind === 'tease' && v.bed)) return 'come_to_bed';   // come to bed, the walk-by: by the visit, never by the outfit (the kitchen's was his hoodie too, so a snack run hid its plate)
   if (v.kind === 'tease') return v.result === 'kissed' ? 'blown_kiss' : v.result === 'pout' ? 'stand_pout' : v.esc ? 'tease_stretch' : 'tease_lean';
   if (v.result === 'look') return 'tease_lean';   // she just leans on the frame and looks at you
   if (v.kind === 'snack') return v.result === 'snackOk' ? 'stand_smile' : v.tea ? 'tea' : 'plate';

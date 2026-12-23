@@ -1,6 +1,6 @@
 # She leaves in what she wore (#569; docs/design/leave-outfits.md) in Chrome at x2 and x3. Every kind of visit from every room, set up by
-# hand: what she wears at the door, and whatever is drawn after the visit ends, is the same outfit, or the door shuts at once. Then two
-# played by the rules: a cuddle ask after a shower (friendly; refused, annoyed), and the
+# hand: what she wears at the door, and whatever is drawn after the visit ends, is the same outfit, or the door shuts at once. Then three
+# played by the rules: a snack run from the kitchen at 22:00 (the plate), a cuddle ask after a shower (friendly; refused, annoyed), and the
 # couch fakeout from the lean (the real mouse) to the door: pink on the couch, pink at the door, believed (she walks away in it) and
 # caught (the door shuts at once). A sheet of each: test/shots/herwear/. Run after `npm run build`.
 import asyncio, base64, os, io, sys
@@ -42,7 +42,7 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         for k in (2, 3):
             pg, go, ev, errs = await night(b, k); shots = []; clip = {'x': 0, 'y': 0, 'width': 148 * k, 'height': 185 * k}; n = bad = 0; shut = []
-            todo = [(f'{fr}: {nm}', BASE + js + f"n.visit.from='{'tv' if fr == 'A' else fr}'; n.fake={repr('A') if fr == 'A' else 'undefined'}; ", WANT.get((fr, nm), 'tee')) for fr in ('tv', 'yoga', 'mask', 'shower', 'bath', 'A') for nm, js in KINDS.items()] + [(nm, BASE + "n.fake=undefined; " + js, want) for nm, js, want in ONCE]
+            todo = [(f'{fr}: {nm}', BASE + js + f"n.visit.from='{'tv' if fr == 'A' else fr}'; n.fake={repr('A') if fr == 'A' else 'undefined'}; ", WANT.get((fr, nm), 'tee')) for fr in ('tv', 'tea', 'yoga', 'mask', 'shower', 'bath', 'A') for nm, js in KINDS.items()] + [(nm, BASE + "n.fake=undefined; " + js, want) for nm, js, want in ONCE]
             for nm, js, want in todo:
                 await ev("n.visit.stage='idle'; n.visit.fakeout=undefined; 0"); await pg.wait_for_timeout(40); await ev(js + "n.say=[]; g.timeScale=0.001; 0"); await pg.wait_for_timeout(120); at = await ev(ID); keep = k == 2 or not nm.startswith(('yoga', 'mask'))
                 a = Image.open(io.BytesIO(await pg.screenshot(clip=clip))).convert('RGB') if keep else None
@@ -63,6 +63,8 @@ async def main():
                     if await ev("n.visit.stage === 'in'"): return True
                     await pg.wait_for_timeout(50)
                 return False
+            await ev(LIVE + "n.clock=22*60; n.apt.activity='tea'; n.apt.room='kitchen'; n.monitor='excel'; 0"); await go('dbgVisit', 'snack'); got = await door(); await pg.wait_for_timeout(300); i = await ev(ID)
+            check(got and i in ('her_plate', 'her_tea'), f'x{k}: a snack run from the kitchen at 22:00: {i}'); await pg.screenshot(path=f'{OUT}/snack_2200_x{k}.png')
             await ev(LIVE + "n.apt.activity='shower'; n.apt.room='bathroom'; n.monitor='excel'; 0"); await pg.wait_for_timeout(1200); await go('dbgVisit', 'cuddle'); got = await door(); await pg.wait_for_timeout(500); i = await ev(ID); await pg.screenshot(path=f'{OUT}/cuddle_ask_x{k}.png')
             await go('cuddle', '0'); await pg.wait_for_timeout(200); j = await ev(ID); r = await ev("n.visit.result"); await pg.screenshot(path=f'{OUT}/cuddle_refused_x{k}.png')
             check(got and i == 'her_towel_happy' and j == 'her_towel', f'x{k}: a cuddle ask after a shower: {i}; refused ({r}): {j}'); lv = await after(ev, pg, 6); check({wear(x) for x in lv} <= {None, 'towel'}, f'x{k}: ...and leaves in it ({lv})')
