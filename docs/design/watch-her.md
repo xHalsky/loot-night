@@ -63,7 +63,7 @@ curious picture of the pose she is in** (yoga); spotted stays one picture.
 **A. Spotted, she comes to check.** When the red bar fills, her line, then a peek visit walking from the room she's in (near or far),
 never a fake-out; her doorway line names it. The spotted reward is gone. Never in Monday's scripted first lean.
 **B. The door creaks into the Noise bar.** Each time the slit opens (the turn finished), `LEAN_OPEN_NOISE` 5 times her hearing, a chip at
-your door; from Tuesday. The wheel's creak (`LEAN_CREAK_NOISE`) stays. Kept: Eyes busy and the battle out of view.
+your door; from Tuesday. The wheel and its creak are gone (#585). Kept: Eyes busy and the battle out of view.
 Rejected: no autocasts while leaning (option C: too hard on the friend who barely plays). Cameras (2026-11-20, 2026-12-14).
 
 ## 6. Teaching

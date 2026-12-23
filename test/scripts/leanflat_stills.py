@@ -1,5 +1,5 @@
-# The lean's flat apartment, every activity, stage, tell and spotted (claude/loot-night-lean-rooms.md): stills in the starting slit (64 px) and with
-# the door wide (160 px), and each picture checked 1:1 against its PNG (raw, in her 24). `python3 test/scripts/leanflat_stills.py [2 3] [--only=bath,read]`
+# The lean's flat apartment, every activity, stage, tell and spotted (claude/loot-night-lean-rooms.md): stills in the open door, and
+# each picture checked 1:1 against its PNG (raw, in her 24). `python3 test/scripts/leanflat_stills.py [2 3] [--only=bath,read]`
 # after a build. Output: test/shots/leanflat/sheet_x{k}.png (the slits only) and one PNG a picture.
 import asyncio, os, sys, io, base64, re
 import numpy as np
@@ -30,12 +30,9 @@ async def main():
             for name, act, room, t, bed, looks in CASES:
                 if ONLY and not any(name.startswith(o) for o in ONLY): continue
                 for look in looks:
-                    await ev("g.timeScale=0.001; " + SET(act, room, t, bed, 'A' if name == 'fakeout' else 'B') + f"n.lean.look='{look}'; n.lean.lookT=99; n.lean.spotX=null; n.lean.slit=64; n.lean.bar=0; n.lean.moved=1; const s=L.leanSpot(); L.leanAt(s ? s.u : 0.5); 0")
-                    await pg.wait_for_timeout(220); her = await ev('L.leanHer()'); pics = []
-                    for slit in (64, 160):
-                        await ev(f'n.lean.slit={slit}; 0'); await pg.wait_for_timeout(130)
-                        im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB').resize((640, 360), 0); pics.append(im)
-                    can = np.asarray(pics[1])[:, 148:]; tag = f'x{k} {name} {look}'
+                    await ev("g.timeScale=0.001; " + SET(act, room, t, bed, 'A' if name == 'fakeout' else 'B') + f"n.lean.look='{look}'; n.lean.lookT=99; n.lean.spotX=null; n.lean.bar=0; n.lean.moved=1; const s=L.leanSpot(); L.leanAt(s ? s.u : 0.5); 0")
+                    await pg.wait_for_timeout(220); her = await ev('L.leanHer()'); im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB').resize((640, 360), 0)
+                    can = np.asarray(im)[:, 148:]; tag = f'x{k} {name} {look}'
                     if name == 'asleep': check(await ev('L.leanSeen()') > 4000 and her is None, f'{tag}: she is in the picture of the room, seen')
                     else: check(her is not None, f'{tag}: a picture of her is drawn')
                     if her:
@@ -47,10 +44,10 @@ async def main():
                                 x = her['x'] + i
                                 if 168 <= x < 324 and spr[j, i, 3] >= 128: vis += 1; same += tuple(can[y, x]) == tuple(spr[j, i, :3])
                         check(vis > 0 and same / vis > 0.8, f'{tag}: her picture 1:1 ({same} of {vis} px; the rest behind the edge or a prop, or its bar)')
-                    pics[1].crop((148 + 160, 0, 148 + 332, 360)).save(f'{OUT}{name}_{look}_x{k}.png'); tiles.append((f'{name} {look}', pics))
-            W = 72 + 172; cols = 8; S = Image.new('RGB', (cols * W, -(-len(tiles) // cols) * 374), (12, 12, 16)); d = ImageDraw.Draw(S)
-            for q, (n_, (a, c)) in enumerate(tiles):
-                x, y = q % cols * W, q // cols * 374; S.paste(a.crop((148 + 212, 0, 148 + 280, 360)), (x, y + 12)); S.paste(c.crop((148 + 160, 0, 148 + 332, 360)), (x + 70, y + 12)); d.text((x + 2, y), n_, fill=(230, 220, 210))
+                    im.crop((148 + 160, 0, 148 + 332, 360)).save(f'{OUT}{name}_{look}_x{k}.png'); tiles.append((f'{name} {look}', im))
+            W = 174; cols = 11; S = Image.new('RGB', (cols * W, -(-len(tiles) // cols) * 374), (12, 12, 16)); d = ImageDraw.Draw(S)
+            for q, (n_, c) in enumerate(tiles):
+                x, y = q % cols * W, q // cols * 374; S.paste(c.crop((148 + 160, 0, 148 + 332, 360)), (x, y + 12)); d.text((x + 2, y), n_, fill=(230, 220, 210))
             S.save(f'{OUT}sheet_x{k}.png'); check(not errs, f'x{k}: no page errors {errs[:2]}'); await ctx.close()
         await b.close()
     print(f'\n{len(fails)} FAILED' if fails else '\nPASS'); raise SystemExit(1 if fails else 0)

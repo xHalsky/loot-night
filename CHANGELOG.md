@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.411.0 (2026-12-23)
+
+- **Leaning in, the door always opens to its full width** (Fixes #585; Paweł, 18:26). The wheel that opened it wider felt awkward and is gone, with its creak. The red bar fills at the rate it had with the door
+  wide open. The door's tooltip and the pause record no longer name the wheel, or the right button that went in 0.406.0.
+- The seeded sims are byte for byte the same (the bots don't lean).
+
 ## 0.410.1 (2026-12-23)
 
 - **The feed's walk-past line no longer names the room** (Fixes #584; Paweł, 17:07): "She walked right past." His Monday thought still does: it teaches that sounds tell where she is.

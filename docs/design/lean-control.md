@@ -4,7 +4,7 @@
 
 The design chat's spec `claude/loot-night-lean-control.md` (approved 2026-12-10, mocked as a GIF), copied here with the
 build's notes. The decisions log wins over this file. Replaces the lean's input in `her.md` (Lean in); the camera, the
-view, the slit, the wheel and the red bar are unchanged. (Focus, the right button, went in 0.406.0: [lean-closer.md](lean-closer.md).)
+view and the red bar are unchanged (the slit is always 160 px and the wheel is gone since 0.411.0, #585). (Focus, the right button, went in 0.406.0: [lean-closer.md](lean-closer.md).)
 
 ## Paweł decided (2026-12-10, 23:46: "All your proposals approved. A, B, C, D, and E.")
 

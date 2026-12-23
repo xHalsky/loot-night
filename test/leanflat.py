@@ -1,6 +1,6 @@
 # The lean's flat apartment (claude/loot-night-lean-rooms.md) with the real mouse, at x2 and x3: the turn; it opens on the middle wall and stays; a push
 # scrolls at a capped speed and never stops at the screen's edge; a quick swipe doesn't find her; every activity, pose, tell and spotted is found in
-# the starting slit, 1:1 in her 24 colours; the red bar fills only while he sees her; shut doors; the hint, the hand, letting go; Monday's first
+# the open door, 1:1 in her 24 colours; the red bar fills only while he sees her; shut doors; the hint, the hand, letting go; Monday's first
 # lean with its steps. `python3 test/leanflat.py [html]` (another build, a release: the code-drawn rooms and stand-in). Run after `npm run build`.
 import asyncio, os, json, re, io
 import numpy as np
@@ -93,7 +93,7 @@ async def main():
                     await ev(f"n.lean.look='{look}'; n.lean.spotX=null; 0"); await pg.wait_for_timeout(130); seen.append(await ev("L.leanSeen()")); h = await ev("L.leanHer()")
                     if h and not RELEASE:
                         shot = np.asarray(Image.open(io.BytesIO(await pg.screenshot())).convert('RGB')); g0 = shot[:360 * k, 148 * k:].reshape(360, k, 492, k, 3); flat = (g0 == g0[:, :1, :, :1]).all((1, 3, 4)); bad += int((~flat[24:300, 216:276]).sum())
-                check(min(seen) >= 40, f'x{k} {name}: in the starting slit (her pixels: busy, tell, sees {seen})'); RELEASE or check(bad == 0, f'x{k} {name}: every pixel a whole {k} x {k} block ({bad} not)')
+                check(min(seen) >= 40, f'x{k} {name}: in the open door (her pixels: busy, tell, sees {seen})'); RELEASE or check(bad == 0, f'x{k} {name}: every pixel a whole {k} x {k} block ({bad} not)')
                 bar = "(()=>{n.lean.look='sees'; n.lean.lookT=9; n.lean.bar=0.3; g.timeScale=1; return 0})()"
                 await ev(bar); await pg.wait_for_timeout(300); up = await ev("n.lean && n.lean.bar"); check(up and up > 0.35, f'x{k} {name}: she looks and he sees her: the bar rises ({up})')
                 await ev(f"n.lean.u += {-0.12 if act in ('mask', 'bath') else 0.12}; n.lean.bar=0; 0"); await pg.wait_for_timeout(150); await ev(bar); await pg.wait_for_timeout(300); dn = await ev("n.lean.bar"); check(dn < 0.3, f'x{k} {name}: looking elsewhere, it drains ({dn:.2f})'); await off()

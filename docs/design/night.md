@@ -590,9 +590,7 @@ happening.
   | Thu | "The dog wants you too." / "Goblin Fuel fights tiredness." / "On snack runs she now checks your desk for cans." (the Home app has its own Pointer) | `dog` (1 s after he jumps up, `TUT_DOG_SEC`: his head ringed; the card says only "gently!" now); the Goblin Fuel window (`fuel`: opens by itself the first time you're tired with cans, or at the first reach for the drink; banked); `cans` (urgent, a snack run's footsteps with cans in sight, the Drink button: "She's looking at the desk now. Hide the cans: press G."); `home` (the Home app first usable); `battery` (its first spend: "Calls and gadgets drain your phone. Charge it on its home screen."); `call` (the boys' call at its first line: "Say no, nicely. A rude reply and they get louder.") |
   | Fri | "She goes to bed at midnight. Then your Noise can wake her." | `asleep` (a stopping thought when she goes to bed, the night's one more: "(She's out. Quiet now. If I get too loud, I'll wake her up.)"; no arrow: the waking bar sits under the box); `comebed` (a passing thought at her "come to bed"; a passing thought never shows over a visit, so it drops: flagged); `witching` (01:00, the clock) |
   | Sat | "The weekend. She's off, and she wants your attention." | `tease` (she wants a look, the webcam); `lap` (on your lap, her answers); `towel` (her ask, Bring it) |
-  Cut: `hixx` (Hixx is in the party from Monday), `cuddle` (its window says it all). Lean in's wheel
-  is in the pause record (lean1's line) and the door's tooltip on lean nights ("Leaning, the wheel opens it
-  wider."); the lean view itself has no tooltip (the pointer is his head there). The
+  Cut: `hixx` (Hixx is in the party from Monday), `cuddle` (its window says it all). The lean view itself has no tooltip (the pointer is his head there). The
   `headset` and `text` triggers watch her visit's end, the lean into your face after it included.
 - **Words the player hasn't been told** (#196, section 6 of the spec): a made-up word never shows before its callout
   unless what it names carries a tooltip; design names never reach the player. **Q4** is a code name only (since

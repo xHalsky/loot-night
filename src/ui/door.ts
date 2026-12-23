@@ -169,7 +169,7 @@ export function drawDoor(c: CanvasRenderingContext2D) {
   } else {
     inSince = -1;
     const p = n?.peek ?? 0;                       // 0 shut .. 1 = PEEK_CRACK_MAX of the door's width
-    const ln = n?.lean, gap = ln ? 3 + 9 * (ln.slit - T.LEAN_SLIT[0]) / (T.LEAN_SLIT[1] - T.LEAN_SLIT[0]) : p * DW * T.PEEK_CRACK_MAX;   // leaning in (#77): a slit as the lean's
+    const ln = n?.lean, gap = ln ? 12 : p * DW * T.PEEK_CRACK_MAX;   // leaning in (#77): a slit as the lean's
     if (gap > 0.5) drawHallway(c, X0 + DW - gap, TOP, gap, H, t);
     // the door panel swings toward you: narrower and darker as it opens
     const w = DW - gap;

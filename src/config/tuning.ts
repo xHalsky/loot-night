@@ -216,7 +216,7 @@ export const T = {
   LEAN_DELAY: 0.6,
   // Holding the door is his turn (LEAN_DELAY, view only; #381); the slit opens; the flat scrolls (claude/loot-night-lean-rooms.md)
   LEAN_OUT_SEC: 0.3,              // letting go: back to the desk about twice as fast as the turn in (view only)
-  LEAN_OPEN_SEC: 0.3,             // the slit opens from shut to the dragged width (view only)
+  LEAN_OPEN_SEC: 0.3,             // the slit opens from shut to its full width (view only)
   LEAN_SPEED: 360,                // the scroll's top speed, grid px a second: the whole flat (3679) in about 10 s (the dev slider sets it live)
   LEAN_SPEED_RANGE: [160, 800],   // the dev slider's range
   LEAN_PUSH_PX: 80, LEAN_PUSH_DEAD: 10, LEAN_PUSH_EASE: 0.08,   // CSS px of mouse for the top speed; under DEAD it stands still; seconds to answer
@@ -226,13 +226,11 @@ export const T = {
   LEAN_FIRST_AWAY: 420,           // the first lean ever opens this far to her right
   LEAN_SEE_PX: 40,                // her pixels in the slit before he sees her: only then can she notice him
   LEAN_HINT_MOVE: 0.04,           // this much of the flat scrolled counts as "moved": the move hint goes, banked
-  LEAN_SLIT: [24, 160] as [number, number], LEAN_SLIT_START: 64, LEAN_NOTCH: 8,   // px; the wheel opens or closes it a notch
-  LEAN_CREAK_SEC: 0.3, LEAN_CREAK_NOISE: 8,   // two notches this close together creak
+  LEAN_SLIT: 160,                 // px: the door always opens to its full width (Paweł, 2026-12-23, #585; it was 24 to 160 on the wheel)
   LEAN_LOOK_GAP: [5, 12] as [number, number],   // her next glance toward your door, while she's somewhere she can see it
   SPOT_TELL_SEC: 0.5,             // her tell: she pauses, her head turns (let go now)
   LEAN_LOOK_SEC: 1.6,             // then she looks this long
-  LEAN_SPOT_RATE: 0.45,           // the red bar a second while she looks, at the narrowest slit...
-  LEAN_SPOT_MIN: 1, LEAN_SPOT_MAX: 2.5,   // ...x this at 24 px to x this at 160
+  LEAN_SPOT_RATE: 1.125,          // the red bar a second while she looks
   LEAN_SPOT_DECAY: 0.25,          // the bar drains this fast while she's busy
   LEAN_FIRST_SAFE_SEC: 6,         // the first lean ever: no tell this soon
   // spotted (watching her H4, #481): "Enjoying the view?", then she comes to check, a peek from the room she's in (near or far);

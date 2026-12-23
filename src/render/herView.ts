@@ -257,7 +257,7 @@ export function herTip(key: string): string {
     case 'ask': return tip('She needs something', "Go and bring it. You're away from the PC for a few seconds; the party fights on without you.", 'Ignore her and she gets it herself, by way of your door, and her mood sours.');
     case 'coming': return tip('Come to bed', 'Go to bed with her. The night ends here like Sleep (the run is banked), and the morning is the best one.', 'No Witching Hour tonight.');
     case 'door': return on('lean')
-      ? tip('Your door', 'Hold it to lean in and watch the hallway. While leaning, the mouse wheel opens it wider.')
+      ? tip('Your door', 'Hold it to lean in and watch the hallway.')
       : tip('Your door', 'Hold it to peek out: the crack shows what she is doing.');   // lean in's controls (#196: the record and this tooltip)
     case 'headset': return n.headset
       ? tip('Headset: on', 'Click your head or press H to take it off and hear her again.')

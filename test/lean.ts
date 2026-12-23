@@ -1,6 +1,6 @@
 // Lean in (fan-service steps 7 and 12, V12 #77): from Tuesday, hold the door past 0.6 s and you lean in (Eyes busy);
-// her glances (the tell, then she looks) fill the red bar, faster the wider the slit; spotted: "Enjoying the view?",
-// never a catch; the wheel's notches and the creak; the flat's scroll; her timers' stages; Tuesday's
+// her glances (the tell, then she looks) fill the red bar; spotted: "Enjoying the view?",
+// never a catch; the door always at its full width (#585); the flat's scroll; her timers' stages; Tuesday's
 // first yoga; the sheet mask before bed; the plan change's hearing (the bathroom far, the bedroom middle).
 // Run: npx tsx test/lean.ts
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -8,7 +8,7 @@
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
-import { updateLean, leanNotch, leanPush, leanHer, leanView, leanStage, leanAct, spotMult, leanSee, setLeanBedroom } from '../src/systems/lean';
+import { updateLean, leanPush, leanHer, leanView, leanStage, leanAct, leanSee, setLeanBedroom } from '../src/systems/lean';
 import { LEAN_FLAT, LEAN_SPOT, leanRoomAt, leanX } from '../src/data/leanFlat';
 import { abilitiesLocked } from '../src/systems/battle';
 import { setTutLive, tutClose, tutDid, updateTutorial, tutCur, tutReset, tutFlag } from '../src/systems/tutorial';
@@ -51,24 +51,22 @@ run(3); ok(n.lean!.look === 'tell' && n.lean!.bar === 0, 'the first tell crawls 
 n.peeking = false; run(0.05); show(); ok(!n.lean && !cur(), 'let go: back to the game');
 
 // --- the red bar ---
-const bar = (slit: number) => {
+const bar = () => {
   const n = night(1); yoga(); S.g.tipsSeen.push('lean:first', 'coach:tell', 'coach:leanview', 'coach:lean'); n.peeking = true; run(T.LEAN_DELAY + 0.05);
-  n.lean!.slit = slit; n.lean!.lookT = 0.01; const m0 = n.mood, g0 = S.g.goodwill;
+  n.lean!.lookT = 0.01; const m0 = n.mood, g0 = S.g.goodwill;
   run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC + 0.05); return { lean: n.lean, m: n.mood - m0, g: S.g.goodwill - g0, sp: n.leanSpotted };
 };
-const narrow = bar(24);
-ok(!!narrow.lean && narrow.lean.bar > 0.6 && narrow.lean.bar < 1, `24 px: she looks ${T.LEAN_LOOK_SEC} s, the bar to ${narrow.lean?.bar.toFixed(2)}: not seen`);
-const wide = bar(160);
-ok(!wide.lean && !!wide.sp && wide.m === 0 && wide.g === 0, '160 px: spotted, "Enjoying the view?", the lean ends; no reward (H4)');
+const wide = bar();
+ok(!wide.lean && !!wide.sp && wide.m === 0 && wide.g === 0, 'one full look: spotted, "Enjoying the view?", the lean ends; no reward (H4)');
 ok(N().visit.stage === 'hall' && N().visit.cause === 'spotted' && N().visit.kind === 'peek' && !N().visit.fake && !N().visit.lean && !!N().visit.near, 'H4 (A): she comes to check: a peek from the living room (near: the hallway first), never a fake-out');
 ok(N().catches === 0, 'never a catch');
 S.g = initialState();
 // Goodwill 40+: flustered
-n = night(1); yoga(); S.g.goodwill = 50; S.g.tipsSeen.push('lean:first', 'coach:tell'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.slit = 160; n.lean!.lookT = 0.01;
+n = night(1); yoga(); S.g.goodwill = 50; S.g.tipsSeen.push('lean:first', 'coach:tell'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 0.01;
 run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC); ok(!!n.leanSpotted && S.g.goodwill === 50, 'Goodwill 50: spotted, no Goodwill either (H4)');
 // H4 (A) from far: the mirror routine in the bathroom, a far walk
 n = night(1); { const a = n.apt; a.activity = 'mask'; a.room = 'bathroom'; a.t = 60; a.dur = 70; a.moving = 0; }
-S.g.tipsSeen.push('lean:first', 'coach:tell'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.slit = 160; n.lean!.lookT = 0.01; run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC + 0.6);
+S.g.tipsSeen.push('lean:first', 'coach:tell'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 0.01; run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC + 0.6);
 ok(n.visit.stage === 'far' && n.visit.cause === 'spotted' && !n.visit.near, 'H4 (A): spotted at the sheet mask: she walks from the bathroom (far)');
 // H4 (B): the slit opening creaks into her Noise bar, from Tuesday; never on Monday; a glance let go in the turn: nothing
 for (const [day, room, act] of [[1, 'living', 'yoga'], [1, 'bathroom', 'mask'], [0, 'living', 'yoga']] as const) {
@@ -79,7 +77,7 @@ for (const [day, room, act] of [[1, 'living', 'yoga'], [1, 'bathroom', 'mask'], 
   n.peeking = false; run(0.1);
 }
 // only while he sees her (leanSee: her pixels in the slit, from the view)
-n = night(1); yoga(); S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.slit = 160; n.lean!.lookT = 0.5;
+n = night(1); yoga(); S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 0.5;
 leanSee(0); run(20); ok(n.lean!.look === 'busy' && n.lean!.bar === 0 && n.lean!.lookT > 0.4, 'her out of the slit for 20 s: her next glance waits, the bar stays empty');
 leanSee(T.LEAN_SEE_PX); run(0.6); ok(n.lean!.look === 'tell', 'her in the slit again: her tell');
 run(T.SPOT_TELL_SEC + 0.3); const b0 = n.lean!.bar; ok(n.lean!.look === 'sees' && b0 > 0.1, `she looks at him: the bar fills (${b0.toFixed(2)})`);
@@ -88,12 +86,8 @@ leanSee(T.LEAN_SEE_PX - 1); run(0.2); ok(n.lean!.look === 'sees' && n.lean!.bar 
 n = night(1); const a = n.apt; a.activity = 'shower'; a.room = 'bathroom'; a.t = 80; a.moving = 0; S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 0.01;
 run(5); ok(leanAct() === 'shut' && n.lean!.look === 'busy' && n.lean!.bar === 0, 'the shower: the door shut, she never looks');
 
-// --- the wheel, the creak ---
-n = night(1); yoga(); n.peeking = true; run(T.LEAN_DELAY + 0.05); const s0 = n.lean!.slit, nz = n.noise;
-leanNotch(1); run(1); leanNotch(1); ok(n.lean!.slit === s0 + 2 * T.LEAN_NOTCH && n.noise === nz, 'two notches apart: wider, quietly');
-leanNotch(1); run(0.1); leanNotch(1); ok(n.noise >= nz + T.LEAN_CREAK_NOISE - 0.01, `two within ${T.LEAN_CREAK_SEC} s: it creaks, Noise +${T.LEAN_CREAK_NOISE}`);
-for (let i = 0; i < 30; i++) leanNotch(-1); ok(n.lean!.slit === T.LEAN_SLIT[0], `the slit: ${T.LEAN_SLIT[0]} px at least`);
-ok(Math.abs(spotMult(n.lean!) - T.LEAN_SPOT_MIN) < 1e-9, 'its bar rate x1');
+// --- the door's width ---
+n = night(1); yoga(); S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); ok(leanView(0).slit === T.LEAN_SLIT && T.LEAN_SLIT === 160, 'the door opens to its full width, 160 px, every time (#585)');
 
 // --- the flat (claude/loot-night-lean-rooms.md): the start, the push, the search ---
 const open = (act: string, room: string) => { const n = night(1); S.g.tipsSeen.push('lean:first'); Object.assign(n.apt, { activity: act, room, t: 60, dur: 70, moving: 0, asleep: false, ajar: true }); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 99; leanSee(0); return n; };

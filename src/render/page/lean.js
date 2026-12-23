@@ -272,8 +272,8 @@ let LEAN_CANVAS = null;
 function drawLean(o) {
   const W = LEAN.W, H = LEAN.H;
   if (!LEAN_CANVAS) { LEAN_CANVAS = document.createElement('canvas'); LEAN_CANVAS.width = W; LEAN_CANVAS.height = H; LEANBUF.raw = new Int32Array(W * H); LEANBUF.her = new Uint8Array(W * H); }
-  // the slit as the door opens it (#381): from shut (the turn's door) to the dragged width over LEAN_OPEN_SEC, an even number of px so it opens round its middle
-  const ws = Math.max(24, Math.min(160, Math.round(o.slit || 64))), w = o.open == null ? ws : 2 * Math.round(ws * Math.max(0, Math.min(1, o.open)) / 2), xl = Math.round(LEAN.cx - w / 2), xr = xl + w;
+  // the slit as the door opens it (#381): from shut (the turn's door) to its full width over LEAN_OPEN_SEC, an even number of px so it opens round its middle
+  const ws = Math.max(24, Math.min(160, Math.round(o.slit || 160))), w = o.open == null ? ws : 2 * Math.round(ws * Math.max(0, Math.min(1, o.open)) / 2), xl = Math.round(LEAN.cx - w / 2), xr = xl + w;
   LEAN_LAST.her = null; LEAN_LAST.hint = null;
   const { raw, her } = LEANBUF; her.fill(0);
   if (w && o.rooms) {
@@ -370,11 +370,10 @@ function leanProps(S, rx0, top, xl, xr, t, props) {
   }
 }
 // the UI over the lean: the red bar (she can see you) at the top, over the slit, where the eyes are; the flat's four
-// rooms at the bottom. The bar fills faster the wider the slit (x1 at 24 px to x2.5 at 160).
+// rooms at the bottom.
 function leanUI(ctx, o, w, xl) {
   const crim = '#d23c5a', t = o.t || 0, look = o.look || 'busy';
-  const rate = (1 + 1.5 * (w - 24) / 136);
-  const fill = o.bar != null ? o.bar : look === 'sees' ? Math.min(1, (t % 3.2) * 0.28 * rate) : 0;   // the game passes its bar
+  const fill = o.bar != null ? o.bar : look === 'sees' ? Math.min(1, (t % 3.2) * 0.7) : 0;   // the game passes its bar
   const bw = 72, bx = Math.round(LEAN.cx - bw / 2 + 7), by = 9;
   // the eye: shut while she's busy, half open at her tell, open and red when she sees you
   const ex = bx - 14, ey = by + 2;
@@ -394,7 +393,7 @@ function leanUI(ctx, o, w, xl) {
   const ps = o.push || 0; for (const d of [-1, 1]) { ctx.fillStyle = d * ps > 0.13 ? '#f1a934' : '#525a65'; for (let i = 0; i < 3; i++) ctx.fillRect(d < 0 ? sx - 8 + i : sx + mw + 6 - i, sy + 1 - i, 1, 1 + 2 * i); }
 }
 // D (#382; docs/design/lean-control.md): his left hand round the door's edge, lower left of the slit, its fingertips LEAN_HAND.tip px past
-// the leaf's edge (into the gap, nothing more), its bottom off the frame; it moves with the edge (the wheel). Paweł's placeholder picture
+// the leaf's edge (into the gap, nothing more), its bottom off the frame; it moves with the edge as the door opens. Paweł's placeholder picture
 // (lean_hand, already in the desk's Graphite) is drawn raw 1:1; without it (a release) the code-drawn hand, in the same Graphite.
 const LEAN_HAND = { tip: 4, bottom: 6 };   // px past the leaf's edge; px under the frame's bottom
 const HAND_PX = new WeakMap();

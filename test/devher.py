@@ -57,7 +57,7 @@ async def main():
                     await ev(keep); await click('dbgHerAct', f'{aid}:{i}'); await P.wait(250)
                     got = await ev("[n.apt.activity, n.apt.asleep, n.apt.t, n.fake||'']"); await P.wait(700)
                     check(await ev("n.visit.stage==='idle' && n.apt.t") == got[2], f'{name} {aid} {i}: she stays there'); check((got[3] == 'A') == (aid == 'fakeA'), f'{name} {aid}: the fakeout only on its button')
-                    await ev("n.peeking=true; 0"); await until("!!n.lean"); await ev(f"n.lean.u=(L.leanSpot()||{{u: 0.75}}).u; n.lean.slit=160; n.lean.lookT=99; n.lean.t=9; 0"); await P.wait(500)
+                    await ev("n.peeking=true; 0"); await until("!!n.lean"); await ev(f"n.lean.u=(L.leanSpot()||{{u: 0.75}}).u; n.lean.lookT=99; n.lean.t=9; 0"); await P.wait(500)
                     if aid in HERS: check(await ev("!!L.leanHer()"), f'{name} {aid} {i}: she is in the lean')
                     if aid == 'sleep': check(await ev('L.leanSeen()') > 1500, f'{name} asleep: she is in the lean')
                     await tile(f'{aid} {i}'); await ev("n.peeking=false; 0"); await P.wait(250)

@@ -1,9 +1,9 @@
 // Lean in (fan-service steps 7 and 12, V12 #77; grid doc 7l; docs/design/her.md, Lean in). From Monday (O4, #460: holding the door always means the lean, the quick glance is gone), holding your
 // door open past LEAN_DELAY turns the right screen into his view through the crack: a slit of her flat as wide as the
 // door is open. The flat is four rooms side by side at one fixed close zoom (data/leanFlat.ts): pushing the mouse left or right scrolls along
-// it at a capped speed, so he has to look for her; the wheel opens the door a notch. What she's doing is drawn into her scene in three stages (her timers): how far along she is tells you
+// it at a capped speed, so he has to look for her; the door always opens to its full width (#585). What she's doing is drawn into her scene in three stages (her timers): how far along she is tells you
 // how long you're safe. It costs Eyes busy and the game screen, and she can see you: now and then she glances at your
-// door (her tell first: let go), and while she looks the red bar fills, faster the wider the slit. Full: "Enjoying the
+// door (her tell first: let go), and while she looks the red bar fills. Full: "Enjoying the
 // view?" Never a catch (she sees you, not the game): flustered at Goodwill 40+ (+10), teasing below (Mood +5).
 import { easeTellSec } from './ease';
 import { T } from '../config/tuning';
@@ -76,7 +76,7 @@ function start() {
   const n = N(), first = !S.g.tipsSeen.includes('lean:first');
   // every lean opens on the wall in the flat's middle, never on her. The first one ever opens near her, so its search is short
   const act = n.apt.activity, h = leanHer(), x = first && h ? clamp(h.x + T.LEAN_FIRST_AWAY, 0, LEAN_FLAT.w) : LEAN_FLAT.start, u = leanU(x);
-  n.lean = { u, stick: 0, back: 0, rest: 0, v: 0, top: wantTop(x), spotX: null, moved: 0, slit: T.LEAN_SLIT_START, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, seen: true, notchAt: -9, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
+  n.lean = { u, stick: 0, back: 0, rest: 0, v: 0, top: wantTop(x), spotX: null, moved: 0, look: 'busy', lookT: rand(...T.LEAN_LOOK_GAP), bar: 0, seen: true, t: 0, safe: first ? T.LEAN_FIRST_SAFE_SEC : 0, scripted: first };
   if (first) S.g.tipsSeen.push('lean:first');
   if (act === 'tv' && fakeOk('A')) fakeStart('A');   // the fakeout A (#527): A1 on the couch for the rest of tonight
   tutDid('lean1'); tut('lean2');   // leaning in: the door's Lesson is done (or banked, if he found it alone)
@@ -108,17 +108,12 @@ export function updateLean(dt: number) {
     }
     else if (l.look === 'sees' && l.lookT <= 0) { l.look = 'busy'; l.lookT = rand(...T.LEAN_LOOK_GAP); }
   }
-  if (l.look === 'sees' && l.seen) l.bar += T.LEAN_SPOT_RATE * spotMult(l) * dt;
+  if (l.look === 'sees' && l.seen) l.bar += T.LEAN_SPOT_RATE * dt;
   else l.bar = Math.max(0, l.bar - T.LEAN_SPOT_DECAY * dt);
   if (l.bar >= 1) spotted();
 }
 /** The view says whether he sees her: LEAN_SEE_PX of her drawn in the slit this frame. No view (the sims, the rule tests): he does. */
 export function leanSee(px: number) { const l = N()?.lean; if (l) l.seen = px >= T.LEAN_SEE_PX; }
-/** How fast the red bar fills: the slit's width. */
-export function spotMult(l: LeanState): number {
-  const k = (l.slit - T.LEAN_SLIT[0]) / (T.LEAN_SLIT[1] - T.LEAN_SLIT[0]);
-  return (T.LEAN_SPOT_MIN + (T.LEAN_SPOT_MAX - T.LEAN_SPOT_MIN) * k);
-}
 
 /** The red bar is full (watching her H4, A): her line, then she gets up and comes to check, a peek from the room she's in. No reward
  *  (it was Goodwill or Mood). Never in the first lean's scripted stretch (it never spots: the scripted tell turns back). */
@@ -160,16 +155,6 @@ function spotHere(l: LeanState) { const h = leanHer(); l.spotX = h && leanAct() 
 export function leanTo(u: number) { const l = N()?.lean; if (l) { l.u = clamp(u, 0, 1); l.stick = l.back = l.rest = l.v = 0; l.top = wantTop(leanX(l.u)); } }
 /** The player has moved his head (E's hint goes; the Lesson counts this). */
 export const leanMoved = () => (N()?.lean?.moved ?? 0) >= T.LEAN_HINT_MOVE;
-/** The wheel: a notch wider (+1) or narrower (-1); two notches close together creak. */
-export function leanNotch(dir: number) {
-  const n = N(), l = n.lean;
-  if (!l) return;
-  const was = l.slit;
-  l.slit = clamp(l.slit + dir * T.LEAN_NOTCH, T.LEAN_SLIT[0], T.LEAN_SLIT[1]);
-  if (l.slit === was) return;
-  if (l.t - l.notchAt < T.LEAN_CREAK_SEC) { noiseAdd(T.LEAN_CREAK_NOISE, 'creak'); sfx.creak(); }
-  l.notchAt = l.t;
-}
 /** The lean's view for the renderer. */
 export function leanView(t: number) {
   const l = N().lean!;
@@ -179,5 +164,5 @@ export function leanView(t: number) {
   // a room with its door shut: the bathroom while she's in there and it's shut, the bedroom while she's in it, if its pictures aren't in
   const shut = leanAct() === 'shut' ? 'bathroom' : a.room === 'bedroom' && a.moving <= 0 && !bedroomArt() ? 'bedroom' : null;
   return { act: leanAct(), stage: leanStage(), pose: pose ?? undefined, tvStage, poseKey: pose == null ? undefined : YOGA_POSE_FRAME[pose], poseTell: noMug ? 'tell_empty' : pose == null ? undefined : YOGA_POSE_TELL[pose], poseSpot: noMug ? 'spotted_empty' : undefined,
-    u: l.u, x, top: Math.round(l.top), her: h && { x: l.look === 'sees' && l.spotX != null ? l.spotX : h.x, y: h.y }, rooms: LEAN_ROOMS, flat: LEAN_FLAT, shut, push: l.stick / T.LEAN_PUSH_PX, slit: l.slit, look: l.look, bar: l.bar, t, open: clamp(l.t / T.LEAN_OPEN_SEC, 0, 1) };
+    u: l.u, x, top: Math.round(l.top), her: h && { x: l.look === 'sees' && l.spotX != null ? l.spotX : h.x, y: h.y }, rooms: LEAN_ROOMS, flat: LEAN_FLAT, shut, push: l.stick / T.LEAN_PUSH_PX, slit: T.LEAN_SLIT, look: l.look, bar: l.bar, t, open: clamp(l.t / T.LEAN_OPEN_SEC, 0, 1) };
 }

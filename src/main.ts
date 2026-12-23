@@ -109,7 +109,7 @@ import { shotData } from './render/eclipseView';
 import { SHOTS } from './data/voice';
 import { devHer, devHerTick, devVisit, devAct, devPhoto, devText, devNote, devMood, devGoodwill, devMorning } from './systems/devher';
 import { setLeanTurn } from './ui/leanTurn';
-import { setLeanBed, setLeanBedroom, leanPush, leanMoved, leanSee, leanNotch, leanView, leanSpeed, setLeanSpeed, leanHer, leanTo } from './systems/lean';
+import { setLeanBed, setLeanBedroom, leanPush, leanMoved, leanSee, leanView, leanSpeed, setLeanSpeed, leanHer, leanTo } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
@@ -1102,7 +1102,7 @@ herCanvas.addEventListener('pointerleave', () => { if (herHover) herDirty = true
 el('headHit').addEventListener('pointermove', ev => { const p = toStage(ev); hover.key = S.g.night ? `text:${herTip('headset')}` : ''; hover.x = p.x; hover.y = p.y; hover.src = 'her'; });
 el('headHit').addEventListener('pointerleave', () => { hover.key = ''; });
 document.addEventListener('pointerup', () => { if (S.g.night) setPeeking(false); });
-// lean in (#77): the mouse across the right screen leans, the wheel opens the door a notch
+// lean in (#77): the mouse pushes the view along the flat; the door is always wide open (#585), the wheel does nothing
 // the buttons as pointer events report them (a second button pressed or let go fires pointermove, not down or up)
 const leanButtons = (ev: PointerEvent) => {
   const n = S.g.night;
@@ -1121,7 +1121,7 @@ document.addEventListener('pointermove', ev => {
 });
 window.addEventListener('blur', () => { if (S.g.night?.peeking) setPeeking(false); });   // the window lost: the door goes
 document.addEventListener('pointerdown', leanButtons, true);
-document.addEventListener('wheel', ev => { if (!S.g.night?.lean) return; ev.preventDefault(); leanNotch(ev.deltaY < 0 ? 1 : -1); }, { passive: false });
+document.addEventListener('wheel', ev => { if (S.g.night?.lean) ev.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', ev => { if (S.g.night?.lean || S.g.night?.peeking) ev.preventDefault(); });
 document.addEventListener('keyup', ev => { if (S.g.screen === 'title' && !proOn() && !fuelTryOn()) { titleKeyUp(ev); return; } if (!S.g.night) return; if (ev.key === ' ' || ev.code === 'Space') { monsterTilt(false); lootSpace(false); relicHold(false); if (S.g.night?.game?.kind === 'monster') ev.preventDefault(); } });
 window.addEventListener('blur', () => { monsterTilt(false); relicHold(false); });
@@ -1777,7 +1777,7 @@ function leanTurnTick(n: Night | null, now: number) {
 const leanHintOn = () => !leanMoved() && !tutFlagged('leanmove') && !tutIsOff();
 function drawLeanTurn(t: number) {
   const k = leanTurn, off = Math.round(k * 492), lv = leanLastView;
-  const door = PK.lean({ act: lv?.act ?? 'none', stage: lv?.stage ?? 0, u: lv?.u ?? leanU(LEAN_FLAT.start), slit: lv?.slit ?? T.LEAN_SLIT_START, look: 'busy', bar: 0, t, open: 0, ui: false, hand: stillImage('lean_hand') });
+  const door = PK.lean({ act: lv?.act ?? 'none', stage: lv?.stage ?? 0, u: lv?.u ?? leanU(LEAN_FLAT.start), slit: T.LEAN_SLIT, look: 'busy', bar: 0, t, open: 0, ui: false, hand: stillImage('lean_hand') });
   rsSmallCtx.clearRect(0, 0, 492, 360);
   rsSmallCtx.drawImage(rsCanvas, off, 0);            // the battle slides off to the right
   rsSmallCtx.drawImage(door, off - 492, 0);          // the inside of the door slides in from the left

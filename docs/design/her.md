@@ -149,9 +149,8 @@ screenshots every row (`test/peek_sheet.png`).
 **Lean in** (fan-service steps 7 and 12, V12 #77; grid doc 7l; `src/systems/lean.ts`, the page's `lean.js`). From
 Monday (O4), holding the door is his turn (#381, `docs/design/lean-control.md`): over `LEAN_DELAY` (0.6 s) he swivels and
 leans to the crack in the webcam while the battle slides off the right screen and the inside of the door slides in, the slit
-shut; then the slit opens to the dragged width (`LEAN_OPEN_SEC`) and the right screen is his view through the crack, a slit as wide as the
-door is open (`LEAN_SLIT` 24 to 160 px, `LEAN_SLIT_START` 64). Let go during the turn: a glance, it plays back; let go leaned in: back in
-`LEAN_OUT_SEC`. The wheel opens or closes the door a notch (`LEAN_NOTCH` 8 px; two within `LEAN_CREAK_SEC` creak, Noise +`LEAN_CREAK_NOISE`).
+shut; then the door opens to its full width (`LEAN_OPEN_SEC`, `LEAN_SLIT` 160 px) and the right screen is his view through it. Let go during the turn: a glance, it plays back; let go leaned in: back in
+`LEAN_OUT_SEC`. The door is always wide open (Paweł, 2026-12-23, #585): the wheel that opened it from 24 to 160 px, with its creak, felt awkward and is gone.
 
 **The lean is a search** (0.407.0, #579, [lean-rooms.md](lean-rooms.md)). The flat is four rooms side by side, each seen flat from the front at one
 fixed close size (she stands 379 px): living room, kitchen, [he starts here], bedroom, bathroom; 3679 px long, `data/leanFlat.ts`. There is no wide view. Every lean opens on the
@@ -184,7 +183,7 @@ rooms (`LEAN_CODE`) and the rig. Replaces the one painting from the door's real 
 
 **She can see you.** From where she sits she glances at your door every `LEAN_LOOK_GAP` (5 to 12) s: her tell first
 (`SPOT_TELL_SEC` 0.5: she pauses, her head turns; the eye over the slit half opens, blinking), then she looks for
-`LEAN_LOOK_SEC` (1.6 s) and, **while he sees her** (#566, Paweł 2026-12-22; [lean-sight.md](lean-sight.md)), the red bar fills: `LEAN_SPOT_RATE` (0.45) a second x1 at a 24 px slit to x2.5 at 160;
+`LEAN_LOOK_SEC` (1.6 s) and, **while he sees her** (#566, Paweł 2026-12-22; [lean-sight.md](lean-sight.md)), the red bar fills: `LEAN_SPOT_RATE` (1.125) a second;
 it drains while she's busy. Let go during her
 tell and nothing fills. He sees her when the slit really shows `LEAN_SEE_PX` (40) of her pixels, whatever hides the rest; with her out of the slit
 her next glance waits, the bar drains and the eye over the slit is shut. No view (the sims) counts as seen. Full: "Enjoying the view?", you let go (the door shuts), and **she comes to check** (watching her
@@ -200,7 +199,7 @@ way, the glance's old rule stands (she sees you fast and comes over). Spying pay
 meanwhile), the tutorial's three Lessons: `lean1` at the door ("She's busy. Hold your door open to lean in and
 watch."; holding the door ends its crawl), `lean2` on the slit ("Push the mouse sideways to look for her. Let go to close the door.", till he finds
 her or lets go), `lean3` at her first tell ("Let go now, or she sees you.", the game crawls till you let
-go: it never spots you; it waits until she is in the slit, on the next lean if he lets go first). The wheel is in the pause record and the door's tooltip. The first lean
+go: it never spots you; it waits until she is in the slit, on the next lean if he lets go first). The first lean
 can't be told on in its first `LEAN_FIRST_SAFE_SEC` (6 s).
 
 **Visit telegraph.**
@@ -528,8 +527,8 @@ visits and when she leans in. A small reaction bubble (?, !, heart, ...) over he
   bath her weekend bath (its door ajar half the time, shut otherwise), the sheet mask a new once-a-night activity before
   bed, the yoga a new one from Tuesday (weight 1, 45 to 70 s; 60 to 90 made Tuesday's visits too sparse). Her glances
   are a cycle (busy, tell, look) only while she sits somewhere she can see your door; in the hallway the glance's old
-  rule stands. The first tell holds until you let go (a crawl that teaches the timing). The red bar's numbers are set so
-  a 24 px slit survives one look (0.72 of the bar) and 160 px doesn't. The view is cast every frame at about 20 fps (the
+  rule stands. The first tell holds until you let go (a crawl that teaches the timing). One full look
+  fills the red bar. The view is cast every frame at about 20 fps (the
   grid doc's 6 to 22 ms); casting once per lean position is the next step if it costs. The build's corner of the crack
   (Monday's glance) follows the plan change. Rejected: keeping the build's plan for the lean (the crack saw the
   bathroom door edge-on and a sliver of the living room).

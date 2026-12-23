@@ -95,7 +95,7 @@ async def main():
         if door:
             await pg.mouse.move(*door); await pg.mouse.down(); await pg.wait_for_timeout(900)
             check(await ev("!!n.lean"), 'A: leaning in')
-            await ev("g.timeScale = 0.001; n.lean.lookT = 99; n.lean.slit = 160; n.lean.t = 9; 0")
+            await ev("g.timeScale = 0.001; n.lean.lookT = 99; n.lean.t = 9; 0")
             for name, fake, js, want in [('A0_stage1_built', False, "n.apt.t=55; n.apt.dur=60; n.lean.look='busy'; ", 'her_lean_couch_1'),
                                          ('A1_stage', True, "n.apt.t=30; n.apt.dur=60; n.lean.look='busy'; ", 'her_lean_fakea_1'),
                                          ('A1_tell', True, "n.lean.look='tell'; ", 'her_lean_fakea_1'),
