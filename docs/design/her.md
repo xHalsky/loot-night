@@ -190,7 +190,7 @@ isn't watching her. Letting go starts nothing over: she keeps her glance, the ba
 at every glance and leaning straight back in after about 10, looking off her at every glance after about 12 (`test/scripts/stare.ts`; before: 7 to 14 s, never, never). A look of 3 s now and then costs what it did. He sees her when the slit really shows `LEAN_SEE_PX` (40) of her pixels, whatever hides the rest; with her out of the slit
 her next glance waits, the bar drains and the eye over the slit is shut. No view (the sims) counts as seen. Full: "Enjoying the view?", you let go (the door shuts), and **she comes to check** (watching her
 H4, 0.343.0, [watch-her.md](watch-her.md)): a peek walking from the room she's in, near or far, never a fake-out, her doorway
-line one of the spotted ones ("Hi, spy."). Excel up is a pass, the game up a catch. Never in Monday's scripted first lean. Being
+line one of the spotted ones ("Hi, spy."). In Monday's first hour no visit may come: she says her line and stays on the couch, and the feed leaves out "She gets up." (#587). Excel up is a pass, the game up a catch. Never in Monday's scripted first lean. Being
 seen pays nothing (it was Goodwill +10 at 40+, else Mood +5). **The slit opening creaks** into her Noise bar, from Tuesday:
 `LEAN_OPEN_NOISE` (5) x her hearing now, a chip at your door; a hold let go during the turn makes none. In the hallway or on her
 way, the glance's old rule stands (she sees you fast and comes over). Spying pays no Goodwill.

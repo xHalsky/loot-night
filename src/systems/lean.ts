@@ -136,11 +136,11 @@ export function leanSee(px: number) { const l = N()?.lean; if (l) l.seen = px >=
 function spotted() {
   const n = N(), scripted = !!n.lean?.scripted;
   n.leanSpotted = { t: 3.5, good: true };
-  say('Enjoying the view?'); toast('"Enjoying the view?" She gets up.', '#ff9ab8'); sfx.kiss();   // her bubble: the window's line gives way to her walk at once
+  say('Enjoying the view?'); sfx.kiss();   // her bubble: the window's line gives way to her walk at once
   plog('spotted', { act: n.apt.activity, room: n.apt.room });
   n.peeking = false; stopLean(); n.leanMem = null;   // you let go of the door, red-faced
   n.peek = 0; n.peekSus = 0;   // ...and it's shut: her walk over is the cost, not the hallway's crack (peek.ts) seeing you as she sets out
-  if (!scripted) spottedVisit();
+  if (!scripted && spottedVisit()) toast('She gets up.', '#ff9ab8');   // Monday's first hour she stays on the couch: she noticed him, that's enough (Paweł, 2026-12-23, #587)
 }
 
 // ---- input (main.ts) ----

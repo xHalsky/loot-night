@@ -68,6 +68,12 @@ run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC); ok(!!n.leanSpotted && S.g.goodwill === 5
 n = night(1); { const a = n.apt; a.activity = 'mask'; a.room = 'bathroom'; a.t = 60; a.dur = 70; a.moving = 0; }
 S.g.tipsSeen.push('lean:first', 'coach:tell'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 0.01; run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC + 0.6);
 ok(n.visit.stage === 'far' && n.visit.cause === 'spotted' && !n.visit.near, 'H4 (A): spotted at the sheet mask: she walks from the bathroom (far)');
+// #587: she only "gets up" when she really comes. Monday's first hour no visit may come: her line, and she stays on the couch
+for (const day of [1, 0]) {
+  n = night(day); yoga(); S.g.tipsSeen.push('lean:first'); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 0.01; run(T.SPOT_TELL_SEC + T.LEAN_LOOK_SEC + 0.1);
+  const said = n.say.some(x => /Enjoying the view/.test(x.text)), up = n.log.some(x => /She gets up/.test(x.text)), comes = n.visit.stage !== 'idle';
+  ok(!!n.leanSpotted && said && up === comes && comes === (day === 1), `spotted, ${day ? 'Tuesday' : "Monday's first hour"}: "Enjoying the view?", ${comes ? 'the feed says she gets up, and she comes' : 'nothing about getting up, she stays'}`);
+}
 // H4 (B): the slit opening creaks into her Noise bar, from Tuesday; never on Monday; a glance let go in the turn: nothing
 for (const [day, room, act] of [[1, 'living', 'yoga'], [1, 'bathroom', 'mask'], [0, 'living', 'yoga']] as const) {
   n = night(day); n.apt.activity = act; n.apt.room = room; n.apt.t = 60; n.apt.dur = 70; n.apt.moving = 0; n.apt.asleep = false; n.noise = 0; S.g.tipsSeen.push('lean:first');

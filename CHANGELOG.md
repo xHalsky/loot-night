@@ -3,6 +3,11 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.412.1 (2026-12-23)
+
+- **Spotted in the lean in Monday's first hour, the feed no longer says "She gets up."** (Fixes #587; Paweł, 19:24). She may not come to him that hour, so she says "Enjoying the view?" and stays on the couch.
+- The seeded sims are byte for byte the same.
+
 ## 0.412.0 (2026-12-23)
 
 - **She notices him sooner in the lean, and staring always ends in being spotted** (Fixes #586; Paweł, 18:26). Her first glance comes after 2 to 4.5 s of watching (was 5 to 12), the next ones after 1.2 to 2.5 s.

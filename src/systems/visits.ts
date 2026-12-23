@@ -122,13 +122,13 @@ export function startVisit(woken = false, kind?: VisitKind) {
 }
 export const visitSooner = () => sendHerSoon();
 export const triggerVisitNow = (kind?: VisitKind) => startVisit(false, kind);
-/** She saw you leaning in (watching her H4, A): a peek from the room she's in (near or far), never a fake-out, never only a look. */
-export function spottedVisit() {
+/** She saw you leaning in (watching her H4, A): a peek from the room she's in (near or far), never a fake-out, never only a look. False: she isn't coming (Monday's first hour, #587). */
+export function spottedVisit(): boolean {
   const v = N().visit;
-  if (v.stage !== 'idle' || turnHolds()) return;
+  if (v.stage !== 'idle' || turnHolds()) return false;
   startVisit(false, 'peek');
-  if (v.stage === 'idle') return;
-  v.cause = 'spotted'; v.lean = false; v.fake = false;
+  if (v.stage === 'idle') return false;
+  v.cause = 'spotted'; v.lean = false; v.fake = false; return true;
 }
 
 /** Footstep tempo and the hallway cue sound per visit type. */
