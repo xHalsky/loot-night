@@ -228,8 +228,7 @@ living room, the kitchen, the hallway; the room she was in when she decided to c
 end sound, then the hallway and the handle, 3 s in all. From the bathroom and the bedroom (woken: the bedroom) it is the 5 s walk.
 Every kind that walks; the tease keeps its own call. `NEAR_SKIPS_FAR`, and the dev panel's Real life tab flips it.
 
-`FAKEOUT_CHANCE` of the far steps just walk past ("She walked right past. Now she's in the kitchen.", the room she really goes to, said once she is
-there, #551); from near, a fake-out is the hall stage only (she
+`FAKEOUT_CHANCE` of the far steps just walk past ("She walked right past.", said once she is there, #551; never the room, #584); from near, a fake-out is the hall stage only (she
 walks past, quiet).
 
 **Visit types** (`src/systems/visits.ts`). Each type asks for a different answer, so the player has to

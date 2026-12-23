@@ -3,6 +3,11 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.410.1 (2026-12-23)
+
+- **The feed's walk-past line no longer names the room** (Fixes #584; Paweł, 17:07): "She walked right past." His Monday thought still does: it teaches that sounds tell where she is.
+- The seeded sims are byte for byte the same.
+
 ## 0.410.0 (2026-12-23)
 
 - **Her panel no longer names the room** (Fixes #583; Paweł, 16:04): "TV · now", not "TV · living room · now". Finding her is what the lean is for.

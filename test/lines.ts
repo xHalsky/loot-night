@@ -112,15 +112,15 @@ ok(PARTY_ROWS.filter(r => r[1] === 'EV_RARE').flatMap(r => r[2]).every(x => !/ra
   ok(/couch/.test(say('tv')) && !/yoga/.test(say('tv')), `lean1 on the couch: "${say('tv')}"`); ok(/yoga video/.test(say('yoga')) && !/couch/.test(say('yoga')), `lean1 while she does yoga: "${say('yoga')}"`); }
 { const r = (cans?: number) => morningLine({ ending: 'dawn', mood: 20, catches: 0, cans } as never).line;
   ok(!/energy drink/.test(r()) && !/energy drink/.test(r(0)), `up to dawn, no can: "${r(0)}"`); ok(/energy drink/.test(r(1)), `up to dawn after a can: "${r(1)}"`); }
-{ let good = 0, early = 0, bath = 0; const rooms = new Set<string>(), NAMES: Record<string, string> = { living: 'living room', kitchen: 'kitchen', bathroom: 'bathroom', bedroom: 'bedroom' };
+{ let good = 0, early = 0, bath = 0; const rooms = new Set<string>();
   for (let i = 0; i < 40; i++) {
     const n = night(); n.headset = false; startVisit(); n.visit.fake = true; n.visit.stage = 'passing'; n.visit.t = 0.01;
     const line = () => n.log.find(l => /walked right past/.test(l.text))?.text; updateVisits(0.05);
     if (line()) early++; if (n.log.some(l => /False alarm|Steps go past/.test(l.text))) bath++;
     for (let k = 0; k < 600 && n.apt.moving > 0; k++) { if (line()) early++; updateApartment(1 / 30); }
-    if (line()?.includes(`Now she's in the ${NAMES[n.apt.room]}.`)) good++; rooms.add(n.apt.room);
+    if (/^\W*She walked right past\.\W*$/.test(line() ?? '')) good++; rooms.add(n.apt.room);
   }
-  ok(good === 40 && !early && !bath, `a fake-out: the room she really went to, once she is there (${good} of 40; ${[...rooms].join(', ')})`); }
+  ok(good === 40 && !early && !bath, `a fake-out: said once she is there, and it names no room (${good} of 40; ${[...rooms].join(', ')})`); }
 
 // ---- the boys never know what she is doing (Paweł, 2026-12-22)
 const HER = /\byoga|headstand|shower|\bbath|\btv\b|\bkettle|\bcouch|\bkitchen|living room|bedroom|bathroom|hallway|sheet mask|\b(?:she|jessie|your girl)(?:'s| is) (?:\w+ing|home|asleep|in bed|awake|up)\b/i;

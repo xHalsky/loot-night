@@ -61,7 +61,7 @@ async def main():
                 check('heard something' in (n_seen or ''), f'x{k}: her door line ({n_seen})'); await P.ev("n.visit.quip=null; n.visit.t=9; n.say=[{text: 'I heard something. Still alive?', t: 5.4, max: 5.4}]; 0"); await P.wait(1800); await save(P, 'door_heard')   # her bubbles queue: this one alone
                 await P.ev("n.visit.stage='idle'; n.say=[]; 0"); await P.go('dbgVisit', 'chat'); await P.ev("n.visit.lapSit=false; n.visit.fake=false; n.monitor='excel'; 0"); await until(P, "n.visit.result === 'chat'"); await P.ev("n.visit.chat.order[0]=1; n.visit.chat.line='\"My sister wants us over next week. Okay?\"'; n.visit.chat.t=12; 0"); await P.wait(3000); await save(P, 'chat_sister')
                 await P.ev("n.visit.stage='idle'; n.visit.result=''; n.visit.chat=null; n.monitor='rpg'; 0"); await P.go('dbgVisit', 'peek'); await P.ev("n.visit.fake=true; n.visit.stage='passing'; n.visit.t=0.1; 0")
-                check(await until(P, "n.log.some(l => /walked right past\\. Now she's in the /i.test(l.text))"), f"x{k}: the fake-out's line, once she is there"); await P.wait(300); await save(P, 'fakeout'); await done(P, 'door')
+                check(await until(P, "n.log.some(l => /walked right past/i.test(l.text))"), f"x{k}: the fake-out's line, once she is there"); await P.wait(300); await save(P, 'fakeout'); await done(P, 'door')
             if 'evening' in only:   # Tuesday: her callback after a catch, the menu, the rude answer's reaction, her send-off; then every other scene's menu
                 for i, name in enumerate(['tue', 'thu', 'sat', 'satmia', 'p1', 'badday', 'p3', 'p4', 'p5', 'p6', 'p7', 'rain', 'sunday']):
                     if name[0] == 'p' or name == 'sat': continue
