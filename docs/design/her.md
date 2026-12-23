@@ -149,18 +149,18 @@ screenshots every row (`test/peek_sheet.png`).
 **Lean in** (fan-service steps 7 and 12, V12 #77; grid doc 7l; `src/systems/lean.ts`, the page's `lean.js`). From
 Monday (O4), holding the door is his turn (#381, `docs/design/lean-control.md`): over `LEAN_DELAY` (0.6 s) he swivels and
 leans to the crack in the webcam while the battle slides off the right screen and the inside of the door slides in, the slit
-shut; then the slit opens to the dragged width (`LEAN_OPEN_SEC`) and the right screen is his view through the crack: one
-camera at his eye 16 cm behind the gap, a slit of her flat as wide as the door is open (`LEAN_SLIT` 24 to 160 px,
-`LEAN_SLIT_START` 64). Let go during the turn: a glance, it plays back; let go leaned in: back in `LEAN_OUT_SEC`. Every lean
-opens straight down the hallway (stop 2) and his head drifts to where she is (`LEAN_DRIFT_SEC`; `LEAN_AIM`: she is in a 64 px slit there, in every pose); in no room the lean reaches it
-stays on the hallway. Leaned in there is no pointer: the mouse moves his head from wherever it is, left and right, relative, the view
-following the mouse (`LEAN_GAIN_PX` 400 CSS px for the whole lean, the same at every scale; no pointer lock), and any move takes over from the drift:
-1 the kitchen, 2 the bathroom through its door, 3 the living room, then the hall mirror; a gold "move" with two arrows under
-the slit until the player has moved his head once (banked in the settings). The wheel opens or closes the door a notch
-(`LEAN_NOTCH` 8 px; two within `LEAN_CREAK_SEC` creak, Noise +`LEAN_CREAK_NOISE`). **The view closes in on her** (0.406.0, #577,
-[lean-closer.md](lean-closer.md)): once his head is on her the lens goes to `LEAN_CLOSE` (2.4) times in `LEAN_CLOSE_SEC` (0.3 s), framed for each pose
-(`LEAN_FRAME`), and widens when he looks away; the mouse is slower round her. Not in the kitchen (she is already that close) and not in the hall mirror.
-The right button does nothing. Let go of the door and you're back. While you lean: **Eyes busy**
+shut; then the slit opens to the dragged width (`LEAN_OPEN_SEC`) and the right screen is his view through the crack, a slit as wide as the
+door is open (`LEAN_SLIT` 24 to 160 px, `LEAN_SLIT_START` 64). Let go during the turn: a glance, it plays back; let go leaned in: back in
+`LEAN_OUT_SEC`. The wheel opens or closes the door a notch (`LEAN_NOTCH` 8 px; two within `LEAN_CREAK_SEC` creak, Noise +`LEAN_CREAK_NOISE`).
+
+**The lean is a search** (0.407.0, #579, [lean-rooms.md](lean-rooms.md)). The flat is four rooms side by side, each seen flat from the front at one
+fixed close size (she stands 379 px): living room, kitchen, [he starts here], bedroom, bathroom; 3679 px long, `data/leanFlat.ts`. There is no wide view. Every lean opens on the
+dark wall in the middle, never on her. There is no pointer: **pushing the mouse left or right scrolls the view that way** and it keeps going until a nudge
+back (`leanPush`; touching the screen's edge is a full push), at `LEAN_SPEED` (360 px a second) at most, so a quick swipe finds nothing; at `LEAN_ON_HER`
+(0.35) of that while she is in the slit. Near her the view slides up or down to her picture (`LEAN_NEAR`), never before. Under the slit the four rooms with a gold tick, and a
+gold "move" until the player has looked round once (banked). Search times at full push, the right way first: kitchen 0.9 s, sheet mask 2.7, yoga 3.0,
+bath 3.5, couch 4.5. The first lean ever opens 420 px from her. A room she is in with its door shut shows the shut door (the shower, the toilet, a
+shut bath; the bedroom). Let go of the door and you're back. While you lean: **Eyes busy**
 (no skills, no Flow), the battle and the desk out of view; in the webcam he turns round in his chair, leaning to the
 crack, the door open a slit.
 
@@ -173,28 +173,19 @@ Seen, never told: nothing in the UI says where she is or how long she'll be.
 **Her lean sprites** (0.239.0, #339; the kitchen, the sheet mask and the tells 0.240.0, #341; `docs/design/her-sprites.md`). In
 playtest builds yoga, the couch, the kitchen and the sheet mask show Paweł's placeholder sprites instead of the rig: three stages, her
 tell (her head turning: the warning) and spotted (when she sees you),
-each made for the closer view (2.4 x these sizes, 0.406.0) and sampled down on the grid while the lens is wide (`tools/art/her_lean_pass.py`: her standing 158 px on the mat, her head on the couch 24 px,
-her full height about 660 px in the kitchen, 2 m off, so the slit shows her from the waist up; seated 168 px at the sheet mask), drawn raw in her shared 24 colours and z-tested like the rig (the couch back hides her below its
-top edge; the snack bowl stays code-drawn, over her; no steam: it covered her, and the water is heard, Paweł, 0.405.0). The bath keeps the rig. An activity shows only its whole
+all at one size, 379 px standing (`tools/art/her_lean_pass.py`), drawn raw in her shared 24 colours, 1:1, behind the couch's back and the tub's rim. No steam: it covered
+her, and the water is heard (Paweł, 0.405.0). An activity shows only its whole
 set; a release build shows the rig.
 
-**The apartment as one painting** (0.263.0, #371; `render/leanPano.ts`). In playtest builds the lean's rooms are a painted placeholder
-(`lean_apartment.png`, 2576 x 1104, true colour, the hall mirror painted out): the view from the door gap's point (eye 140.3, 88.4, z 21,
-looking down the hallway, f 1005.3, centre x 1288, horizon y 552), which every ray of the lean passes within about 0.4 u of, so one
-painting covers every stop and all the head movement. The raycaster still decides geometry and depth (her sprites and props are z-tested
-as before); a first-bounce hit on static geometry (floor, ceiling, walls, the fixed furniture) takes its colour from the painting,
-projected into its camera, dithered to the lean's 24 colours in screen space (BAYER8, ±11 levels, a luminance-weighted nearest colour).
-The code's colours stay for what changes: the door leaves and the pocket door, the activity's foam, water and candles, the props (bowl,
-wine, steam), the TV's screen, the lamp shades' glow, the mirror's glass and everything in it. The main view samples a smoothed copy at the
-lean's lens (0.647x); the 2.4x close-up the full picture (softer: it is magnified 1.55x). No relighting: the painting's light is fixed.
-Missing or still loading (a release): the code's colours. It is faster than the code's shading (a lean frame about 6 ms against 21 in
-headless Chrome). Paweł's own `lean_apartment.png` must keep the same size and camera. Rejected: a painting per stop (one point covers
-all of them), pre-dithering the painting (resampling breaks a checker), new colours for the lamp glows.
+**The rooms' pictures** (0.407.0, `render/leanRooms.ts`). In playtest builds four AI placeholders, `lean_room_<id>`, 480 px tall and 1120 or 853 wide, each in its own 48
+colours (24 turned the mugs brown), no dither: the view scrolls and a dither would crawl. `tools/art/lean_rooms_pass.py` makes them. The shut door is code-drawn. The TV, the
+snack bowl, the wine and the candles are drawn over them by her stage. Paweł's own must keep the size and the furniture's places. Missing (a release): flat blocks of the same
+rooms (`LEAN_CODE`) and the rig. Replaces the one painting from the door's real point (0.263.0): it was true to his eye, but it had to be wide, and wide gave her away.
 
 **She can see you.** From where she sits she glances at your door every `LEAN_LOOK_GAP` (5 to 12) s: her tell first
 (`SPOT_TELL_SEC` 0.5: she pauses, her head turns; the eye over the slit half opens, blinking), then she looks for
-`LEAN_LOOK_SEC` (1.6 s) and, **while he sees her** (#566, Paweł 2026-12-22; [lean-sight.md](lean-sight.md)), the red bar fills: `LEAN_SPOT_RATE` (0.45) a second x1 at a 24 px slit to x2.5 at 160,
-x2 when she's in the mirror (it works both ways); it drains while she's busy. Let go during her
+`LEAN_LOOK_SEC` (1.6 s) and, **while he sees her** (#566, Paweł 2026-12-22; [lean-sight.md](lean-sight.md)), the red bar fills: `LEAN_SPOT_RATE` (0.45) a second x1 at a 24 px slit to x2.5 at 160;
+it drains while she's busy. Let go during her
 tell and nothing fills. He sees her when the slit really shows `LEAN_SEE_PX` (40) of her pixels, whatever hides the rest; with her out of the slit
 her next glance waits, the bar drains and the eye over the slit is shut. No view (the sims) counts as seen. Full: "Enjoying the view?", you let go (the door shuts), and **she comes to check** (watching her
 H4, 0.343.0, [watch-her.md](watch-her.md)): a peek walking from the room she's in, near or far, never a fake-out, her doorway
@@ -203,14 +194,12 @@ seen pays nothing (it was Goodwill +10 at 40+, else Mood +5). **The slit opening
 `LEAN_OPEN_NOISE` (5) x her hearing now, a chip at your door; a hold let go during the turn makes none. In the hallway or on her
 way, the glance's old rule stands (she sees you fast and comes over). Spying pays no Goodwill.
 
-**The hall mirror** ($199, the Shop's Home tab; furniture, no battery): past stop 3 it shows round the corner into the
-bathroom (her at the basin in her sheet mask) and the bedroom; her shower or bath steam fogs it to her outline, clearing
-`MIRROR_DEFOG_SEC` (20) s after.
+**The hall mirror** is parked (2026-12-23): the flat view has no hall. It is off week two's list (`WEEK_TWO_ADDS`); the Shop item stays locked.
 
 **Taught on Tuesday** (week one 2b, #196): the New tonight Heads-up ("your door shows more"), her yoga first (no visit
 meanwhile), the tutorial's three Lessons: `lean1` at the door ("She's busy. Hold your door open to lean in and
-watch."; holding the door ends its crawl), `lean2` on the slit ("The mouse looks around. Let go to play.", till you
-lean through a stop or let go), `lean3` at her first tell ("Let go now, or she sees you.", the game crawls till you let
+watch."; holding the door ends its crawl), `lean2` on the slit ("Push the mouse sideways to look for her. Let go to close the door.", till he finds
+her or lets go), `lean3` at her first tell ("Let go now, or she sees you.", the game crawls till you let
 go: it never spots you; it waits until she is in the slit, on the next lean if he lets go first). The wheel is in the pause record and the door's tooltip. The first lean
 can't be told on in its first `LEAN_FIRST_SAFE_SEC` (6 s).
 

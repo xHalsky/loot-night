@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.407.0 (2026-12-23)
+
+- **The lean is a search now** (Fixes #579; Paweł, 2026-12-23): one close size, no wide view, a flat apartment of four rooms. He pushes the mouse left or right and the view
+  scrolls that way until a nudge back, at a capped speed, so a quick swipe doesn't find her. Every lean starts on the dark wall in the middle.
+- She is the same size in every room. Her kitchen, sheet mask and mirror pictures are cut again from Paweł's full-size files.
+- A shut door stands in for the bathroom while she showers, and for the bedroom while she is in it.
+- The hall mirror is parked: this view has no hall. The old camera, its painting and its tests are gone.
+- View and the lean's feel only: the seeded sims are byte for byte the same.
+
 ## 0.406.0 (2026-12-23)
 
 - **The lean closes in on her** (Fixes #577; Paweł, 2026-12-23): once his head is on her the view goes to 2.4 times in 0.3 s, framed for each pose, and

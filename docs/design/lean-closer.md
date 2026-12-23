@@ -1,5 +1,7 @@
 # The lean in the kitchen, and closer everywhere
 
+(The closing in went in 0.407.0: the view is always close now, [lean-rooms.md](lean-rooms.md). The kitchen part stays.)
+
 The design chat's spec `claude/loot-night-lean-closer.md` (2026-12-22 to 23), copied here with the build's notes. The decisions log wins over this file.
 
 ## Paweł decided

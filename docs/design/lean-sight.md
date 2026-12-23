@@ -1,5 +1,7 @@
 # She notices him only while he sees her
 
+(Since 0.407.0 there is no drift, he looks for her himself: [lean-rooms.md](lean-rooms.md). The rule that she notices only while he sees her stays; `test/leanflat.py` checks it.)
+
 The design chat's spec `claude/loot-night-lean-sight.md` (2026-12-22), copied here with the build's notes. The decisions log wins over this file.
 
 ## Paweł decided (2026-12-22, 23:25)

@@ -291,3 +291,7 @@ sampled down on the grid. The eight focus pictures are gone. By script: `her_lea
 `couch_tell_pass.py` (the couch's outlines cut away by hand-set polygons), `bath_wet_pass.py` (its default scale), `fakeout_pass.py` (A1 and A2; A2's
 bowl by its outline, and the whites of her eyes kept from the couch key). `mirror_her`, her reflection, keeps its size: the mirror keeps the wide view.
 The anchors in `LEAN_ANCHOR` are the big pictures'.
+
+**0.407.0, one size in the flat apartment (#579; [lean-rooms.md](lean-rooms.md)).** She stands 379 px in every room. The living room's pictures already did; the kitchen's (667 before)
+and the bathroom's (492) are cut again from Paweł's full-size files with `her_lean_pass.py`. The anchors in `LEAN_ANCHOR` sit on her spots in `data/leanFlat.ts`. `mirror_her`, her reflection, is not
+drawn any more (the hall mirror is parked). `test/scripts/leanflat_stills.py` checks every picture 1:1 and makes the sheet.

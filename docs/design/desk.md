@@ -142,7 +142,7 @@ phone itself (she is awake and wondering; holding it back would let her walk in 
   | Flowers (For her) | 49 | +`SHOP_FLOWERS_GOODWILL` (20) Goodwill at once; once a night |
   | Fluffy socks, Knee socks, Fury tee, Pajama set, Cat-ear hoodie (For her) | 79, 99, 129, 149, 199 | Her gifts (#91): she wears one per slot a night, +20 Goodwill the first time; each with a trade-off ([her.md](her.md)) (kept) |
   | Robot vacuum, Speakers, TV cast, Door seal (Home) | 899, 199, 149, 39 | Installed for the Home app (below) (kept) |
-  | Hall mirror (Home, from Tuesday) | 199 | Furniture for lean in: past stop 3 it shows round the corner; she sees you in it too ([her.md](her.md)) (kept) |
+  | Hall mirror (Home, from Tuesday) | 199 | Parked (2026-12-23): the flat lean has no hall ([her.md](her.md)) |
   | Bubble tea (Home) | 25 | Listed as *Home*: it is ordered in the Home app |
   | **Extras, Wednesday to Saturday** (O8, #464; route §11.3; placeholders, plain names, code-drawn icons, real-life buffs only, never RPG loot or gold; two a night, priced against that night's pay: the good bot earns about 300, 670, 420 and 620 dollars Wed to Sat) | | |
   | Desk rug, Cold brew (Wed) | 149, 19 | The Noise bar drains `SHOP_RUG_DRAIN` (x1.4) faster (kept); Tiredness down `SHOP_BREW_TIRED` (20) at once, once a night |
