@@ -515,7 +515,7 @@ happening.
   corrections of 2026-12-03; `src/systems/turn.ts`, `Night.turn`). The first Monday in story order: she lets you play for an hour,
   then asks, and you lie. **The allowance** is 20:00 to `TURN_AT` (21:00): her TV on the couch, her routine, her visits,
   her requests and her Mood held (`turnHolds`), Excel not there yet (no taskbar button, Tab does nothing), her panel whole
-  from the first frame (P4, #283: Jessie and a happy Mood pill, "TV · living room · now", her note "On the couch with her show.",
+  from the first frame (P4, #283: Jessie and a happy Mood pill, "TV · now", her note "On the couch with her show.",
   Patience and Caught full, Goodwill 0, Noise 0; her stats rest still until 21:00). The game's clock runs only in the dungeon, so
   the hour is about 128 s of it; a still holds it. The town is lit at the cathedral only: the other eight buildings are dimmed,
   unclickable, "Later. The boys are waiting." (`townLocked`, until the party has been down once). If the party is still in

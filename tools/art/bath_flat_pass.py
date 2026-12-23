@@ -11,7 +11,9 @@ from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fakeout_pass import her_palette, her_snap, resize, HER
 from fit_polaroids import to_lab
-F = 480 / 1512; X0, Y0, X1, Y1 = 344, 208, 546, 333; RIM = 304   # the canvas and the rim's row in the bathroom's 853 x 480
+K = 0.87; F = 480 / 1512 * K   # K: her face came out a sixth bigger than standing (Paweł, 2026-12-23, 16:04), so she is made smaller round her place on the rim
+OX, OY = 51, 40   # 392 and 304 x (1 - K): her place stays
+X0, Y0, X1, Y1 = 344, 208, 546, 333; RIM = 304   # the canvas and the rim's row in the bathroom's 853 x 480
 SCENES = os.path.join(HER, '..', '..', 'scenes', 'placeholder')
 
 def load(p):
@@ -29,7 +31,7 @@ def bath(p1, p2, p3):
     left, right = foam.copy(), foam.copy(); left[:, 1262:] = 0; right[:, :1560] = 0
     s = over(left, over(s, right)); s[960:] = 0
     for n, a in (('bath_1', b), ('bath_tell', t), ('bath_spotted', s)):
-        rgb, al = resize(a.clip(0, 255).astype(np.uint8), F); assert al.shape == (480, 853)
+        rgb, al = resize(a.clip(0, 255).astype(np.uint8), F); big = np.zeros((480, 853, 3), np.float32); ba = np.zeros((480, 853), np.float32); h, w = al.shape; big[OY:OY + h, OX:OX + w] = rgb; ba[OY:OY + h, OX:OX + w] = al; rgb, al = big, ba
         if n != 'bath_tell': al[RIM - 1] = np.where(al[RIM - 1] > 0.2, 1, al[RIM - 1]); al[RIM:] = 0
         lab, k = ndimage.label(al > 0.5); sz = ndimage.sum(np.ones_like(al), lab, range(1, k + 1)); al = al * np.isin(lab, [i + 1 for i in range(k) if sz[i] > 12])   # loose specks
         thin = (al > 0.5) & ~ndimage.binary_dilation(ndimage.binary_opening(al > 0.5, np.ones((3, 3))), iterations=2); al = np.where(thin & (rgb.mean(-1) < 90), 0, al)   # hairs one pixel thin: at this size a broken dotted line

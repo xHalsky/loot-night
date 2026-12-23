@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Batch 7 (2026-12-23; docs/design/lean-bedroom.md, #581): her in the bedroom for the lean's flat apartment. AI placeholders.
   Her: green-screen JPEGs keyed by tools/art/key_green.py first; the snap and the resize are her_lean_pass.py's. Each set is cropped to one shared canvas, so its
-  pictures swap without moving her. The call: crown to soles seated = 0.82 of 379 = 311 px over 2053 src px. Reading: matched to the call by her face, x 1.12.
+  pictures swap without moving her. The call: crown to soles seated = 0.82 of 379 = 311 px over 2053 src px. Reading: x 0.9, so her face
+  and her hips are a little smaller than when she sits: she is further back on the bed (at x 1.12 she was bigger, Paweł 2026-12-23, 16:04).
   lean_room_asleep: the bedroom with the lamp off and her asleep in it, a whole room; 48 colours of its own, chosen with her box counted ten times over (a plain
   reduction turned her face grey). It lines up with lean_room_bedroom pixel for pixel.
   lean_bed_shadow: her shadow on the duvet when she reads, under her hips and her foot: the bedroom's own pixels darkened to 0.7 and snapped to its colours.
@@ -13,8 +14,8 @@ from fit_polaroids import to_lab
 from her_lean_pass import resize
 from lean_rooms_pass import palette
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); HER, SC = os.path.join(ROOT, 'src/assets/her/placeholder'), os.path.join(ROOT, 'src/assets/scenes/placeholder')
-C = 311 / 2053; READ = (330, 130); HERBOX = (300, 238, 480, 335)   # reading's canvas in the bedroom (its top left); her asleep [x0, y0, x1, y1]
-GROUPS = [(C, ['bed_call_1', 'bed_call_2', 'bed_tell', 'bed_spotted']), (C * 1.12, ['bed_read', 'bed_read_tell', 'bed_read_spotted'])]
+C = 311 / 2053; READ = (336, 164); HERBOX = (300, 238, 480, 335)   # reading's canvas in the bedroom (its top left); her asleep [x0, y0, x1, y1]
+GROUPS = [(C, ['bed_call_1', 'bed_call_2', 'bed_tell', 'bed_spotted']), (C * 0.9, ['bed_read', 'bed_read_tell', 'bed_read_spotted'])]
 
 def sprites(src):
     PAL = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in json.load(open(os.path.join(ROOT, 'docs/design/her-sprites-palette.json')))], float); K = len(PAL); lp = to_lab(PAL)

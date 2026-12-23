@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.410.0 (2026-12-23)
+
+- **Her panel no longer names the room** (Fixes #583; Paweł, 16:04): "TV · now", not "TV · living room · now". Finding her is what the lean is for.
+- **One size for her in every lean picture**, checked by her face. Reading on the bed she was bigger than sitting on it; now she is a little smaller, further back. The couch pictures
+  and its fakeout are bigger, the bath's smaller, sitting at yoga and the kitchen's tiptoe a little bigger, one yoga tell a little smaller.
+- **In the sheet mask she sits on the cabinet**, not in front of it.
+- The seeded sims are byte for byte the same.
+
 ## 0.409.0 (2026-12-23)
 
 - **The bedroom is in the lean** (Fixes #581; Paweł's eight pictures, 2026-12-23). Each night she is on the phone or she reads in bed; later she sleeps, the lamp off. Until now its

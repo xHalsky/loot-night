@@ -59,6 +59,10 @@ SIZE = {'yoga_1': H / 1853, 'yoga_spotted': H / 2107, 'yoga_2': H / 3130, 'yoga_
 CLOSE = 2.4
 # The flat apartment (claude/loot-night-lean-rooms.md): one size in every room, 379 px standing, as the living room's already are.
 SIZE = {k: v * (379 / 667 if 'kitchen' in k else 1 if k == 'mirror_her' else 379 / 205 if re.match('mask|mirror', k) else CLOSE) for k, v in SIZE.items()}
+# One size by her FACE too (Paweł, 2026-12-23, 16:04; docs/design/lean-rooms.md, Her size): eyes to chin 24 to 26 px in every picture, as she stands. The couch was
+# sized by her hair and came out a quarter too small; sitting at yoga by her legs, a sixth; the dog's tell a little big, the tiptoe a little small.
+FIT = {'couch_1': 1.28, 'couch_2': 1.28, 'couch_3': 1.28, 'couch_spotted': 1.28, 'yoga_2': 1.1, 'yoga_tell_sit': 1.1, 'yoga_tell_dog': 0.95, 'kitchen_2': 1.04}
+SIZE = {k: v * FIT.get(k, 1) for k, v in SIZE.items()}
 SRC = {'yoga_tell_warrior': 'yoga_warrior_curious', 'yoga_dog': 'yoga_downward_dog', 'yoga_tell_dog': 'yoga_downward_dog_curious',
        'yoga_tell_bridge': 'yoga_bridge_curious', 'yoga_tell_sit': 'yoga_sitting_curious', 'yoga_tell_lie': 'yoga_laying_curious'}   # a batch's own file name
 

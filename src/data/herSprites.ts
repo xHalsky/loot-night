@@ -97,22 +97,22 @@ export const bedRoutine = (day: number, seed = 0): 'mask' | 'mirror' => (nightCo
 export const bedroomPick = (day: number, seed = 0): 'call' | 'read' => (nightCoin(0x6a09e667, day, seed) ? 'read' : 'call');
 /** Each lean sprite's anchor (render/page/lean.js leanSprite): [column, row, how], put on her spot in the flat apartment (data/leanFlat.ts).
  *  'floor': that pixel on the point she stands or sits on; 'couch': that row on the couch back's top edge, the rows under it hidden by the
- *  back; 'rim' (the bath): that row on the tub's rim. One size for her in every room: 379 px standing. */
+ *  back; 'rim' (the bath): that row on the tub's rim. One size for her in every room: 379 px standing, eyes to chin 24 to 26 px (docs/design/lean-rooms.md, Her size). */
 export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'rim']> = {
-  her_lean_yoga_1: [29, 453, 'floor'], her_lean_yoga_spotted: [79, 393, 'floor'], her_lean_yoga_2: [197, 169, 'floor'], her_lean_yoga_3: [175, 78, 'floor'],
-  her_lean_couch_1: [31, 62, 'couch'], her_lean_couch_2: [19, 36, 'couch'], her_lean_couch_3: [67, 142, 'couch'], her_lean_couch_spotted: [24, 53, 'couch'],
-  her_lean_yoga_tell: [77, 383, 'floor'], her_lean_couch_tell: [22, 96, 'couch'],
+  her_lean_yoga_1: [29, 453, 'floor'], her_lean_yoga_spotted: [79, 393, 'floor'], her_lean_yoga_2: [217, 186, 'floor'], her_lean_yoga_3: [175, 78, 'floor'],
+  her_lean_couch_1: [40, 79, 'couch'], her_lean_couch_2: [24, 46, 'couch'], her_lean_couch_3: [86, 182, 'couch'], her_lean_couch_spotted: [31, 68, 'couch'],
+  her_lean_yoga_tell: [77, 383, 'floor'], her_lean_couch_tell: [28, 123, 'couch'],
   // the fakeout A (#527): her source's centre column, the cut row on the couch back's top edge (A2: under her forearms)
-  her_lean_fakea_1: [41, 79, 'couch'], her_lean_fakea_spotted: [43, 117, 'couch'],
+  her_lean_fakea_1: [51, 98, 'couch'], her_lean_fakea_spotted: [53, 145, 'couch'],
   // batch 5 (watching her H3, #480): yoga's poses 2, 3 and 5 and a tell for each pose; 'floor' at her hips' column on the mat's row, so a
   // tell sits where its pose does (the dog and the bridge by their feet, at the picture's right edge)
   her_lean_yoga_warrior: [190, 325, 'floor'], her_lean_yoga_tell_warrior: [113, 361, 'floor'],
-  her_lean_yoga_dog: [199, 213, 'floor'], her_lean_yoga_tell_dog: [202, 225, 'floor'],
-  her_lean_yoga_tell_sit: [192, 169, 'floor'],
+  her_lean_yoga_dog: [199, 213, 'floor'], her_lean_yoga_tell_dog: [192, 213, 'floor'],
+  her_lean_yoga_tell_sit: [211, 185, 'floor'],
   her_lean_yoga_bridge: [185, 133, 'floor'], her_lean_yoga_tell_bridge: [163, 133, 'floor'],
   her_lean_yoga_tell_lie: [178, 78, 'floor'],
   // the kitchen: her feet's centre (the flat apartment, 2026-12-23)
-  her_lean_kitchen_1: [80, 381, 'floor'], her_lean_kitchen_2: [61, 422, 'floor'], her_lean_kitchen_3: [55, 386, 'floor'],
+  her_lean_kitchen_1: [80, 381, 'floor'], her_lean_kitchen_2: [63, 439, 'floor'], her_lean_kitchen_3: [55, 386, 'floor'],
   her_lean_kitchen_tell: [57, 379, 'floor'], her_lean_kitchen_spotted: [57, 381, 'floor'],
   her_lean_kitchen_tell_empty: [57, 378, 'floor'], her_lean_kitchen_spotted_empty: [59, 381, 'floor'],   // no mug yet: she waits or reaches (batch 6)
   her_lean_mask_1: [74, 309, 'floor'], her_lean_mask_2: [45, 309, 'floor'], her_lean_mask_3: [41, 309, 'floor'],
@@ -122,9 +122,9 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'r
   her_lean_mirror_tell: [42, 378, 'floor'], her_lean_mirror_spotted: [42, 378, 'floor'],
   // the bath (Paweł's three, 0.408.0): one canvas on the bathroom's own grid (tools/art/bath_flat_pass.py), so they swap without moving her. The
   // tell's leg hangs over the rim, in front of the tub: 'floor', nothing cut
-  // the bedroom (batch 7): the call's canvas at (374, 131) in the bedroom, reading's at (330, 130) (tools/art/bed_pass.py); nothing cut
+  // the bedroom (batch 7): the call's canvas at (374, 131) in the bedroom, reading's at (336, 164) (tools/art/bed_pass.py); nothing cut
   her_lean_bed_call_1: [53, 310, 'floor'], her_lean_bed_call_2: [53, 310, 'floor'], her_lean_bed_tell: [53, 310, 'floor'], her_lean_bed_spotted: [53, 310, 'floor'],
-  her_lean_bed_read: [54, 201, 'floor'], her_lean_bed_read_tell: [54, 201, 'floor'], her_lean_bed_read_spotted: [54, 201, 'floor'],
+  her_lean_bed_read: [64, 161, 'floor'], her_lean_bed_read_tell: [64, 161, 'floor'], her_lean_bed_read_spotted: [64, 161, 'floor'],
   her_lean_bath_1: [48, 96, 'rim'], her_lean_bath_tell: [48, 96, 'floor'], her_lean_bath_spotted: [48, 96, 'rim'],
 };
 

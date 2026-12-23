@@ -347,7 +347,7 @@ function herUILive(st, t) {
     for (let x = 0; x < HP_W; x++) { putI(x, 266, C9.purple); putI(x, 267, chk(x, 267) ? C9.purple : C9.plum); }
   }
   const hk = st.hover || '', cardTop = st.stats.cardTop;   // her stats card's top tonight (herView's herCardTop)
-  if (st.heard && !st.chat) {   // ♫ KETTLE · kitchen · now; ? Nothing yet. Listen.; the headset: you hear nothing
+  if (st.heard && !st.chat) {   // ♫ KETTLE · now; ? Nothing yet. Listen.; the headset: you hear nothing
     const H0 = st.heard;
     if (H0.glyph === '?') text('?', 5, 270, 'tiny', C9.lilac); else g9(H0.glyph === 'hs' ? 'hs' : 'note', 4, 270, C9N(H0.glyphCol, C9.lilac));
     runs9(H0.parts.map(([s, c]) => [s, C9N(c, C9.lilac)]), 13, 270);

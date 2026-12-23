@@ -15,7 +15,6 @@ import { END_HINT } from '../data/tips';
 import { tutFlagged } from '../systems/tutorial';
 import { CHAT_QS, VISIT_CUE, HER_ASKS } from '../data/content';
 import { waitCue } from './waitCue';
-import { ROOM_NAME } from '../data/apartment';
 import { webcamSide, doorSpriteNow, daydreamNow } from '../ui/door';
 import { herTyped, CUDDLE_LINE, TURN_LINE, askLine } from '../systems/herType';
 import { noiseSoon, noiseFull, earLevel } from '../systems/noise';
@@ -53,8 +52,8 @@ const up = (s: string) => s.toUpperCase();
  *  a new game from Monday doesn't repeat them; the bank keeps 'night1'). */
 const firstNight = () => S.g.day === 0 && !tutFlagged('night1');
 
-/** P4 (#283): the first Monday's allowance and turn: her TV in the living room, as fresh as it ever is (the readouts show from the boot). */
-const TV_HEARD = { glyph: 'note' as const, parts: [['TV', 'rose'], [' · living room · now', 'lilac']] as [string, Col][] };
+/** P4 (#283): the first Monday's allowance and turn: her TV, as fresh as it ever is (the readouts show from the boot). */
+const TV_HEARD = { glyph: 'note' as const, parts: [['TV', 'rose'], [' · now', 'lilac']] as [string, Col][] };
 function heard(): { glyph: 'note' | '?' | 'hs'; glyphCol?: Col; parts: [string, Col][] } | null {
   const n = N(), a = n.apt;
   if (n.visit.stage === 'in') return null;   // she is in the doorway: you see her, the last sound does not matter
@@ -64,10 +63,10 @@ function heard(): { glyph: 'note' | '?' | 'hs'; glyphCol?: Col; parts: [string, 
   if (n.headset && !earplugs) return { glyph: 'hs', glyphCol: 'cyan', parts: [['Headset on. You hear nothing.', 'cyan']] };
   if (!a.heard) return { glyph: '?', parts: [['Nothing yet. Listen.', 'lilac']] };
   const when = a.heardWhat === 'ZZZ' ? '' : ` · ${ago < 1.5 ? 'now' : `${Math.floor(ago)} s ago`}`;
-  const rest = ` · ${ROOM_NAME[a.heard].toLowerCase()}${when}`;
+  // what she does and how long ago, never the room: finding her is the lean's (Paweł, 2026-12-23, 16:04)
   return ago > T.APT_STALE_SEC && a.heardWhat !== 'ZZZ'
-    ? { glyph: '?', parts: [[a.heardWhat, 'lilac'], [rest, 'purple']] }
-    : { glyph: 'note', parts: [[a.heardWhat, 'rose'], [rest, 'lilac']] };
+    ? { glyph: '?', parts: [[a.heardWhat, 'lilac'], [when, 'purple']] }
+    : { glyph: 'note', parts: [[a.heardWhat, 'rose'], [when, 'lilac']] };
 }
 
 /** Her note, or a window of hers with answers, or her question with your three answers. */

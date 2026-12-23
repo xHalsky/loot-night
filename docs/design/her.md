@@ -108,8 +108,8 @@ head (the lap sit's own line). Her lines from elsewhere in the flat ("Who keeps 
 door too.
 
 **Last heard** (one line under the webcam view, above the her-note, `heardHtml()`; hidden while she stands in
-the doorway): what you last heard of her, where,
-and how long ago: "♫ KETTLE · kitchen · 12 s ago", "♫ STEPS · hallway · now", "♫ ZZZ · bedroom". After
+the doorway): what you last heard of her
+and how long ago: "♫ KETTLE · 12 s ago", "♫ STEPS · now", "♫ ZZZ". Never the room (Paweł, 2026-12-23, #583): the sound tells it, and finding her is the lean's. After
 `APT_STALE_SEC` without a new sound it dims behind a "?" (her phone is silent, so it goes stale). Headset on:
 "Headset on. You hear nothing. (H)", and it stops updating (items of Vigilance still let hallway steps
 through). It never shows where she is now, only the last sound.

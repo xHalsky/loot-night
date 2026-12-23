@@ -31,6 +31,7 @@ from selfie_pass import crop_3_4
 
 HER = os.path.join(ROOT, 'src/assets/her/placeholder'); SCN = os.path.join(ROOT, 'src/assets/scenes/placeholder')
 A_HAIR, A_F = 520, 22 / 520            # A1's hair mass (src px) and the couch measure
+A_FIT = 1.24                            # her face the size of every other lean picture's (her_lean_pass.py, FIT)
 A2_TOP = (0xee, 0x66, 0x88)   # A2's and D2's tube top: rose, her panel's pink (render/page/her.js PC98[5]), the one colour added to her 24 for it
 D2_TOP_BOX = (730, 1110, 830, 1040)   # D2's tube top (src px: x0, x1, y0, y1), found by its white rows 840 to 1020
 A_CUT = {'A1': 1860, 'A2': 1918}       # the couch back's top edge under her (A1: her shoulders go behind it; A2: under her forearms)
@@ -107,7 +108,7 @@ def couch_cut(src, name):
 
 def a_pass(src, pal):
     out = {}
-    for name, outs in (('A1', [('her_lean_fakea_1', CLOSE)]), ('A2', [('her_lean_fakea_spotted', CLOSE)])):
+    for name, outs in (('A1', [('her_lean_fakea_1', CLOSE * A_FIT)]), ('A2', [('her_lean_fakea_spotted', CLOSE * A_FIT)])):
         rgba, cut = couch_cut(src, name)
         ys, xs = np.where(rgba[..., 3] > 127); x0, x1, y0 = xs.min(), xs.max(), ys.min()
         for oid, m in outs:
