@@ -88,7 +88,7 @@ async def main():
                 await pg.wait_for_timeout(50)
             await pg.mouse.move(22, door[1], steps=3); await pg.wait_for_timeout(500); s = await ev("[L.leanSeen(), n.lean.v]"); check(s[0] >= 40 and s[1] == 0, f'x{k}: found on the couch by scrolling, a nudge back stops it ({s})'); check(not await ev("!!L.pk.leanHint()"), f'x{k}: the hint is gone'); await off()
             for name, act, room, t, bed in CASES:
-                await lean(SET(act, room, t, bed, 'A' if 'fakeout' in name else 'B')); await ev(f"n.lean.lookT=99; n.lean.safe=0; n.lean.u=L.leanSpot().u; 0"); await pg.wait_for_timeout(500); await ev(f"g.timeScale=0.001; n.apt.t={t}; 0"); seen, bad, crop = [], 0, []
+                await lean(SET(act, room, max(t, 20), bed, 'A' if 'fakeout' in name else 'B')); await ev(f"n.lean.lookT=99; n.lean.safe=0; n.lean.u=L.leanSpot().u; 0"); await pg.wait_for_timeout(500); await ev(f"g.timeScale=0.001; n.apt.t={t}; 0"); seen, bad, crop = [], 0, []
                 for look in ('busy', 'tell', 'sees'):
                     await ev(f"n.lean.look='{look}'; n.lean.spotX=null; 0"); await pg.wait_for_timeout(130); seen.append(await ev("L.leanSeen()")); h = await ev("L.leanHer()")
                     if h and not RELEASE:
