@@ -26,6 +26,7 @@ async def night(b, k, day=5):
     await pg.add_init_script(f'window.__lnDay = {day}; window.__lnTutorials = false'); await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(600)
     await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose'); await ev(QUIET + "; n.turn=null; n.quips=99; if (n.note) n.note.state='gone'; 0"); await go('portal'); await pg.wait_for_timeout(900); await pg.mouse.move(600 * k, 300)
     return pg, go, ev, errs
+SAID = "(n.say || []).forEach(s => { s.t = 0.2; }); 0"   # her line typed to its end, for the stills
 ID = "(L.doorSprite() || {}).id || null"
 HER = {open(f'src/assets/her/placeholder/{f}', 'rb').read(): f[:-4] for f in os.listdir('src/assets/her/placeholder')}
 lean_id = lambda u: HER.get(base64.b64decode(u.split(',')[1]), '?') if ',' in u else u
@@ -44,13 +45,13 @@ async def main():
             pg, go, ev, errs = await night(b, k); shots = []; clip = {'x': 0, 'y': 0, 'width': 148 * k, 'height': 185 * k}; n = bad = 0; shut = []
             todo = [(f'{fr}: {nm}', BASE + js + f"n.visit.from='{'tv' if fr == 'A' else fr}'; n.fake={repr('A') if fr == 'A' else 'undefined'}; ", WANT.get((fr, nm), 'tee')) for fr in ('tv', 'tea', 'yoga', 'mask', 'shower', 'bath', 'A') for nm, js in KINDS.items()] + [(nm, BASE + "n.fake=undefined; " + js, want) for nm, js, want in ONCE]
             for nm, js, want in todo:
-                await ev("n.visit.stage='idle'; n.visit.fakeout=undefined; 0"); await pg.wait_for_timeout(40); await ev(js + "n.say=[]; g.timeScale=0.001; 0"); await pg.wait_for_timeout(120); at = await ev(ID); keep = k == 2 or not nm.startswith(('yoga', 'mask'))
+                await ev("n.visit.stage='idle'; n.visit.fakeout=undefined; 0"); await pg.wait_for_timeout(40); await ev(js + "n.say=[]; g.timeScale=0.001; 0"); await pg.wait_for_timeout(120); await ev(SAID); await pg.wait_for_timeout(40); at = await ev(ID); keep = k == 2 or not nm.startswith(('yoga', 'mask'))
                 a = Image.open(io.BytesIO(await pg.screenshot(clip=clip))).convert('RGB') if keep else None
-                await ev("n.visit.stage='idle'; 0"); await pg.wait_for_timeout(110); lv = await ev(ID); c = Image.open(io.BytesIO(await pg.screenshot(clip=clip))).convert('RGB') if keep else None
+                await ev("n.visit.stage='idle'; 0"); await pg.wait_for_timeout(110); await ev(SAID); await pg.wait_for_timeout(40); lv = await ev(ID); c = Image.open(io.BytesIO(await pg.screenshot(clip=clip))).convert('RGB') if keep else None
                 ok = wear(at) == want and wear(lv) in (None, want); n += 1; bad += not ok
                 if not ok: check(False, f'x{k} {nm}: {want} at the door ({at}), leaving {lv}')
                 if lv is None: shut.append(nm)
-                if keep and (nm.split(':')[0] in ('shower', 'A') or nm in [o[0] for o in ONCE] or nm in ('tea: snack', 'tea: believed', 'tea: tea', 'tv: believed')): shots.append((a, c))
+                if keep and (nm.split(':')[0] in ('shower', 'A') or nm in [o[0] for o in ONCE] or nm in ('tea: snack', 'tea: believed', 'tea: tea', 'tv: believed')): shots.append((a, c)); a.save(f'{OUT}/{nm.replace(": ", "_").replace(", ", "_").replace(" ", "_")}_door_x{k}.png'); c.save(f'{OUT}/{nm.replace(": ", "_").replace(", ", "_").replace(" ", "_")}_leave_x{k}.png')
             check(not bad, f'x{k}: {n} visits, the same outfit at the door and leaving; the door shuts at once after {len(shut)}: {", ".join(shut)}')
             W, H = 148 * k, 185 * k; S = Image.new('RGB', ((W * 2 + 12) * 6, (H + 8) * ((len(shots) + 5) // 6)), (20, 18, 24))
             for i, (a, c) in enumerate(shots): S.paste(a, ((i % 6) * (W * 2 + 12), (i // 6) * (H + 8))); S.paste(c, ((i % 6) * (W * 2 + 12) + W + 2, (i // 6) * (H + 8)))
@@ -81,10 +82,11 @@ async def main():
                 for _ in range(80):
                     if await ev("!!n.leanSpotted"): break
                     await pg.wait_for_timeout(50)
-                await pg.mouse.up(); await ev(f"n.monitor='{mon}'; n.catches=0; n.quips=99; n.excused=true; n.forgiven=true; 0"); got = await door(); at = []
+                await pg.mouse.up(); await ev(f"n.monitor='{mon}'; n.catches=0; n.quips=99; n.mood=45; 0"); got = await door(); at = []   # her Mood yellow: a believed visit in the green can end on his lap (LAP_CHANCE), no walk-away
                 for _ in range(200):
                     st = await ev(f"n.q4.lastAct = n.threat; [n.visit.stage, {ID}]")
                     if st[0] != 'in': break
+                    if st[1] is None and await ev("n.visit.result === 'caught' && !(n.scare > 0)"): await pg.mouse.click(600 * k, 300)   # the caught screen holds till a click; the doorway is behind it
                     if st[1] not in at: at.append(st[1]); await pg.screenshot(path=f'{OUT}/fakeA_{mon}_door_x{k}.png')
                     await pg.wait_for_timeout(40)
                 res = await ev("n.visit.result"); lv = await after(ev, pg); pink = {'pink'}

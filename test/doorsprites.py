@@ -115,12 +115,12 @@ async def main():
             for nm, js in [('start', "n.apt.t=115; n.apt.cued=false;"), ('middle', "n.apt.t=60; n.apt.cued=false;"), ('end', "n.apt.t=4; n.apt.cued=false;"), ('water_off', "n.apt.t=0.6; n.apt.cued=true;")]:
                 await ev("n.visit.stage='idle'; n.peek=0; n.peeking=false; n.headset=false; n.apt.activity='shower'; n.apt.room='bathroom'; n.apt.moving=0; n.apt.asleep=false; " + js + " 0")
                 await pg.wait_for_timeout(300)
-                dd, url = await ev("[L.daydream(), document.getElementById('herArea').toDataURL()]")   # in one call: the bubble bobs, a pixel off a frame later (#572)
+                dd, shot = await ev("[L.daydream(), document.getElementById('herArea').toDataURL()]")   # in one call: the bubble bobs, a pixel off a frame later (#572)
                 if REL:
                     check(dd is None, f'daydream {nm}: release: no picture, the code-drawn cabin'); continue
                 check(dd is not None, f'daydream {nm}: the picture is up (fog {dd and round(dd["fog"], 2)})')
                 if not dd: continue
-                panel = png(url)
+                panel = png(shot)
                 pic = np.asarray(Image.open('src/assets/her/placeholder/her_daydream_shower.png').convert('RGB')); h, w = pic.shape[:2]
                 x0, y0 = dd['cx'] - w // 2, dd['cy'] - h // 2; tot = same = off = 0
                 for j in range(h):
