@@ -21,13 +21,15 @@ export const DOOR_SPRITE = { w: 106, h: 159, feetRow: 154, feetCol: 53 };
  *  tease_lean: she leans on the right-hand frame, as the code-drawn her did (the left side is the open door); the batch's picture is
  *  mirrored for that (0.239.1, #340), its cut edge (column 76, her shoulder against the frame) under the same frame, grid x 120. */
 export const DOOR_POSE_X: Partial<Record<DoorPose, number>> = { peek_around: 55, tease_lean: 44 };
+/** A pose whose canvas is taller than 159, by this many rows on top: her raised arms (her feet stay on the line). */
+export const DOOR_POSE_UP: Partial<Record<DoorPose, number>> = { tease_stretch: 16 };
 /** After D2 she walks away in the same tube top (ui/door.ts); without the picture, or ignored (she only peeked), the door shuts at once. */
 export const FAKE_LEAVE = 'her_fake_leaving';
 /** She walks away in what she wore at the door; every other pose is the tee (her_leaving, her_leaving_smile). No picture: the door shuts at once. */
 export const LEAVE_WEAR: Partial<Record<DoorPose, string>> = { come_to_bed: 'her_leaving_tank', towel: 'her_leaving_towel', towel_happy: 'her_leaving_towel', pink_door: FAKE_LEAVE };
 /** Her head's top row and centre column in each pose's canvas: where her emote goes. */
 export const DOOR_HEAD: Record<DoorPose, [number, number]> = {
-  stand_neutral: [52, 7], stand_smile: [52, 7], stand_pout: [52, 7], plate: [52, 7], tease_lean: [57, 9], tease_stretch: [53, 6], blown_kiss: [52, 8],
+  stand_neutral: [52, 7], stand_smile: [52, 7], stand_pout: [52, 7], plate: [52, 7], tease_lean: [57, 9], tease_stretch: [66, 23], blown_kiss: [52, 8],
   come_to_bed: [53, 7], towel: [52, 8], towel_happy: [52, 8], pink_door: [52, 8], peek_around: [48, 15], ask: [52, 7], suspicious: [52, 7], tea: [52, 7], hurt: [52, 7],
 };
 
@@ -172,4 +174,4 @@ export const FAKE_DOOR = { peek: 'her_fake_peek', jump: 'her_fake_jump' } as con
  *  102 to 105) draw over the frame. D2's canvas is 117 wide, her standing foot's centre on column 59 (the usual feet column is 53). */
 export const FAKE_PEEK_X = 120 - 102, FAKE_JUMP_FEET = 59;
 /** Their heads (as DOOR_HEAD: the head's centre column, its top row), for her emote. */
-export const FAKE_HEAD: Record<keyof typeof FAKE_DOOR, [number, number]> = { peek: [88, 16], jump: [58, 8] };
+export const FAKE_HEAD: Record<keyof typeof FAKE_DOOR, [number, number]> = { peek: [80, 10], jump: [58, 8] };

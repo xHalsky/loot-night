@@ -64,6 +64,7 @@ async def main():
                 elif name != 'peek_believed':
                     await ev("n.visit.stage='idle'; 0"); await pg.wait_for_timeout(150)
                 if not name.startswith('hall'): await ev(BASE + js + "0"); await pg.wait_for_timeout(300 if name != 'peek_believed' else 1100)
+                if name == 'tease_escalated': await ev("n.say = []; 0"); await pg.wait_for_timeout(60)   # her bubble covers her raised hands: not here
                 d = await pg.evaluate("()=>{const d=window.__lootnight.doorSprite(); return d && {id:d.id, pose:d.pose, x:d.x, y:d.y, clip:d.clip, hole:d.hole}}")
                 if REL and name.startswith('hall'):
                     check(d is None, f'{name}: release: no sprite, the code-drawn her in the hallway'); continue
@@ -114,12 +115,12 @@ async def main():
             for nm, js in [('start', "n.apt.t=115; n.apt.cued=false;"), ('middle', "n.apt.t=60; n.apt.cued=false;"), ('end', "n.apt.t=4; n.apt.cued=false;"), ('water_off', "n.apt.t=0.6; n.apt.cued=true;")]:
                 await ev("n.visit.stage='idle'; n.peek=0; n.peeking=false; n.headset=false; n.apt.activity='shower'; n.apt.room='bathroom'; n.apt.moving=0; n.apt.asleep=false; " + js + " 0")
                 await pg.wait_for_timeout(300)
-                dd = await ev("L.daydream()")
+                dd, url = await ev("[L.daydream(), document.getElementById('herArea').toDataURL()]")   # in one call: the bubble bobs, a pixel off a frame later (#572)
                 if REL:
                     check(dd is None, f'daydream {nm}: release: no picture, the code-drawn cabin'); continue
                 check(dd is not None, f'daydream {nm}: the picture is up (fog {dd and round(dd["fog"], 2)})')
                 if not dd: continue
-                panel = png(await pg.evaluate("()=>document.getElementById('herArea').toDataURL()"))
+                panel = png(url)
                 pic = np.asarray(Image.open('src/assets/her/placeholder/her_daydream_shower.png').convert('RGB')); h, w = pic.shape[:2]
                 x0, y0 = dd['cx'] - w // 2, dd['cy'] - h // 2; tot = same = off = 0
                 for j in range(h):

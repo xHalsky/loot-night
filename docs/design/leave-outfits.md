@@ -28,6 +28,10 @@ No new poses, no change to visit rules or timing, no text about her clothes.
   kind of visit from every room at x2 and x3 (door and leaving in one outfit), and plays the couch fakeout from the lean to the door.
 - **0.402.1 (#570):** the kitchen bug. The kitchen's outfit is his hoodie, and `doorPose` read the hoodie as come to bed, so visits and snack runs
   from the kitchen showed her sleepy in the tank top. It reads the visit now; the plate and the tea show.
+- **0.402.2 (#571):** the tease. The fakeout's peek is 1.5 times bigger (128 px), remade from Paweł's picture (`tools/art/peek_up_pass.py`), its cut
+  edge on the door frame, her fingers over it: she leans into the room, so she is nearer. `tease_stretch` was a tenth too short, because her raised hands
+  were counted in her height; it is enlarged from the sprite (x1.115, a little softer than the others) on a canvas 16 rows taller
+  (`DOOR_POSE_UP`). Her bubble covers her hands while it is up. "Made you look." clears her old bubble (`visits.ts`, view only).
 
 ## Known gaps
 

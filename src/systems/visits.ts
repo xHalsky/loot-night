@@ -283,7 +283,7 @@ function updateTease(dt: number) {
     v.looked = (v.looked ?? 0) + dt;
     if (v.looked >= T.TEASE_LOOK_SEC) {
       v.result = 'kissed'; v.t = 1.8; sfx.kiss();
-      if (v.fakeout === 'peek') v.fakeout = 'jump';   // the fakeout D (#527): she jumps into the doorway
+      if (v.fakeout === 'peek') { v.fakeout = 'jump'; n.say = []; }   // the fakeout D (#527): she jumps into the doorway; her old line goes, so "Made you look." comes with the jump
       toast(`${v.fakeout === 'jump' ? '"Made you look."' : v.bed ? 'She smiles, half asleep. "Don\'t be long."' : 'She blows you a kiss. "Ok. Go play."'} Goodwill +${Math.round(v.gw ?? 0)}.`, '#ff9ab8');
     }
     return;

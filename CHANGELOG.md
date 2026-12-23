@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.402.2 (2026-12-23)
+
+- **The tease fakeout's peek is 1.5 times bigger** (Fixes #571; Paweł: too small, it didn't read). Remade from his picture; its cut edge is still on
+  the door frame, her fingers over it.
+- `tease_stretch` is at her standing size: her raised hands used to be counted in her height, so she shrank by a tenth when she stretched.
+- "Made you look." clears her old bubble, so the line comes with the jump.
+- `test/doorsprites.py` reads the shower daydream's place and picture in one call (Fixes #572; test only).
+- View only: the sims are byte for byte the same.
+
 ## 0.402.1 (2026-12-23)
 
 - **From the kitchen she is awake, with the plate or the tea** (Fixes #570). A visit that started in the kitchen showed her bedtime picture, because
