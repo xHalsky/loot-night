@@ -456,9 +456,10 @@ doorway) `peek_around`, its cut edge under the doorway's right frame; believed `
 idle in Excel or the seal `suspicious`; after an answer sweet `stand_smile`, meh `stand_neutral`, rude `hurt`, silence `stand_pout`;
 the snack run and its Thursday glance `plate` (`stand_smile` once taken); the tea run `tea`; the tease `tease_lean` (on the right
 frame, as the code-drawn her; mirrored from the batch in 0.239.1), escalated `tease_stretch`, happy `blown_kiss`, ignored `stand_pout`; come to bed and the walk-by `come_to_bed` (in her tank top since 0.242.0; no hoodie in any sprite);
-the towel or the wine ignored, or out of the water, `towel`; the lean visit (she just looks) `tease_lean`; caught `suspicious`; a
-cuddle ask `ask`, refused or meh `stand_pout`; anything else `stand_neutral`. She leaves as before (her `leaving` sprites failed,
-batch 2). No blink. The toes and socks under the door stay code-drawn. The set shows only whole: a release build (no placeholder)
+the lean visit (she just looks) `tease_lean`; caught `suspicious`; a cuddle ask `ask`, refused or meh `stand_pout`; anything else `stand_neutral`.
+Straight from the shower or the bath (0.402.0, #569) `towel_happy`; `towel` (wet-haired, annoyed) for the towel or the wine ignored and where she
+would pout, look hurt or suspicious; a snack run and after a cuddle the tee. On the couch fakeout's night, from the couch, to check on him or to
+chat: `pink_door`. She walks away in what she wore, or the door shuts at once ([leave-outfits.md](leave-outfits.md)). No blink. The toes and socks under the door stay code-drawn. The set shows only whole: a release build (no placeholder)
 shows the code-drawn her; every sprite is in `AI_PLACEHOLDERS`, so the release is refused if one's bytes are in it.
 
 **The fakeouts** (0.377.0, #527; spec `claude/loot-night-fakeouts.md`, `systems/fakeouts.ts`). Three once-a-save moments where he sees

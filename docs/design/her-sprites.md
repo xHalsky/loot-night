@@ -267,3 +267,8 @@ follows the browser's `prefers-reduced-motion` (held at L1, my call). All 16 or 
   own 14 colours).
 - Checked: `test/leansprites.py` (both sets 1:1 at x2 and x3, the reflection clear and fogged, the sheet mask's still the rig's;
   `release` shows the rig), `test/photoart.py` (the wine 1:1; `release` the dimmed screen), `test/herpose.ts` (the frame map, the pick).
+
+**0.402.0, her outfits at the door and leaving (#569; [leave-outfits.md](leave-outfits.md)).** Paweł's pictures, in her 24 plus the tube top's one
+rose: `towel` (replaced: wet hair, annoyed), `towel_happy`, `leaving_towel`, `leaving_tank` (`tools/art/her_wear_pass.py`), `pink_door`
+(`tools/art/pink_door_pass.py`), `fake_leaving` (`tools/art/fake_leave_pass.py`). All 106 x 159 on the doorway's feet line. Which walk-away goes with
+which pose: `LEAVE_WEAR` and `FAKE_LEAVE` in `data/herSprites.ts`. A release has none of them.

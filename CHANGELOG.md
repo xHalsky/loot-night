@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.402.0 (2026-12-23)
+
+- **She leaves in what she wore** (Fixes #569; Paweł, 2026-12-23). The walk-away was always the white tee. Now there is one for the towel, the
+  black tank top and, after "Made you look.", the pink tube top. With no picture for it the door shuts at once.
+- **The towel visit has a new picture**: wet-haired and annoyed. Straight from the shower or the bath for anything else she is friendlier; refused or
+  answered badly, she turns annoyed. After a cuddle she is in the tee.
+- **On the couch fakeout's night** she comes to the door in the same pink tube top, arms crossed.
+- New `test/herwear.py`: every kind of visit from every room, the door and the walk-away in one outfit, at x2 and x3.
+- View only: the sims are byte for byte the same.
+
 ## 0.401.0 (2026-12-23)
 
 - **She notices him only while he sees her** (Fixes #566; Paweł, 2026-12-22). The lean's red bar rises only while Jessie is really in the slit.
