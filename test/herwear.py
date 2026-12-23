@@ -78,7 +78,7 @@ async def main():
             for mon in ('excel', 'game'):
                 await ev(LIVE + "g.fakes=[]; n.fake=undefined; n.apt.activity='tv'; n.apt.room='living'; n.apt.ajar=true; n.apt.calm=99; n.apt.calmHard=true; n.monitor='game'; g.tipsSeen.push('lean:first'); 0"); await pg.wait_for_timeout(300)
                 await pg.mouse.move(*grab); await pg.mouse.down(); await pg.wait_for_timeout(1900); a = lean_id(await ev("(L.leanHer() || {}).src || ''")); fk = await ev("n.fake")
-                await ev("n.lean.slit=160; n.lean.look='tell'; n.lean.lookT=0.05; 0"); await pg.wait_for_timeout(350); s = lean_id(await ev("(L.leanHer() || {}).src || ''")); await pg.screenshot(path=f'{OUT}/fakeA_{mon}_couch_x{k}.png')
+                await ev("n.lean.u=L.leanSpot().u; n.lean.slit=160; n.lean.look='tell'; n.lean.lookT=0.05; 0"); await pg.wait_for_timeout(350); s = lean_id(await ev("(L.leanHer() || {}).src || ''")); await pg.screenshot(path=f'{OUT}/fakeA_{mon}_couch_x{k}.png')
                 for _ in range(80):
                     if await ev("!!n.leanSpotted"): break
                     await pg.wait_for_timeout(50)

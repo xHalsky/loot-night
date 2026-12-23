@@ -109,7 +109,7 @@ import { shotData } from './render/eclipseView';
 import { SHOTS } from './data/voice';
 import { devHer, devHerTick, devVisit, devAct, devPhoto, devText, devNote, devMood, devGoodwill, devMorning } from './systems/devher';
 import { setLeanTurn } from './ui/leanTurn';
-import { setLeanBed, leanMove, leanMoved, leanSee, leanNotch, leanView, leanGainPx, setLeanGainPx, leanFrame } from './systems/lean';
+import { setLeanBed, leanPush, leanMoved, leanSee, leanNotch, leanView, leanSpeed, setLeanSpeed, leanHer } from './systems/lean';
 import { cuddlePointer, endCuddle } from './systems/cuddle';
 import type { VisitKind, Room } from './core/state';
 import { startNight, endNight, toMorning } from './systems/night';
@@ -120,7 +120,8 @@ import { eveningView, faceStill } from './render/eveningView';
 import { lapLightLog, lapLightNow } from './render/lapLight';
 import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel, proKind, proPick, proScript } from './systems/prologue';
 import { stillImage, allLoaded } from './render/stillArt';
-import { leanPano } from './render/leanPano';
+import { leanRooms } from './render/leanRooms';
+import { leanU, LEAN_FLAT } from './data/leanFlat';
 import { cliffDue, cliffStart, cliffPress, cliffEnd, weekOneStop } from './systems/cliff';
 import { cliffScreenView } from './render/cliffView';
 import { reliquaryView, setRelicHot } from './render/eclipseView';
@@ -131,7 +132,7 @@ import { eyesBusy } from './systems/eyes';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
-import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, LEAN_REFL, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, KITCHEN_EXTRA, BEAT_CG, FAKE_A, FAKE_A_FILES, FAKE_DOOR, type LeanSet } from './data/herSprites';
+import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, KITCHEN_EXTRA, BEAT_CG, FAKE_A, FAKE_A_FILES, FAKE_DOOR, type LeanSet } from './data/herSprites';
 import { setFakeArt } from './systems/fakeouts';
 import { MORNING_ART, CAUGHT_ART, CAUGHT_RUNGS, caughtArtFor, SELFIE_ART, TOWEL_ART, WINE_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
@@ -143,7 +144,7 @@ starPics();
 for (const id of Object.values(CUDDLE_ART)) stillImage(id);   // the cuddle picture's four faces (0.225.0)
 /** The cuddle picture for a face, only when all four are in (a release build has none: the window shows over the dimmed battle). */
 const cuddlePic = (f: CuddleFace) => (Object.values(CUDDLE_ART).every(id => stillImage(id)) ? stillImage(CUDDLE_ART[f]) : null);
-for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage(BEAT_CG); stillImage('corridor'); stillImage('lean_hand'); { const p = () => { if (!leanPano()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
+for (const a of Object.values(SELFIE_ART)) stillImage(a.id); stillImage(TOWEL_ART); stillImage(WINE_ART); stillImage(BEAT_CG); stillImage('corridor'); stillImage('lean_hand'); { const p = () => { if (!leanRooms()) setTimeout(p, 500); }; p(); }   // the lean's painting (0.263.0): prepared as soon as it loads, never in a lean frame
 for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLoaded, img: stillImage });   // her sprites (0.238.0): loaded up front, so her first visit already has them   // her two selfies and the towel (0.221.0)
 setFakeArt(f => allLoaded(f === 'A' ? FAKE_A_FILES : f === 'B' ? ['selfie_fake_couch', 'selfie_fake_couch_preview'] : Object.values(FAKE_DOOR)));   // the fakeouts (#527): only with every picture
 PK.setShots(shotData, SHOTS);   // the boys' screenshots (E6, #547), drawn by the renderer from the game's own pieces
@@ -171,7 +172,7 @@ import { autoSalvageTip } from './render/tips';
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
 setDrinkPointed(() => hover.key === 'desk:drink');   // the fuel rush F1: the pips preview the next can while the Drink button is pointed at
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, beatMusicNow, leanGain: () => leanGainPx(), leanFrame: () => leanFrame(), fuelMult: (v: number) => setRushAttackMult(v), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? caughtPic(rung) : null), caughtArt: (rung: number) => caughtArtFor(rung, id => !!stillImage(id)), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, ahh: ahhNow, coughAhh: () => { sfx.cough(); sfx.ahh(); }, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => { const v = herView() as Record<string, unknown>; return { ...v, win: herDialog() ?? v.win }; }, herDialog: () => herDialog(), /* #378: the tests read her window where it is now */ herTip: (k: string) => herTip(k), noiseFx: () => noiseFxView(), noiseAdd: (v: number, src: NoiseSrc) => noiseAdd(v, src), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, lapQs: () => LAP_QS, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, beatMusicNow, leanSpeed: () => leanSpeed(), leanSpot: () => { const h = leanHer(); return h && { ...h, u: leanU(h.x) }; }, fuelMult: (v: number) => setRushAttackMult(v), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? caughtPic(rung) : null), caughtArt: (rung: number) => caughtArtFor(rung, id => !!stillImage(id)), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, ahh: ahhNow, coughAhh: () => { sfx.cough(); sfx.ahh(); }, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => { const v = herView() as Record<string, unknown>; return { ...v, win: herDialog() ?? v.win }; }, herDialog: () => herDialog(), /* #378: the tests read her window where it is now */ herTip: (k: string) => herTip(k), noiseFx: () => noiseFxView(), noiseAdd: (v: number, src: NoiseSrc) => noiseAdd(v, src), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, lapQs: () => LAP_QS, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -1030,24 +1031,17 @@ function leanArt(act: string): ReturnType<typeof leanSet> {
   if (act === 'mask' && bedNow() === 'mirror') return leanSet('mirror') ?? leanSet('mask');
   return leanSet(act);
 }
-/** The routine's reflection in the hall mirror (0.259.0): loaded, on a routine night; else the rig's. */
-function leanRefl(act: string) {
-  if (act !== 'mask' || bedNow() !== 'mirror' || !allLoaded([LEAN_REFL.img]) || !leanSet('mirror')) return null;
-  const R = LEAN_REFL;
-  return { img: stillImage(R.img), ax: R.ax, ay: R.ay };
-}
 /** The fakeout A (#527): A1 for every couch frame but spotted (A2); both loaded, or null. */
 function fakeA() {
   if (!allLoaded(FAKE_A_FILES)) return null;
-  return Object.fromEntries(LEAN_FRAMES.map(f => { const id = f === 'spotted' ? FAKE_A.spotted : FAKE_A.frame, [ax, ay, mode] = LEAN_ANCHOR[id]; return [f, { img: stillImage(id), ax, ay, mode, big: T.LEAN_CLOSE }]; }));
+  return Object.fromEntries(LEAN_FRAMES.map(f => { const id = f === 'spotted' ? FAKE_A.spotted : FAKE_A.frame, [ax, ay, mode] = LEAN_ANCHOR[id]; return [f, { img: stillImage(id), ax, ay, mode }]; }));
 }
 function leanSet(act: string) {
   const set = (LEAN_SETS as readonly string[]).includes(act) ? LEAN_FRAMES.map(f => leanSpriteId(act as LeanSet, f)) : null;
   if (!set || !allLoaded(set)) return null;
-  const big = act === 'kitchen' ? undefined : T.LEAN_CLOSE;   // the kitchen is near enough: its pictures are drawn at the lean's own lens
-  const out: Record<string, { img: ReturnType<typeof stillImage>; ax: number; ay: number; mode: string; big?: number }> = Object.fromEntries(LEAN_FRAMES.map((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[set[i]]; return [f, { img: stillImage(set[i]), ax, ay, mode, big }]; }));
+  const out: Record<string, { img: ReturnType<typeof stillImage>; ax: number; ay: number; mode: string }> = Object.fromEntries(LEAN_FRAMES.map((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[set[i]]; return [f, { img: stillImage(set[i]), ax, ay, mode }]; }));
   const names: readonly string[] = act === 'yoga' ? YOGA_EXTRA : act === 'kitchen' ? KITCHEN_EXTRA : [], extra = names.map(f => `her_lean_${act}_${f}`);   // yoga's six poses (H3): all or none
-  if (extra.length && allLoaded(extra)) names.forEach((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[extra[i]]; out[f] = { img: stillImage(extra[i]), ax, ay, mode, big }; });
+  if (extra.length && allLoaded(extra)) names.forEach((f, i) => { const [ax, ay, mode] = LEAN_ANCHOR[extra[i]]; out[f] = { img: stillImage(extra[i]), ax, ay, mode }; });
   return out;
 }
 /** Her voice on the desk (0.264.0): the blip for each letter of what she types (her question in her window, or her bubble), whether or not her panel
@@ -1114,14 +1108,13 @@ const leanButtons = (ev: PointerEvent) => {
   if (!n?.lean || ev.pointerType !== 'mouse') return;
   if (!(ev.buttons & 1) && n.peeking) setPeeking(false);   // let go of the door (the right button may still be down)
 };
-// B (#381): leaned in, the mouse moves his head from wherever it is: relative, horizontal, in CSS px (the same feel at x2 and x3), never
-// mapped to the right screen. No pointer lock. #390: the view follows the mouse (mouse right, more of the flat's right side). The eye's y falls
-// as u grows and the camera, aimed at the gap, turns with it, so the flat slides right on screen as u grows: the mouse's dx is minus du. The last x is kept on every move, so the first move after the turn is a delta, not a jump.
+// leaned in, the mouse pushes the view left or right along the flat (systems/lean.ts leanPush), in CSS px (the same feel at x2 and x3). Pushing,
+// not dragging: the flat is far wider than the screen, so a view tied to the mouse would stop at the screen's edge. No pointer lock.
 let leanLastX: number | null = null;
 document.addEventListener('pointermove', ev => {
   const n = S.g.night, dx = leanLastX == null ? 0 : ev.clientX - leanLastX; leanLastX = ev.clientX;
   if (!n?.lean) return;
-  leanMove(-dx / leanGainPx());
+  leanPush((ev.clientX <= 1 && dx < 0) || (ev.clientX >= innerWidth - 2 && dx > 0) ? dx * 1000 : dx);   // his door is near the left edge: touching a side is a full push that way
   if (leanMoved()) tutFlag('leanmove');   // E: the move hint is banked once he has moved his head
   leanButtons(ev);
 });
@@ -1757,7 +1750,7 @@ function drawSmallPieces() {
   if (rs === 'lean') rsSmallCanvas.style.cursor = 'none'; else if (rsSmallCanvas.style.cursor === 'none') rsSmallCanvas.style.cursor = '';   // leaning, the pointer is his head (only then: the hover's pointer stays)
   if (!rs) { rsSmallHits = []; return; }
   if (rs !== 'turn' && now - rsSmallAt < 33) return; rsSmallAt = now;
-  if (rs === 'lean') { const lv = leanView(t); leanLastView = lv; rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), refl: leanRefl(lv.act), pano: leanPano(), hint: leanHintOn(), hand: stillImage('lean_hand'), seePx: T.LEAN_SEE_PX }), 0, 0); leanSee(PK.leanSeen()); rsSmallHits = []; return; }
+  if (rs === 'lean') { const lv = leanView(t); leanLastView = lv; rsSmallCtx.drawImage(PK.lean({ ...lv, art: leanArt(lv.act), roomPix: leanRooms(), hint: leanHintOn(), hand: stillImage('lean_hand'), seePx: T.LEAN_SEE_PX }), 0, 0); leanSee(PK.leanSeen()); rsSmallHits = []; return; }
   if (rs === 'turn') { drawLeanTurn(t); rsSmallHits = []; return; }
   const bg = now - rsSmallBg > 250 ? rsCanvas : null; if (bg) rsSmallBg = now;
   const what = p?.id === 'charge' ? 'Charging your phone' : p?.id === 'towel' ? 'Bringing her a towel' : p?.id === 'wine' ? 'Bringing her wine' : 'Away from the PC';   // the away card says why (V13)
@@ -1783,7 +1776,7 @@ function leanTurnTick(n: Night | null, now: number) {
 const leanHintOn = () => !leanMoved() && !tutFlagged('leanmove') && !tutIsOff();
 function drawLeanTurn(t: number) {
   const k = leanTurn, off = Math.round(k * 492), lv = leanLastView;
-  const door = PK.lean({ act: lv?.act ?? 'none', stage: lv?.stage ?? 0, u: lv?.u ?? T.LEAN_HALL_U, slit: lv?.slit ?? T.LEAN_SLIT_START, mirror: 'off', look: 'busy', bar: 0, t, open: 0, ui: false, hand: stillImage('lean_hand') });
+  const door = PK.lean({ act: lv?.act ?? 'none', stage: lv?.stage ?? 0, u: lv?.u ?? leanU(LEAN_FLAT.start), slit: lv?.slit ?? T.LEAN_SLIT_START, look: 'busy', bar: 0, t, open: 0, ui: false, hand: stillImage('lean_hand') });
   rsSmallCtx.clearRect(0, 0, 492, 360);
   rsSmallCtx.drawImage(rsCanvas, off, 0);            // the battle slides off to the right
   rsSmallCtx.drawImage(door, off - 492, 0);          // the inside of the door slides in from the left
@@ -2572,7 +2565,7 @@ function modalsNow(): string[] {
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.daydream = () => { const d = daydreamNow(); return d && { cx: d.cx, cy: d.cy, r: d.r, fog: d.fog }; };   // the shower daydream's picture (0.243.0), for the tests
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanHer = () => PK.leanHer();
 (window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanSeen = () => PK.leanSeen();
-(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanPano = () => leanPano();   // the lean's painting (0.263.0), for the tests   // her lean sprite in the last frame (0.239.0)   // her doorway sprite this frame (0.238.0), for the tests
+(window as unknown as { __lootnight: Record<string, unknown> }).__lootnight.leanRooms = () => !!leanRooms();   // the lean's pictures are in, for the tests
 Object.assign((window as unknown as { __lootnight: object }).__lootnight, { tp: { start: tpStart, finish: tpFinish, step: updateTownPortal, view: tpView, locked: tpLocked }, waits: { log: waitLog, frozen: rpgFrozen },
   tut: { blocked: tutorialBlocked, clear: tutClear, target: (id: string, arg = '') => tutTargetOn(id, arg), targetRect: (key: string, arg = '') => tutRect(key, arg), hint: tutHint, ghostStop: tutGhostStop, pin: tutPin, lines: tutLines, show: tut, did: tutDid, reset: tutReset, ids: () => Object.keys(TUT), dead: tutDeadLog, close: tutClose, arrow: () => lastTut, T, queue: tutQueue, def: (id: string) => TUT[id], log: tutLog, cur: tutCur, banked, record: tutRecord, rect: () => tutRectNow, hits: () => ({ live: liveHitsNow(), panel: panelHitsNow(), desk: deskHits, her: herHits }) } });   // the tutorial, for the tests (#194)
 const inThread = (x: number, y: number) => { const r = phScrollRect; return !!r && x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
@@ -2702,11 +2695,11 @@ function filterSfx() {
   }
 }
 let sfxFilter = '';
-/** The dev panel's lean-in gain slider (#390; a Vite dev build only: import.meta.env.DEV is false in every built page, so the markup and this are gone). */
+/** The dev panel's lean-in scroll speed slider (#390; a Vite dev build only: import.meta.env.DEV is false in every built page, so the markup and this are gone). */
 function syncLeanGain() {
   const s = document.getElementById('dbgLeanGain') as HTMLInputElement | null; if (!s) return;
-  s.min = String(T.LEAN_GAIN_RANGE[0]); s.max = String(T.LEAN_GAIN_RANGE[1]); s.value = String(leanGainPx());
-  const v = document.getElementById('dbgLeanGainV'); if (v) v.textContent = leanGainPx() + ' px';
+  s.min = String(T.LEAN_SPEED_RANGE[0]); s.max = String(T.LEAN_SPEED_RANGE[1]); s.value = String(leanSpeed());
+  const v = document.getElementById('dbgLeanGainV'); if (v) v.textContent = leanSpeed() + ' px/s';
 }
 /** #399: the Trick pour's tier sliders (dev only), live; each kept between its neighbours. */
 function syncTrickTiers() {
@@ -2718,7 +2711,7 @@ function syncTrickTiers() {
 }
 if (import.meta.env.DEV) document.addEventListener('input', ev => {
   const t = ev.target as HTMLInputElement;
-  if (t.id === 'dbgLeanGain') { setLeanGainPx(Number(t.value)); syncLeanGain(); }
+  if (t.id === 'dbgLeanGain') { setLeanSpeed(Number(t.value)); syncLeanGain(); }
   const m = /^dbgTrick(\d)$/.exec(t.id);
   if (m) { const k = Number(m[1]), TT = T.TRICK_TIERS, lo = k ? TT[k - 1] + 100 : 100, hi = k < 3 ? TT[k + 1] - 100 : 60000; TT[k] = Math.max(lo, Math.min(hi, Number(t.value))); syncTrickTiers(); }
 });

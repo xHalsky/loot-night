@@ -57,7 +57,8 @@ SIZE = {'yoga_1': H / 1853, 'yoga_spotted': H / 2107, 'yoga_2': H / 3130, 'yoga_
 # The closer view (claude/loot-night-lean-closer.md): every lean picture but the kitchen's is made CLOSE times bigger, for the lens she is seen through.
 # The sizes above are the lean's own lens (she is sampled down to it while the lens closes in). The reflection stays at the mirror's size.
 CLOSE = 2.4
-SIZE = {k: v * (1 if re.search('kitchen|mirror_her', k) else CLOSE) for k, v in SIZE.items()}
+# The flat apartment (claude/loot-night-lean-rooms.md): one size in every room, 379 px standing, as the living room's already are.
+SIZE = {k: v * (379 / 667 if 'kitchen' in k else 1 if k == 'mirror_her' else 379 / 205 if re.match('mask|mirror', k) else CLOSE) for k, v in SIZE.items()}
 SRC = {'yoga_tell_warrior': 'yoga_warrior_curious', 'yoga_dog': 'yoga_downward_dog', 'yoga_tell_dog': 'yoga_downward_dog_curious',
        'yoga_tell_bridge': 'yoga_bridge_curious', 'yoga_tell_sit': 'yoga_sitting_curious', 'yoga_tell_lie': 'yoga_laying_curious'}   # a batch's own file name
 

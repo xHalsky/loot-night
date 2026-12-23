@@ -147,8 +147,8 @@ export const PK = {
     const [x, y, w, h] = PHONEOS.photoBox(key);
     return { canvas: c, hits: [{ x: x + w - 15, y, w: 14, h: 14, act: 'photoClose', arg: '', tip: 'Close (Esc)' }, { x, y, w, h, act: 'photoNoop', arg: '' }, { x: 0, y: 0, w: 640, h: 360, act: 'photoClose', arg: '' }] };
   },
-  /** Lean in (V12, #77; grid doc 7l): his view through the crack, 492 x 360 over the right screen. o { act, stage, u,
-   *  slit, close, closeK, frameZ, mirror: 'off' | 'clear' | 'fog', look: 'busy' | 'tell' | 'sees', bar, t }. */
+  /** Lean in (V12, #77; grid doc 7l): his view through the crack, 492 x 360 over the right screen. o: systems/lean.ts
+   *  leanView() and main.ts's pictures. */
   lean: (o) => drawLean(o),
   /** Her lean sprite in the last frame drawn (0.239.0), for the tests: { src, x, y, w, h } or null. */
   leanHer: () => LEAN_LAST.her,

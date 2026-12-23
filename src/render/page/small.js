@@ -238,7 +238,7 @@ const COACHES = {
   windup: { title: 'Big attack incoming', text: 'The boss winds up. Hit a skill now: Bash, Ward or Taunt.', side: 'above' },
   headset: { title: 'Your headset', text: 'Click your head (or press H) to put it on. In the Zone you loot more, but you cannot hear her.', side: 'right' },
   lean: { title: 'Lean in', text: 'She is doing yoga. Hold the door open and you lean in to watch. How far along she is tells you how long you have.', side: 'right' },
-  leanview: { title: 'You are leaning in', text: 'Move the mouse to look: 1 2 3 are the rooms. The wheel opens the door wider. Let go of the door to get back to the game.', side: 'right' },
+  leanview: { title: 'You are leaning in', text: 'Push the mouse left or right to look for her. The wheel opens the door wider. Let go of the door to get back to the game.', side: 'right' },
   tell: { title: 'She is turning', text: 'Her head turns toward your door. Let go now, or she sees you. The wider the door, the faster the red bar fills.', side: 'right', x: () => 148 + LEAN_LAST.xr + 10 },
   // Let's go on the phone (#173): the night waits for it; the live call passes where the pill is (rect)
   letsgo: { title: "Let's go", text: 'Press Let\'s go on your phone to start the night.', side: 'right', foot: 'Nothing else answers until you do.', noClose: true },

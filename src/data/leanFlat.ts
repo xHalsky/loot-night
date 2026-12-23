@@ -1,0 +1,22 @@
+// The lean's flat apartment (claude/loot-night-lean-rooms.md): four rooms side by side, each seen straight from the front, 480 px tall and all
+// at one fixed close zoom (she is 379 px standing, a little more than the 360 px he sees). Not the real view from his door. x runs over the
+// whole flat in grid px, y down each room's 480. The pictures: lean_room_<id> (tools/art/lean_rooms_pass.py).
+export type LeanRoom = 'living' | 'kitchen' | 'bedroom' | 'bathroom';
+/** Left to right; dark wall ends hide the joins. He starts on the wall in the middle, so yoga, the couch and the bathroom are a real search. */
+export const LEAN_ROOMS: { id: LeanRoom; x: number; w: number }[] = [{ id: 'living', x: 0, w: 1120 }, { id: 'kitchen', x: 1120, w: 853 }, { id: 'bedroom', x: 1973, w: 853 }, { id: 'bathroom', x: 2826, w: 853 }];
+export const LEAN_FLAT = { w: 3679, h: 480, view: 360, start: 1973, edge: 32 };   // edge: how near the flat's ends he can look
+/** Where she is per activity: her anchor's point in her room, and the row the view's top sits on for each picture (yoga: its six poses). */
+export const LEAN_SPOT: Record<string, { room: LeanRoom; x: number; y: number; top: number[] }> = {
+  yoga: { room: 'living', x: 850, y: 446, top: [0, 100, 120, 120, 120, 120] },
+  couch: { room: 'living', x: 300, y: 276, top: [60] },
+  kitchen: { room: 'kitchen', x: 500, y: 440, top: [20, 5, 20] },
+  mask: { room: 'bathroom', x: 165, y: 440, top: [95] },
+  mirror: { room: 'bathroom', x: 650, y: 440, top: [30] },
+  bath: { room: 'bathroom', x: 430, y: 310, top: [45] },
+};
+export const LEAN_YOGA_UP_TOP = 40;   // spotted at yoga she stands up: the view's top then
+/** The view's top in each room when she isn't near. */
+export const LEAN_TOP: Record<LeanRoom, number> = { living: 60, kitchen: 20, bedroom: 60, bathroom: 45 };
+export const leanX = (u: number) => LEAN_FLAT.edge + u * (LEAN_FLAT.w - 2 * LEAN_FLAT.edge);
+export const leanU = (x: number) => (x - LEAN_FLAT.edge) / (LEAN_FLAT.w - 2 * LEAN_FLAT.edge);
+export const leanRoomAt = (x: number) => LEAN_ROOMS.find(r => x < r.x + r.w) ?? LEAN_ROOMS[3];

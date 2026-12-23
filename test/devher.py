@@ -17,7 +17,7 @@ V = {'pass': ("v.result==='pass'", None), 'forgiven': ("v.result==='forgiven'", 
      'snack': ("v.result==='offer' && !v.tea", 'her_plate'), 'cans': ("v.result==='snackFail'", None), 'tea': ("v.result==='offer' && v.tea", 'her_tea'), 'cuddle': ("v.result==='ask'", 'her_ask'),
      'towel': ("v.ask==='towel' && v.stage==='in'", 'her_towel'), 'wine': ("v.ask==='wine' && v.stage==='in'", 'her_towel'), 'tease': ("v.stage==='in' && v.kind==='tease'", 'her_tease_lean'),
      'tease2': ("v.stage==='in' && v.esc", 'her_tease_stretch'), 'fakeD': ("v.stage==='in' && v.fakeout==='peek'", 'her_fake_peek'), 'bed': ("v.stage==='in' && v.bed", 'her_come_to_bed'), 'beat': ("n.beat && n.beat.s==='on'", 'her_eclipse_call')}
-U = {'yoga': 0.5, 'tv': 0.62, 'fakeA': 0.62, 'tea': 0.1, 'mask': 0.38, 'mirror': 0.38, 'bath': 0.38}; HERS = ('tv', 'fakeA', 'yoga', 'tea', 'mask', 'mirror', 'bath')
+HERS = ('tv', 'fakeA', 'yoga', 'tea', 'mask', 'mirror', 'bath')
 MON_OFF = {'cans'}   # no cans before Tuesday: she brings the plate
 def check(ok, what):
     if not ok: fails.append(what); print('FAIL ' + what)
@@ -57,11 +57,11 @@ async def main():
                     await ev(keep); await click('dbgHerAct', f'{aid}:{i}'); await P.wait(250)
                     got = await ev("[n.apt.activity, n.apt.asleep, n.apt.t, n.fake||'']"); await P.wait(700)
                     check(await ev("n.visit.stage==='idle' && n.apt.t") == got[2], f'{name} {aid} {i}: she stays there'); check((got[3] == 'A') == (aid == 'fakeA'), f'{name} {aid}: the fakeout only on its button')
-                    await ev("n.peeking=true; 0"); await until("!!n.lean"); await ev(f"n.lean.u={U.get(aid, 0.64)}; n.lean.drift=-1; n.lean.slit=160; n.lean.lookT=99; n.lean.t=9; 0"); await P.wait(500)
+                    await ev("n.peeking=true; 0"); await until("!!n.lean"); await ev(f"n.lean.u=(L.leanSpot()||{{u: 0.75}}).u; n.lean.slit=160; n.lean.lookT=99; n.lean.t=9; 0"); await P.wait(500)
                     if aid in HERS: check(await ev("!!L.leanHer()"), f'{name} {aid} {i}: she is in the lean')
                     await tile(f'{aid} {i}'); await ev("n.peeking=false; 0"); await P.wait(250)
             for arm, want in (('tell', "n.lean && n.lean.look!=='busy'"), ('spot', "n.visit.cause==='spotted' && n.visit.stage!=='idle'")):
-                await ev(keep); await click('dbgHerAct', 'yoga:1'); await click('dbgHerArm', arm); await ev("n.peeking=true; 0"); check(await until(want, 9000), f'{name}: the armed lean, {arm}'); await tile('lean ' + arm); await ev("n.peeking=false; 0"); await P.wait(300)
+                await ev(keep); await click('dbgHerAct', 'yoga:1'); await click('dbgHerArm', arm); await ev("n.peeking=true; 0"); await until("!!n.lean"); await ev("n.lean.u=L.leanSpot().u; 0"); check(await until(want, 9000), f'{name}: the armed lean, {arm}'); await tile('lean ' + arm); await ev("n.peeking=false; 0"); await P.wait(300)
             await ev("n.visit.stage='idle'; 0"); await P.wait(200)
             for pid in await ev("[...document.querySelectorAll('#debug [data-act=dbgHerPhoto]')].map(e=>e.dataset.arg).filter(x=>x!=='all')"):
                 await ev(keep); await click('dbgHerPhoto', pid); await P.wait(500)

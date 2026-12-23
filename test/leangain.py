@@ -1,6 +1,6 @@
-# The lean-in's gain slider (#390, 0.274.0): in the dev panel's Real life tab, 200 to 800 CSS px, live; a Vite dev build only.
+# The lean-in's scroll speed slider (#390, 0.274.0): in the dev panel's Real life tab, 160 to 800 grid px a second, live; a Vite dev build only.
 # Builds a development bundle into /tmp (NODE_ENV=development vite build; import.meta.env.DEV is true there) and checks the slider; checks the
-# real build (dist/index.html, run `npm run build` first) has none, and its gain is 400. Run: python3 test/leangain.py
+# real build (dist/index.html, run `npm run build` first) has none, and its speed is 360. Run: python3 test/leangain.py
 import asyncio, os, subprocess, sys
 from playwright.async_api import async_playwright
 fails = []
@@ -22,20 +22,20 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         pg, errs = await panel(b, 'file://' + OUT + '/index.html')
         check(await pg.evaluate("()=>!!document.getElementById('dbgLeanGain')"), 'dev build: the slider is in the Real life tab')
-        check(await pg.evaluate("()=>window.__lootnight.leanGain()") == 400 and await pg.evaluate("()=>document.getElementById('dbgLeanGain').value") == '400', 'dev build: it starts at 400')
-        check(await pg.evaluate("()=>[document.getElementById('dbgLeanGain').min, document.getElementById('dbgLeanGain').max]") == ['200', '800'], 'dev build: 200 to 800')
+        check(await pg.evaluate("()=>window.__lootnight.leanSpeed()") == 360 and await pg.evaluate("()=>document.getElementById('dbgLeanGain').value") == '360', 'dev build: it starts at 360')
+        check(await pg.evaluate("()=>[document.getElementById('dbgLeanGain').min, document.getElementById('dbgLeanGain').max]") == ['160', '800'], 'dev build: 160 to 800')
         r = await pg.evaluate("()=>{const e=document.getElementById('dbgLeanGain'); e.scrollIntoView({block: 'center'}); const q=e.getBoundingClientRect(); return [q.left,q.top,q.width,q.height]}")   # the sweep (#505): the Real life tab grew past the window: scroll to it
         await pg.mouse.move(r[0] + r[2] * 0.5, r[1] + r[3] / 2); await pg.mouse.down(); await pg.mouse.move(r[0] + r[2] * 0.95, r[1] + r[3] / 2, steps=8); await pg.wait_for_timeout(1000)
-        g = await pg.evaluate("()=>window.__lootnight.leanGain()")
+        g = await pg.evaluate("()=>window.__lootnight.leanSpeed()")
         check(g > 650, f'dev build: dragging sets the gain live ({g}), and the panel does not rebuild under the drag')
         await pg.mouse.move(r[0] - 200, r[1] + r[3] / 2, steps=8); await pg.mouse.up(); await pg.wait_for_timeout(600)
-        check(await pg.evaluate("()=>window.__lootnight.leanGain()") == 200, 'dev build: dragged past the left end it stops at 200')
-        check(await pg.evaluate("()=>document.getElementById('dbgLeanGainV').textContent") == '200 px', 'dev build: the number shows')
+        check(await pg.evaluate("()=>window.__lootnight.leanSpeed()") == 160, 'dev build: dragged past the left end it stops at 160')
+        check(await pg.evaluate("()=>document.getElementById('dbgLeanGainV').textContent") == '160 px/s', 'dev build: the number shows')
         check(not errs, f'dev build: no page errors {errs[:2]}')
         await pg.close()
         pg, errs = await panel(b, 'file://' + os.path.abspath('dist/index.html'))
         check(not await pg.evaluate("()=>!!document.getElementById('dbgLeanGain')"), 'the real build: no slider in the dev panel')
-        check(await pg.evaluate("()=>window.__lootnight.leanGain()") == 400, 'the real build: the gain is 400')
+        check(await pg.evaluate("()=>window.__lootnight.leanSpeed()") == 360, 'the real build: the speed is 360')
         await b.close()
     print(f'\n{len(fails)} FAILED' if fails else '\nall lean gain checks passed')
     sys.exit(1 if fails else 0)

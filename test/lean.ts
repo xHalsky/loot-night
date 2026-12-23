@@ -1,6 +1,6 @@
 // Lean in (fan-service steps 7 and 12, V12 #77): from Tuesday, hold the door past 0.6 s and you lean in (Eyes busy);
 // her glances (the tell, then she looks) fill the red bar, faster the wider the slit; spotted: "Enjoying the view?",
-// never a catch; the wheel's notches and the creak; the hall mirror (clear, fogged); her timers' stages; Tuesday's
+// never a catch; the wheel's notches and the creak; the flat's scroll; her timers' stages; Tuesday's
 // first yoga; the sheet mask before bed; the plan change's hearing (the bathroom far, the bedroom middle).
 // Run: npx tsx test/lean.ts
 (globalThis as any).localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
@@ -8,7 +8,8 @@
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
-import { updateLean, leanNotch, leanTo, leanMirror, leanStage, leanAct, spotMult, leanSee } from '../src/systems/lean';
+import { updateLean, leanNotch, leanPush, leanHer, leanView, leanStage, leanAct, spotMult, leanSee } from '../src/systems/lean';
+import { LEAN_FLAT, LEAN_SPOT, leanRoomAt, leanX } from '../src/data/leanFlat';
 import { abilitiesLocked } from '../src/systems/battle';
 import { setTutLive, tutClose, tutDid, updateTutorial, tutCur, tutReset, tutFlag } from '../src/systems/tutorial';
 setTutLive(true);   // the tutorial (#194): lean in's three Lessons
@@ -91,12 +92,19 @@ leanNotch(1); run(0.1); leanNotch(1); ok(n.noise >= nz + T.LEAN_CREAK_NOISE - 0.
 for (let i = 0; i < 30; i++) leanNotch(-1); ok(n.lean!.slit === T.LEAN_SLIT[0], `the slit: ${T.LEAN_SLIT[0]} px at least`);
 ok(Math.abs(spotMult(n.lean!) - T.LEAN_SPOT_MIN) < 1e-9, 'its bar rate x1');
 
-// --- the mirror ---
-leanTo(0.8); ok(leanMirror() === 'off', 'past 3 without the mirror: nothing round the corner');
-S.g.owned.push('mirror'); ok(leanMirror() === 'clear', 'the hall mirror (bought): round the corner');
-n.apt.activity = 'shower'; n.apt.moving = 0; run(0.1); ok(leanMirror() === 'fog', 'her shower steam fogs it');
-n.apt.activity = 'tv'; run(T.MIRROR_DEFOG_SEC - 1); ok(leanMirror() === 'fog', '...a while');
-run(1.5); ok(leanMirror() === 'clear', `...clears ${T.MIRROR_DEFOG_SEC} s later`);
+// --- the flat (claude/loot-night-lean-rooms.md): the start, the push, the search ---
+const open = (act: string, room: string) => { const n = night(1); S.g.tipsSeen.push('lean:first'); Object.assign(n.apt, { activity: act, room, t: 60, dur: 70, moving: 0, asleep: false, ajar: true }); n.peeking = true; run(T.LEAN_DELAY + 0.05); n.lean!.lookT = 99; leanSee(0); return n; };
+const search = (act: string, room: string, dir: number) => { const n = open(act, room); leanPush(dir * 999); let t = 0; while (Math.abs(leanX(n.lean!.u) - leanHer()!.x) > 60 && t < 30) { run(1 / 60); t += 1 / 60; } return t; };
+n = open('tv', 'living'); ok(Math.abs(leanX(n.lean!.u) - LEAN_FLAT.start) < 1, 'every lean opens on the wall in the middle of the flat');
+{ const u = n.lean!.u; run(3); ok(n.lean!.u === u, '...and stays there until he pushes the mouse'); leanPush(T.LEAN_PUSH_DEAD - 1); run(1); ok(n.lean!.u === u, 'a nudge inside the dead zone: still'); }
+const times = { yoga: search('yoga', 'living', -1), couch: search('tv', 'living', -1), kitchen: search('tea', 'kitchen', -1), mask: search('mask', 'bathroom', 1), bath: search('bath', 'bathroom', 1) };
+ok(times.yoga > 2 && times.couch > 3.5 && times.mask > 2 && times.bath > 2.5 && times.kitchen > 0.7, `the search the right way at full push, s: ${Object.entries(times).map(([k, v]) => k + ' ' + v.toFixed(1)).join(', ')}`);
+n = open('tv', 'living'); leanPush(-5000); run(0.5); const v1 = n.lean!.v; leanPush(T.LEAN_STOP_PX - 2); run(0.3); ok(v1 < 0 && n.lean!.v < 0, 'a tremble back: it goes on'); leanPush(2); run(0.6); ok(n.lean!.v === 0, `however far he pushed, ${T.LEAN_STOP_PX} px back stop it`);
+leanPush(T.LEAN_REST_PX - 5); run(0.5); ok(n.lean!.v === 0, '...and his hand coming to rest leaves it still'); leanPush(100); run(0.5); ok(n.lean!.v > 0, '...past that he pushes the other way');
+leanPush(5000); run(20); ok(n.lean!.u === 1, 'the far end: it stops');
+for (const a of ['yoga', 'tv', 'tea', 'mask', 'bath']) { open(a, 'living'); ok(!!leanHer() && leanRoomAt(leanHer()!.x).id === LEAN_SPOT[a === 'tv' ? 'couch' : a === 'tea' ? 'kitchen' : a].room, `${a}: she is in her room`); }
+open('shower', 'bathroom'); ok(leanHer() === null && leanView(0).shut === 'bathroom', 'the shower: the bathroom door is shut'); open('phone', 'bedroom'); ok(leanHer() === null && leanView(0).shut === 'bedroom', 'on her phone in the bedroom: its door is shut (no pictures yet)');
+n = night(0); Object.assign(n.apt, { activity: 'tv', room: 'living', moving: 0 }); n.peeking = true; run(T.LEAN_DELAY + 0.05); ok(Math.abs(leanX(n.lean!.u) - leanHer()!.x - T.LEAN_FIRST_AWAY) < 1, `the first lean ever opens ${T.LEAN_FIRST_AWAY} px from her`);
 
 // --- her timers' stages ---
 yoga(85); ok(leanStage() === 0, 'yoga, just started: standing'); yoga(40); ok(leanStage() === 1, 'halfway: on the floor'); yoga(10); ok(leanStage() === 2, 'the last stretch: lying flat');

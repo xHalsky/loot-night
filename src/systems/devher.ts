@@ -147,7 +147,7 @@ export function devHerTick() {
     const act = DEV_ACTS.find(d => d.id === h.id)!.act;
     if (a.activity === act && a.moving <= 0) { a.t = h.t; a.calm = Math.max(a.calm, 1); a.calmHard = true; } else devHer.held = null;
   }
-  if (devHer.arm && l && l.t >= T.LEAN_OPEN_SEC + T.LEAN_DRIFT_SEC && l.look === 'busy') {
+  if (devHer.arm && l && l.t >= T.LEAN_OPEN_SEC && l.seen && l.look === 'busy') {
     l.scripted = false; l.safe = 0;
     if (devHer.arm === 'tell') { l.look = 'tell'; l.lookT = T.SPOT_TELL_SEC; } else { l.look = 'sees'; l.lookT = T.LEAN_LOOK_SEC; l.bar = 1; }
     devHer.arm = '';

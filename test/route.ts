@@ -62,7 +62,7 @@ const words: Record<string, string> = {
   steps: 'Press [Tab] to switch to Excel. Quick!',
   clear: 'Press [Tab] to get back to the game.',
   lean1: 'Hold your door open to lean in.',
-  lean2: 'Move the mouse to look around. Release the button to close the door.',
+  lean2: 'Push the mouse sideways to look for her. Let go to close the door.',
   lean3: "Quick, she's turning around. Let go of the button!",
   phone: 'Your phone buzzed. Click it to pick it up.',
 };

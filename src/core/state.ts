@@ -265,7 +265,7 @@ export interface Q4Night {
  *  away: you are not at the desk. withHer: her apartment routine pauses (she is with you). */
 /** Lean in (V12, #77): u the lean (0 the kitchen .. 1 past the mirror), slit px (24..160), close the closer view (0 wide .. 1) with
  *  its height frameZ, her look cycle (busy, her tell, she sees you), the red bar 0..1, the creak's last notch, how long it's on. */
-export interface LeanState { u: number; u0: number; to: number; drift: number; moved: number; slit: number; close: number; frameZ: number; act: string; fr: number; look: 'busy' | 'tell' | 'sees'; lookT: number; seen: boolean; bar: number; notchAt: number; t: number; safe: number; scripted?: boolean }
+export interface LeanState { u: number; stick: number; back: number; rest: number; v: number; top: number; spotX: number | null; moved: number; slit: number; look: 'busy' | 'tell' | 'sees'; lookT: number; seen: boolean; bar: number; notchAt: number; t: number; safe: number; scripted?: boolean }
 export interface PreState { id: string; stage: 'doing'; t: number; max: number; away: boolean; withHer: boolean; mult: number; outcome: string }
 /** The party has fallen (#234): the wipe's sequence. Its losses are in from t 0; this is only what plays. */
 export interface FallenState {
@@ -402,7 +402,7 @@ export interface Night {
   wear: { top: string | null; feet: string | null }; giftFirst?: string[];
   photo: { key: string; first: boolean; clock: number; t: number; boys?: boolean } | null;   // boys: a screenshot of theirs (E6, #547), no Goodwill in it
 
-  lean: LeanState | null; leanHold: number; leanFog: number; leanSpotted: { t: number; good: boolean } | null;   // lean in (#77): his view through the crack; holding the door; the mirror's fog; "Enjoying the view?"   // her photo open beside the phone (#92): hands busy   // her gifts tonight (#91), one per slot; worn for the first time   // the lap sit (#86): seconds she has your mouse; her line by her head          // you brought it: her line for a moment   // pre-emptive actions (#19)
+  lean: LeanState | null; leanHold: number; leanSpotted: { t: number; good: boolean } | null;   // lean in (#77): his view through the crack; holding the door; "Enjoying the view?"   // her photo open beside the phone (#92): hands busy   // her gifts tonight (#91), one per slot; worn for the first time   // the lap sit (#86): seconds she has your mouse; her line by her head          // you brought it: her line for a moment   // pre-emptive actions (#19)
   phApp?: 'home' | 'messages' | 'babe' | 'boys' | 'shop' | 'homeapp'; shopTab?: 'you' | 'her' | 'home' | 'extra'; shopPage?: number; shopSeen?: boolean; hi?: boolean; phUp?: number;   // the idle phone in your hand: which app; her chat scrolled back; when it came up (performance ms)
   seal: boolean;   // the door seal is on (the Home app, #57; it was the towel)
   home: import('../systems/home').HomeNight;   // the battery and the devices tonight (#57)

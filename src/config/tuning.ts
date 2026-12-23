@@ -44,7 +44,7 @@ export const T = {
     { day: 'Saturday', adds: ['cuddle', 'tease', 'lapSit', 'towelReq', 'bath'], visits: 2.0, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [1, 2] },
     { day: 'Sunday', adds: [], visits: 3.6, bed: 25 * 60, end: 0, dog: [90, 120, 180], friends: 1, friends1: 0, teases: [2, 3], eclipse: true },
   ] as NightPlan[],
-  WEEK_TWO_ADDS: ['phone', 'friends', 'home', 'mirror', 'wine'],   // week two's first list (spec §5, parked): the phone ringing, the Home app, the hall mirror, the wine; on from the second Monday
+  WEEK_TWO_ADDS: ['phone', 'friends', 'home', 'wine'],   // the hall mirror is parked: the flat lean has no hall (2026-12-23). week two's first list (spec §5, parked): the phone ringing, the Home app, the hall mirror, the wine; on from the second Monday
   // --- The quiet easing (F2, #281; docs/design/balance-targets.md F2): a night unplugged twice in a row is eased from the third attempt, one step per attempt, at most EASE_STEPS_MAX,
   // gone when the night is passed; never visible. Enemy damage is NOT eased: it shows as a number on every hit (the hero's floating "-34"). ---
   EASE_FROM_FAILED: 2,            // the third attempt: after this many failed in a row
@@ -214,23 +214,18 @@ export const T = {
   // Lean in (fan-service 7 and 12, V12 #77; grid doc 7l), from Monday (O4): hold the door open past LEAN_DELAY and the
   // right screen is his view through the crack. Eyes busy the whole time; she can see you
   LEAN_DELAY: 0.6,
-  // The lean's control (#381; claude/loot-night-lean-control.md): holding the door is his turn (LEAN_DELAY, view only); the slit
-  // opens; every lean opens on the hallway (stop 2) and drifts to her; then the mouse looks, relative, in screen (CSS) px
+  // Holding the door is his turn (LEAN_DELAY, view only; #381); the slit opens; the flat scrolls (claude/loot-night-lean-rooms.md)
   LEAN_OUT_SEC: 0.3,              // letting go: back to the desk about twice as fast as the turn in (view only)
   LEAN_OPEN_SEC: 0.3,             // the slit opens from shut to the dragged width (view only)
-  LEAN_HALL_U: 0.38,              // stop 2: straight down the hallway, the bathroom door ahead
-  LEAN_AIM: { yoga: 0.55, tv: 0.73, tea: 0.1, mask: 0.39, maskMirror: 0.84, bath: 0.4 } as Record<string, number>,   // where that is: she is in a 64 px slit there, in every pose (test/leansee.py)
-  // The closer view (claude/loot-night-lean-closer.md): once he is on her the lens closes in to LEAN_CLOSE times, framed for the picture she is
-  // in; off her it widens again. The kitchen is near enough already. [the lean that puts her in the slit's middle, the height (plan units) at the view's middle]
-  LEAN_CLOSE: 2.4, LEAN_CLOSE_SEC: 0.3, LEAN_CLOSE_IN: 0.05, LEAN_CLOSE_OUT: 0.09,
-  LEAN_FRAME: { yoga: [[0.527, 21], [0.532, 15], [0.573, 11], [0.539, 11], [0.544, 11], [0.566, 11]], couch: [[0.731, 19]], mask: [[0.4, 17], [0.36, 17], [0.358, 17]],
-    mirror: [[0.35, 21]], bath: [[0.423, 18]] } as Record<string, [number, number][]>,
-  LEAN_FRAME_BRIDGE_FACE: 0.574,  // the bridge is framed on her raised hips (on her head it looks like lying flat); when she notices, the view slides to her face
+  LEAN_SPEED: 360,                // the scroll's top speed, grid px a second: the whole flat (3679) in about 10 s (the dev slider sets it live)
+  LEAN_SPEED_RANGE: [160, 800],   // the dev slider's range
+  LEAN_PUSH_PX: 80, LEAN_PUSH_DEAD: 10, LEAN_PUSH_EASE: 0.08,   // CSS px of mouse for the top speed; under DEAD it stands still; seconds to answer
+  LEAN_STOP_PX: 8, LEAN_REST_PX: 45,   // a nudge back this big stops the scroll; this much more that way is still a stop, then it pushes the other way
+  LEAN_ON_HER: 0.35,              // x the speed while she is in the slit
+  LEAN_NEAR: [60, 200] as [number, number],   // this near her (grid px) the view slides up or down to her picture
+  LEAN_FIRST_AWAY: 420,           // the first lean ever opens this far to her right
   LEAN_SEE_PX: 40,                // her pixels in the slit before he sees her: only then can she notice him
-  LEAN_DRIFT_SEC: 0.5,            // then his head drifts on its own to where she is, eased; any mouse move takes over
-  LEAN_GAIN_PX: 400,              // mouse px (CSS) for the whole lean, 0 to 1 (0.274.0, #390: was 250; the dev panel's slider sets it live, 200 to 800)
-  LEAN_GAIN_RANGE: [200, 800],    // the dev slider's range
-  LEAN_HINT_MOVE: 0.06,           // a head move this big (by the player) counts as "moved": the move hint goes, banked
+  LEAN_HINT_MOVE: 0.04,           // this much of the flat scrolled counts as "moved": the move hint goes, banked
   LEAN_SLIT: [24, 160] as [number, number], LEAN_SLIT_START: 64, LEAN_NOTCH: 8,   // px; the wheel opens or closes it a notch
   LEAN_CREAK_SEC: 0.3, LEAN_CREAK_NOISE: 8,   // two notches this close together creak
   LEAN_LOOK_GAP: [5, 12] as [number, number],   // her next glance toward your door, while she's somewhere she can see it
@@ -238,13 +233,11 @@ export const T = {
   LEAN_LOOK_SEC: 1.6,             // then she looks this long
   LEAN_SPOT_RATE: 0.45,           // the red bar a second while she looks, at the narrowest slit...
   LEAN_SPOT_MIN: 1, LEAN_SPOT_MAX: 2.5,   // ...x this at 24 px to x this at 160
-  MIRROR_SPOT: 2,   // in the mirror (it works both ways)
   LEAN_SPOT_DECAY: 0.25,          // the bar drains this fast while she's busy
   LEAN_FIRST_SAFE_SEC: 6,         // the first lean ever: no tell this soon
   // spotted (watching her H4, #481): "Enjoying the view?", then she comes to check, a peek from the room she's in (near or far);
   // the reward is gone (it was Goodwill +10 at 40+, else Mood +5). The slit opening creaks into her Noise bar, from Tuesday:
   LEAN_OPEN_NOISE: 5,             // x her hearing now (next door x2: +10; far x0.5: +2.5); a chip at your door
-  MIRROR_DEFOG_SEC: 20,           // the hall mirror clears this long after her steam
   MASK_BEFORE_BED_MIN: 45,        // the sheet mask: once, in the last this-many minutes before she goes to bed
   LEAN_CHANCE: 0.25, LEAN_MOOD: -2,      // a visit where she only leans on the frame and looks
   // The dog: pops up for attention; ignored 1-3 times -> bumps the desk, cables out

@@ -90,13 +90,9 @@ export function bedRoutine(day: number, seed = 0): 'mask' | 'mirror' {
   t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return ((t ^ (t >>> 14)) >>> 0) % 2 ? 'mirror' : 'mask';
 }
-/** The routine's reflection in the hall mirror (batch 4): `mirror_her`, a front view, at the rig's mirrorMask spot reflected. Anchor: her feet's centre on that spot ('floor'). The sheet mask keeps the rig's reflection. */
-export const LEAN_REFL = { img: 'her_lean_mirror_her', ax: 20, ay: 135 } as const;
-/** Each lean sprite's anchor (render/page/lean.js leanSprite): [column, row, how]. 'floor': that pixel on the point she stands or sits on
- *  (her feet's centre standing; her seat sitting and lying; her hips over the stool's spot for the sheet mask); 'couch': that column on
- *  her, that row on the couch back's top edge (the rows under it behind the back: she sits behind it, Pawel's mockup, 0.246.0); 'rim' (the bath, 0.259.0): that row one pixel under the
- *  tub's near rim at her column, drawn just behind the rim so it covers the foam's bottom edge. Rows count from the top; the sizes are tools/art/her_lean_pass.py's: every
- *  picture but the kitchen's is made for the closer view (T.LEAN_CLOSE times the lean's own lens; #577), and so are these numbers. */
+/** Each lean sprite's anchor (render/page/lean.js leanSprite): [column, row, how], put on her spot in the flat apartment (data/leanFlat.ts).
+ *  'floor': that pixel on the point she stands or sits on; 'couch': that row on the couch back's top edge, the rows under it hidden by the
+ *  back; 'rim' (the bath): that row on the tub's rim. One size for her in every room: 379 px standing. */
 export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'rim']> = {
   her_lean_yoga_1: [29, 453, 'floor'], her_lean_yoga_spotted: [79, 393, 'floor'], her_lean_yoga_2: [197, 169, 'floor'], her_lean_yoga_3: [175, 78, 'floor'],
   her_lean_couch_1: [31, 62, 'couch'], her_lean_couch_2: [19, 36, 'couch'], her_lean_couch_3: [67, 142, 'couch'], her_lean_couch_spotted: [24, 53, 'couch'],
@@ -110,17 +106,17 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'r
   her_lean_yoga_tell_sit: [192, 169, 'floor'],
   her_lean_yoga_bridge: [185, 133, 'floor'], her_lean_yoga_tell_bridge: [163, 133, 'floor'],
   her_lean_yoga_tell_lie: [178, 78, 'floor'],
-  // the kitchen: 25 columns right of her feet's centre, so her face is in the slit and not behind the door's edge (2026-12-22)
-  her_lean_kitchen_1: [116, 672, 'floor'], her_lean_kitchen_2: [82, 744, 'floor'], her_lean_kitchen_3: [72, 680, 'floor'],
-  her_lean_kitchen_tell: [75, 667, 'floor'], her_lean_kitchen_spotted: [75, 671, 'floor'],
-  her_lean_kitchen_tell_empty: [75, 666, 'floor'], her_lean_kitchen_spotted_empty: [79, 671, 'floor'],   // no mug yet: she waits or reaches (batch 6)
-  her_lean_mask_1: [96, 402, 'floor'], her_lean_mask_2: [58, 402, 'floor'], her_lean_mask_3: [53, 402, 'floor'],
-  her_lean_mask_tell: [86, 402, 'floor'], her_lean_mask_spotted: [53, 402, 'floor'],
+  // the kitchen: her feet's centre (the flat apartment, 2026-12-23)
+  her_lean_kitchen_1: [80, 381, 'floor'], her_lean_kitchen_2: [61, 422, 'floor'], her_lean_kitchen_3: [55, 386, 'floor'],
+  her_lean_kitchen_tell: [57, 379, 'floor'], her_lean_kitchen_spotted: [57, 381, 'floor'],
+  her_lean_kitchen_tell_empty: [57, 378, 'floor'], her_lean_kitchen_spotted_empty: [59, 381, 'floor'],   // no mug yet: she waits or reaches (batch 6)
+  her_lean_mask_1: [74, 309, 'floor'], her_lean_mask_2: [45, 309, 'floor'], her_lean_mask_3: [41, 309, 'floor'],
+  her_lean_mask_tell: [66, 309, 'floor'], her_lean_mask_spotted: [41, 309, 'floor'],
   // batch 4 (0.259.0): the routine standing in the sheet mask's slot (her feet's centre)
-  her_lean_mirror_brush: [55, 491, 'floor'], her_lean_mirror_creme: [55, 491, 'floor'], her_lean_mirror_bun: [65, 491, 'floor'],
-  her_lean_mirror_tell: [55, 491, 'floor'], her_lean_mirror_spotted: [55, 491, 'floor'],
+  her_lean_mirror_brush: [42, 378, 'floor'], her_lean_mirror_creme: [42, 378, 'floor'], her_lean_mirror_bun: [50, 378, 'floor'],
+  her_lean_mirror_tell: [42, 378, 'floor'], her_lean_mirror_spotted: [42, 378, 'floor'],
   // the bath ('rim'): that column on her, that row (the foam's flat bottom edge) one pixel under the tub's near rim, behind it
-  her_lean_bath_1: [146, 333, 'rim'], her_lean_bath_tell: [146, 333, 'rim'], her_lean_bath_spotted: [146, 333, 'rim'],
+  her_lean_bath_1: [112, 256, 'rim'], her_lean_bath_tell: [112, 256, 'rim'], her_lean_bath_spotted: [112, 256, 'rim'],
 };
 
 /** Her at the kitchen counter in the webcam's crack, one per lean stage: [the column between her soles, the soles' row] (tools/art/her_kitchen_far.py). */

@@ -50,7 +50,7 @@ async def run(b, vw, vh, day):
     if day == 0: await pg.mouse.up(); return
     # spotted: the slit wide, she looks
     g0, m0 = await ev("g.goodwill"), await ev("n.mood")
-    await ev("n.lean.slit = 160; n.lean.look = 'busy'; n.lean.lookT = 0.05; n.lean.safe = 0; n.lean.scripted = false; 0")
+    await ev("n.lean.u = L.leanSpot().u; n.lean.slit = 160; n.lean.look = 'busy'; n.lean.lookT = 0.05; n.lean.safe = 0; n.lean.scripted = false; 0")
     for _ in range(60):
         if await ev("!!n.leanSpotted"): break
         await pg.wait_for_timeout(100)

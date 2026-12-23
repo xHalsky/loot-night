@@ -35,7 +35,7 @@ ok(['chat', 'quip', 'onDesk', 'snack', 'shop', 'messages'].every(f => has(2, f) 
 ok(['headset', 'picks', 'dog'].every(f => has(3, f) && !has(2, f)) && !['cuddle', 'friends', 'home'].some(f => has(3, f)), 'Thursday: the headset, run picks, the dog');
 ok(['bed', 'witching'].every(f => has(4, f) && !has(3, f)) && has(1, 'fuel') && !has(0, 'fuel'), 'Friday: she goes to bed, the Witching Hour (Goblin Fuel is Tuesday\'s since F5)');
 ok(has(5, 'cuddle') && !has(4, 'cuddle'), 'Saturday: cuddle visits');
-ok(['phone', 'friends', 'home', 'mirror', 'wine'].every(f => !has(6, f) && has(7, f) && has(13, f)), 'the phone ringing, the boys\' call, the Home app, the mirror and the wine are week two\'s');
+ok(['phone', 'friends', 'home', 'wine'].every(f => !has(6, f) && has(7, f) && has(13, f)) && !has(7, 'mirror'), 'the phone ringing, the boys\' call, the Home app and the wine are week two\'s; the hall mirror is parked (the flat lean)');
 ok([1, 2, 3, 4, 5, 6].every(d => rulesFor(d - 1).on.every(f => has(d, f))), 'what came in stays on');
 const vis = [0, 1, 2, 3, 4, 5, 6].map(d => rulesFor(d).visits).join(' ');
 ok(vis === '1.25 1.1 1.2 1 1 2 3.6', `visits by night: ${vis}`);   // O7 (#463): measured on the demand ramp (E1); was 1 1.65 1.2 1.3 0.85 1.9 2.3
