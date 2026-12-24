@@ -16,7 +16,7 @@ dress, then the bedroom with the zip closed and one line, then the zip. Both pic
 - **The black runs by itself:** a second of quiet, then 4.3 s from the first key. A click goes to the hallway. From there every line waits for a click, Space or Enter. A press in the dark does nothing, so no picture is ever skipped.
 - **In the bedroom** his hand on the pull is as good as a click.
 - **Once a player,** banked with the opener. Skip intro ends it, its sound too. The bots and sims never see it. A release without the pictures starts on the couch.
-- **Three black beats** to pick from by ear (dev panel, Real life): A, one real take of a key, a lock and a door; B, keys, lock, hinge, door; C, she walks in, in heels. `T.INTRO_HOME` is the one a new game plays (B now).
+- **The black beat is A** (`T.INTRO_HOME`; Paweł by ear, 2026-12-24): one real take of a key, a lock and a door. Not picked, still in the dev panel (Real life): B, keys, lock, hinge, door; C, she walks in, in heels.
 - **Real CC0 recordings only** (`tools/sfx/intro/SOURCES.md`). The door is off to the left and dull, the heel close.
 - The pictures are cropped as the build crops the zip's (its top 28 rows of 1449 off), so she stands in the same place in the hallway and the bedroom. One set of 48 colours for the two.
 

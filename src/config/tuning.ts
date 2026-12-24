@@ -892,7 +892,7 @@ export const T = {
   HER_READ_PER_CHAR_SEC: 0.04,
   VISIT_STAY_MAX_SEC: 5.5,        // a pass or caught visit stays at least readSec(her opening line + her verdict), VISIT_IN_SEC to this
   // She comes home, before the zip (claude/loot-night-intro.md, #615): start values, tune by ear and eye
-  INTRO_HOME: 1,                  // which of the three black beats a new game plays (0, 1, 2; tools/sfx/intro.py): Paweł picks
+  INTRO_HOME: 0,                  // which of the three black beats a new game plays (0, 1, 2; tools/sfx/intro.py): A, Paweł's pick (2026-12-24)
   INTRO_HOME_SEC: [4.3, 4.3, 4.7],   // the hallway fades in this long after the first key, just after the heel
   INTRO_LINE_AT: [2.45, 2.6, 1.75],  // "Babe? I'm home." once the door has shut
   INTRO_HUSH_SEC: 0.8, INTRO_QUIET_SEC: 1,   // the title's theme fades out over the first number, and the first key turns after the second: nothing plays under her

@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.435.1 (2026-12-24)
+
+**She comes home to black beat A** (#615, Paweł's pick by ear).
+
+- A new game plays A: one real take of a key, a lock and a door. It was B. Same length, so nothing after it moves.
+- B and C stay in the dev panel's Real life tab.
+- Paweł also approved the theme's later start (0.434.0).
+- Seeded sims untouched: only the first Monday's opener reads this number.
+
 ## 0.435.0 (2026-12-24)
 
 **A desktop you can click** (#619). The first Monday only. All the design chat's calls, for Paweł's review.
