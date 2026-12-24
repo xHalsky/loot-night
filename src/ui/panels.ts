@@ -227,6 +227,7 @@ export function debugParts(): { tabs: string; live: string; body: string } {
       + '<p class="dim">Every button plays the real moment now, any night, and takes over whatever of hers is on. Nothing is used up for the save. Mood, Goodwill and catches count as usual.</p>'
       + sec('New game: she comes home (three black beats)', btn('dbgOpener', 'A: one take, key and lock', '0', T.INTRO_HOME === 0 ? 'gold' : '') + btn('dbgOpener', 'B: keys, lock, hinge, door', '1', T.INTRO_HOME === 1 ? 'gold' : '') + btn('dbgOpener', 'C: she walks in, in heels', '2', T.INTRO_HOME === 2 ? 'gold' : ''))
       + '<p class="dim">Gold: the one a new game plays now (INTRO_HOME). Close your eyes. The night starts fresh after it.</p>'
+      + sec('Between the couch and the desk', btn('dbgDen', 'The den', '', 'gold'))
       + sec('The big teases', btn('dbgOpener', 'Monday: the zip', '', 'gold') + btn('dbgTease', 'Tuesday: the mouse', 'mouse', 'gold') + btn('dbgTease', 'Wednesday: the kiss', 'kiss', 'gold') + btn('dbgTease', 'Thursday: her legs', 'legs', 'gold') + btn('dbgBedPic', 'Friday: come to bed', '', 'gold'))
       + '<p class="dim">The zip plays the opener from its start; a fresh night starts after it. The others come now, over whatever is on; nothing is spent.</p>'
       + DEV_VISITS.map(([title, list]) => sec(title, list.map(([id, label]) => btn('dbgHerVisit', label, id)).join(''))).join('')

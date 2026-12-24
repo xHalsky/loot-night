@@ -896,6 +896,11 @@ export const T = {
   INTRO_FADE_SEC: 0.45,           // a picture out of the dark, and into it
   INTRO_DIP_SEC: 0.8,             // the dark from the last click in the first hallway picture to the second one (its fade in it): the heel falls
   INTRO_WALK_SEC: 2.0,            // the dark on the way to the bedroom (the same): her bare feet
+  // The den, between the couch and the desk (claude/loot-night-intro.md §3b, #617); its light's own numbers are the approved mock's (render/page/den.js)
+  DEN_GUARD_SEC: 0.35,            // a press sooner than this does nothing
+  DEN_OUT_SEC: 0.6, DEN_HUSH_SEC: 0.3,   // on a press: into the dark over the first, the harp and the choir out over the second
+  DEN_TV: 1,                      // her TV through the wall, as at the desk
+  DEN_FAN_OUT_SEC: 2,             // the PC's fan goes on at the desk, and fades out over this once the game's own sound starts
   // Monday's zip, before the couch (claude/loot-night-big-teases.md §4): start values, the feel is Paweł's to judge
   ZIP_PX_SEC: 170,                // the pull follows the hand at most this fast (grid px a second; all the way is 155)
   ZIP_LAST: 1,                    // how far she lets him: 1 past her waist, to the end of the zip; 0 her waist is the end (if it is too much)

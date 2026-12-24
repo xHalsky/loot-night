@@ -4,7 +4,9 @@ import { PRO_TIME, PRO_ASK, PRO_CHOICES, ProPic } from '../data/prologue';
 import { proLine, proTyped, proLineDone, proChoosing, proFade, proT, proPic, proPicFrom, proDissolve, proSel } from '../systems/prologue';
 import { zipOn, zipStage, zipY, zipGlow, zipDissolve, zipFade, zipT, zipCutting, zipSlip, zipWaits } from '../systems/zip';
 import { introOn, introBeat, introSays, introFade, introT, introLine, introTyped, introLineDone } from '../systems/intro';
-import { INTRO_ART, INTRO_CAPTION, INTRO_PLATE, ZIP_ART, ZIP_ROW0, ZIP_TRACK, ZIP_LEFT, ZIP_RIGHT, ZIP_LOW_RIGHT, ZIP_LOW_LEFT, ZIP_PULL, ZIP_WAIST, ZIP_LOW, ZIP_PLATE } from '../data/teases';
+import { DEN_PAL, DEN_DUST, DEN_SPARKS } from '../data/den.gen';
+import { denOn, denT, denFade } from '../systems/den';
+import { DEN_ART, INTRO_ART, INTRO_CAPTION, INTRO_PLATE, ZIP_ART, ZIP_ROW0, ZIP_TRACK, ZIP_LEFT, ZIP_RIGHT, ZIP_LOW_RIGHT, ZIP_LOW_LEFT, ZIP_PULL, ZIP_WAIST, ZIP_LOW, ZIP_PLATE } from '../data/teases';
 import { stillImage } from './stillArt';
 import { COUCH_ART, COUCH_FACE } from '../data/sceneArt';
 import { whenCard, herCard } from './sceneFrameView';
@@ -32,6 +34,11 @@ export function prologueView() {
   };
 }
 
+stillImage(DEN_ART.room); stillImage(DEN_ART.mask);
+/** His room's picture is in (a release build has none: the couch goes straight to the desk). */
+export const denReady = () => !!stillImage(DEN_ART.room) && !!stillImage(DEN_ART.mask);
+/** v for PK.den; `t`: another moment (the tests, the stills). */
+export const denView = (t = denT()) => ({ t, img: stillImage(DEN_ART.room), mask: stillImage(DEN_ART.mask), pal: DEN_PAL, dust: DEN_DUST, sparks: DEN_SPARKS, fade: denOn() ? denFade() : 0 });
 /** v for PK.tease while she comes home (#615): the black with its caption, then the hallway in the zip's frame, her words where the zip has them. */
 export function introView() {
   if (!introOn()) return null;

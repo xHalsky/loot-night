@@ -6,6 +6,7 @@
 export const MIX: Record<string, number> = {
   // her (apartment bus, also scaled by room distance)
   cg_burst: 0.8, cg_turn: 1, cg_caught: 0.8, cg_letoff: 0.55, cg_safe: 0.4, cg_monoff: 0.85, cg_monon: 0.6, cg_plug: 0.95,   // after her caught picture (2026-12-24)
+  den_fan: 0.18, den_harp: 1.7, den_choir: 1.7,   // the den (tools/sfx/den.py, #617): the two at the approved mock's balance, the fan as quiet under them
   intro_home: 1.5, intro_heel: 1.6, intro_coat: 1.6, intro_bare: 0.8,   // she comes home (tools/sfx/intro.py, #615): CC0 recordings; tune by ear
   zip_step: 1.5, zip_hit: 1.5, zip_snag: 1.1, zip_end: 1.4,   // her dress zip (tools/sfx/zip.py): tune by ear
   step: 0.75, stepsoft: 0.55, latch: 0.55, door: 0.5, doorclose: 0.45, plate: 0.35, hum: 0.4,
@@ -89,7 +90,7 @@ export const MIX: Record<string, number> = {
 };
 
 /** Seamless loops: their loop length in seconds (the baked files carry LOOP_PAD of wrap-around on both sides). */
-export const LOOP_SEC: Record<string, number> = { tv: 9, kettle: 4, shower: 4, bath: 8, rain: 6,
+export const LOOP_SEC: Record<string, number> = { den_fan: 8, tv: 9, kettle: 4, shower: 4, bath: 8, rain: 6,
   kettle_fill: 3, kettle_boil1: 4, kettle_boil2: 4, her_murmur: 6, bath_fill: 4, bath_b: 8, bath_c: 8, brush: 3, tv_tense: 6,   // her stages (H3, tools/sfx/her_stages.py)
   fuel_mus_loop: 302400 / 44100,   // Goblin Fuel's loop (#409): A_arena_loop.wav, 4 bars at 140 bpm
   fuel_fizz: 144955 / 44100,   // the drink's fizz (#404): tools/sfx/fuel_pour.py's fizz_loop(), its samples at 44.1 kHz

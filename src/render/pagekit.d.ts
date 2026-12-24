@@ -85,6 +85,7 @@ declare module 'virtual:pagekit' {
     /** The opener (#271): her on the couch and her paper window; 640 x 360 and the pills' hits. */
     sceneFrame(v: unknown): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     photoRect(key: string): [number, number, number, number];
+    den(v: unknown): HTMLCanvasElement | null;
     tease(v: unknown): { canvas: HTMLCanvasElement; box: { x: number; y: number; w: number; h: number } | null };
     cliff(view: unknown, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     morning(scene: string, data: unknown, hover: boolean, pic?: { img: HTMLImageElement; side: 'left' | 'right' } | null, polas?: Partial<Record<'sweet' | 'unseen' | 'deep', HTMLImageElement | null>>): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

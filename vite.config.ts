@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { readFileSync, existsSync } from 'node:fs';
-import { missingOwnArt, placeholdersInBuild, PLACEHOLDER_ART, AI_PLACEHOLDERS, carriesBytes } from './src/config/placeholders.ts';
+import { UNCONFIRMED_SOUNDS, missingOwnArt, placeholdersInBuild, PLACEHOLDER_ART, AI_PLACEHOLDERS, carriesBytes } from './src/config/placeholders.ts';
 
 /** The redesign's renderer: the mockup page's modules (src/render/page, in the order of its ORDER file) share one
  *  scope, as they did on the page, so they are concatenated into one module with src/render/facade.js at the end.
@@ -39,6 +39,8 @@ function placeholderGuard(mode: string): Plugin {
     buildStart() {
       const miss = missingOwnArt(existsSync, artRoot());
       if (mode === 'release' && miss.length) this.error(`Release build refused: placeholder art without its own file:\n${miss.map((a) => `  ${a.id}: ${a.what}\n    needs ${a.own} (the final art, native size); the stand-in is ${a.placeholder}`).join('\n')}`);
+      const noise = UNCONFIRMED_SOUNDS.filter((a) => !existsSync(`${artRoot()}/${a.own}`));   // and no sound whose licence nobody has confirmed (#617)
+      if (mode === 'release' && noise.length) this.error(`Release build refused: sounds with no confirmed licence:\n${noise.map((a) => `  ${a.cue}: ${a.what}\n    needs ${a.own}, or its licence confirmed (UNCONFIRMED_SOUNDS, config/placeholders.ts)`).join('\n')}`);
     },
     // and with every own/ file in, a release still carries no placeholder's bytes: each one loads as nothing (#256, 6.3c)
     // the last line of defence: AI art never ships. Whatever the rest of this guard let through, a release whose finished bundle
@@ -49,7 +51,7 @@ function placeholderGuard(mode: string): Plugin {
       const leaked = PLACEHOLDER_ART.filter((a) => AI_PLACEHOLDERS.includes(a.id) && existsSync(a.placeholder) && carriesBytes(built, readFileSync(a.placeholder).toString('base64')));
       if (leaked.length) this.error(`Release build refused: AI placeholder art is in the bundle:\n${leaked.map((a) => `  ${a.id}: ${a.placeholder}`).join('\n')}\nAI art never ships. Put the final art in ${leaked.map((a) => a.own).join(', ')}.`);
     },
-    load(id) { if (mode === 'release' && process.env.LN_ART_NOBLANK !== '1' && /[\\/]assets[\\/].*[\\/]placeholder[\\/]/.test(id.split('?')[0])) return 'export default ""'; return null; },
+    load(id) { if (mode === 'release' && UNCONFIRMED_SOUNDS.some((a) => id.split('?')[0].endsWith(a.baked))) return 'export default ""'; if (mode === 'release' && process.env.LN_ART_NOBLANK !== '1' && /[\\/]assets[\\/].*[\\/]placeholder[\\/]/.test(id.split('?')[0])) return 'export default ""'; return null; },
   };
 }
 

@@ -16,6 +16,8 @@ export const INTRO_LINES: Record<'home' | 'shoes' | 'ask', ProLine> = {
   shoes: { who: 'Jessie', line: 'Never let me buy these again.' },
   ask: { who: 'Jessie', line: 'Help me out of this dress?' },
 };
+/** The den (#617), between the couch and the desk: the room without its light, and what stands in front of the light (tools/art/den_pass.py). */
+export const DEN_ART = { room: 'intro_den', mask: 'intro_den_mask' } as const;
 /** Where the picture sits on the 640 x 360, inside the scene frame (tease.js). */
 export const TEASE_ART = { x: 17, y: 15 };
 export const ZIP_PLATE = 'Bedroom 19:58';

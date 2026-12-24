@@ -110,6 +110,8 @@ export const PK = {
   sceneFrame: (v) => drawSceneFrame(v),
   /** A big tease (tease.js): her picture over the whole 640 x 360, Monday's zip in it, her words; box: where her window is. */
   tease: (v) => drawTease(v),
+  /** The den (den.js): his room from the doorway and its light at v.t, in the zip's frame. Null until its pictures are in. */
+  den: (v) => drawDen(v),
   /** The night's results (#205), her plum window over a night sky; t: seconds since it came up (the medallions land). */
   results: (data, t, hover) => drawResultsLive(data, t, hover),
   /** Her questions when she leans in (#207): her PC-98 window over the frame, see-through elsewhere. */
