@@ -49,6 +49,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/herstages.py        # her activities in stages (H3) in Chrome: every activity's stages in order, each stage's loop and one-shot in the sound log, the end cues (the kettle's tea and cocoa, the phone's two lines), the shut door's low-pass
     python3 tools/art/key_green.py <jpgs> <out>  # a green-screen batch keyed to cutouts (batch 5) before her_lean_pass.py
     python3 test/leanflat.py [html]  # the lean as a search (#579) in Chrome at x2 and x3, the real mouse: opens on the middle wall, a quick swipe doesn't find her, the scroll's speed, every activity, tell and spotted in the slit, the bar only while he sees her, shut doors, Monday's first lean; [html] another build (a release)
+    npx tsx test/hallcrack.ts        # the hallway crack (#593): seen at the door from every way she can be in the hallway: nothing charged, one check, Tab at once passes; the goodnight and her tease untouched (REPORT=1: the table only)
+    python3 test/hallcrack.py        # the same in Chrome at x2 and x3 with the real mouse and the real Tab
     npx tsx test/scripts/stare.ts    # how long he can watch her in the lean before she spots him: holding on, letting go and back in, looking off her (#586)
     python3 test/leanstare.py        # the same in Chrome with the real door: every activity, on her and a little off her, she always spots him
     python3 test/scripts/leanflat_stills.py [2 3] [--only=bath,kitchen]  # every lean picture 1:1 against its PNG, and a sheet (test/shots/leanflat/)

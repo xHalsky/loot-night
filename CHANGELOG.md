@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.419.0 (2026-12-24)
+
+- **Seen at the door while she is in the hallway costs her visit, nothing else** (Fixes #593; `claude/loot-night-caught-visits.md` §2a, approved by Paweł). It cost Mood +8, often twice, and Flow, and she was
+  in after 1.3 s, before the 1.5 s switch to Excel could end. Now she comes to check, with the hallway's normal warning (3 s from afar), so Tab pressed at once passes. Mood in all for one mistake with the game up: 31 before,
+  15 now (one catch); with Tab at once: 31 before, the usual 5 off for a clean check now.
+- That visit is always a check: she no longer shouts "What are you doing?!" and then brings a snack. The goodnight and the Eclipse's visits stay what they are.
+- Found in the same code and fixed: holding the door while she calls for a tease made the tease vanish.
+- Seeded sims byte for byte the same (those bots never hold the door). Six seeded 3-night runs of the careless lean bot, before and after: caught 0.06 and 0.00 a night, Mood 4.7 and 2.4, visits 8.7 and 8.7,
+  depth 4.9 and 4.8.
+
 ## 0.418.1 (2026-12-24)
 
 - **Nine sound levels were never read** (Fixes #595): they sat behind a comment in `src/data/sounds.ts`, so those cues played at the default 0.5. Read now: the hair dryer 0.45, the Souls, list, and respec cues 0.4,

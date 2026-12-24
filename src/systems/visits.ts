@@ -133,6 +133,19 @@ export function spottedVisit(): boolean {
   v.cause = 'spotted'; v.lean = false; v.fake = false; return true;
 }
 
+/** She saw you at the door's crack from the hallway (#593; Paweł, 2026-12-24): it costs her visit and nothing else. She comes to check, whatever she was coming for, with the
+ *  hallway's normal warning; already in the hallway she never comes sooner, and there is always time for a switch begun now. The goodnight and a visit in the Eclipse stay what they
+ *  are (they don't check). False: she isn't coming (Monday's first hour). */
+export function spottedInHall(): boolean {
+  const v = N().visit;
+  if (v.stage === 'idle') return spottedVisit();
+  if (v.kind !== 'night' && !noCheck()) { v.kind = 'peek'; v.lapSit = false; v.tea = false; }
+  v.cause = 'spotted'; v.lean = false; v.fake = false;
+  if (v.stage === 'far' || v.stage === 'passing') { v.stage = 'hall'; v.t = HALL; }
+  else if (v.stage === 'hall') v.t = Math.max(v.t, T.ALT_TAB_LAG_SEC + T.PEEK_SEEN_SPARE_SEC - HANDLE);
+  return true;
+}
+
 /** Footstep tempo and the hallway cue sound per visit type. */
 function telegraphSounds(dt: number) {
   const n = N();

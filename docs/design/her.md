@@ -141,8 +141,12 @@ tells you what she is doing even where the crack can't see her ([screen.md](scre
 | Hallway / moving | Her, head to toe (big when she is at your door) | Any | Yes, fast |
 
 If she is in the hallway or living room she can notice (`PEEK_SEEN` rates, times how open the door is, so
-seeing the far end costs more risk); a red bar fills, and if it fills she rushes straight over: Mood
-+`PEEK_CAUGHT_MOOD`, Flow reset. From the hallway she notices in about 2.5 s; with the TV on, the living room
+seeing the far end costs more risk); a red bar fills, and if it fills **she comes to check, and that visit is all it costs** (#593, `visits.ts` spottedInHall;
+Paweł, 2026-12-24: it charged Mood +8 twice and Flow, and she was in before the switch to Excel could end). It is always a check, whatever she was coming for,
+its reason `spotted`; from the far stage or a walk past she gets the hallway's normal warning (3 s with the handle); in the hallway already she comes no sooner,
+and there are at least the alt-tab's lag and `PEEK_SEEN_SPARE_SEC` left. She sees him once a visit. Kept as they are: the goodnight and the Eclipse's visits (no check),
+and her tease (she calls, she isn't in the hallway). With the handle already turning it is too late, as ever. Rejected: a fine on top of the visit (one mistake cost 31 Mood, a first catch 15).
+From the hallway she notices in about 2.5 s; with the TV on, the living room
 comes into view at 6.4 s and she notices at 8.7 s (`npx tsx test/peekcrack.ts`). `python3 test/scripts/peek.py`
 screenshots every row (`test/peek_sheet.png`).
 

@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { N } from '../core/state';
-import { addMood, moodTxt } from './meters';
+import { spottedInHall } from './visits';
 import { toastAs } from '../core/fx';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx, setDoorOpen } from '../ui/audio';
@@ -8,7 +8,7 @@ import { sfx, setDoorOpen } from '../ui/audio';
 // Holding your door (docs/design/her.md). O4 (#460): holding the door is always the lean (systems/lean.ts, from Monday); the quick
 // glance is gone as a thing of its own. What stays is the door itself: it opens to a narrow crack, then creeps wider;
 // the crack shows the hallway and her tells in the doorways (door.ts). If she is somewhere she can see your door
-// (hallway, living room), she may notice and come straight over: mood up, Flow reset. Wider = easier to notice.
+// (hallway, living room), she may notice and come to check (visits.ts spottedInHall): her visit is all it costs (#593). Wider = easier to notice.
 
 export function setPeeking(on: boolean) {
   const n = N();
@@ -19,6 +19,7 @@ export function setPeeking(on: boolean) {
 function seenRate(): number {
   const n = N();
   const v = n.visit.stage;
+  if (v !== 'idle' && (n.visit.cause === 'spotted' || n.visit.kind === 'tease')) return 0;   // she has seen you already: once a visit (#593); her tease calls you, she isn't in the hallway
   if (v === 'hall' || v === 'handle') return 50;
   if (v === 'far' || v === 'passing') return T.PEEK_SEEN.hallway;
   if (v === 'in') return 0;
@@ -46,15 +47,9 @@ export function updatePeek(dt: number) {
 
 function spotted() {
   const n = N();
-  const v = n.visit;
-  n.peekSus = 0; n.peeking = false; n.peekCaught = true;   // the flag is view only (her hallway sprite, 0.241.0)
-  addMood(T.PEEK_CAUGHT_MOOD, 'peekSeen');
-  n.flow = T.FLOW_MIN;
-  toast(`She saw you peeking. "What are you doing?!" ${moodTxt(T.PEEK_CAUGHT_MOOD)}, Flow reset. She is coming.`, '#ff8a80');
+  n.peekSus = 0; n.peeking = false;
+  const coming = spottedInHall();
+  n.peekCaught = coming;   // the flag is view only (her hallway sprite, 0.241.0)
+  toast(`She saw you peeking. "What are you doing?!"${coming ? ' She is coming.' : ''}`, '#ff8a80');
   sfx.sting();
-  // She rushes over: straight to the hallway stage, short.
-  if (v.stage === 'idle' || v.stage === 'far' || v.stage === 'passing') {
-    if (v.stage === 'idle') { v.from = n.apt.activity; n.apt.room = 'hallway'; n.apt.asleep = false; }
-    v.stage = 'hall'; v.t = 1.2; v.fake = false; v.checked = false; v.result = '';
-  } else if (v.stage === 'hall') v.t = Math.min(v.t, 0.4);
 }

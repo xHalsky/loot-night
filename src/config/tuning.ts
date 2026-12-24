@@ -210,7 +210,7 @@ export const T = {
   // PEEK_CREEP_SEC (fractions of the door's width). Narrow shows the kitchen, medium the bathroom, wide the far end.
   PEEK_OPEN_SEC: 0.5, PEEK_CRACK_MIN: 0.15, PEEK_CRACK_MAX: 0.66, PEEK_CREEP_SEC: 7,
   PEEK_SEEN: { hallway: 1.4, living: 0.45, tv: 0.18 } as Record<string, number>,
-  PEEK_CAUGHT_MOOD: 8,
+  PEEK_SEEN_SPARE_SEC: 0.3,   // seen while she is in the hallway already (#593): at least the alt-tab's lag and this much before she looks
   // Lean in (fan-service 7 and 12, V12 #77; grid doc 7l), from Monday (O4): hold the door open past LEAN_DELAY and the
   // right screen is his view through the crack. Eyes busy the whole time; she can see you
   LEAN_DELAY: 0.6,

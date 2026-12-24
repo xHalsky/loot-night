@@ -144,7 +144,7 @@ export const TUT: Record<string, TutDef> = {
  *  A rise with no key (her mood drifting up over the night) names no cause: the plain line shows. */
 export const MOOD_CAUSE: Record<string, string> = {
   mom: 'Missing Mom\'s call', momHangUp: 'Hanging up on Mom', staring: 'Getting caught staring', answers: 'Your answers',
-  rude: 'A rude answer', timers: 'The timers', tvCast: 'The TV cast', peekSeen: 'Getting caught peeking', seal: 'The sealed door',
+  rude: 'A rude answer', timers: 'The timers', tvCast: 'The TV cast', seal: 'The sealed door',
   plate: 'Ignoring her plate', cans: 'The cans on your desk', teaseIgnored: 'Ignoring her', headset: 'Your headset',
   pulledAway: 'Pulling away', restless: 'Fidgeting', excuse: 'Your excuse', caught: 'Getting caught', suspicious: 'Your excuses',
   ignored: 'Ignoring her', textIgnored: 'Ignoring her text', promise: 'A broken promise',
