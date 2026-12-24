@@ -45,6 +45,7 @@ async def main():
             check(await until(pg, "L.title().introDone"), 'the title is up')
             await enter(pg)
             check(await until(pg, "L.prologue.on()", 4), 'a new game, first time: the opener (not the launch)')
+            check(await ev("L.prologue.zip.on()"), "...Monday's zip first (its own test is test/zip.py)"); await ev("L.prologue.couch()"); await pg.wait_for_timeout(40)
             check(await ev("g.screen") == 'title' and await ev("L.launch.t()") < 0, '...no night yet, no launch')
             check(await until(pg, "!!document.getElementById('skipIntro') && getComputedStyle(document.getElementById('skipIntro')).display === 'block'", 1), "the testers' Skip intro is up (a player has none)")   # shown by the next frame's render
             check(await ev("(L.audio.ambienceNow() || {}).cue") == 'tv' and await ev("(L.audio.ambienceNow() || {}).room") == 'living', 'her TV plays, clear (you are in the room)')
@@ -123,7 +124,7 @@ async def main():
         # the menu's input: the arrows + Enter, Space (the heart's answer), 1 and 2 pick directly; the mouse is above
         async def to_menu():
             cx, pg, errs = await fresh(b); ev = lambda js: pg.evaluate(EV, js)
-            await until(pg, "L.title().introDone"); await enter(pg); await until(pg, "L.prologue.on()", 4)
+            await until(pg, "L.title().introDone"); await enter(pg); await until(pg, "L.prologue.on()", 4); await ev("L.prologue.couch()")
             await pg.wait_for_timeout(1200)
             for _ in range(2):
                 await until(pg, "L.prologue.done()", 4); await pg.wait_for_timeout(450); await pg.keyboard.press('Space'); await pg.wait_for_timeout(100)

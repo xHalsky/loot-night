@@ -22,7 +22,7 @@ async def main():
             d = await pg.evaluate("document.getElementById('prologueArea').toDataURL()")
             im = Image.open(io.BytesIO(base64.b64decode(d.split(',')[1]))).convert('RGB')
             im.save(f'test/shots/scene_{name}_1x.png'); im.resize((1920, 1080), Image.NEAREST).save(f'test/shots/scene_{name}_3x.png')
-        await until("L.title().introDone"); await pg.keyboard.press('Enter'); await until("L.prologue.on()", 4)
+        await until("L.title().introDone"); await pg.keyboard.press('Enter'); await until("L.prologue.on()", 4); await ev("L.prologue.couch()")
         await until("L.prologue.view().say.n > 8", 4); await pg.wait_for_timeout(60); await shot('typing')   # mid-line
         await until("L.prologue.done()", 4)
         for _ in range(40):   # a frame with the ▶ lit

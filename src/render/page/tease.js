@@ -9,7 +9,7 @@ let TZ_CV = null, TZ_KEY = '', TZ_BOX = null;
 const TZ_W = 192, TZ_EDGE = 4;
 /** The opening at the pull's row y: per grid row the first and last column of the open picture, and which of its rows gives the edge. */
 function tzOpening(z) {
-  const tip = z.y + 2, top = z.at.y + 1, full = z.end + 2, p = Math.max(0, Math.min(1, (tip - top) / (full - top))), out = [];
+  const tip = z.y + 2, top = z.at.y + 2, full = z.end + 2, p = Math.max(0, Math.min(1, (tip - top) / (full - top))), out = [];
   if (p <= 0) return out;
   const g = p ** 0.55, at = (a, r) => a[Math.max(0, Math.min(a.length - 1, r - z.row0))], first = z.row0 + 14, last = z.end - 2;
   for (let y = z.row0; y < tip; y++) {

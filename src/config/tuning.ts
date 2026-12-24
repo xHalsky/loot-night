@@ -894,7 +894,7 @@ export const T = {
   ZIP_CLICK_PX: 3, ZIP_CLICK_SEC: 0.35,   // a press that moved less than this and was shorter than this is a click
   ZIP_HIT_PX: 9,                  // the pull can be grabbed this far around it
   ZIP_CUT_SEC: 0.9,               // from the open zip to the tee: out to the dark and in again (she changes)
-  ZIP_GRAIN_PX: 4, ZIP_RUN_SPEED: 60,   // the sound: a piece of the recording every this many rows; single teeth under this speed, the run over it
+  ZIP_TOOTH_PX: 1, ZIP_GRAIN_PX: 3, ZIP_RUN_SPEED: 35,   // the sound: under this speed a single tooth every row, over it a piece of the run every 3
   PROLOGUE_PAD_IN_SEC: 2.5, PROLOGUE_PAD_OUT_SEC: 1.2,   // the FM pad under it fades in at the start and out into the launch
   // --- The prologue: the allowance and the turn (#272; claude/loot-night-prologue.md) ---
   TURN_AT: 21 * 60,               // the first Monday: until this she lets you play (her TV, no visits, requests or Mood changes); then the turn

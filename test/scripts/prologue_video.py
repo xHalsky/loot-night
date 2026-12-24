@@ -29,6 +29,7 @@ async def main():
         for _ in range(100):
             if await ev("L.prologue.on()"): break
             await pg.wait_for_timeout(50)
+        await ev("L.prologue.couch()")
         async def line_done():
             for _ in range(200):
                 if await ev("L.prologue.done()"): break
