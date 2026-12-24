@@ -888,15 +888,14 @@ export const T = {
   HER_READ_PER_CHAR_SEC: 0.04,
   VISIT_STAY_MAX_SEC: 5.5,        // a pass or caught visit stays at least readSec(her opening line + her verdict), VISIT_IN_SEC to this
   // Monday's zip, before the couch (claude/loot-night-big-teases.md §4): start values, the feel is Paweł's to judge
-  ZIP_PX_SEC: 170,                // the pull follows the hand at most this fast (grid px a second; all the way is 133)
+  ZIP_PX_SEC: 170,                // the pull follows the hand at most this fast (grid px a second; all the way is 162)
   ZIP_CATCH_AT: 0.5, ZIP_CATCH_SEC: 0.7,   // it catches here (0 to 1 of the way) and holds this long, then it follows the hand again
   ZIP_NOTCH: 0.125,               // a click on the pull, Space or Enter: this much of the way
   ZIP_CLICK_PX: 3, ZIP_CLICK_SEC: 0.35,   // a press that moved less than this and was shorter than this is a click
   ZIP_HIT_PX: 9,                  // the pull can be grabbed this far around it
   ZIP_CUT_SEC: 0.9,               // from the open zip to the tee: out to the dark and in again (she changes)
-  ZIP_SOUND: 0,                   // 0: a real zipper's whole tugs (bmacphail); 1: a jacket's pull, its tone the hand's speed (RutgerMuller)
-  ZIP_HAND_SPEED: 85, ZIP_HUSH_SPEED: 3,   // the hand (px a second) at which they play as recorded; under the second it is silent
-  ZIP_TUG: { rate: [0.85, 1.15] as [number, number], pow: 0.2, soft: 0.55 }, ZIP_LEVEL: { rate: [0.42, 1.45] as [number, number], pow: 0.5, soft: 0.4 },   // how far the tone and the loudness follow it
+  ZIP_STEPS: 32,                  // steps of the pull, each one a clack (a notch is four; at full speed about 34 a second)
+  ZIP_PITCH: 1,                   // octaves the clack climbs from the first step to the stop (below 0: it falls)
   PROLOGUE_PAD_IN_SEC: 2.5, PROLOGUE_PAD_OUT_SEC: 1.2,   // the FM pad under it fades in at the start and out into the launch
   // --- The prologue: the allowance and the turn (#272; claude/loot-night-prologue.md) ---
   TURN_AT: 21 * 60,               // the first Monday: until this she lets you play (her TV, no visits, requests or Mood changes); then the turn

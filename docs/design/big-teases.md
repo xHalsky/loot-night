@@ -14,8 +14,8 @@ Her lines, the numbers and the rules by night are the design chat's calls, for h
 
 The first scene after New game, before the couch, at 19:58 in the bedroom. It is part of the opener: banked with it, skipped by Skip intro and by the bots.
 
-1. **The zip.** "Unzip me? I've been in this thing since eight." Once she has said it the pull blinks gold. He drags it down. Halfway it catches for 0.7 s: "Careful." At her waist it
-   stops, his hand still on it: "That's far enough. The rest is after nine."
+1. **The zip.** "Unzip me? I've been in this thing since eight." Once she has said it the pull blinks gold. He drags it down. Halfway it catches for 0.7 s: "Careful." At the
+   small of her back it stops, his hand still on it, and the strap slips off her shoulder: "That's far enough. The rest is after nine."
 2. **The tee.** The picture goes dark and comes back: she is pulling the tee on, the dress on the bed. "Stop staring. Couch." One click, and the couch fades up as before.
 
 - No timer: the zip waits. It never goes back up. The pull follows the hand at 170 px a second at most, so a flick can't tear it open.
@@ -25,16 +25,18 @@ The first scene after New game, before the couch, at 19:58 in the bedroom. It is
 - Rules `src/systems/zip.ts`, run by the opener (`prologue.ts`); the view `render/prologueView.ts`; the drawing `render/page/tease.js`; the numbers `ZIP_*` in `tuning.ts`; the lines `src/data/teases.ts`.
 - No picture (a release build): the opener starts on the couch.
 
-**How the zip is drawn.** Two pictures and a pull, 1:1 on the grid (606 x 330 inside the frame), in one set of 48 colours. Inside the opening the open picture shows, outside it the closed one. The opening's edges are
-the open picture's own teeth and folds, row by row, moved in towards the track. Nothing is scaled, no colour is mixed. Outside her dress the two files are the same bytes, so the room never flickers.
+**How the zip is drawn.** Two pictures, a pull and a strip of teeth, 1:1 on the grid (606 x 330 inside the frame), in one set of 48 colours. Inside the opening the open picture shows, outside it the closed one. The
+opening is a V that fills out as the pull goes down, never past her back in the open picture; along it run the open picture's own teeth and fold (5 px, mirrored on the left). Nothing is scaled, no colour is mixed.
+Outside her dress the two files are the same bytes, so the room never flickers. The dress stays on her shoulders until the stop; there the open picture takes over whole (Paweł's second one, #608).
 
-**For the redraw.** The dress closed and the dress open, same pose, same everything else. `tools/art/tease_pass.py` cuts the pull out, finds the track, the edges and the row it ends on, and writes `src/data/zipPath.gen.ts`.
+**For the redraw.** The dress closed and the dress open, same pose, same everything else. `tools/art/tease_pass.py` cuts the pull and the teeth out, finds the track, the edges and the row it ends on, and writes `src/data/zipPath.gen.ts`.
 The bedroom has to be one room across the zip, come to bed and the lean.
 
-**The sound** (#606). Real zippers, CC0 (`tools/sfx/freesound/`), never cut up. Two ways, Paweł picks (`T.ZIP_SOUND`): A, whole real tugs one after another while the hand moves; B, a jacket's pull
-straightened to an even tooth rate, so its tone rises and falls with the hand. A still hand is silent. The catch and the stop have their own real clicks.
+**The sound** (#606). Paweł, 2026-12-24: a metallic clack for every step, its pitch changing with the way down, so it is right for a fast pull and for little ones. 32 steps (`T.ZIP_STEPS`), one clack each, on the audio
+clock, so a fast pull stays even (about 34 a second at most). The pitch climbs an octave from the first step to the stop (`T.ZIP_PITCH`; my call: up reads as getting there; the dev panel also plays it falling). The catch is
+two dull ones. The stop is the same clack, heavy, and it rings out where the climb ended. The click is cut from the zipper Paweł sent (`tools/sfx/pawel/zipper.mp3`), the ring under it is built (`tools/sfx/zip.py`).
 
-**Rejected.** The recording cut into 60 ms pieces set off by the pull (0.420.0): it sounded like a toy. Single teeth set at the hand's rate: the real tone was gone. A dissolve from the zip to the tee: two of her in one picture, and she changes clothes there. Her words in the big window at the bottom: it covers the zip's last third.
+**Rejected.** One recording cut into 60 ms pieces set off by the pull (0.420.0): it sounded like a toy. Whole recorded pulls, or one whose tone follows the hand (0.422.0): their own speed is heard, too fast for a slow hand. A dissolve from the zip to the tee: two of her in one picture, and she changes clothes there. Her words in the big window at the bottom: it covers the zip's last third.
 
 ## Monday: the goodnight photo (0.421.0)
 

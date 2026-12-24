@@ -3,7 +3,7 @@
 // Buses: game (the RPG and the desk), apt (her, beyond your door: muffled while it is shut, #158, and by the headset),
 // room (in your room: the dog, your own door; the headset only) and loud (through the speakers, never muffled).
 import { T } from '../config/tuning';
-import { MIX, LOOP_SEC, LOOP_PAD, AMBIENCE, END_CUE, ZIP_RING } from '../data/sounds';
+import { MIX, LOOP_SEC, LOOP_PAD, AMBIENCE, END_CUE } from '../data/sounds';
 import type { Room } from '../core/state';
 
 let ctx: AudioContext | null = null;
@@ -98,7 +98,7 @@ async function loadCue(c: AudioContext, cue: string, e: { urls: string[]; own: b
 
 /** One-shots that must land on a beat (the Vault's drop, #246): the encoder's silence in front of the sound, in seconds,
  *  so a start can skip it. */
-const ONSET = new Set(['aoj_vault_drop']);
+const ONSET = new Set(['aoj_vault_drop', 'zip_clack', 'zip_snag', 'zip_end']);
 const onsetAt: Record<string, number> = {};
 function findOnset(b: AudioBuffer): number {
   const d = b.getChannelData(0); let i = 0;
@@ -115,26 +115,6 @@ function alignVault() {
   for (const c of VAULT_STEMS) loopAt[c] = [ls, Math.min(buffers[c][0].duration, ls + LOOP_SEC[c])];
 }
 
-// Her dress zip (tools/sfx/zip.py). T.ZIP_SOUND 0: real tugs, whole, one after another while the hand moves; 1: one long level pull whose tone is the hand's speed.
-let zipSrc: { src: AudioBufferSourceNode; g: GainNode; at: number; pos: number; rate: number; end: number } | null = null, zipPos = 0, zipTug = 0;
-/** The zip's state, for the tests: is it running, its speed and where its loudness is going. */
-export const zipNow = { on: false, rate: 0, vol: 0 };
-function zipOff(t: number, tau: number) { const z = zipSrc; if (!z) return; zipPos = z.pos + (t - z.at) * z.rate; z.g.gain.cancelScheduledValues(t); z.g.gain.setTargetAtTime(0, t, tau); z.src.stop(t + tau * 8); zipSrc = null; }
-function zipHand(speed: number) {
-  if (!ctx || !master) return;
-  const t = ctx.currentTime, tugs = T.ZIP_SOUND === 0, cue = tugs ? 'zip_tug' : 'zip_level', list = buffers[cue], M = tugs ? T.ZIP_TUG : T.ZIP_LEVEL;
-  if (speed <= T.ZIP_HUSH_SPEED || !list?.length) { zipNow.on = false; zipNow.vol = 0; zipOff(t, 0.018); return; }
-  const h = speed / T.ZIP_HAND_SPEED, rate = Math.max(M.rate[0], Math.min(M.rate[1], h ** M.pow)), vol = (MIX[cue] ?? 0.5) * Math.min(1, M.soft + (1 - M.soft) * h);
-  if (zipSrc && tugs && t > zipSrc.end) zipOff(t, 0.02);   // this tug is nearly through: the next one starts over its end
-  if (!zipSrc) {
-    const b = list[tugs ? zipTug++ % list.length : 0], src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; src.playbackRate.value = rate; g.gain.value = 0;
-    if (!tugs) { src.loop = true; src.loopStart = 0.1; src.loopEnd = 0.1 + ZIP_RING; zipPos %= ZIP_RING; } else zipPos = 0;
-    src.connect(g); g.connect(master); src.start(t, tugs ? 0.03 : 0.1 + zipPos); zipSrc = { src, g, at: t, pos: zipPos, rate, end: tugs ? t + (b.duration - 0.03) / rate - 0.09 : Infinity }; heard.push(cue); heardAt.push([cue, t]);
-  }
-  zipSrc.pos += (t - zipSrc.at) * zipSrc.rate; zipSrc.at = t; zipSrc.rate = rate;
-  zipSrc.src.playbackRate.setTargetAtTime(rate, t, 0.05); zipSrc.g.gain.setTargetAtTime(vol, t, 0.02);
-  zipNow.on = true; zipNow.rate = rate; zipNow.vol = vol;
-}
 /** Test hook (#189, test/scripts/pickupvideo.py): everything the game plays, as a stream to record. */
 export function audioTap(): MediaStream | null {
   if (!ctx || !master) return null;
@@ -199,7 +179,7 @@ const out = (bus: Bus) => (bus === 'apt' ? aptBus : bus === 'room' ? roomBus : b
 const AOJ_FX = new Set(['legendary', 'bagfull', 'goblin', 'goblincatch', 'goblinlost', 'down', 'enrage', 'wipe']);
 const isAoj = (cue: string) => cue.startsWith('rpg_') || cue.startsWith('die_') || AOJ_FX.has(cue);
 
-interface PlayOpts { vol?: number; bus?: Bus; when?: number; lowpass?: number; jitter?: number; variant?: number; pan?: number; rate?: number; direct?: boolean; hit?: boolean }   // direct: past the game's window (#235); hit: past the game's glue, inside its window (Bash, #562)
+interface PlayOpts { vol?: number; bus?: Bus; when?: number; lowpass?: number; jitter?: number; variant?: number; pan?: number; rate?: number; direct?: boolean; hit?: boolean; offset?: number }   // direct: past the game's window (#235); hit: past the game's glue, inside its window (Bash, #562)
 
 /** The cues started lately, newest last (for the tests: test/aojsound.py). */
 const heard: string[] = [];
@@ -208,6 +188,8 @@ export const soundLog = (clear = false) => { const out = heard.slice(); if (clea
 const heardAt: [string, number][] = [];
 export const soundLogT = (clear = false) => { const out = heardAt.slice(); if (clear) heardAt.length = 0; return out; };
 
+/** The zip's pitch at `at` (0..1) of the way: T.ZIP_PITCH octaves from the first step to the stop, as recorded in the middle. */
+export const zipRate = (at: number) => 2 ** (T.ZIP_PITCH * (at - 0.5));
 /** Starts a sample cue; returns its source and gain (to stop it), or null when it is not loaded (yet). */
 function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: GainNode } | null {
   const list = buffers[cue];
@@ -231,7 +213,7 @@ function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: 
   node.connect(g);
   if (o.pan) { const p = ctx.createStereoPanner(); p.pan.value = o.pan; g.connect(p); p.connect(dest); }   // the RPG: the party left, the enemies right
   else g.connect(dest);
-  src.start(t0);
+  src.start(t0, o.offset ?? 0);
   if (fuelOn && HER_CUES.has(cue)) fuelHer((o.when ?? 0) + list[k].duration / (src.playbackRate.value || 1));   // #409
   heard.push(cue); if (heard.length > 300) heard.shift();
   heardAt.push([cue, t0]); if (heardAt.length > 300) heardAt.shift();
@@ -969,11 +951,10 @@ export const sfx = {
   monitorOff() { play('cg_monoff', { bus: 'loud' }); },    // her 3rd catch: the button, the backlight dying
   monitorOn() { play('cg_monon', { bus: 'loud' }); },
   plugPull() { play('cg_plug', { bus: 'loud' }); },        // the plug out of the wall, the speakers' pop, the PC's fans running down
-  /** Her dress zip (big teases §4), every frame while the scene is up: real pulls, never cut up; their speed (the teeth's
-   *  tone) and loudness are the hand's (px a second; 0: still, silent). */
-  zipHand(speed: number) { zipHand(speed); },
-  zipSnag() { play('zip_snag', { bus: 'loud' }); },
-  zipEnd() { play('zip_end', { bus: 'loud' }); },
+  /** Her dress zip (big teases §4): one clack a step, `at` 0..1 of the way down, `sec` into this frame (so a fast pull stays even); its pitch climbs with the way. */
+  zipClack(at: number, sec = 0) { play('zip_clack', { bus: 'loud', when: sec, rate: zipRate(at), vol: 0.8 + 0.2 * at, offset: onsetAt.zip_clack }); },
+  zipSnag() { play('zip_snag', { bus: 'loud', offset: onsetAt.zip_snag }); },
+  zipEnd() { play('zip_end', { bus: 'loud', rate: zipRate(1) / 2 ** (Math.abs(T.ZIP_PITCH) / 2), offset: onsetAt.zip_end }); },
   /** She bursts in and he is caught: the door hits the wall. */
   burst() { if (!play('cg_burst', { bus: 'loud' })) sfx.sting(); },
   /** Her picture with no door in it: he turned back to the game while she stood there, or she holds the cables. */

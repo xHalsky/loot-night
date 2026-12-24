@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.423.0 (2026-12-24)
+
+- **The zip opens to the small of her back** (Fixes #608): Paweł's new open picture. The way is a third longer, the opening is a clean V that fills out as the pull goes down, and at the stop the strap slips off her shoulder.
+- **A clack for every step of the zip** (Fixes #606): 32 steps, one metallic clack each, the pitch climbing an octave on the way down, so little pulls and one fast pull both sound right. The catch is a dull double, the stop
+  a heavy one that rings out. The click is cut from the zipper Paweł sent. The recorded pulls of 0.422.0 and their files are gone.
+- Her back's soft shine no longer breaks into near-white specks.
+- Dev panel: "Monday: the zip", and the same with the pitch falling.
+
 ## 0.422.0 (2026-12-24)
 
 - **Monday's zip sounds like a zipper** (#606): real CC0 zippers played whole, no more cut into pieces. Two versions for Paweł's ear: A, real tugs one after another while the hand moves; B, a jacket's pull whose

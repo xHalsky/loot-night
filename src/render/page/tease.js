@@ -1,38 +1,34 @@
 // ===========================================================================
 // The big teases (claude/loot-night-big-teases.md): one picture of her, through his eyes, over the whole screen in the couch scene's frame (sceneframe.js: the
 // dotted plum, the stitched border, the heart crest, the place's plate; no cards); her words in a small paper window on the picture.
-// Monday's zip is two pictures and a pull: the open one shows inside the opening, the closed one outside it, and the opening's edges are the open picture's
-// own (its teeth and the fold of the dress beside them, row by row), moved in towards the track. Nothing is scaled and no colour is mixed.
-//   v = { img, imgFrom (606 x 330), k (0..1, the 8 x 8 Bayer from imgFrom to img), zip: { open, pull, y (the pull's row), row0, track, left, right,
+// Monday's zip is two pictures, a pull and an edge: the open one shows inside the opening, the closed one outside it, and along the opening run the open
+// picture's own teeth and fold (a strip, 5 px out from her back, mirrored on the left). Nothing is scaled and no colour is mixed.
+//   v = { img, imgFrom (606 x 330), k (0..1, the 8 x 8 Bayer from imgFrom to img), zip: { open, pull, teeth, y (the pull's row), row0, track, left, right,
 //         at: {x, y}, end, glow (0 none, 1 gold) } | null, zipFrom (the same, on imgFrom), say: { who, line, n, done, t, more (a ▶ when done) } | null,
 //         box: { x, y }, plate, fade }   (zip: in the picture's pixels; box: on the 640 x 360)
 // ===========================================================================
+const TZ_LINE = 2, TZ_HANG = 8;   // the strip's dark line; the pull hangs from this row of it (main.ts zipHitAt knows it too)
 let TZ_CV = null, TZ_KEY = '', TZ_BOX = null;
-const TZ_W = 192, TZ_EDGE = 4, TZ_WIN = { x: 12, y: 10, w: 616, h: 340 }, TZ_ART = { x: 17, y: 15, w: 606, h: 330 };
-/** The opening at the pull's row y: per grid row the first and last column of the open picture, and which of its rows gives the edge. */
+const TZ_W = 192, TZ_WIN = { x: 12, y: 10, w: 616, h: 340 }, TZ_ART = { x: 17, y: 15, w: 606, h: 330 };
+/** The opening at the pull's row y: per grid row its first and last column. A V that fills out as the pull goes down, never past the open picture's back. */
 function tzOpening(z) {
-  const tip = z.y + 2, top = z.at.y + 2, full = z.end + 2, p = Math.max(0, Math.min(1, (tip - top) / (full - top))), out = [];
+  const tip = z.y + 2, top = z.at.y + 2, p = Math.max(0, Math.min(1, (tip - top) / (z.end + 2 - top))), out = [];
   if (p <= 0) return out;
-  const g = p ** 0.55, at = (a, r) => a[Math.max(0, Math.min(a.length - 1, r - z.row0))], first = z.row0 + 14, last = z.end - 2;
-  for (let y = z.row0; y < tip; y++) {
-    let q = Math.round(Math.max(first, Math.min(last, top + (y - top) / p)));
-    if (y < z.at.y + 5) q = first; else if ((q ^ y) & 1) q += q < last ? 1 : -1;   // above the track the neckline just parts; below it the teeth alternate row by row: keep a row's own beat
-    const m = at(z.track, y), mq = at(z.track, q), wl = (mq - at(z.left, q)) * g, wr = (at(z.right, q) - mq) * g;
-    out.push({ y, q, lo: Math.round(Math.max(m - wl, at(z.left, y))), hi: Math.round(Math.min(m + wr, at(z.right, y))), ql: Math.round(at(z.left, q)), qr: Math.round(at(z.right, q)) });
-  }
+  const at = (a, r) => a[Math.max(0, Math.min(a.length - 1, r - z.row0))], g = p ** 0.6, e = 1.15 + p * 1.1, L = (at(z.track, top) - at(z.left, top)) * g, R = (at(z.right, top) - at(z.track, top)) * g;
+  for (let y = z.row0; y < tip; y++) { const m = at(z.track, y), w = 1 - Math.max(0, (y - top) / (tip - top)) ** e; out.push({ y, lo: Math.round(Math.max(m - L * w, at(z.left, y))), hi: Math.round(Math.min(m + R * w, at(z.right, y))) }); }
   return out;
 }
-const tzPullX = (z) => Math.round(z.track[Math.max(0, Math.min(z.track.length - 1, z.y + 2 - z.row0))] - z.track[0]) + z.at.x;
+const tzPullX = (z) => Math.round(z.track[Math.max(0, Math.min(z.track.length - 1, z.y + TZ_HANG - z.row0))] - z.track[0]) + z.at.x;
 function tzZip(D, z) {
-  const O = sfRGB(z.open), P = sfRGB(z.pull), px = (S, sx, sy, x, y) => { const s = (sy * S.w + sx) * 4, d = (y * TZ_ART.w + x) * 4; if (S.D[s + 3] < 128) return; D[d] = S.D[s]; D[d + 1] = S.D[s + 1]; D[d + 2] = S.D[s + 2]; };
+  const O = sfRGB(z.open), P = sfRGB(z.pull), E = sfRGB(z.teeth), px = (S, sx, sy, x, y) => { const s = (sy * S.w + sx) * 4, d = (y * TZ_ART.w + x) * 4; if (S.D[s + 3] < 128) return; D[d] = S.D[s]; D[d + 1] = S.D[s + 1]; D[d + 2] = S.D[s + 2]; };
   const rows = tzOpening(z);
   rows.forEach((r, i) => {
-    const a = rows[i + 1] || r;   // a slanted edge: a row's edge runs on to where the next one starts
+    const a = rows[i + 1] || r, e = r.y % E.h, navy = (x) => D[(r.y * TZ_ART.w + x) * 4 + 2] > D[(r.y * TZ_ART.w + x) * 4];   // a slanted edge: a row's edge runs on to where the next one starts
     for (let x = r.lo; x <= r.hi; x++) px(O, x, r.y, x, r.y);
-    if (r.y < z.at.y + 5) { for (const [sx, x] of [[r.ql - 1, r.lo - 1], [r.qr + 1, r.hi + 1]]) if (D[(r.y * TZ_ART.w + x) * 4 + 2] > D[(r.y * TZ_ART.w + x) * 4]) px(O, sx, r.q, x, r.y); return; }   // the neckline: the fold's dark line on the dress, no teeth
-    for (let e = 1; e <= TZ_EDGE; e++) { px(O, r.ql - e, r.q, r.lo - e, r.y); px(O, r.qr + e, r.q, r.hi + e, r.y); }
-    for (let x = r.lo; x < a.lo - 1; x++) px(O, r.ql - 1, r.q, x, r.y);
-    for (let x = r.hi; x > a.hi + 1; x--) px(O, r.qr + 1, r.q, x, r.y);
+    if (r.y < z.at.y + 5) { for (const x of [r.lo - 1, r.hi + 1]) if (navy(x)) px(E, TZ_LINE, e, x, r.y); return; }   // the neckline: the fold's dark line on the dress, no teeth
+    for (let k = 0; k < E.w; k++) { px(E, k, e, r.lo - 1 - k, r.y); px(E, k, e, r.hi + 1 + k, r.y); }
+    for (let x = r.lo; x < a.lo - 1; x++) px(E, 0, e, x, r.y);
+    for (let x = r.hi; x > a.hi + 1; x--) px(E, 0, e, x, r.y);
   });
   const X = tzPullX(z), Y = z.y;
   for (let j = 0; j < P.h; j++) for (let i = 0; i < P.w; i++) px(P, i, j, X + i, Y + j);

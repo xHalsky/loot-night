@@ -33,7 +33,7 @@ export function prologueView() {
 export function zipView() {
   if (!zipOn()) return null;
   const st = zipStage(), L = proLine(), closed = stillImage(ZIP_ART.closed), open = stillImage(ZIP_ART.open), k = zipDissolve();
-  const zip = { open, pull: stillImage(ZIP_ART.pull), y: zipY(), row0: ZIP_ROW0, track: ZIP_TRACK, left: ZIP_LEFT, right: ZIP_RIGHT, at: ZIP_PULL, end: ZIP_END, glow: zipGlow() };
+  const zip = { open, pull: stillImage(ZIP_ART.pull), teeth: stillImage(ZIP_ART.teeth), y: zipY(), row0: ZIP_ROW0, track: ZIP_TRACK, left: ZIP_LEFT, right: ZIP_RIGHT, at: ZIP_PULL, end: ZIP_END, glow: zipGlow() };
   return {
     img: st === 'pull' ? closed : st === 'far' || zipCutting() ? open : stillImage(ZIP_ART.tee), imgFrom: k < 1 ? closed : null, k, zip: st === 'pull' ? zip : null, zipFrom: st === 'far' && k < 1 ? zip : null,
     say: { who: L.who, line: L.line, n: proTyped(), done: proLineDone(), t: zipT(), more: st !== 'pull' && !zipCutting() }, box: { x: 422, y: 34 }, plate: ZIP_PLATE, fade: zipFade(),

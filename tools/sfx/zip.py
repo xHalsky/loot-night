@@ -1,43 +1,36 @@
 #!/usr/bin/env python3
-"""Her dress zip (claude/loot-night-big-teases.md §4) from real zippers, CC0 (freesound/README.md). Two ways to follow the hand (sfx.zipHand in src/ui/audio.ts, T.ZIP_SOUND picks):
-  0  zip_tug_0..2      a zipper's three pulls as recorded (bmacphail), whole and untouched: one tug after another while the hand moves
-  1  zip_level         a jacket's pull (RutgerMuller) played along its own tooth curve, so the teeth come at an even LEVEL_HZ, 2.4 s round: the only rise and fall left is the hand's
-  zip_snag   it catches: a slider's own clicks (pbimal)      zip_end   the end of a real pull, where the hand stops (bmacphail)
-Not this: the recording cut in 60 ms pieces and set off again and again (0.420.0): a toy, not a zipper (Paweł, 2026-12-24).
+"""Her dress zip, one clack for every step of the pull (Paweł, 2026-12-24; claude/loot-night-big-teases.md §4). The click is real metal, cut from the zipper
+Paweł sent (pawel/zipper.mp3: its four cleanest); under it a small ring built here (inharmonic, like a steel slider), so the clack has a pitch the ear can follow.
+The game plays it higher the lower the pull is (sfx.zipClack in src/ui/audio.ts, T.ZIP_PITCH):
+  zip_clack_0..3   one step          zip_snag   it catches: two dull ones          zip_end   the stop: the same clack, heavy, and it rings out
+Not this: one recording cut in pieces (0.420.0) or whole recorded pulls (0.422.0): their own speed is heard, and it is too fast (Paweł).
    python3 tools/sfx/zip.py [out folder]"""
 import os, subprocess, sys, numpy as np
 from scipy.signal import butter, sosfiltfilt
-SR = 44100; LEVEL_HZ = 560; RING = 2.4; PAD = 0.3
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'src', 'assets', 'sfx'); rng = np.random.default_rng(7)
-def rec(p):
-    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(HERE, 'freesound', p), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True)
-    return sosfiltfilt(butter(2, 110, 'high', fs=SR, output='sos'), np.frombuffer(r.stdout, np.float32).astype(float))
-rms = lambda x: np.sqrt((x ** 2).mean() + 1e-12); cut = lambda x, a, b: x[int(a * SR):int(b * SR)]
-def edge(x, a, r):
-    x = x.copy(); n, m = int(a * SR), int(r * SR); x[:n] *= np.sin(np.linspace(0, np.pi / 2, n)) ** 2; x[-m:] *= np.cos(np.linspace(0, np.pi / 2, m)) ** 2; return x
-def save(n, x, level):
-    x = x * level / rms(x); pk = np.abs(x).max(); x = np.tanh(x / 0.9) * 0.9 if pk > 0.9 else x
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '128k', os.path.join(OUT, n + '.mp3')], input=x.astype(np.float32).tobytes(), check=True); print(n, round(len(x) / SR, 3), 's, peak', round(pk, 2))
-for f in os.listdir(OUT):
-    if f.startswith('zip_') and f.endswith('.mp3'): os.remove(os.path.join(OUT, f))
-big, jkt, clk = rec('569540_bmacphail_zipper_zipping_slow.ogg'), rec('51175_rutgermuller_zipper_unzip_2_fast.flac'), rec('555161_pbimal_zipper_01_01.ogg')
-for k, (a, b) in enumerate(((0.19, 0.83), (1.05, 1.68), (1.77, 2.12))): save(f'zip_tug_{k}', edge(cut(big, a, b), 0.008, 0.05), 0.12)
-# ---- the jacket's teeth. Its tooth curve (Hz over s), read off the spectrogram and settled on the strongest harmonic sum within 12%
-K = np.array([(.150, 215), (.175, 260), (.200, 330), (.225, 450), (.250, 680), (.275, 870), (.300, 945), (.320, 790), (.340, 570), (.360, 530), (.400, 548), (.430, 620), (.450, 645), (.470, 590), (.490, 460), (.510, 330)])
-def settle(t, f):
-    n = int(.03 * SR); i = int(t * SR); s = np.abs(np.fft.rfft(jkt[i - n:i + n] * np.hanning(2 * n), 1 << 16)); c = f * np.linspace(.88, 1.12, 97); h = lambda q: sum(s[int(round(q * m * (1 << 16) / SR))] for m in (1, 2, 3)); return c[np.argmax([h(q) for q in c])]
-f0 = np.array([settle(t, f) for t, f in K]); print('teeth a second:', [int(v) for v in f0]); grid = np.arange(int(.15 * SR), int(.51 * SR)); fi = np.interp(grid / SR, K[:, 0], np.convolve(np.pad(f0, 1, mode='edge'), [.2, .6, .2], 'valid')); ph = np.cumsum(fi / SR)
-# the whole pull played along its own curve, so every tooth comes at LEVEL_HZ: time bends, the teeth and what they ring stay as recorded
-src = np.interp(np.arange(0, ph[-1], LEVEL_HZ / SR), ph, grid); lev = np.interp(src, np.arange(len(jkt)), jkt); e = np.sqrt(np.convolve(lev ** 2, np.ones(int(.05 * SR)) / int(.05 * SR), 'same')) + 1e-5; lev = lev / e; print('level pull', round(len(lev) / SR, 3), 's')
-# round for RING seconds: stretches of it, each set down where it lies best on the one before (never the same stretch twice running)
-X, N = int(.02 * SR), int(RING * SR); o = lev[:int(.2 * SR)].copy(); was = 0
-up = np.sin(np.linspace(0, np.pi / 2, X)); dn = up[::-1]
-def lie(tail, lo, hi):   # where in lev[lo:hi] does the end of what is there go on best
-    seg = lev[lo:hi + X]; c = np.correlate(seg, tail, 'valid'); q = np.sqrt(np.convolve(seg ** 2, np.ones(X), 'valid')); return lo + int(np.argmax(c / q))
-while len(o) < N + int(PAD * SR):
-    L = int(rng.uniform(.09, .17) * SR); lo = int(rng.integers(0, len(lev) - L - X - 800))
-    if abs(lo - was) < .05 * SR: continue
-    a = lie(o[-X:], lo, lo + 700); was = a; g = lev[a:a + X + L]; o[-X:] = o[-X:] * dn + g[:X] * up; o = np.concatenate([o, g[X:]])
-best = max(range(N, N + 800), key=lambda q: float(o[q:q + X] @ o[:X])); o = o[:best + X]; o[:X] = o[:X] * up + o[best:best + X] * dn; o = o[:best]
-save('zip_level', np.concatenate([o, o[:int(PAD * SR)]]), 0.12); print('  ring', round(best / SR, 5))
-save('zip_snag', edge(cut(clk, 0.455, 0.56), 0.002, 0.03), 0.10); save('zip_end', edge(cut(big, 0.71, 0.93), 0.012, 0.08), 0.10)
+SR = 44100; HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..', 'src', 'assets', 'sfx'); rng = np.random.default_rng(11)
+r = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(HERE, 'pawel', 'zipper.mp3'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True)
+rec = sosfiltfilt(butter(2, 260, 'high', fs=SR, output='sos'), np.frombuffer(r.stdout, np.float32).astype(float))   # its room's rumble out
+n = lambda s: int(s * SR)
+def click(at, dur):
+    """one tooth: from 2 ms before its peak, `dur` long"""
+    a = n(at); a += int(np.abs(rec[a:a + n(.02)]).argmax()) - n(.002); c = rec[a:a + n(dur)].copy(); c[:n(.001)] *= np.linspace(0, 1, n(.001)); c[-n(.008):] *= np.linspace(1, 0, n(.008)); return c / np.abs(c).max()
+def ring(f, dur, long=1.0, seed=0):
+    t = np.arange(n(dur)) / SR; g = np.random.default_rng(seed); y = np.zeros_like(t)
+    for m, a, d in ((1, .75, .021), (1.506, .6, .019), (2.31, .65, .015), (3.13, .5, .012), (4.28, .4, .009), (5.62, .3, .006)):   # many short ones, not one note
+        y += a * g.uniform(.8, 1.2) * np.sin(2 * np.pi * f * m * t + g.uniform(0, 6)) * np.exp(-t / (d * long))
+    y += .55 * np.sin(2 * np.pi * f * .31 * t) * np.exp(-t / (.011 * long))   # the slider's body: the "ck"
+    k = n(.0006); y[:k] *= np.linspace(0, 1, k); y[-n(.01):] *= np.linspace(1, 0, n(.01)); return y / np.abs(y).max()
+def lay(dur, *parts):
+    o = np.zeros(n(dur))
+    for at, g, x in parts: a = n(at); x = x[:len(o) - a]; o[a:a + len(x)] += g * x
+    return o
+def low(x, f): return sosfiltfilt(butter(2, f, 'low', fs=SR, output='sos'), x)
+def slow(x, k): return np.interp(np.arange(0, len(x) - 1, k), np.arange(len(x)), x)   # the same metal, bigger
+def save(name, x, peak):
+    x = np.tanh(x / np.abs(x).max() * 1.25); x = x / np.abs(x).max() * peak
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '160k', os.path.join(OUT, name + '.mp3')], input=x.astype(np.float32).tobytes(), check=True); print(name, round(len(x) / SR, 3), 's')
+F = 1400   # zip_end rings where the last steps have climbed to (1.5 F), with the first one's note under it
+C = [click(a, d) for a, d in ((.192, .040), (.268, .038), (.105, .026), (1.38, .028))]
+for i, c in enumerate(C): save(f'zip_clack_{i}', lay(.13, (0, 1, c), (.002, .5, ring(F, .12, seed=i))), .8)
+save('zip_snag', lay(.2, (0, .8, low(slow(C[0], .72), 3200)), (.045, 1, low(slow(C[1], .6), 2600)), (.046, .5, low(ring(F * .42, .1, .7, 9), 2400))), .8)
+save('zip_end', lay(.62, (0, .6, C[1]), (.030, 1, slow(C[0], .62)), (.031, .8, ring(F * 1.5, .55, 5, 5)), (.031, .6, ring(F * .75, .5, 4, 6)), (.030, .7, ring(F * .32, .2, 1.3, 7))), .85)
