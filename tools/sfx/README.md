@@ -41,6 +41,8 @@ freesound.org/people/imnotdubMass/sounds/679982 (Paweł's link, 2026-12-24). Lic
 `intro_*` (she comes home, #615) comes from `intro.py`: real CC0 recordings only, each with its source and licence in `intro/SOURCES.md`; cut, placed, filtered and panned, nothing synthesised.
 `python3 tools/sfx/intro.py` bakes the three black beats, the second heel, the coat and the bare feet.
 
+`den_*` (the den, #617) comes from `den.py`: Paweł's harp and choir, **licences unconfirmed** (`den/SOURCES.md`; a release refuses them), and a real computer fan (CC0).
+
 `fuel_mus_*` (Goblin Fuel's music, #409) comes from `fuel_music.py`: the design chat's WAVs in `fuel/music/`, encoded as given (no level
 match); `fuel_music_synth.py` and `fuel_music_chip.py` are the scripts that made them (they reproduce them byte for byte).
 

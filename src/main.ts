@@ -523,6 +523,7 @@ function eveningNow(i: number) {
 }
 /** The dev panel: Monday's opener from the zip, now; the night after it starts fresh. */
 // The den (#617): the fan, the harp and the choir as its clock passes them; a press takes the two out, and the fan goes on at the desk till the game's own sound starts
+let denFrame = -1;   // the den is drawn 30 times a second, as the approved mock
 let denSrc: TimedSrc[] = [], fanSrc: TimedSrc | null = null;
 const denHush = (fade: number = T.DEN_HUSH_SEC) => { for (const s of denSrc) s.stop(fade); denSrc = []; };
 const fanOut = (fade = 0.1) => { fanSrc?.stop(fade); fanSrc = null; };
@@ -567,7 +568,7 @@ function drawPrologueScreen() {
   if (zipOn() || introOn()) stopAmbience(); else ambience('tv', 'living', denOn() ? T.DEN_TV : 1);   // her TV, clear: you are in the room with her (nothing is on yet in the bedroom)
   if (denOn()) { if (titleMusicNow()) titleMusic(null, 0, T.INTRO_HUSH_SEC); } else if (musicOn() && !introOn()) { if (!titleMusicNow()) titleMusic('prologue_pad', T.PROLOGUE_PAD_IN_SEC, T.PROLOGUE_PAD_OUT_SEC); }
   if (!PK.ready()) return;
-  if (denOn()) { const c = PK.den(denView()); if (c) prologueCtx.drawImage(c, 0, 0); proHits = []; return; }   // his room, its light in code
+  if (denOn()) { const f = Math.floor(denT() * 30); if (f !== denFrame) { denFrame = f; const c = PK.den(denView(f / 30)); if (c) prologueCtx.drawImage(c, 0, 0); } proHits = []; return; }   // his room, its light in code
   const iv = introView();
   if (iv) { if (iv.say) talkTick(iv.say.line, iv.say.n); prologueCtx.drawImage(PK.tease(iv).canvas, 0, 0); proHits = []; return; }   // she comes home: no music, no room yet
   const zv = zipView();

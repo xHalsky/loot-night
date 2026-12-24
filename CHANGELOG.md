@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.433.0 (2026-12-24)
+
+**The den** (#617; `docs/design/intro.md`).
+
+- **Between the couch and the desk:** his room from the doorway, the PC glowing like a promised land. Beams, a halo over the chair, dust, sparkles climbing with the harp, a white feather that lands on the seat and blows away. All of the
+  light is drawn in code, to match the mock Paweł approved. No words.
+- His harp and his choir, then only the PC's fan, which goes on at the desk until the game makes its first sound.
+- It waits, dark, for a click, Space or Enter. A press works at any moment.
+- **The harp's and the choir's licences are unconfirmed:** a release build now refuses them, as it refuses AI art.
+- New: `test/den.ts`, `test/den.py`. Seeded sims byte for byte the same.
+
 ## 0.432.0 (2026-12-24)
 
 **The intro: she comes home** (#615; `docs/design/intro.md`).

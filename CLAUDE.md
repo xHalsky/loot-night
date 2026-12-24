@@ -151,6 +151,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/intro.py [2 3] [release]  # the same in Chrome with no autoplay flag, the real mouse and keys: New game to the zip, both pictures 1:1, a fast clicker, Skip intro, the three takes; stills test/shots/intro/
     python3 test/scripts/intro_clip.py  # clips with the game's own sound: New game to the zip at reading pace, each of the three black beats; the seconds to the blink
     python3 tools/sfx/intro.py       # its sounds from the CC0 recordings in tools/sfx/intro/ (sources: SOURCES.md there)
+    npx tsx test/den.ts              # the den between the couch and the desk (#617) as rules: its sounds' times, it waits, a press at any moment, Skip intro, the unconfirmed licences
+    python3 test/den.py [2 3] [release]  # the same in Chrome (and Firefox): 1:1 in its 64 colours, the frame rate in the light, the fan on to the desk; `release` is refused without the harp's and the choir's own files; stills test/shots/den/
+    python3 tools/art/den_pass.py    # the den's plate, mask, colours, dust and sparkles from tools/art/den_src/; python3 tools/sfx/den.py: its sounds
     npx tsx test/zip.ts              # Monday's zip as rules (#600): the hand, the catch, the stop, the notch, no timer, the tee, the couch
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
     python3 test/bedpic.py [2 3]     # come to bed's big picture (#603) in Chrome with the real mouse: after 1.5 s of looking, 1:1, the built answer on it, put away, the visit's prices as built
