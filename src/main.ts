@@ -659,7 +659,7 @@ const actions: Record<string, (arg: string) => void> = {
   sleep: () => endNight('sleep'),
   build: a => buildCity(a as 'training'),
   portal: () => { sfx.press(); openCathedral(); },
-  openPhone: () => openPhone(),
+  openPhone: () => openPhone(tutCur()?.id === 'phone' ? 'babe' : undefined),
   openMonster: () => drinkOrInspect(),
   inspectClose: () => { inspectOpen = false; },
   inspectDrink: () => { inspectOpen = false; openMonster(); },
@@ -954,7 +954,7 @@ document.addEventListener('pointerup', () => {
   if (!pswipe) return;
   const { dx, moved, chat } = pswipe; pswipe = null;
   if (Math.abs(dx) >= 45) togglePhoneDown();
-  else if (!moved) openPhone(chat === 'babe' || chat === 'boys' ? chat : undefined);
+  else if (!moved) openPhone(tutCur()?.id === 'phone' ? 'babe' : chat === 'babe' || chat === 'boys' ? chat : undefined);
   hover.key = '';   // the desk's tip goes with it (the phone is in your hand, or face down)
 });
 // The webcam view: hold the door to peek; click the plan on the wall to open it (#35).

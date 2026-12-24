@@ -3,6 +3,10 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.421.2 (2026-12-24)
+
+- **The phone step opens her chat** (Fixes #605): the click it asks for opened the newest chat, so the boys writing after her hid her photo. While the step is up the phone opens on Jessie.
+
 ## 0.421.1 (2026-12-24)
 
 - **His thought about her goodnight photo can be read** (Fixes #604): its box was drawn under the photo's window. Now it sits in front, at the photo's foot, and the photo stays lit while the rest dims.
