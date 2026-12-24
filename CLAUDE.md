@@ -154,6 +154,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/den.ts              # the den between the couch and the desk (#617) as rules: its sounds' times, it waits, a press at any moment, Skip intro, the unconfirmed licences
     python3 test/den.py [2 3] [release]  # the same in Chrome (and Firefox): 1:1 in its 64 colours, the frame rate in the light, the fan on to the desk; `release` is refused without the harp's and the choir's own files; stills test/shots/den/
     python3 test/desktop.py [2 3]    # the first Monday's desktop (#619) in Chrome (and Firefox) with the real mouse and keys: it waits, the gold after 4 s, each joke opened and closed, the game started with one open, a seen launch; stills test/shots/desktop/
+    python3 test/scripts/start_clip.py [nofilm]  # the whole start, New game to the first fight, with the real mouse and keys: clicked through and at reading pace, the seconds to each stage, a film with the game's own sound (test/shots/start/)
     python3 tools/art/den_pass.py    # the den's plate, mask, colours, dust and sparkles from tools/art/den_src/; python3 tools/sfx/den.py: its sounds
     npx tsx test/zip.ts              # Monday's zip as rules (#600): the hand, the catch, the stop, the notch, no timer, the tee, the couch
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
