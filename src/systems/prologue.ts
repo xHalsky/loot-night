@@ -2,6 +2,7 @@
 // which line is up, how much of it is typed, the choice, the fade. The picture is render/prologueView.ts, the sound and the
 // input are main.ts. Banked in `lootnight.prefs` as `prologue` (rev 1) when it ends; Show tutorials again brings it back.
 import { T } from '../config/tuning';
+import { zipOn, zipStart, zipStop, zipUpdate, zipAdvance, zipLine, zipTyped } from './zip';
 import { PRO_HEY, PRO_GUESS, PRO_CHOICES, PRO_ANSWER, PRO_AFTER, ProLine } from '../data/prologue';
 
 /** A scene the frame plays (J3, 0.233.0: the opener's runner, reused by her evenings): her lines before the choice (the last
@@ -12,11 +13,12 @@ export interface ProScript { kind: 'opener' | 'evening'; pre: ProLine[]; choices
 export const OPENER: ProScript = { kind: 'opener', pre: [PRO_HEY, PRO_GUESS], choices: PRO_CHOICES, post: PRO_ANSWER.map(a => [a, ...PRO_AFTER]) };
 
 /** Steps: the script's lines before the choice, the choice (step = pre.length), then the answer's lines; then the fade. */
-interface Pro { on: boolean; step: number; t: number; lineT: number; pick: number; fade: number; done: boolean; sel: number; from: string | null; picT: number; script: ProScript }
-const P: Pro = { on: false, step: 0, t: 0, lineT: 0, pick: -1, fade: -1, done: false, sel: 0, from: null, picT: 0, script: OPENER };
+interface Pro { on: boolean; step: number; t: number; lineT: number; pick: number; fade: number; done: boolean; sel: number; from: string | null; picT: number; script: ProScript; fadeIn: number }
+const P: Pro = { on: false, step: 0, t: 0, lineT: 0, pick: -1, fade: -1, done: false, sel: 0, from: null, picT: 0, script: OPENER, fadeIn: 0 };
 
 export const proOn = () => P.on;
-export const proStart = (script: ProScript = OPENER) => { Object.assign(P, { on: true, step: 0, t: 0, lineT: 0, pick: -1, fade: -1, done: false, sel: 0, from: null, picT: 0, script }); };
+/** zip: Monday's first scene plays before the couch (its pictures are in the build). */
+export const proStart = (script: ProScript = OPENER, zip = false) => { if (zip) zipStart(); else zipStop(); Object.assign(P, { on: true, step: 0, t: 0, lineT: 0, pick: -1, fade: -1, done: false, sel: 0, from: null, picT: 0, script, fadeIn: 0 }); };
 /** Which scene is up: the opener or an evening. */
 export const proKind = () => P.script.kind;
 export const proScript = () => P.script;
@@ -24,19 +26,20 @@ const K = () => P.script.pre.length;
 const after = () => P.script.post[Math.max(0, P.pick)];
 /** The line on the window now (the choice keeps the last line before it up). */
 export function proLine(): ProLine {
+  if (zipOn()) return zipLine();
   if (P.step < K()) return P.script.pre[P.step];
   if (P.step === K()) return P.script.pre[K() - 1];
   return after()[P.step - K() - 1];
 }
-const typed = () => Math.floor(P.lineT * T.PROLOGUE_CPS);
+const typed = () => (zipOn() ? zipTyped() : Math.floor(P.lineT * T.PROLOGUE_CPS));
 /** Characters of the line typed so far. */
 export const proTyped = () => typed();
 export const proLineDone = () => typed() >= proLine().line.length;
-export const proChoosing = () => P.step === K() && proLineDone();
+export const proChoosing = () => !zipOn() && P.step === K() && proLineDone();
 export const proPick = () => P.pick;
 export const proStep = () => P.step;
 export const proChoices = () => (P.step === K() ? P.script.choices : null);
-export const proFade = () => Math.max(0, P.fade);
+export const proFade = () => Math.max(0, P.fade, P.fadeIn);
 export const proT = () => P.t;
 /** Which picture is up: the opener's two (the default for every line, the liar for line 4b only), an evening's face. */
 export const proPic = (): string => proLine().pic ?? 'default';
@@ -52,7 +55,9 @@ const sinceDone = () => P.lineT - proLine().line.length / T.PROLOGUE_CPS;
 /** One frame. Returns true when the fade has ended: the opener is over. */
 export function proUpdate(dt: number): boolean {
   if (!P.on) return false;
+  if (zipOn()) { if (P.fade >= 0) zipStop(); else { if (zipUpdate(dt)) P.fadeIn = 1; return false; } }
   P.t += dt;
+  if (P.fadeIn > 0 && P.fade < 0) { P.fadeIn = Math.max(0, P.fadeIn - dt / T.PROLOGUE_FADE_SEC); return false; }   // the couch comes up out of the dark, then she talks
   if (P.from) { P.picT += dt; if (P.picT >= T.PROLOGUE_DISSOLVE_SEC) P.from = null; }
   if (P.fade >= 0) { P.fade += dt / T.PROLOGUE_FADE_SEC; if (P.fade >= 1) { P.on = false; return true; } return false; }
   P.lineT += dt;
@@ -65,9 +70,10 @@ function next() {
   if (proLine() !== line) P.lineT = 0;   // her guess stays typed, whole, while the answers come up (0.202.0)
   if (proPic() !== was) { P.from = was; P.picT = 0; }   // the other picture dissolves in
 }
-/** A click, Space or Enter: finishes the line being typed; on a finished line goes on (the choice waits for a pill). */
-export function proAdvance() {
+/** A click, Space or Enter: finishes the line being typed; on a finished line goes on (the choice waits for a pill). key: from the keyboard. */
+export function proAdvance(key = false) {
   if (!P.on || P.fade >= 0) return;
+  if (zipOn()) { zipAdvance(key); return; }
   if (!proLineDone()) { P.lineT = proLine().line.length / T.PROLOGUE_CPS + 0.001; return; }
   if (sinceDone() < T.PROLOGUE_GUARD_SEC) return;
   if (P.step === K()) return;

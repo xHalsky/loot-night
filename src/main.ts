@@ -118,7 +118,7 @@ import { eveningPlan, eveningScript, eveningLaunch, eveCallback, EvePlan } from 
 import { EVE_ALL, EVE_SENDOFFS, EVE_SENDOFF_TUE } from './data/jessie';
 import { eveningView, faceStill } from './render/eveningView';
 import { lapLightLog, lapLightNow } from './render/lapLight';
-import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel, proKind, proPick, proScript } from './systems/prologue';
+import { proOn, proStart, proUpdate, proAdvance, proChoose, proSkip, proLineDone, proStep, proChoosing, proMoveSel, proSetSel, proConfirm, proSel, proKind, proPick, proScript, proFade } from './systems/prologue';
 import { stillImage, allLoaded } from './render/stillArt';
 import { leanRooms } from './render/leanRooms';
 import { leanU, LEAN_FLAT, BATH_PROPS, LEAN_BED } from './data/leanFlat';
@@ -149,7 +149,9 @@ for (const id of HER_SPRITE_IDS) stillImage(id); setDoorSpriteArt({ ready: allLo
 setFakeArt(f => allLoaded(f === 'A' ? FAKE_A_FILES : f === 'B' ? ['selfie_fake_couch', 'selfie_fake_couch_preview'] : Object.values(FAKE_DOOR)));   // the fakeouts (#527): only with every picture
 PK.setShots(shotData, SHOTS);   // the boys' screenshots (E6, #547), drawn by the renderer from the game's own pieces
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop, preview: a.preview ? stillImage(a.preview) : null } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
-import { prologueView } from './render/prologueView';
+import { prologueView, zipView, zipReady } from './render/prologueView';
+import { zipOn, zipStage, zipY, zipHeld, zipGrab, zipMove, zipRelease, zipDid, zipCatchY, zipCaught, zipGlow } from './systems/zip';
+import { ZIP_TRACK, ZIP_ROW0, ZIP_PULL } from './data/teases';
 import { talkTick, talkReset } from './ui/talk';
 import { herTyping, herTyped } from './systems/herType';
 import { setWaitSound, waitLog, rpgFrozen } from './render/waitCue';
@@ -172,7 +174,7 @@ import { autoSalvageTip } from './render/tips';
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
 setDrinkPointed(() => hover.key === 'desk:drink');   // the fuel rush F1: the pips preview the next can while the Drink button is pointed at
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, eyes: () => caughtLit(), beatMusicNow, leanSpeed: () => leanSpeed(), leanAt: (u: number) => leanTo(u), leanSpot: () => { const h = leanHer(); return h && { ...h, u: leanU(h.x) }; }, fuelMult: (v: number) => setRushAttackMult(v), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_PICS[[0, 5, 6][rung - 1] ?? 0]) : null), caughtArt: (id: string) => !!stillImage(id), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, ahh: ahhNow, coughAhh: () => { sfx.cough(); sfx.ahh(); }, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => { const v = herView() as Record<string, unknown>; return { ...v, win: herDialog() ?? v.win }; }, herDialog: () => herDialog(), /* #378: the tests read her window where it is now */ herTip: (k: string) => herTip(k), noiseFx: () => noiseFxView(), noiseAdd: (v: number, src: NoiseSrc) => noiseAdd(v, src), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, lapQs: () => LAP_QS, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, eyes: () => caughtLit(), beatMusicNow, leanSpeed: () => leanSpeed(), leanAt: (u: number) => leanTo(u), leanSpot: () => { const h = leanHer(); return h && { ...h, u: leanU(h.x) }; }, fuelMult: (v: number) => setRushAttackMult(v), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_PICS[[0, 5, 6][rung - 1] ?? 0]) : null), caughtArt: (id: string) => !!stillImage(id), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, ahh: ahhNow, coughAhh: () => { sfx.cough(); sfx.ahh(); }, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => { const v = herView() as Record<string, unknown>; return { ...v, win: herDialog() ?? v.win }; }, herDialog: () => herDialog(), /* #378: the tests read her window where it is now */ herTip: (k: string) => herTip(k), noiseFx: () => noiseFxView(), noiseAdd: (v: number, src: NoiseSrc) => noiseAdd(v, src), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), openerNow, zip: { on: zipOn, stage: zipStage, y: zipY, held: zipHeld, catchY: zipCatchY, caught: zipCaught, glow: zipGlow, view: zipView, ready: zipReady, frame: (v: unknown) => PK.tease(v).canvas }, pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, lapQs: () => LAP_QS, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -480,7 +482,7 @@ function drawTitleScreen() {
 const prologueCanvas = el('prologueArea') as HTMLCanvasElement, prologueCtx = prologueCanvas.getContext('2d')!;
 let proHits: { x: number; y: number; w: number; h: number; act: string; arg: string }[] = [], proLast = 0;
 function prologueBegin() {
-  proStart(); talkReset(); proLast = performance.now();
+  proStart(undefined, zipReady()); zipDid(); talkReset(); proLast = performance.now();
   if (musicOn()) titleMusic('prologue_pad', T.PROLOGUE_PAD_IN_SEC, T.PROLOGUE_PAD_OUT_SEC);
 }
 function prologueEnd() {
@@ -513,6 +515,20 @@ function eveningNow(i: number) {
   const p: EvePlan | null = sc ? { scene: sc, slot, replay: false, callback: eveCallback(false), sendoff: slot === 'tue' ? EVE_SENDOFF_TUE : own?.sendoff ?? EVE_SENDOFFS[0] } : own;
   if (p) eveningBegin(p); else startNight();
 }
+/** The dev panel: Monday's opener from the zip, now; the night after it starts fresh. */
+function openerNow() { S.g.night = null; S.g.screen = 'title'; S.g.paused = false; S.g.howto = false; S.g.voice = null; prologueBegin(); }
+// Monday's zip (claude/loot-night-big-teases.md §4): the pull follows the mouse, and the recording follows the pull
+const zipHitAt = (ev: PointerEvent) => {
+  if (!zipOn() || zipStage() !== 'pull') return false;
+  const [x, y] = canvasXY(prologueCanvas, ev), m = T.ZIP_HIT_PX, py = zipY(), px = ZIP_PULL.x + ZIP_TRACK[Math.min(ZIP_TRACK.length - 1, py + 2 - ZIP_ROW0)] - ZIP_TRACK[0];
+  return x >= px - m && x < px + 14 + m && y >= py - m && y < py + 27 + m;
+};
+let zipRows = 0;
+function zipSounds() {
+  const d = zipDid();
+  for (zipRows += d.rows; zipRows >= T.ZIP_GRAIN_PX; zipRows -= T.ZIP_GRAIN_PX) sfx.zip(d.speed);
+  if (d.caught) sfx.zipSnag(); if (d.free) sfx.zip(0); if (d.end) sfx.zipEnd();
+}
 /** Every frame: the opener while it is up (her TV and the pad under it, the picture, the typing). */
 function drawPrologueScreen() {
   const on = proOn();
@@ -520,9 +536,11 @@ function drawPrologueScreen() {
   if (!on) return;
   const now = performance.now(), dt = Math.min(0.1, (now - proLast) / 1000); proLast = now;
   if (proUpdate(dt)) { prologueEnd(); return; }
-  ambience('tv', 'living', 1);   // her TV, clear: you are in the room with her
+  if (zipOn()) stopAmbience(); else ambience('tv', 'living', 1);   // her TV, clear: you are in the room with her (nothing is on yet in the bedroom)
   if (musicOn()) { if (!titleMusicNow()) titleMusic('prologue_pad', T.PROLOGUE_PAD_IN_SEC, T.PROLOGUE_PAD_OUT_SEC); }
   if (!PK.ready()) return;
+  const zv = zipView();
+  if (zv) { zipSounds(); talkTick(zv.say.line, zv.say.n); prologueCtx.drawImage(PK.tease(zv).canvas, 0, 0); proHits = []; return; }   // Monday's zip, then the tee
   const pv = proKind() === 'evening' ? eveningView() : prologueView(); talkTick(pv.say.line, pv.say.n);   // her line's typing blips
   const r = PK.sceneFrame(pv);
   prologueCtx.drawImage(r.canvas, 0, 0); proHits = r.hits;
@@ -531,9 +549,12 @@ const proHitAt = (ev: PointerEvent) => { const [x, y] = canvasXY(prologueCanvas,
 prologueCanvas.addEventListener('pointerdown', ev => {
   initAudio(); ev.preventDefault();
   const h = proHitAt(ev); if (h) { sfx.click(); proChoose(Number(h.arg)); return; }
+  if (ev.button === 0 && zipHitAt(ev)) { zipGrab(canvasXY(prologueCanvas, ev)[1]); try { prologueCanvas.setPointerCapture(ev.pointerId); } catch { /* the pointer is gone */ } prologueCanvas.style.cursor = 'grabbing'; return; }
+  if (ev.button === 0 && zipOn()) { const st = zipStage(), f = proFade(); proAdvance(); if (zipStage() !== st || proFade() !== f) sfx.click(); return; }
   if (ev.button === 0) { const wasDone = proLineDone(), step = proStep(); proAdvance(); if (wasDone && proStep() !== step) sfx.click(); }
 });
-prologueCanvas.addEventListener('pointermove', ev => { const h = proHitAt(ev); if (h) proSetSel(Number(h.arg)); prologueCanvas.style.cursor = h ? 'pointer' : 'default'; });   // hovering a row moves the heart onto it (it stays there when the pointer leaves)
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) prologueCanvas.addEventListener(t, ev => { if (zipHeld()) { zipRelease(); prologueCanvas.style.cursor = zipHitAt(ev as PointerEvent) ? 'grab' : 'default'; } });
+prologueCanvas.addEventListener('pointermove', ev => { if (zipOn()) { if (zipHeld()) zipMove(canvasXY(prologueCanvas, ev)[1]); prologueCanvas.style.cursor = zipHeld() ? 'grabbing' : zipHitAt(ev) ? 'grab' : 'default'; return; } const h = proHitAt(ev); if (h) proSetSel(Number(h.arg)); prologueCanvas.style.cursor = h ? 'pointer' : 'default'; });   // hovering a row moves the heart onto it (it stays there when the pointer leaves)
 
 // ---------- Actions ----------
 const actions: Record<string, (arg: string) => void> = {
@@ -732,6 +753,7 @@ const actions: Record<string, (arg: string) => void> = {
   // Skip intro (#191, testing only, TEST_SKIP_INTRO): the launch to its end, the boys' chat down (it still goes into The
   // Boys' thread), the How-to cards closed: the town, the night on
   skipIntro: () => { if (!T.TEST_SKIP_INTRO) return; if (proOn()) { proSkip(); return; } if (!S.g.night) return; skipLaunch(); stopLaunchSound(); chatDown(); S.g.howto = false; S.g.voice = null; sfx.click(); },
+  dbgOpener: () => openerNow(),
   dbgEvening: a => eveningNow(Number(a)),   // J3: Evening now (-1, tonight's) or a scene from the picker
   dbgDay: a => { S.g.day = Number(a); startNight(); S.g.voice = null; S.g.howto = false; },   // the week (#56): play this night (0 = Monday) from 20:00, straight in (no chat, no cards: #173)
   dbgRogue: () => { if (!S.g.heroes.some(h => h.id === 'rogue')) { S.g.day = Math.max(1, S.g.day); ensureParty(); S.g.heroes.forEach(h => { h.hp = maxHp(h); }); } },   // #52, 1.7
@@ -1157,7 +1179,7 @@ document.addEventListener('pointerdown', ev => {
   const t = target.closest('[data-act]') as HTMLElement | null;
   if (!t) return;
   const act = t.dataset.act!;
-  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'cliffPress', 'cliffEnd', 'relicPick', 'dbgCarryOn', 'dbgEvening', 'skipIntro', 'dbgTab', 'dbgSide', 'dbgWipe', 'dbgSfx', 'dbgGrid'].includes(act)) return;
+  if (!S.g.night && !['newGame', 'continue', 'startNight', 'morning', 'cliffPress', 'cliffEnd', 'relicPick', 'dbgCarryOn', 'dbgEvening', 'dbgOpener', 'skipIntro', 'dbgTab', 'dbgSide', 'dbgWipe', 'dbgSfx', 'dbgGrid'].includes(act)) return;
   ev.preventDefault();
   if (t.dataset.tip) hover.key = '';   // the button you just used: its tooltip goes (it may be gone, e.g. a chat in the phone)
   actions[act]?.(t.dataset.arg ?? '');
@@ -1235,7 +1257,7 @@ window.addEventListener('keydown', ev => {
       if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); proMoveSel(ev.key === 'ArrowUp' ? -1 : 1); }
       else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); sfx.click(); proConfirm(); }
       else if (/^(Digit|Numpad)[1-9]$/.test(ev.code) && Number(ev.code.slice(-1)) <= proScript().choices.length) { ev.preventDefault(); sfx.click(); proChoose(Number(ev.code.slice(-1)) - 1); }   // 1 and 2 (the opener), 1 to 3 (an evening)
-    } else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); const was = proLineDone(), st = proStep(); proAdvance(); if (was && proStep() !== st) sfx.click(); }
+    } else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); const was = proLineDone(), st = proStep(), z = zipStage(); proAdvance(true); if (was && (proStep() !== st || zipStage() !== z)) sfx.click(); }
     return;
   }
   if (fuelTryOn()) { fuelKey(ev); return; }   // #400

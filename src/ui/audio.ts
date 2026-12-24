@@ -949,6 +949,10 @@ export const sfx = {
   monitorOff() { play('cg_monoff', { bus: 'loud' }); },    // her 3rd catch: the button, the backlight dying
   monitorOn() { play('cg_monon', { bus: 'loud' }); },
   plugPull() { play('cg_plug', { bus: 'loud' }); },        // the plug out of the wall, the speakers' pop, the PC's fans running down
+  /** Her dress zip (big teases §4): a piece of the recording for every few rows the pull passes; single teeth when the hand is slow, the run when it is quick. */
+  zip(speed: number) { const k = Math.min(1, speed / T.ZIP_PX_SEC); play(speed < T.ZIP_RUN_SPEED ? 'zip_tooth' : 'zip_run', { bus: 'loud', rate: (0.86 + 0.22 * k) * (0.98 + Math.random() * 0.04), vol: 0.7 + 0.3 * k }); },
+  zipSnag() { play('zip_snag', { bus: 'loud' }); },
+  zipEnd() { play('zip_end', { bus: 'loud' }); },
   /** She bursts in and he is caught: the door hits the wall. */
   burst() { if (!play('cg_burst', { bus: 'loud' })) sfx.sting(); },
   /** Her picture with no door in it: he turned back to the game while she stood there, or she holds the cables. */

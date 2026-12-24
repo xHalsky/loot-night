@@ -887,6 +887,14 @@ export const T = {
   HER_READ_BASE_SEC: 1.5,         // a line of hers is on screen at least its typing + this + HER_READ_PER_CHAR_SEC a character (the dev panel has the three)
   HER_READ_PER_CHAR_SEC: 0.04,
   VISIT_STAY_MAX_SEC: 5.5,        // a pass or caught visit stays at least readSec(her opening line + her verdict), VISIT_IN_SEC to this
+  // Monday's zip, before the couch (claude/loot-night-big-teases.md §4): start values, the feel is Paweł's to judge
+  ZIP_PX_SEC: 170,                // the pull follows the hand at most this fast (grid px a second; all the way is 133)
+  ZIP_CATCH_AT: 0.5, ZIP_CATCH_SEC: 0.7,   // it catches here (0 to 1 of the way) and holds this long, then it follows the hand again
+  ZIP_NOTCH: 0.125,               // a click on the pull, Space or Enter: this much of the way
+  ZIP_CLICK_PX: 3, ZIP_CLICK_SEC: 0.35,   // a press that moved less than this and was shorter than this is a click
+  ZIP_HIT_PX: 9,                  // the pull can be grabbed this far around it
+  ZIP_CUT_SEC: 0.9,               // from the open zip to the tee: out to the dark and in again (she changes)
+  ZIP_GRAIN_PX: 4, ZIP_RUN_SPEED: 60,   // the sound: a piece of the recording every this many rows; single teeth under this speed, the run over it
   PROLOGUE_PAD_IN_SEC: 2.5, PROLOGUE_PAD_OUT_SEC: 1.2,   // the FM pad under it fades in at the start and out into the launch
   // --- The prologue: the allowance and the turn (#272; claude/loot-night-prologue.md) ---
   TURN_AT: 21 * 60,               // the first Monday: until this she lets you play (her TV, no visits, requests or Mood changes); then the turn

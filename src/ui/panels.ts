@@ -225,6 +225,8 @@ export function debugParts(): { tabs: string; live: string; body: string } {
     body = n ? sec('Switch', btn('dbgLife', g.realLifeOff ? 'Real life: OFF' : 'Real life: on', '', g.realLifeOff ? 'gold' : '')
         + btn('dbgHerSkip', devHer.skip ? 'Her walk: skipped' : 'Her walk: as played', '', devHer.skip ? 'gold' : ''))
       + '<p class="dim">Every button plays the real moment now, any night, and takes over whatever of hers is on. Nothing is used up for the save. Mood, Goodwill and catches count as usual.</p>'
+      + sec('The big teases', btn('dbgOpener', 'Monday: the zip', '', 'gold'))
+      + '<p class="dim">The zip plays the opener from its start; a fresh night starts after it.</p>'
       + DEV_VISITS.map(([title, list]) => sec(title, list.map(([id, label]) => btn('dbgHerVisit', label, id)).join(''))).join('')
       + sec('Watch her (hold your door)', btn('dbgHerArm', 'Next lean: she almost looks', 'tell', devHer.arm === 'tell' ? 'gold' : '') + btn('dbgHerArm', 'Next lean: she sees you', 'spot', devHer.arm === 'spot' ? 'gold' : '')
         + (devHer.held ? btn('dbgHerFree', 'Let her go', '', 'gold') : '')

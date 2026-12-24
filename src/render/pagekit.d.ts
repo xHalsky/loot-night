@@ -83,6 +83,7 @@ declare module 'virtual:pagekit' {
     results(data: unknown, t: number, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; lands: boolean[] };
     /** The opener (#271): her on the couch and her paper window; 640 x 360 and the pills' hits. */
     sceneFrame(v: unknown): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    tease(v: unknown): { canvas: HTMLCanvasElement; box: { x: number; y: number; w: number; h: number } | null };
     cliff(view: unknown, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     morning(scene: string, data: unknown, hover: boolean, pic?: { img: HTMLImageElement; side: 'left' | 'right' } | null, polas?: Partial<Record<'sweet' | 'unseen' | 'deep', HTMLImageElement | null>>): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     plan(frame: HTMLCanvasElement | null, layout: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

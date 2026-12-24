@@ -108,6 +108,8 @@ export const PK = {
   cliff: (v, hover) => drawCliff(v, hover),   // the week-one cliffhanger (#312)
   /** The scene frame (0.200.0): a picture in its window, the when card, her card, the dialogue window and the answers' menu; 640 x 360, the menu rows' hits (render/prologueView.ts is the opener's view). */
   sceneFrame: (v) => drawSceneFrame(v),
+  /** A big tease (tease.js): her picture over the whole 640 x 360, Monday's zip in it, her words; box: where her window is. */
+  tease: (v) => drawTease(v),
   /** The night's results (#205), her plum window over a night sky; t: seconds since it came up (the medallions land). */
   results: (data, t, hover) => drawResultsLive(data, t, hover),
   /** Her questions when she leans in (#207): her PC-98 window over the frame, see-through elsewhere. */
