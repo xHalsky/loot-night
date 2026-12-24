@@ -14,10 +14,10 @@ export const onKnee = (x: number, y: number, k = 1) => ((x - TEASE_ART.x - TEASE
 
 export function deskTeaseView() {
   const t = teaseNow(); if (!t || !S.g.night) return null;
-  const d = DESK_TEASES[t.id], k = Math.min(1, t.stepT / T.TEASE_STEP_SEC), line = teaseText(t), n = teaseTyped(t), done = n >= line.length;
+  const d = DESK_TEASES[t.id], line = teaseText(t), n = teaseTyped(t), done = n >= line.length;
   const kiss = t.id === 'kiss' && t.s === 'won' ? Math.min(1, t.lineT / T.TEASE_KISS_DARK_SEC) : 0;
   return {
-    img: stillImage(d.pics[t.step]), imgFrom: k < 1 ? stillImage(d.pics[t.from]) : null, k, zip: null, zipFrom: null, dark: kiss, fade: Math.max(0, 1 - t.t / T.TEASE_STEP_SEC),
+    img: stillImage(d.pics[t.step]), imgFrom: null, k: 1, zip: null, zipFrom: null, dark: kiss, fade: Math.max(0, 1 - t.t / T.TEASE_STEP_SEC),
     say: { who: 'Jessie', line, n, done, t: t.lineT, more: t.s === 'won' }, box: d.box, plate: `Your desk ${fmtClock(S.g.night.clock)}`,
     spot: t.id === 'legs' && t.s !== 'won' ? { ...TEASE_KNEE, k: t.k / T.TEASE_HOLD_SEC, on: t.held, glow: t.s === 'do' && !t.held && (Math.floor(t.t * 2.4) & 1) === 0 ? 1 : 0 } : null,
   };

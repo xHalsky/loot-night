@@ -3,6 +3,11 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.425.1 (2026-12-24)
+
+- The desk teases' closer framings cut instead of dissolving: the dissolve showed two of her faces at once.
+- The answer's tooltip goes with the answer when she smiles at come to bed.
+
 ## 0.425.0 (2026-12-24)
 
 - **Come to bed fills the screen** (Fixes #603; `claude/loot-night-big-teases.md` §6e): once he has looked at her for 1.5 s, she is there in bed, the duvet held open, with her question and "Coming, babe" on the picture. A press beside it or Esc goes back to

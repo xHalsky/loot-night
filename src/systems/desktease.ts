@@ -22,7 +22,7 @@ import { plog } from './plog';
 const toast = toastAs('HER');
 
 /** `ask`: her first words, his hand does nothing yet; `do`: it counts; `won`: her last word. */
-export interface TeaseNow { id: DeskTease; s: 'ask' | 'do' | 'won'; t: number; line: number; lineT: number; step: number; from: number; stepT: number; k: number; held: boolean; idle: number; acc: number; up: number; armed: boolean; still: number; off: number; dev?: boolean }
+export interface TeaseNow { id: DeskTease; s: 'ask' | 'do' | 'won'; t: number; line: number; lineT: number; step: number; k: number; held: boolean; idle: number; acc: number; up: number; armed: boolean; still: number; off: number; dev?: boolean }
 export const teaseNow = (): TeaseNow | null => S.g.night?.deskTease ?? null;
 export const teaseOn = (): boolean => !!teaseNow();
 
@@ -50,7 +50,7 @@ export function teaseFits(): boolean {
     && !picksHold() && !tutCur() && !eclipseNow() && n.note?.state !== 'open' && !(n.beat && n.beat.s !== 'done');
 }
 export function teaseStart(id: DeskTease, dev = false) {
-  N().deskTease = { id, s: 'ask', t: 0, line: 0, lineT: 0, step: 0, from: 0, stepT: 9, k: 0, held: false, idle: 0, acc: 0, up: 0, armed: true, still: 9, off: 0, dev };
+  N().deskTease = { id, s: 'ask', t: 0, line: 0, lineT: 0, step: 0, k: 0, held: false, idle: 0, acc: 0, up: 0, armed: true, still: 9, off: 0, dev };
   if (!dev) (S.g.teased ??= []).push(id);
   sfx.teaseIn(); plog('tease', { id, how: 'on' });
 }
@@ -62,7 +62,7 @@ function go(how: 'won' | 'broken' | 'left' | 'gone') {
 }
 /** He breaks it off (Esc, Tab, a moved mouse on Wednesday, a hand off her knee on Thursday): the raid again, at once. */
 export function teaseBreak() { const t = teaseNow(); if (t && t.s !== 'won') go('broken'); else if (t) go('won'); }
-const closer = (t: TeaseNow, to: number) => { if (to <= t.step) return; t.from = t.step; t.step = to; t.stepT = 0; };
+const closer = (t: TeaseNow, to: number) => { if (to > t.step) { t.step = to; sfx.teaseCloser(); } };
 function win(t: TeaseNow) { t.s = 'won'; t.lineT = 0; t.held = false; addMood(-T.TEASE_DESK_MOOD); if (t.id === 'kiss') sfx.kiss(); else sfx.look(2); }
 
 /** The mouse moved (grid px: dx right, dy down). */
@@ -93,7 +93,7 @@ export function teasePress() { const t = teaseNow(); if (!t) return; if (!typed(
 export function updateDeskTease(dt: number) {
   const n = N(), t = n.deskTease;
   if (!t) { const id = n.clock >= T.TEASE_DESK_FROM ? teaseTonight() : null; if (id && ready(id) && teaseFits()) teaseStart(id); return; }
-  t.t += dt; t.lineT += dt; t.stepT += dt; t.still += dt;
+  t.t += dt; t.lineT += dt; t.still += dt;
   if (!t.dev && (n.fallen || n.still || n.location !== 'dungeon' || (n.phase === 'battle' && isBossBattle()))) { go(t.s === 'won' ? 'won' : 'gone'); return; }   // the raid needs him: she lets him go, no word
   if (t.s === 'won') { if (typed(t) && since(t) >= T.TEASE_WON_SEC) go('won'); return; }
   const last = t.line === def(t).ask.length - 1;

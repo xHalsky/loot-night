@@ -61,7 +61,7 @@ In the middle of a normal fight she is suddenly at his desk, over the whole scre
   a visit, the phone, Excel or Goblin Fuel, never while she sleeps. If nothing fits by 21:30 it comes later that night.
 - **All the way** her Mood is 10 better. **Broken off or left alone** he is back in the raid at once and nothing is lost. Never a catch, no Noise.
 - **Under her** the raid runs on, lower (`TEASE_AOJ_VOL`). The skill keys and Space work. Esc breaks it off; Tab does too and goes to Excel. The rest of the flat holds: no visit, no phone, no dog. The drops wait on the floor.
-- "Closer" is a new cut of the full-size picture (`tease_pass.py desk`), never a zoom of the small one.
+- "Closer" is a new cut of the full-size picture (`tease_pass.py desk`), never a zoom of the small one. It jumps there, with a soft step: a dissolve shows two of her faces at once.
 - Rules `src/systems/desktease.ts`, view `render/deskTeaseView.ts`, drawing `render/page/tease.js`, lines `src/data/teases.ts`, numbers `TEASE_*`. No picture (a release): that night has none.
 
 My calls, for Paweł's review: a click is a pull too on Tuesday (a hand at the desk's edge can't pull further); a small nudge is still on Wednesday; the drops wait; if the party falls or a boss fight starts under her she lets him go without a word.

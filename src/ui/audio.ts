@@ -958,6 +958,7 @@ export const sfx = {
   /** A desk tease (#602): she is suddenly there, two soft steps right beside him; his mouse tugged by its cable; his hand on her knee. */
   teaseIn() { play('stepsoft', { bus: 'loud', vol: 0.9 }); play('stepsoft', { bus: 'loud', vol: 0.7, when: 0.26 }); },
   teaseTug() { play('mouse', { bus: 'loud', rate: 0.8 }); play('stepsoft', { bus: 'loud', vol: 0.5, when: 0.03 }); },
+  teaseCloser() { play('stepsoft', { bus: 'loud', vol: 0.45, rate: 0.85 }); },
   teaseTouch() { play('tap', { bus: 'loud', vol: 0.6, rate: 0.7 }); },
   /** She bursts in and he is caught: the door hits the wall. */
   burst() { if (!play('cg_burst', { bus: 'loud' })) sfx.sting(); },

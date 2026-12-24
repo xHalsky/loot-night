@@ -1696,8 +1696,8 @@ setBedPic(() => teasesLive() && bedPicReady());
 setTeaseReady(id => teasesLive() && teasePics(id) && !phWas && !planOpen && !inspectOpen && !tutHolds());
 function drawTeaseLayer() {
   const live = S.g.screen === 'night' && PK.ready() && caughtT(performance.now()) < 0, bed = live && bedPicUp(), v = live && !bed ? deskTeaseView() : null; teaseCanvas.style.display = v || bed ? 'block' : 'none';
-  if (bed !== bedPicWas) { bedPicWas = bed; askCanvas.style.zIndex = bed ? '36' : ''; if (!bed && S.g.night) S.g.night.looking = false; }   // her question and its answer over the picture
-  if (bed) { const b = bedPicView()!; S.g.night!.looking = true; if (!askHoverKey) hover.key = ''; teaseCanvas.style.cursor = askHoverKey ? 'pointer' : 'default'; if (b.say) talkTick(b.say.line, b.say.n); teaseCtx.drawImage(PK.tease(b).canvas, 0, 0); return; }   // #603: she fills his eyes, wherever the pointer is
+  if (bed !== bedPicWas) { bedPicWas = bed; askCanvas.style.zIndex = bed ? '36' : ''; if (!bed) { hover.key = ''; askHoverKey = ''; if (S.g.night) S.g.night.looking = false; } }   // her question and its answer over the picture
+  if (bed) { const b = bedPicView()!; S.g.night!.looking = true; if (!askHits.length) askHoverKey = ''; if (!askHoverKey) hover.key = ''; teaseCanvas.style.cursor = askHoverKey ? 'pointer' : 'default'; if (b.say) talkTick(b.say.line, b.say.n); teaseCtx.drawImage(PK.tease(b).canvas, 0, 0); return; }   // #603: she fills his eyes, wherever the pointer is
   if (!v) { if (teaseWas) { teaseWas = ''; teaseLast = null; talkReset(); } return; }
   const t = teaseNow()!, key = `${t.s}${t.line}`; if (key !== teaseWas) { teaseWas = key; talkReset(); }
   if (!S.g.paused) talkTick(v.say.line, v.say.n);
