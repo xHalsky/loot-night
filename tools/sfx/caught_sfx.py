@@ -22,7 +22,7 @@ def save(n, x):
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '128k', os.path.join(OUT, n + '.mp3')], input=x.astype(np.float32).tobytes(), check=True); print(n, round(len(x) / SR, 2))
 drum, brake, slap, cajon = rec('vcsl/bassdrum_0.flac'), rec('vcsl/brake_0.flac'), rec('vcsl/slapstick_0.flac'), rec('vcsl/cajon_0.flac')
 click, latch = rec('kenney/metal_click.ogg'), rec('kenney/metal_latch.ogg')
-# caught: a drum and an iron plate as the eye opens, air as it flies, a stamp in the slot
+# caught: a drum and an iron plate as the eye opens, air as it flies, a stamp in the slot (Paweł's pick over three others, 2026-12-24)
 b = buf(2.1); put(b, norm(drum), 0.02, 0.9); put(b, norm(slap), 0.02, 0.5); put(b, norm(rec('vcsl/brake_1.flac', 0.7)), 0.03, 0.45)
 w = air(0.42); w = hp(lp(w, 2600), 500) * np.sin(np.linspace(0, np.pi, len(w))) ** 2 * np.linspace(0.4, 1.3, len(w)); put(b, norm(w), 1.14, 0.32)
 put(b, norm(rec('kenney/impact_plate_light_001.ogg')), 1.55, 0.7); put(b, norm(cajon), 1.55, 0.7); put(b, norm(click), 1.56, 0.4); save('cg_caught', b)
@@ -45,3 +45,24 @@ n = int(2.3 * SR); k = np.linspace(0, 1, n); sp = np.exp(-k * 3.2); fan = lp(air
 put(b, (norm(fan) * 0.30 + hum * 0.13) * (1 - k) ** 1.6, 0.05, 1.0)
 for at, f in ((0.42, 'kenney/impact_soft_heavy_000.ogg'), (0.55, 'kenney/drop_leather.ogg')): put(b, norm(rec(f)), at, 0.22)
 save('cg_plug', b)
+
+# she bursts in, as her picture lands (recordings only): the handle gives, the door hits the wall, bounces, its handle rattles, and it creaks back
+def trim(x, th=0.05): a = np.abs(x); return x[max(0, np.argmax(a > th * a.max()) - 30):]
+def K(n, r=1.0, th=0.05): return norm(trim(rec(f'kenney/{n}.ogg', r), th))
+def V(n, r=1.0): return norm(trim(rec(f'vcsl/{n}.flac', r)))
+def hit(n, r, th, s=0.13): x = K(n, r, th)[:int(s * SR)].copy(); m = int(0.07 * SR); x[-m:] *= np.linspace(1, 0, m) ** 2; return x   # only the blow out of a longer recording
+def room(x, t60=0.45, wet=0.2):   # the hallway round it
+    n = int(t60 * SR); ir = np.random.default_rng(3).standard_normal(n) * np.exp(-np.arange(n) / SR * 6.9 / t60); ir = lp(hp(ir, 250), 4200); ir[:int(0.006 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum())
+    N = len(x) + n; return x + wet * np.fft.irfft(np.fft.rfft(x, N) * np.fft.rfft(ir, N), N)[:len(x)]
+def finish(b, s): b = np.tanh(norm(room(b[:int(s * SR)]), 2.4)); n = int(0.35 * SR); b[-n:] *= np.linspace(1, 0, n) ** 1.5; return b
+b = buf(3); put(b, K('metal_latch', 0.85), 0, 0.45); put(b, K('door_open_1', 1.1, 0.35), 0, 0.6); put(b, V('cajon_0', 0.9), 0, 0.45)
+W = 0.075   # the wall
+for x, g in ((K('door_close_4', 0.72, 0.3), 0.8), (K('impact_wood_heavy_000', 0.9), 0.45), (V('cajon_1', 0.6), 0.6), (V('logdrum', 0.55), 0.18), (hp(V('slapstick_1', 0.7), 500), 0.8), (hit('door_close_1', 0.8, 0.4), 0.75),
+             (V('woodblock_ff', 0.5), 0.35), (K('impact_punch_heavy_000', 0.9), 0.5), (V('bassdrum_fff', 0.95), 0.35)): put(b, x, W, g)
+put(b, hit('door_close_3', 0.72, 0.6), W + 0.006, 0.6)
+for at, a, r in ((0.235, 0.30, 1.12), (0.345, 0.17, 1.2), (0.425, 0.09, 1.3)): put(b, K('door_close_4', 0.95 * r, 0.3), at, a); put(b, V('cajon_2', 0.85 * r), at, a * 0.7); put(b, K('metal_latch', 1.1 * r), at + 0.012, a * 0.5)
+x = K('creak_2', 0.62); put(b, x * np.linspace(0.6, 1, len(x)), 0.62, 0.2); save('cg_burst', finish(b, 1.9))
+# her picture with no door in it: he goes back to the game while she stands there, or she holds up the cables
+x = V('brake_1', 0.62); b = buf(2.2)
+for x, g in ((V('bassdrum_fff'), 0.6), (V('cajon_1', 0.6), 0.5), (hp(V('slapstick_1', 0.8), 500), 0.8), (hp(x * np.exp(-np.arange(len(x)) / SR * 3), 250), 0.6), (V('tenor', 0.8), 0.5)): put(b, x, 0, g)
+save('cg_turn', finish(b, 1.2))

@@ -354,7 +354,7 @@ and the tank top keep their picture on every catch.
 | She pulls the plug | `unplugged_cord` | `plug` |
 
 No line says "again" on a first catch. The scare is `SCARE_SEC` (a white flash, an interlaced punch-in, a shake that settles; no shake
-from the 3rd on). Under her line, what it cost (`caughtCost`). **The night is held** (`caughtHolds`) until a click or a key, or
+from the 3rd on), with the door hitting the wall (`cg_burst`; `cg_turn`, no door, when he turned back while she stood there, and for the plug; #596). Under her line, what it cost (`caughtCost`). **The night is held** (`caughtHolds`) until a click or a key, or
 `CAUGHT_HOLD_SEC` (20 s); so the monitor's `MONITOR_OFF_SEC` start at the click. Clicks and keys while it is up never reach the game; her
 click gets through the alt-tab's and the empty chair's input guards.
 

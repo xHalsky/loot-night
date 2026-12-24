@@ -5,7 +5,7 @@
 /** Volume per cue (1 = full). */
 export const MIX: Record<string, number> = {
   // her (apartment bus, also scaled by room distance)
-  cg_caught: 0.8, cg_letoff: 0.55, cg_safe: 0.4, cg_monoff: 0.85, cg_monon: 0.6, cg_plug: 0.95,   // after her caught picture (2026-12-24)
+  cg_burst: 0.8, cg_turn: 1, cg_caught: 0.8, cg_letoff: 0.55, cg_safe: 0.4, cg_monoff: 0.85, cg_monon: 0.6, cg_plug: 0.95,   // after her caught picture (2026-12-24)
   step: 0.75, stepsoft: 0.55, latch: 0.55, door: 0.5, doorclose: 0.45, plate: 0.35, hum: 0.4,
   tv: 0.3, laugh: 0.26, credits: 0.34,   // through the set's speaker (#158) kettle: 0.4, kettleoff: 0.5, shower: 0.5, dryer: 0.45,
   flush: 0.55, tap: 0.5, bye: 0.65, breath: 0.25, creak: 0.4, bath: 0.5, drain: 0.55, babe: 0.7,

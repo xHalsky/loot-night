@@ -486,7 +486,7 @@ function caught(why: 'missed' | 'lag' | 'back' | 'away' = 'missed') {
   { const w = awayNow(); plog('catch', { kind: n.visit.kind, warn: Math.round(cueAge() * 10) / 10, hid: n.monitor === 'excel', stage: n.visit.stage, on: w.where, why, room: n.visit.room ?? '', near: !!n.visit.near, feet: n.visit.feet ?? '', cause: n.visit.cause ?? '' }); }
   addGoodwill(T.GOODWILL_CATCH, 'caught');
   n.scare = T.SCARE_SEC;
-  sfx.sting();
+  why === 'back' ? sfx.turn() : sfx.burst();   // she is in the doorway already: no door
   const step = Math.min(n.catches, 3);
   const shot = n.shot = caughtShotFor(why, step);   // her picture and her line, by why she came (caughtShot.ts)
   n.say = [];   // her line is with her picture (it waits for a click): no bubble of it, or of her opening, after

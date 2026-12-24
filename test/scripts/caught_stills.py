@@ -9,6 +9,7 @@ OUT = 'test/shots/caughtvisits'; fails = []
 WANT = {'own': 'caught_letdown', 'chat': 'caught_letdown', 'spotted': 'caught_smirk', 'lag': 'caught_smirk', 'noise': 'caught_worried', 'yoga': 'caught_tank', 'mask': 'caught_tank', 'woke': 'caught_tank',
         'wet': 'caught_towel', 'asked': 'caught_towel', 'second': 'caught_glare', 'back': 'caught_glare', 'click': 'caught_click'}
 CA = "()=>window.__lnCaught()"
+LOG = "clear=>window.__lootnight.audio.soundLogT(clear)"
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)
     if not ok: fails.append(what)
@@ -21,7 +22,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         for k in [int(a) for a in sys.argv[1:] if a.isdigit()] or [2, 3]:
-            P = await boot(b, k, day=4); ev, pg = P.ev, P.pg; tiles = []
+            P = await boot(b, k, day=4); ev, pg = P.ev, P.pg; tiles = []; await pg.evaluate("()=>window.__lootnight.audio.init()"); await P.wait(1500)
             keep = "g.heroes.forEach(h=>{h.hp=L.maxHp(h); h.downed=false}); n.mood=20; n.tired=0; n.clock=Math.min(n.clock, 21*60); g.goodwill=50; g.realLifeOff=false; n.dog.next=1e9; n.phoneScript=[]; n.interrupts=[]; 0"
             async def up(ms=6000):
                 for _ in range(ms // 40):
@@ -32,7 +33,8 @@ async def main():
             async def grab(name): im = await P.shot(); tiles.append((f'{name}', im.resize((640, 360), 0)))
             pools = {}
             for case, pic in WANT.items():
-                await ev(keep); await P.go('dbgHerVisit', f'shot:{case}'); c = await up()
+                await ev(keep); await pg.evaluate(LOG, True); await P.go('dbgHerVisit', f'shot:{case}'); c = await up(); cues = [q for q, _ in await pg.evaluate(LOG, False) if q in ('cg_burst', 'cg_turn')]; want = 'cg_turn' if case == 'back' else 'cg_burst'
+                check(cues == [want], f'x{k} {case}: {cues} (the door, or no door for back; #596)')
                 check(c['t'] >= 0 and c['pic'] == pic, f"x{k} {case}: {c['pic']} \"{c['line']}\" [{c['cost']}]")
                 if case != 'second': check('gain' not in c['line'], f'x{k} {case}: no "again"')
                 await P.wait(1100); await grab(f"{case}: {c['line']}")

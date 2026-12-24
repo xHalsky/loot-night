@@ -949,6 +949,10 @@ export const sfx = {
   monitorOff() { play('cg_monoff', { bus: 'loud' }); },    // her 3rd catch: the button, the backlight dying
   monitorOn() { play('cg_monon', { bus: 'loud' }); },
   plugPull() { play('cg_plug', { bus: 'loud' }); },        // the plug out of the wall, the speakers' pop, the PC's fans running down
+  /** She bursts in and he is caught: the door hits the wall. */
+  burst() { if (!play('cg_burst', { bus: 'loud' })) sfx.sting(); },
+  /** Her picture with no door in it: he turned back to the game while she stood there, or she holds the cables. */
+  turn() { if (!play('cg_turn', { bus: 'loud' })) sfx.sting(); },
   sting() { [233, 247, 370, 392].forEach(f => tone(f, 0.6, 'sawtooth', 0.22, 0, undefined, 'loud')); noise(0.5, 0.5, 4000, 0, 'loud'); },
 };
 

@@ -7,6 +7,7 @@
   `LICENSE-CC0.txt`). Credit is not required; Kenney (kenney.nl) is thanked in the CHANGELOG anyway.
 - `vcsl/`: struck iron, wood and drums from the Versilian Community Sample Library (CC0, see `LICENSE-CC0.txt` there;
   github.com/sgossner/VCSL at c1ea7bc: Cajon_hit1, slapstick, BrakeDrum1 and 2 Hammer, BDrumNew_hit_v7), cut to 1.8 s, 6 dB down, FLAC.
+  For her bursting in (`caught_sfx.py`): wood_click_ff, bdrum_fff_rr1, LogDrumLo_MedM_v3, tenor_fff_rr1, trimmed, 3 dB down.
   `rec()` in `aoj_sfx.py` plays them; Bash (`rpg_bash`, #563) is made of recordings only and exports at 32 kHz / 96 kbps (`real`).
 - `dsp.py`: filters, noise, envelopes and a small formant voice (additive harmonics shaped by vowel formants).
 - `throat.py`: a source-filter voice for the RPG's creatures (#177): glottal pulses with jitter, shimmer and rasp,

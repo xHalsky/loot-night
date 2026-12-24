@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.418.0 (2026-12-24)
+
+- **She bursts in** (Fixes #596; spec `claude/loot-night-caught-visits.md` §7g): on a catch the door hits the wall as her picture lands, bounces, and creaks back while she stares (`cg_burst`, Paweł's pick).
+  When he goes back to the game while she already stands there, and for the cables picture, the same weight without a door (`cg_turn`). CC0 recordings only. The old chord stays where it was for the hallway crack and
+  the dog at the desk. Seeded sims byte for byte the same.
+
 ## 0.417.0 (2026-12-24)
 
 - **The caught visits** (Fixes #592; spec `claude/loot-night-caught-visits.md` §7). Why she came decides her picture and what she says; the price is the same ladder as before.

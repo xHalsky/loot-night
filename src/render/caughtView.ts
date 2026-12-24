@@ -16,7 +16,7 @@ setCaughtHooks({
   hold: () => at > -1e8 || plug === 'pic' || plug === 'dark',
   plug: () => {
     if (plug === 'done') { plug = ''; return false; }   // the dark is over: the night ends now
-    if (!plug) { plug = 'pic'; shot = plugShot(); at = tNow; eye = null; seen = S.g.night?.catches ?? 0; sfx.sting(); }   // a catch in the same moment: the plug's picture alone
+    if (!plug) { plug = 'pic'; shot = plugShot(); at = tNow; eye = null; seen = S.g.night?.catches ?? 0; sfx.turn(); }   // a catch in the same moment: the plug's picture alone
     return true;
   },
 });
