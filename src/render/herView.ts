@@ -77,7 +77,7 @@ function middle(hover: string) {
   if (v.stage === 'idle' && n.apt.asleep) {   // asleep (stage layouts §3): her note says so; her Waking bar is the stats card's Noise row
     if (!on('noise')) return { note: { label: 'ASLEEP', body: 'She is asleep. A quiet hour.', tone: 'calm' as const } };   // Monday: nothing can wake her
     return n.apt.wake >= T.WAKE_TEXT ? { note: { label: 'ASLEEP', body: 'She is stirring. Keep it down.', tone: 'warn' as const } }
-      : { note: { label: 'ASLEEP', body: 'She is asleep. Loud things can wake her.', tone: 'calm' as const } };
+      : { note: { label: 'ASLEEP', body: n.apt.nap ? 'Fast asleep. Nothing wakes her for an hour.' : 'She is asleep. Loud things can wake her.', tone: 'calm' as const } };
   }
   if (v.stage === 'idle' && firstNight() && n.apt.cued && !n.headset && END_HINT[n.apt.activity]) { label = 'listen'; body = END_HINT[n.apt.activity]; tone = 'warn'; }   // first night: name the tell
   if (n.leanSpotted && v.stage === 'idle') return { win: { label: 'HER', pink: true, line: '"Enjoying the view?"' } };   // she saw you leaning in (#77)
@@ -139,11 +139,11 @@ function middle(hover: string) {
 /** Her tease in her window (grid doc 7m): the pink line, HER, three hearts for the looking she wants, her line, her
  *  time; come to bed with Coming, babe. */
 function askWin() {
-  const k = N().herAsk!, towel = k.kind === 'towel', full = askLine(k.kind);
+  const k = N().herAsk!, towel = k.kind === 'towel', feet = k.kind === 'feet', full = askLine(k.kind);
   return { win: {
-    label: towel ? 'TOWEL!' : 'WINE?', pink: true, right: `${Math.max(0, Math.ceil(k.t))} s`, ask: true,
+    label: feet ? 'BABE?' : towel ? 'TOWEL!' : 'WINE?', pink: true, right: `${Math.max(0, Math.ceil(k.t))} s`, ask: true,
     line: full, typed: herTyped(full),
-    pills: herTyped(full) < full.length ? undefined : [{ name: towel ? 'Bring her a towel' : 'Bring it to her', cost: `${askAwaySec(k.kind)} s away`, act: 'herAsk', arg: '1', tip: 'ask' }] as Pill[],
+    pills: herTyped(full) < full.length ? undefined : [feet || k.rub ? { name: feet ? 'Coming.' : 'Bring it to her', cost: 'away', act: 'herAsk', arg: '1', tip: feet ? 'askfeet' : 'askwine' } : { name: towel ? 'Bring her a towel' : 'Bring it to her', cost: `${askAwaySec(k.kind)} s away`, act: 'herAsk', arg: '1', tip: 'ask' }] as Pill[],
   } };
 }
 /** The turn's question (#272), in her window like her other asks: both answers are the lie, neither costs anything. */
@@ -256,6 +256,8 @@ export function herTip(key: string): string {
     case 'plate': return tip('The plate', 'Take it and say thanks: the party heals.');
     case 'turn': return tip('She asks about work', "You said one hour. Either answer buys you the night: she believes you're working.");
     case 'ask': return tip('She needs something', "Go and bring it. You're away from the PC for a few seconds; the party fights on without you.", 'Ignore her and she gets it herself, by way of your door, and her mood sours.');
+    case 'askfeet': return tip('She wants you', 'Go to her. The party fights alone while you are away.', 'Stay, and nothing is lost.');
+    case 'askwine': return tip('She needs something', 'Bring it. The party fights alone while you are with her.', 'Ignore her and she gets it herself, by way of your door, and her mood sours.');
     case 'coming': return tip('Come to bed', 'Go to bed with her. The night ends here like Sleep (the run is banked), and the morning is the best one.', 'No Witching Hour tonight.');
     case 'door': return on('lean')
       ? tip('Your door', 'Hold it to lean in and watch the hallway.')

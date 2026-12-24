@@ -6,6 +6,7 @@ import { T } from '../config/tuning';
 import { S, N } from '../core/state';
 import { RUB, RUB_LINES, RUB_WINE, type RubDef, type RubFace, type RubFeet, type RubScene, type RubSpot } from '../data/massage';
 import { plog } from './plog';
+import { addGoodwill } from './goodwill';
 
 export type RubMode = 'wine' | 'given' | 'ask' | 'zoom' | 'play' | 'peak' | 'drift' | 'end' | 'let';
 export type RubSound = 'mm' | 'gasp' | 'ahh' | 'giggle' | 'ow' | 'peak' | 'sleep' | 'thump' | 'buzz' | 'splash' | 'clink';
@@ -25,6 +26,10 @@ export const rubDef = (r: Rub): RubDef => RUB[r.scene]!;
 /** What is under his pointer: is it a foot (the browser reads the picture's mask, main.ts). */
 let onFoot: (s: RubScene, x: number, y: number) => boolean = () => false;
 export const setRubFoot = (f: typeof onFoot) => { onFoot = f; };
+
+let paid: (s: RubScene) => void = () => {};
+/** What finishing one pays (systems/massageweek.ts). */
+export const setRubPaid = (f: typeof paid) => { paid = f; };
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), ease = (t: number) => t * t * (3 - 2 * t);
 function dice(r: Rub): number { r.rng = (Math.imul(r.rng, 1103515245) + 12345) >>> 0; return (r.rng >>> 8) / 0x1000000; }
@@ -71,7 +76,7 @@ function react(r: Rub, k: 'tickle' | 'ow' | 'release') {
 export function rubMove(x: number, y: number) { const r = rubNow(); if (!r) return; r.x = clamp(x, 0, 605); r.y = clamp(y, 0, 329); }
 /** His pointer is on the one answer to the wine. */
 export const rubOnOpt = (r = rubNow()) => { const o = RUB_WINE.opt; return !!r && r.mode === 'wine' && r.x > o.x && r.x < o.x + o.w && r.y > o.y && r.y < o.y + o.h; };
-function pour(r: Rub) { if (r.t > T.RUB_ASK_GUARD_SEC * 2) { go(r, 'given'); snd(r, 'clink'); say(r, RUB_WINE.thanks, 'ty', 1.2); } }
+function pour(r: Rub) { if (r.t > T.RUB_ASK_GUARD_SEC * 2) { go(r, 'given'); snd(r, 'clink'); if (!r.dev) addGoodwill(T.ASK_GOODWILL, 'her wine'); say(r, RUB_WINE.thanks, 'ty', 1.2); } }
 /** The button down: in, or on her skin. */
 export function rubDown() {
   const r = rubNow(); if (!r || r.out >= 0) return; r.idle = 0; r.px = r.x; r.py = r.y; r.ax = r.x; r.ay = r.y;
@@ -89,7 +94,7 @@ function letGo(r: Rub, how: 'fell' | 'bored') { if (r.mode === 'let' || r.out >=
 /** Every step of the night. */
 export function updateRub(dt: number) {
   const n = N(), r = n.rub; if (!r) return;
-  if (r.out >= 0) { r.out += dt; if (r.out >= T.RUB_OUT_SEC) { n.rub = null; n.lastDemand = n.threat; plog('rub', { s: r.scene, how: r.how, sec: Math.round(r.T), n: r.n }); } return; }
+  if (r.out >= 0) { r.out += dt; if (r.out >= T.RUB_OUT_SEC) { n.rub = null; n.lastDemand = n.threat; plog('rub', { s: r.scene, how: r.how, sec: Math.round(r.T), n: r.n }); if (r.how === 'won' && !r.dev) paid(r.scene); } return; }
   r.t += dt; r.T += dt; r.ft += dt; r.fet += dt; r.lt -= dt; r.pop += dt; r.ls += dt;
   if (r.react || r.mode !== 'play') r.ra *= Math.exp(-dt * 14);
   r.glow *= Math.exp(-dt * 1.3); r.rub = 0;

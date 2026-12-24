@@ -40,6 +40,7 @@ import { updateTurn, turnScale } from '../systems/turn';
 import { updateBeat, beatScale } from '../systems/beat';
 import { updateDeskTease, teaseOn } from '../systems/desktease';
 import { updateRub, rubOn } from '../systems/massage';
+import { updateRubWeek } from '../systems/massageweek';
 import { updateAutosave } from '../systems/save';
 import { caughtHolds } from '../systems/caughtShot';
 import { updateFlee, fleeHold } from '../systems/flee';
@@ -62,6 +63,7 @@ export function step(dt: number) {
   updateBubbles(dt);   // the party's bubbles in the dungeon (#249)
   updateTexts(dt);     // the texts over the lying phone (#250)
   updateBeat(dt);   // the Eclipse's drop beat (E4, #537)
+  if (life) updateRubWeek();   // Tuesday, she calls him to the bedroom (#623)
   if (life) { updateVisits(dt); updatePeek(dt); updateLean(dt); }   // lean in (#77)
   if (life) updateLifeTexts();   // her life texts (J5)
   if (life) updateLoudChecks();   // run picks' loud cards (RP3): her check once she can

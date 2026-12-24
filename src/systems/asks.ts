@@ -11,10 +11,11 @@ import { addMood, moodTxt } from './meters';
 import { addGoodwill } from './goodwill';
 import { startVisit } from './visits';
 import { demandActive } from './reallife';
+import { rubGo } from './massageweek';
 import { herAskBegin, herTyping, askLine } from './herType';
 
-export type AskKind = 'towel' | 'wine';
-const AWAY: Record<AskKind, number> = { towel: T.TOWEL_AWAY_SEC, wine: T.WINE_AWAY_SEC };
+export type AskKind = 'towel' | 'wine' | 'feet';   // feet: Tuesday's foot massage (#623)
+const AWAY: Record<AskKind, number> = { towel: T.TOWEL_AWAY_SEC, wine: T.WINE_AWAY_SEC, feet: 0 };
 export const askAwaySec = (k: AskKind) => AWAY[k];
 
 /** Nothing else asks for you right now (her at the door, the phone, the dog's minigame, your hands). */
@@ -23,12 +24,13 @@ export function askFree(): boolean {
   return !demandActive() && !n.lap && !n.unplugged && !S.g.realLifeOff;
 }
 
-export function startAsk(kind: AskKind) {
+/** `rub`: Saturday's wine, with his hands after it (#623). */
+export function startAsk(kind: AskKind, rub = false) {
   const n = N();
-  n.herAsk = { kind, t: T.ASK_SEC, max: T.ASK_SEC };
+  n.herAsk = { kind, t: T.ASK_SEC, max: T.ASK_SEC, ...(rub ? { rub } : {}) };
   herAskBegin(askLine(kind));   // it types into her window, she murmurs (0.264.0); the seconds start at the last letter
-  sfx.babe(kind === 'towel' ? 2 : 3, 'bathroom');
-  n.apt.heard = 'bathroom'; n.apt.heardWhat = kind === 'towel' ? 'TOWEL!' : 'WINE?'; n.apt.heardAt = n.threat;
+  const room = kind === 'feet' ? 'bedroom' : 'bathroom'; sfx.babe(kind === 'feet' ? 0 : kind === 'towel' ? 2 : 3, room);
+  n.apt.heard = room; n.apt.heardWhat = kind === 'feet' ? 'BABE?' : kind === 'towel' ? 'TOWEL!' : 'WINE?'; n.apt.heardAt = n.threat;
 }
 
 /** Bring it to her: you leave the desk for a few seconds (the away card says why). */
@@ -36,6 +38,7 @@ export function takeAsk() {
   const n = N(), k = n.herAsk;
   if (!k || n.pre || n.game || n.switching) return;
   n.herAsk = null;
+  if (k.kind === 'feet' || k.rub) { sfx.click(); rubGo(k.kind === 'feet' ? 'bed' : 'bath'); return; }   // to her, now (#623)
   const sec = AWAY[k.kind];
   n.pre = { id: k.kind, stage: 'doing', t: sec, max: sec, away: true, withHer: true, mult: 1, outcome: 'ok' };
   n.action = 'pre';
@@ -44,7 +47,7 @@ export function takeAsk() {
 }
 
 /** You're back from the bathroom door. */
-export function askLanded(kind: AskKind) {
+export function askLanded(kind: 'towel' | 'wine') {
   const n = N();
   n.pre = null; if (n.action === 'pre') n.action = 'none';
   addGoodwill(T.ASK_GOODWILL, kind === 'towel' ? 'her towel' : 'her wine');
@@ -56,11 +59,12 @@ export function askLanded(kind: AskKind) {
 export function askIgnored(kind: AskKind) {
   const n = N(), a = n.apt;
   n.herAsk = null;
+  if (kind === 'feet') { toast('"Never mind."', '#ffb07a'); return; }   // it costs nothing (#623)
   addMood(T.ASK_IGNORE_MOOD, 'ignored');
   toast(`"Fine. I'll get it myself." ${moodTxt(T.ASK_IGNORE_MOOD)}.`, '#ffb07a');
   a.t = 0; a.cued = true; a.wineAt = -1; a.towelAsk = false;   // she's out of the water
   startVisit(false, 'peek');
-  n.visit.ask = kind;
+  n.visit.ask = kind as 'towel' | 'wine';
 }
 
 /** Every frame: her window's seconds, the thank-you line. */

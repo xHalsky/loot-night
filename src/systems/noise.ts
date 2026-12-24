@@ -57,6 +57,7 @@ export function hearNow(): { m: number; asleep: boolean } {
   const n = N();
   if (!n || turnHolds()) return { m: 0, asleep: false };
   const a = n.apt;
+  if (a.nap) return { m: 0, asleep: true };   // after the massage (#623): nothing wakes her
   if (a.asleep) {
     const owl = hasLife('owl') ? 1 - T.AFFIX_OWL : 1;   // of Slumber
     return { m: T.SLEEP_HEAR * sealNoise() * owl * (S.g.owned.includes('curtain') ? T.SHOP_CURTAIN_WAKE : 1) * (wearing('pjset') ? T.GIFT_PJ_WAKE : 1), asleep: true };

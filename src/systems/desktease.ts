@@ -55,7 +55,7 @@ export function teaseStart(id: DeskTease, dev = false) {
   sfx.teaseIn(); plog('tease', { id, how: 'on' });
 }
 function go(how: 'won' | 'broken' | 'left' | 'gone') {
-  const n = N(), t = n.deskTease!; n.deskTease = null; n.lastDemand = n.threat;
+  const n = N(), t = n.deskTease!; n.deskTease = null; n.lastDemand = n.threat; n.teaseEnd = n.clock;
   plog('tease', { id: t.id, how, sec: Math.round(t.t * 10) / 10 });
   if (how === 'won') toast(`${def(t).after} ${moodTxt(-T.TEASE_DESK_MOOD)}.`, '#6fcf7f');
   else if (how !== 'gone') toast(`"${def(t).lost}"`, '#ffb07a');
@@ -92,7 +92,7 @@ export function teasePress() { const t = teaseNow(); if (!t) return; if (!typed(
 /** Every step of the night. */
 export function updateDeskTease(dt: number) {
   const n = N(), t = n.deskTease;
-  if (!t) { const id = n.clock >= T.TEASE_DESK_FROM ? teaseTonight() : null; if (id && ready(id) && teaseFits()) teaseStart(id); return; }
+  if (!t) { const id = n.clock >= T.TEASE_DESK_FROM && n.clock >= (n.rubEnd ?? -1e9) + T.RUB_AFTER_MOUSE_MIN ? teaseTonight() : null; if (id && ready(id) && teaseFits()) teaseStart(id); return; }
   t.t += dt; t.lineT += dt; t.still += dt;
   if (!t.dev && (n.fallen || n.still || n.location !== 'dungeon' || (n.phase === 'battle' && isBossBattle()))) { go(t.s === 'won' ? 'won' : 'gone'); return; }   // the raid needs him: she lets him go, no word
   if (t.s === 'won') { if (typed(t) && since(t) >= T.TEASE_WON_SEC) go('won'); return; }

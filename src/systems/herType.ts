@@ -14,7 +14,7 @@ import { turnScale } from './turn';
 /** The lines the window and the rules both name (her window draws them, the rules start their typing). */
 export const CUDDLE_LINE = '"Come cuddle for a bit?"';
 export const TURN_LINE = '"It\'s nine. You said one hour."';
-export const askLine = (kind: 'towel' | 'wine') => kind === 'towel' ? '"I forgot my towel. Bring me one?"' : '"Bring my wine? It\'s on the counter."';
+export const askLine = (kind: 'towel' | 'wine' | 'feet') => kind === 'feet' ? '"Babe? My feet are dying. Those heels."' : kind === 'towel' ? '"I forgot my towel. Bring me one?"' : '"Bring my wine? It\'s on the counter."';
 
 /** The tests: each murmur she made, as picked (0, 1, 2). */
 export const murmurLog: number[] = [];

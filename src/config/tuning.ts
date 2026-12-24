@@ -914,6 +914,10 @@ export const T = {
   RUB_HINT_SEC: 4.5,                      // cold rubbing until she says where
   RUB_RING_PX: 12.5,                      // his pointer: a ring
   RUB_IN_SEC: 1.7, RUB_ASK_GUARD_SEC: 0.4, RUB_IDLE_SEC: 12, RUB_LET_SEC: 1.8, RUB_END_SEC: 3, RUB_OUT_SEC: 0.45,   // the way in; a press sooner does nothing; no touch for this long: she lets him go; her last word; the end stays; the dark back to the desk
+  // in the week (§4, #623; the design chat's calls)
+  RUB_BED_FROM: 21 * 60 + 45, RUB_BED_TO: 23 * 60, RUB_AFTER_MOUSE_MIN: 20,   // Tuesday: between these, this long after the stolen mouse
+  RUB_WINE_SEC: 8, RUB_BATH_HOLD_SEC: 25,   // Saturday: this long after she gets in; her bath keeps this much time left till she has asked
+  RUB_MOOD: 10, RUB_QUIET_MIN: 60,        // finished: her Mood, this much better; no visit for this long on the night's clock
   RUB_AOJ_VOL: 0.35,                      // the raid, heard from her room
   // Monday's zip, before the couch (claude/loot-night-big-teases.md §4): start values, the feel is Paweł's to judge
   ZIP_PX_SEC: 170,                // the pull follows the hand at most this fast (grid px a second; all the way is 155)

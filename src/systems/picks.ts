@@ -11,6 +11,7 @@ import { sfx } from '../ui/audio';
 import { maxHp } from './stats';
 import { skillOwned } from './tree';
 import { BAND } from './pacing';
+import { rubQuiet } from './massageweek';
 
 // Run picks (docs/design/run-picks.md; Paweł 2026-12-11): kills fill the run bar; each fill is a pick of one card of three, kept until
 // the run ends (banked or wiped). Picks never pop up: the gold PICK plate waits for R or a click. While the cards are up the RPG holds
@@ -140,7 +141,7 @@ export function takeRelic(i: number): string | null {
  *  its kind is never a fake-out); her footsteps are the usual warning. Never Noise. */
 export function updateLoudChecks() {
   const n = N(), q = n.rpChecks;
-  if (!q?.length || picksHold() || n.lap || turnHolds()) return;
+  if (!q?.length || picksHold() || n.lap || turnHolds() || rubQuiet()) return;
   if (n.visit.stage !== 'idle') return;
   if (n.apt.activity === 'shower' || n.apt.activity === 'bath') return;
   const kind = q.shift()!;

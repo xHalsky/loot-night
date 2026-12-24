@@ -39,6 +39,7 @@ import { addGoodwill, tryForgive } from './goodwill';
 import { tut } from './tutorial';
 import { boysSay } from './boys';
 import { eclipseNow } from './eclipse';
+import { rubQuiet } from './massageweek';
 
 // Her visits (docs/design/her.md). Her movements between visits come from apartment.ts.
 // Each visit type asks for a different answer:
@@ -127,7 +128,7 @@ export const triggerVisitNow = (kind?: VisitKind) => startVisit(false, kind);
 /** She saw you leaning in (watching her H4, A): a peek from the room she's in (near or far), never a fake-out, never only a look. False: she isn't coming (Monday's first hour, #587). */
 export function spottedVisit(): boolean {
   const v = N().visit;
-  if (v.stage !== 'idle' || turnHolds()) return false;
+  if (v.stage !== 'idle' || turnHolds() || rubQuiet()) return false;
   startVisit(false, 'peek');
   if (v.stage === 'idle') return false;
   v.cause = 'spotted'; v.lean = false; v.fake = false; return true;
@@ -277,6 +278,7 @@ function teaseDue(dt: number): 'tease' | 'bed' | null {
   if (on('comeToBed') && !tz.bedDone && a.asleep && n.clock >= Math.max(tz.bedAt, T.BEDTIME)) { tz.bedDone = true; return 'bed'; }
   if (!(on('tease') || wearing('cathoodie')) || tz.left <= 0 || a.asleep || wet(a.activity) || a.moving > 0 || n.clock >= bedAt()) return null;
   const hot = n.enemies.some(e => (e.wind ?? 0) > 0 && e.hp > 0) || n.floorLoot.some(l => l.entry.kind === 'item' && l.entry.item.rarity === 'legendary');
+  if (rubQuiet()) return null;   // after his hands (#623)
   if (n.threat < tz.next - (hot ? T.TEASE_HOT_EARLY_SEC : 0)) return null;   // due, or early for the worst moment
   tz.left--; tz.next = n.threat + rand(...T.TEASE_GAP_SEC);
   return 'tease';

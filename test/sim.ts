@@ -1,6 +1,10 @@
 import { relicPick, relicWaits } from '../src/systems/reliquary';
 import { relicHold, beatClose } from '../src/systems/beat';
 import { teaseNow, teaseBreak, teasePull, teaseHold, setTeaseReady } from '../src/systems/desktease';
+import { rubNow, rubKey, rubMove, rubDown, rubUp, setRubFoot } from '../src/systems/massage';
+import { setRubReady } from '../src/systems/massageweek';
+setRubFoot(() => true); if (process.env.NORUB) setRubReady(() => false);   // #623: the massages off (the measure's before)
+let rubSeek = 0, rubN = -1, rubA = 0, rubs = 0; const rubSeen = new Set<object>();
 if (process.env.NOTEASE) setTeaseReady(() => false);   // #602: the desk teases off (the measure's before)
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { plogText, LOG } from '../src/systems/plog';
@@ -372,6 +376,11 @@ while (S.g.screen === 'night' && t < 2000) {
   const n = N();
   if (n.turn?.stage === 'ask') turnAnswer(0);   // the first Monday's turn (#272): both answers are the lie; the bot gives the first
   if (mode === 'idle' && n.monitor === 'excel' && !n.switching && !n.visit.fake) altTab();   // the idle bot never stays in Excel, the turn's cover included
+  { const r = rubNow();   // his hands (#623): the good bot looks for each sore spot RUB_SEEK s (10; a person has to read her face), then rubs it
+    if (r && mode === 'good') {
+      if (!rubSeen.has(r)) { rubSeen.add(r); rubs++; rubN = -1; }
+      if (r.mode === 'wine' || r.mode === 'ask') { if (r.t > 2) rubKey(); }
+      else if (r.mode === 'play') { const q = r.spots.find(s => !s.done); if (r.n !== rubN) { rubN = r.n; rubSeek = Number(process.env.RUB_SEEK ?? 10); } if (r.react || !q) rubUp(); else { rubSeek -= dt; rubA += 0.2; const [cx, cy] = rubSeek > 0 ? [20, 320] : [q.x, q.y]; rubMove(cx + 6 * Math.cos(rubA), cy + 6 * Math.sin(rubA)); if (!r.down) rubDown(); } } } }
   { const z = teaseNow();   // a desk tease (#602): the good bot plays it (a pull every 0.8 s, his hand still, his hand on her knee); the idle bot ignores her (on Wednesday it moves the mouse)
     if (z && z.s === 'do') { if (mode !== 'good') { if (z.id === 'kiss') teaseBreak(); } else if (z.id === 'mouse') { if (Math.floor(z.lineT / 0.8) > z.k) teasePull(); } else if (z.id === 'legs' && !z.held) teaseHold(true); } }
   if (mode === 'good' && !(probeSpec && pKind === 'alone')) {
@@ -392,7 +401,7 @@ while (S.g.screen === 'night' && t < 2000) {
     if (v === 'in' && n.visit.result === 'chat' && vc && !vc.react && !n.headset) botAnswer(`${visits}:chat:${vc.asked}`, t, k => chatAnswer(k));
     if (v === 'in' && n.visit.result === 'lap') { if (!lapSeen) laps++; lapSeen = true; if (vc && !vc.react) botAnswer(`${visits}:lap:${vc.asked}:${vc.mouse ? 1 : 0}`, t, k => lapSitAnswer(k)); } else if (v !== 'in') lapSeen = false;   // on your lap (#86)
     if (v === 'in' && n.visit.result === 'ask') cuddleAnswer(true);
-    if (n.herAsk && !n.game && !n.pre) { takeAsk(); asks[n.pre?.id ?? '?'] = (asks[n.pre?.id ?? '?'] ?? 0) + 1; }   // her towel, her wine (#93, #88): a good player brings it
+    if (n.herAsk && !n.game && !n.pre) { const rk = n.herAsk.kind === 'feet' ? 'feet' : n.herAsk.rub ? 'wineRub' : ''; takeAsk(); const k0 = rk || (n.pre?.id ?? '?'); asks[k0] = (asks[k0] ?? 0) + 1; }   // her towel, her wine (#93, #88): a good player brings it
     n.looking = v === 'in' && k === 'tease' && !n.visit.beat;   // her tease (#85): a good player looks at her (Eyes busy) till she blows the kiss
     if (k === 'tease' && n.visit.result && n.visit.result !== lastTease) teases += n.visit.result === 'kissed' ? 1 : 0;
     lastTease = k === 'tease' ? n.visit.result ?? '' : '';

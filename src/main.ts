@@ -154,6 +154,7 @@ PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? still
 import { prologueView, zipView, zipReady, introView, introReady, denReady, denView } from './render/prologueView';
 import { denOn, denDid, denT, denStart } from './systems/den';
 import { rubOn, rubNow, rubDid, rubStart, rubMove, rubDown, rubUp, rubKey, rubLeave } from './systems/massage';
+import { setRubReady } from './systems/massageweek';
 import { rubView, rubReady } from './render/massageView';
 import type { RubScene } from './data/massage';
 import { introOn, introStop, introDid, introBeat, introTake, introT, introFade, introLineDone } from './systems/intro';
@@ -1732,6 +1733,7 @@ const teaseCanvas = el('teaseArea') as HTMLCanvasElement, teaseCtx = teaseCanvas
 let bedPicWas = false, teaseWas = '', teaseLast: [number, number] | null = null;
 const teasesLive = () => !navigator.webdriver || !!(window as unknown as { __lnTeases?: boolean }).__lnTeases;   // under automation only when a test asks
 setBedPic(() => teasesLive() && bedPicReady());
+setRubReady(s => teasesLive() && rubReady(s) && !phWas && !planOpen && !inspectOpen && !tutHolds());
 setTeaseReady(id => teasesLive() && teasePics(id) && !phWas && !planOpen && !inspectOpen && !tutHolds());
 // The foot massage (#621; systems/massage.ts): on the same layer, over everything on the desk. His pointer is the ring in the picture.
 let rubWas = false, rubLine = '', rubStrokeAt = 0;

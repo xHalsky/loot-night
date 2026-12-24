@@ -22,6 +22,7 @@ import { sealNoise, sealPace, sealSteps } from './home';
 import { ROOM_ACTIVITY } from '../data/home';
 import { addGoodwill } from './goodwill';
 import { noiseSoon, noiseFull } from './noise';
+import { rubQuiet, rubWantsBedroom, rubWantsWine, rubWineDue } from './massageweek';
 
 // Where she is between visits (docs/design/her.md, FNAF layer).
 // You track her by sound; the headset muffles it (and costs your Zone to take off); after midnight she sleeps.
@@ -78,6 +79,7 @@ function pickActivity() {
   const n = N();
   const a = n.apt;
   let id: ActivityId;
+  if (rubWantsBedroom()) { a.activity = 'phone'; a.room = 'bedroom'; a.t = a.dur = rand(...ACT_BY_ID.phone.dur); a.moving = T.APT_MOVE_SEC; a.soundT = 0.5; a.cued = false; a.ajar = false; a.towelAsk = false; a.wineAt = -1; return; }   // Tuesday (#623): she goes and lies down
   const bath = on('bath');   // the weekend: her shower is a bath (#88)
   if (!a.showerUsed && n.clock >= T.SHOWER_FROM && n.clock < bedAt() && chance(bath ? T.BATH_CHANCE : T.SHOWER_CHANCE)) {
     id = bath ? 'bath' : 'shower'; a.showerUsed = true;
@@ -94,6 +96,7 @@ function pickActivity() {
   a.ajar = id === 'bath' && chance(T.BATH_DOOR_AJAR);
   a.towelAsk = wet(id) && on('towelReq') && chance(T.TOWEL_CHANCE);
   a.wineAt = id === 'bath' && on('wine') && chance(T.WINE_CHANCE) ? a.t - rand(...T.WINE_AT_SEC) : -1;
+  a.rubWine = id === 'bath' && rubWantsWine(); if (a.rubWine) a.wineAt = a.t - T.RUB_WINE_SEC;
 }
 
 /** How much of your Noise reaches her, by room and what she is doing (never shown). Asleep: not used. */
@@ -150,9 +153,10 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   const a = n.apt;
   a.calm = Math.max(0, a.calm - dt);
   if (a.calm <= 0) a.calmHard = false;
+  const quiet = rubQuiet(); if (quiet) { a.forceDoor = false; a.forceKind = null; }   // after his hands (#623): no visit for an hour
   if (n.pre?.withHer || n.herAsk) return null;   // you're bringing her something, or she waits for it: her routine waits (#93, #88)
   // the Noise rework (#445): full, she drops what she is doing and comes now (a hard calm, the Raid night's, holds; a soft one breaks)
-  if (!a.asleep && noiseFull() && !a.calmHard) { a.calm = 0; a.forceDoor = false; a.doorFrom = a.moving > 0 ? 'hallway' : a.room; a.moving = 0; a.room = 'hallway'; a.doorCause = 'full'; return 'door'; }
+  if (!a.asleep && noiseFull() && !a.calmHard && !quiet) { a.calm = 0; a.forceDoor = false; a.doorFrom = a.moving > 0 ? 'hallway' : a.room; a.moving = 0; a.room = 'hallway'; a.doorCause = 'full'; return 'door'; }
   if (a.moving > 0) {
     a.moving -= dt;
     a.soundT -= dt;
@@ -173,6 +177,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   // the door seal: she gets up less often; the week's visits (#56): she gets through her things faster (not the shower)
   a.t -= dt * (noiseSoon() && !wet(a.activity) && !(a.calm > 0) ? 2 : 1) * sealPace() * (wet(a.activity) ? 1 : rules().visits / easeVisitTimer());
   // from the bathroom: "Babe, bring my wine?" partway into her bath, "Babe, towel!" as she gets out (#88, #93)
+  if (a.activity === 'bath' && a.rubWine) { if (rubWantsWine() && n.clock < bedAt()) { if (a.t <= a.wineAt! && rubWineDue()) { a.rubWine = false; a.wineAt = -1; return null; } a.t = Math.max(a.t, T.RUB_BATH_HOLD_SEC); } else a.rubWine = false; return null; }   // Saturday (#623): her wine, and his hands
   if (a.activity === 'bath' && (a.wineAt ?? -1) >= 0 && a.t <= a.wineAt! && askFree()) { a.wineAt = -1; startAsk('wine'); return null; }
   if (wet(a.activity) && a.towelAsk && a.t <= T.END_CUE_SEC) { a.towelAsk = false; if (askFree()) { startAsk('towel'); return null; } }
   if (!a.cued && a.t <= T.END_CUE_SEC && act.end) {      // the tell: this activity is ending, she is about to move
@@ -184,6 +189,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
     minGap = T.DOOR_MIN_GAP_SEC / vm, maxGap = T.DOOR_MAX_GAP_SEC / vm;
   if (a.t > 0 && !(a.forceDoor && gap >= minGap)) return null;
   // past the mark at her end sound: she comes, whatever the coin, the 40 s and her bedtime (a calm holds her: only full breaks it)
+  if (quiet) { pickActivity(); return null; }
   if (noiseSoon() && !(a.calm > 0)) { a.forceDoor = false; a.doorFrom = a.room; a.room = 'hallway'; a.doorCause = 'soon'; return 'door'; }
   if (n.clock >= bedAt()) {
     if (!n.walkby && moodZone(n.mood) === 'green') { n.walkby = true; a.forceKind = 'night'; a.doorFrom = a.room; a.room = 'hallway'; return 'door'; }   // good night, in your hoodie
@@ -203,6 +209,10 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
 function updateSleep(dt: number): 'wake' | null {
   const n = N();
   const a = n.apt;
+  if (a.nap) {   // after the massage (#623): nothing wakes her; then she is up again, in the bedroom
+    a.wake = 0; if (rubQuiet()) return null;
+    a.nap = false; a.asleep = false; a.activity = 'phone'; a.room = 'bedroom'; a.t = a.dur = rand(...ACT_BY_ID.phone.dur); a.moving = 0; a.soundT = 0.3; a.cued = false; a.ajar = false; toast('She is up again.', '#b98cff'); return null;
+  }
   a.wake = clamp(a.wake - T.WAKE_DECAY * dt, 0, T.WAKE_UP);
   if (a.wake >= T.WAKE_TEXT && !a.textSent) {
     if (spawnInterrupt('text')) {
