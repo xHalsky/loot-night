@@ -3,6 +3,10 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.427.1 (2026-12-24)
+
+- **The come to bed step no longer stops the night** (Fixes #610): the game runs under it and she stays lit beside the answer, so looking at her, waiting or "Coming, babe" all end it. Before, only the answer did, and it ends the night.
+
 ## 0.427.0 (2026-12-24)
 
 - **Eight new photos of hers** (Fixes #609; `claude/loot-night-selfies-v2.md`): the four from the couch (her own view down her legs to the TV, one a TV stage), the mirror in his blue shirt, reading upside down, the yoga selfie in place of the

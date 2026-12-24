@@ -45,7 +45,7 @@ export function stepKind(id: string): StepKind | null {
   return 'see';
 }
 /** Steps whose doing takes game time: the game runs under them. */
-const RUNS = new Set(['dog', 'tease', 'lap', 'lean2', 'lean3']);   // the lean moves and lets go in game time (its first tell never spots him)
+const RUNS = new Set(['dog', 'tease', 'lap', 'lean2', 'lean3', 'comebed']);   // the lean moves and lets go in game time (its first tell never spots him)
 /** The night each step is taught on (the record, by night; §3). Anything else: Any night. */
 export const NIGHTS: [string, string, string[]][] = [
   ['mon', 'Monday', ['tonight', 'portal', 'skills', 'loot', 'gear', 'path', 'home', 'merchant', 'lie', 'cover', 'back', 'steps', 'clear', 'listen', 'lean1', 'lean2', 'lean3', 'bed', 'phone', 'selfie']],

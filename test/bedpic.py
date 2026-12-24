@@ -37,6 +37,27 @@ async def main():
             await come(False); m = await ev("n.mood"); check(await until("v.result === 'pout'", 20) and await ev("v.pic == null"), say + 'never looked at: no picture')
             await until("v.stage === 'idle'", 6); await come(); await until("L.tease.bed()", 4); await pg.wait_for_timeout(300); hit = await ev("(L.askHits || []).find(h => h.act === 'comingBabe')"); await mv(hit['x'] + 30, hit['y'] + 8); await pg.wait_for_timeout(150); check(await pg.evaluate("document.getElementById('teaseArea').style.cursor") == 'pointer' and await ev("n.looking"), say + 'over the answer the pointer can click, she stays'); await pg.mouse.down(); await pg.mouse.up()
             check(await until("g.screen === 'results' && g.results.coming", 3), say + 'Coming, babe: the night ends with her'); check(await pg.evaluate("getComputedStyle(document.getElementById('teaseArea')).display") == 'none', say + 'nothing of it over the morning'); check(not errs, say + f'no page errors {errs[:2]}'); await cx.close()
+        for live in ('false', 'true'):   # the `comebed` step (#610): the game runs under it, so looking, waiting or the answer all end it
+            for how in ('look', 'wait'):
+                if live == 'true' and how == 'wait': continue
+                cx = await b.new_context(viewport={'width': 1280, 'height': 720}); await cx.add_init_script(f"window.__lnDay = 4; window.__lnTutorials = true; window.__lnTeases = {live}"); pg = await cx.new_page(); ev = lambda js: pg.evaluate(EV, js); say = f'the step, {how}{", her picture" if live == "true" else ""}: '
+                async def until(js, s=8):
+                    for _ in range(int(s * 40)):
+                        if await ev(js): return True
+                        await pg.wait_for_timeout(25)
+                    return False
+                await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(2500); await pg.evaluate(GO, ['newGame', None]); await pg.wait_for_timeout(500)
+                try: await pg.click('#skipIntro', timeout=1500)
+                except Exception: pass
+                await pg.wait_for_timeout(1200); await pg.evaluate(GO, ['howtoClose', None])
+                for _ in range(12):
+                    if not await ev("L.tut.cur()"): break
+                    await pg.keyboard.press('Enter'); await pg.wait_for_timeout(400)
+                await ev("['tease','steps','asleep','sleep','witching','goodwill'].forEach(i => L.tut.did(i)); n.phoneScript=[]; n.friendsLeft=0; n.dog.next=1e9; n.tease.left=0; n.tease.bedDone=true; n.clock=25*60+15; n.apt.asleep=true; n.apt.lastVisitEnd=1e9; 0"); await pg.mouse.move(900, 300); await pg.evaluate(GO, ['dbgBedTease', None])
+                check(await until("(L.tut.cur() || {}).id === 'comebed'", 8), say + 'it opens'); t0 = await ev("v.t"); await pg.wait_for_timeout(500); check(await ev("v.t") < t0 - .2 and not await ev("n.looking"), say + 'the game runs under it')
+                if how == 'look': await pg.mouse.move(148, 240, steps=4); check(await until("L.tease.bed() && !L.tut.cur()" if live == 'true' else "v.result === 'kissed' && !L.tut.cur()", 6), say + 'looking at her ends it')
+                else: check(await until("v.result === 'pout' && !L.tut.cur()", 18), say + 'and so does waiting, at the built price')
+                await cx.close()
         await b.close()
     print('PASS' if not fails else f'{len(fails)} FAILED'); raise SystemExit(1 if fails else 0)
 asyncio.run(main())
