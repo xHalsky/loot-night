@@ -96,15 +96,25 @@ const FM_CUSH = (() => { const P = [], arc = (a, c, b) => { for (let i = 0; i < 
 function fmCushion(t) {
   const a = fmC(t / 0.28), z = 0.15 + a * a * 2.1, sl = t > 0.75 ? ((t - 0.75) / 0.7) ** 2 * 450 : 0, ox = TZ_ART.x + 150 + a * 153, oy = TZ_ART.y + 60 + a * 100 + sl + (t > 0.28 ? Math.sin(t * 50) * 3 * Math.max(0, 0.6 - t) : 0), an = (1 - a) * 4 + 0.1, ca = Math.cos(an) * z, sa = Math.sin(an) * z, at = ([x, y]) => [ox + x * ca - y * sa, oy + x * sa + y * ca];
   const fill = (P, c) => { const Q = P.map(at), y0 = Math.max(TZ_ART.y, Math.floor(Math.min(...Q.map((p) => p[1])))), y1 = Math.min(TZ_ART.y + FM_H - 1, Math.ceil(Math.max(...Q.map((p) => p[1])))); for (let y = y0; y <= y1; y++) { const xs = []; Q.forEach((p, i) => { const o = Q[(i + 1) % Q.length]; if ((p[1] <= y) !== (o[1] <= y)) xs.push(p[0] + (y - p[1]) / (o[1] - p[1]) * (o[0] - p[0])); }); xs.sort((m, n) => m - n); for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.max(TZ_ART.x, Math.round(xs[i])); x < Math.min(TZ_ART.x + FM_W, xs[i + 1]); x++) putI(x, y, c); } };
-  const g = 1 + 2.6 / 100; fill(FM_CUSH.map(([x, y]) => [x * g, y * g]), C9.void); fill(FM_CUSH, C9.lilac);
-  for (const [p, q, u, w] of [[-107, -75, -60, -35], [107, -75, 60, -35], [-107, 75, -60, 35], [107, 75, 60, 35], [-30, -10, 20, 5]]) for (let i = 0; i <= 90; i++) { const k = i / 90, e = 1 - k, [x, y] = at([e * e * p + 2 * e * k * ((p + u) / 2 + 7) + k * k * u, e * e * q + 2 * e * k * ((q + w) / 2 - 5) + k * k * w]); fmBall(x, y, 0.6 + z * 0.55, C9.purple); }
+  const g = 1 + 2.6 / 100; fill(FM_CUSH.map(([x, y]) => [x * g, y * g]), 18); fill(FM_CUSH, 17);
+  for (const [p, q, u, w] of [[-107, -75, -60, -35], [107, -75, 60, -35], [-107, 75, -60, 35], [107, 75, 60, 35], [-30, -10, 20, 5]]) for (let i = 0; i <= 90; i++) { const k = i / 90, e = 1 - k, [x, y] = at([e * e * p + 2 * e * k * ((p + u) / 2 + 7) + k * k * u, e * e * q + 2 * e * k * ((q + w) / 2 - 5) + k * k * w]); fmBall(x, y, 0.6 + z * 0.55, 16); }
 }
 /** Reads one more of the scene's pictures (a few ms each), so nothing hitches when it first shows. */
 function fmWarm(v, keys) { for (const k of keys) { const im = v.art(k); if (im && !FM_IX.has(im)) { fmIx(im, fmSet(v.r.scene + (k.startsWith('f_') ? ':face' : ['wide', 'open', 'wine', 'hold'].includes(k) ? ':wide' : ':feet'))); return; } } }
+/** Foam in his face: it lands, then slides down the picture. The prototype's own blobs. */
+const FM_BLOBS = Array.from({ length: 15 }, (_, i) => { const h = (n) => { const v = Math.sin((i + 1) * n) * 43758.5; return v - Math.floor(v); }; return { x: 25 + h(12.9) * 330, y: 20 + h(78.2) * 240, r: 17 + h(37.7) * 26, d: h(9.1) * 0.12, v: 60 + h(5.3) * 165, b: [[0, 0, 0.7], ...Array.from({ length: 7 }, (_, j) => [Math.cos(j * 0.9 + h(3.3) * 6) * (0.45 + 0.4 * h(2 + j)), Math.sin(j * 0.9 + h(3.3) * 6) * (0.35 + 0.35 * h(7 + j)), 0.45 + 0.3 * h(11 + j)])] }; });
+function fmFoam(t) {
+  for (const b of FM_BLOBS) {
+    const a = fmC((t - b.d) / 0.09); if (!a) continue; const sl = Math.max(0, t - 0.7), y = TZ_ART.y + b.y + b.v * sl * sl * 0.55, x = TZ_ART.x + b.x, R = b.r * (1.35 - 0.35 * a); if (y - R > TZ_ART.y + FM_H + 30) continue;
+    for (const [u, w, q] of b.b) fmBall(x + u * R, y + w * R, q * R + 1.75, 16);
+    for (const [u, w, q] of b.b) fmBall(x + u * R, y + w * R, q * R, 17);
+    for (const [u, w, q] of b.b) fmBall(x + u * R - q * R * 0.14, y + w * R - q * R * 0.18, q * R * 0.78, 18);
+  }
+}
 function drawMassage(v) {
   const r = v.r; if (v.warm) fmWarm(v, v.warm); if (!FM_CV) {
     FM_CV = document.createElement('canvas'); FM_CV.width = 640; FM_CV.height = 360; setRes(640, 360); CLIP = null; const F = buf('rub', 640, 360); F.I.fill(0); bind(F); sfBackdrop(); sfFrame(TZ_WIN.x, TZ_WIN.y, TZ_WIN.w, TZ_WIN.h, C9.plum); sfCrest(TZ_WIN);
-    FM_FRAME = new Uint8ClampedArray(640 * 360 * 4); for (let i = 0; i < 640 * 360; i++) FM_FRAME.set([...PC98_RGB[F.I[i] < 0 ? 0 : F.I[i]], 255], i * 4); FM_ID = FM_CV.getContext('2d').createImageData(640, 360); FM_G = new Uint8Array(FM_N); FM_U = new Uint32Array(FM_ID.data.buffer); FM_FRAME = new Uint32Array(FM_FRAME.buffer); FM_16 = Uint32Array.from(PC98_RGB, fm32);
+    FM_FRAME = new Uint8ClampedArray(640 * 360 * 4); for (let i = 0; i < 640 * 360; i++) FM_FRAME.set([...PC98_RGB[F.I[i] < 0 ? 0 : F.I[i]], 255], i * 4); FM_ID = FM_CV.getContext('2d').createImageData(640, 360); FM_G = new Uint8Array(FM_N); FM_U = new Uint32Array(FM_ID.data.buffer); FM_FRAME = new Uint32Array(FM_FRAME.buffer); FM_16 = new Uint32Array(32); PC98_RGB.forEach((c, i) => { FM_16[i] = fm32(c); });
   }
   const S = FM_ID.data; FM_U.set(FM_FRAME); const near = !['ask', 'zoom', 'wine', 'given'].includes(r.mode) && !(r.mode === 'let' && !v.close), full = (k, a = 64, set = fmSet(r.scene + ':wide')) => { const A = fmIx(v.art(k), set); for (let y = 0, i = 0; y < FM_H; y++) for (let x = 0; x < FM_W; x++, i++) if (a >= 64 || fmBay(x, y) < a) { FM_U[(y + TZ_ART.y) * 640 + x + TZ_ART.x] = set.p32[A.ix[i]]; } };
   if (r.mode === 'wine' || r.mode === 'given') { full('wine'); if (r.mode === 'given') full('hold', fmC(r.t / 0.18) * 64); }
@@ -127,8 +137,10 @@ function drawMassage(v) {
     if (r.pop < 0.5) { const p = r.pop / 0.5; fmRing(ax + r.cx, ay + r.cy, 17 + fmEase(p) * 35, 4.5 * (1 - p) + 0.8, C9.rose); }
     if (line) { const sh = r.lk === 'ow' || r.lk === 'tickle' ? Math.round(Math.sin(r.T * 50) * Math.max(0, 1 - r.ls * 2)) : 0; fmBubble(line, ax + 491 + sh, ay + 251 - (r.ls < 0.06 ? 2 : 0), 204, true, n); }
     if (r.mode === 'play' && r.taught < 0.9 && !r.react && r.lt <= 0) fmGold(v.def.hint, ax + 170, ay + 298);
+    // the cushion and the foam in the picture's own colours: numbers 16 to 18 of this layer
+    if (r.cush >= 0 || r.splat >= 0) { const set = fmSet(r.scene + ':feet'); (v.def.two ? [[140, 119, 153], [183, 163, 196], [42, 21, 36]] : [[143, 139, 176], [220, 217, 238], [255, 253, 251]]).forEach((c, i) => { FM_16[16 + i] = set.p32[fmNear(set, ...c)]; }); }
     if (r.cush >= 0) fmCushion(r.cush);
-    if (r.splat >= 0 && typeof fmFoam === 'function') fmFoam(r.splat);
+    if (r.splat >= 0) fmFoam(r.splat);
     if (r.buzz) { const p = fmEase(fmC(r.mode === 'end' ? 1 : (r.t - 5.2) / 0.25)), y = ay + FM_H - Math.round(45 * p), x = ax + 15; if (p > 0) { CLIP = [ax, ay, ax + FM_W, ay + FM_H]; rectI(x, y, 150, 36, C9.void); frameI(x, y, 150, 36, C9.purple); text(v.boys[0], x + 10, y + 6, 'head', C9.lilac); text(v.boys[1], x + 10, y + 20, 'head', C9.moon); CLIP = null; } }
   } else if (r.mode !== 'zoom') {
     if (line) fmBubble(line, ax + (v.say ? v.say[0] : 415), ay + (v.say ? v.say[1] : 30), 230, false, n);

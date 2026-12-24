@@ -17,6 +17,14 @@ Spec: `claude/loot-night-massage.md` in the claude.ai Project. The approved refe
 - 12 s without a touch: "Fine. Go play." The party falls: "Go. They need you." Esc leaves. Nothing is lost.
 - The raid runs on by itself, heard low (`isAway`); the flat holds, no Noise, no visit.
 
+## The wine and the bath (#622)
+
+- "Babe, bring my wine?", her open hand, and one answer: "Here you go." Esc, Space and Enter give it too: it can't be skipped once he stands there.
+- She holds the glass, "Mm. Thank you.", "Since you're here...". Her foot comes up out of the foam, the glass stands on the rim.
+- One foot. On a sore toe the toes curl in waves, and the spot goes with the toe.
+- Three tickles, and the end: foam in his face. "You've got something on your face."
+- A release without the pictures keeps the wine as it was.
+
 ## How it is drawn (`src/render/page/massage.js`, `src/render/massageView.ts`)
 
 - In the zip's frame, 1:1. Three sets of 48 colours a scene: her feet, her face, the big pictures. The dent, the blushes and the glow are worked out in full colour and put back into her feet's own 48.

@@ -4,10 +4,10 @@
 // Rules only: render/massageView.ts draws it, main.ts gives it the mouse and plays what it says it did. Its dice are its own.
 import { T } from '../config/tuning';
 import { S, N } from '../core/state';
-import { RUB, RUB_LINES, type RubDef, type RubFace, type RubFeet, type RubScene, type RubSpot } from '../data/massage';
+import { RUB, RUB_LINES, RUB_WINE, type RubDef, type RubFace, type RubFeet, type RubScene, type RubSpot } from '../data/massage';
 import { plog } from './plog';
 
-export type RubMode = 'ask' | 'zoom' | 'play' | 'peak' | 'drift' | 'end' | 'let';
+export type RubMode = 'wine' | 'given' | 'ask' | 'zoom' | 'play' | 'peak' | 'drift' | 'end' | 'let';
 export type RubSound = 'mm' | 'gasp' | 'ahh' | 'giggle' | 'ow' | 'peak' | 'sleep' | 'thump' | 'buzz' | 'splash' | 'clink';
 export type RubReact = 'tickle' | 'ow' | 'release' | null;
 type Spot = RubSpot & { p: number; done: boolean };
@@ -46,7 +46,7 @@ export function rubStart(scene: RubScene, dev = false) {
   const r: Rub = { scene, mode: 'ask', t: 0, T: 0, spots: [], n: 0, x: 350, y: 260, px: 350, py: 260, down: false, v: 0, press: 0, hard: 0, ax: 350, ay: 260, tick: 0, kicks: 0, react: null, rt: 0, face: 'watch', pf: 'watch', ft: 9,
     feet: 'base', pfe: 'base', fet: 9, cam: 0, line: '', lt: 0, lk: '', ls: 0, cold: 0, taught: 0, glow: 0, warm: 0, cushIn: 0, cush: -1, splat: -1, wave: 0, sole: 0, ring: 0, ra: 0, pop: 9, cx: 0, cy: 0, z: false, buzz: false,
     rub: 0, idle: 0, out: -1, how: '', rng: (0x51ab37c9 ^ Math.imul(++plays, 0x9e3779b1) ^ Math.imul((S.g.day ?? 0) + 1, 0x85ebca6b)) >>> 0, snd: [], dev, from: 'ask' };
-  r.spots = pickSpots(r); N().rub = r; say(r, rubDef(r).ask, 'ask', 99); snd(r, 'mm'); plog('rub', { s: scene, how: 'on' });
+  r.spots = pickSpots(r); N().rub = r; if (rubDef(r).first === 'wine') { r.mode = 'wine'; say(r, RUB_WINE.ask, 'ask', 99); } else say(r, rubDef(r).ask, 'ask', 99); snd(r, 'mm'); plog('rub', { s: scene, how: 'on' });
 }
 const snd = (r: Rub, k: RubSound) => { r.snd.push(k); };
 /** What it made of sounds since the last look. */
@@ -69,16 +69,19 @@ function react(r: Rub, k: 'tickle' | 'ow' | 'release') {
 
 /** His pointer, in the close picture's pixels. */
 export function rubMove(x: number, y: number) { const r = rubNow(); if (!r) return; r.x = clamp(x, 0, 605); r.y = clamp(y, 0, 329); }
+/** His pointer is on the one answer to the wine. */
+export const rubOnOpt = (r = rubNow()) => { const o = RUB_WINE.opt; return !!r && r.mode === 'wine' && r.x > o.x && r.x < o.x + o.w && r.y > o.y && r.y < o.y + o.h; };
+function pour(r: Rub) { if (r.t > T.RUB_ASK_GUARD_SEC * 2) { go(r, 'given'); snd(r, 'clink'); say(r, RUB_WINE.thanks, 'ty', 1.2); } }
 /** The button down: in, or on her skin. */
 export function rubDown() {
   const r = rubNow(); if (!r || r.out >= 0) return; r.idle = 0; r.px = r.x; r.py = r.y; r.ax = r.x; r.ay = r.y;
-  if (r.mode === 'ask') { if (r.t > T.RUB_ASK_GUARD_SEC) { go(r, 'zoom'); r.lt = 0; } } else if (r.mode === 'play') r.down = true; else if (r.mode === 'end') leave(r, 'won');
+  if (r.mode === 'wine') { if (rubOnOpt(r)) pour(r); } else if (r.mode === 'ask') { if (r.t > T.RUB_ASK_GUARD_SEC) { go(r, 'zoom'); r.lt = 0; } } else if (r.mode === 'play') r.down = true; else if (r.mode === 'end') leave(r, 'won');
 }
 export function rubUp() { const r = rubNow(); if (r) r.down = false; }
 /** Space or Enter: the press that takes him in, or out at the end (the massage itself is his hand's). */
-export function rubKey() { const r = rubNow(); if (r && (r.mode === 'ask' || r.mode === 'end')) rubDown(); }
-/** Esc: back to the raid, nothing lost. */
-export function rubLeave() { const r = rubNow(); if (r && r.out < 0) leave(r, r.mode === 'end' || r.mode === 'drift' ? 'won' : 'left'); }
+export function rubKey() { const r = rubNow(); if (r?.mode === 'wine' && r.out < 0) pour(r); else if (r && (r.mode === 'ask' || r.mode === 'end')) rubDown(); }
+/** Esc: back to the raid, nothing lost. The wine can't be skipped once he stands there: Esc gives it to her too. */
+export function rubLeave() { const r = rubNow(); if (!r || r.out >= 0 || r.mode === 'given') return; if (r.mode === 'wine') pour(r); else leave(r, r.mode === 'end' || r.mode === 'drift' ? 'won' : 'left'); }
 function leave(r: Rub, how: Rub['how']) { r.how = how; r.out = 0; r.down = false; r.rub = 0; }
 /** She lets him go: her word, then the desk. */
 function letGo(r: Rub, how: 'fell' | 'bored') { if (r.mode === 'let' || r.out >= 0 || r.mode === 'drift' || r.mode === 'end') return; r.how = how; r.from = r.mode; r.react = null; r.down = false; r.rub = 0; go(r, 'let'); r.lk = ''; say(r, RUB_LINES[how], how, 9); snd(r, 'mm'); }
@@ -94,6 +97,7 @@ export function updateRub(dt: number) {
   const d = rubDef(r), sp = Math.hypot(r.x - r.px, r.y - r.py) / dt; r.v += (sp - r.v) * Math.min(1, dt * 9); r.px = r.x; r.py = r.y;
   if (r.mode === 'let') { r.press += -r.press * Math.min(1, dt * 10); r.warm *= 0.95; face(r, 'watch'); feet(r, 'base'); if (r.t > T.RUB_LET_SEC) leave(r, r.how); return; }
   if (r.mode === 'ask' || r.mode === 'play' && !r.down && !r.react) { r.idle += dt; if (r.idle > T.RUB_IDLE_SEC) { letGo(r, 'bored'); return; } } else r.idle = 0;
+  if (r.mode === 'given') { if (r.t > 1.3 && r.lk !== 'since') say(r, RUB_WINE.since, 'since', 3); if (r.t > 3.1) { go(r, 'ask'); snd(r, 'splash'); say(r, d.ask, 'ask', 99); } }
   if (r.mode === 'zoom' && r.t > T.RUB_IN_SEC) { go(r, 'play'); r.lt = 0; }
   if (r.splat >= 0) { r.splat += dt; if (r.splat > 3.4) r.splat = -1; }
   if (r.mode === 'play') {
@@ -116,13 +120,17 @@ export function updateRub(dt: number) {
     if (t < 0.12) r.glow = 1;
     if (t > 4) { go(r, 'drift'); say(r, d.last, 'd', d.two ? 2.4 : 1.5); }
   }
-  if (r.mode === 'drift') {
+  if (r.mode === 'drift' && !d.two) {   // the bath: she isn't sleepy, she flicks foam in his face
+    face(r, r.t < 1.7 ? 'watch' : 'tickle'); if (r.t > 1.7 && !r.z) { r.z = true; r.splat = 0; snd(r, 'splash'); snd(r, 'giggle'); say(r, RUB_WINE.got, 'z', 99); }
+    if (r.t > 5.4) go(r, 'end');
+  }
+  if (r.mode === 'drift' && d.two) {
     face(r, r.t < 0.4 ? 'watch' : r.t < 2.8 ? 'drowsy' : 'asleep');
     if (r.t > 3 && !r.z) { r.z = true; snd(r, 'sleep'); say(r, RUB_LINES.asleep, 'z', 99); }
     if (r.t > 5.2 && !r.buzz) { r.buzz = true; snd(r, 'buzz'); }
     if (r.t > 7.4) go(r, 'end');
   }
-  if (r.mode === 'end') { if (r.t % 4 < dt) snd(r, 'sleep'); if (r.t > T.RUB_END_SEC) leave(r, 'won'); }
+  if (r.mode === 'end') { if (d.two && r.t % 4 < dt) snd(r, 'sleep'); if (r.t > T.RUB_END_SEC) leave(r, 'won'); }
 }
 function rubbing(r: Rub, dt: number, on: string, skin: boolean, press: boolean) {
   const d = rubDef(r); let best: Spot | null = null, bd = 1e9;

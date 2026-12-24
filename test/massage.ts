@@ -11,7 +11,7 @@ import { skipLaunch, updateLaunch } from '../src/systems/launch';
 import { chatDown } from '../src/systems/week';
 import { step } from '../src/core/loop';
 import { rubStart, rubNow, rubOn, rubMove, rubDown, rubUp, rubKey, rubLeave, rubWhere, rubDid, setRubFoot, updateRub } from '../src/systems/massage';
-import { RUB, RUB_LINES, rubPics, type RubScene } from '../src/data/massage';
+import { RUB, RUB_LINES, RUB_WINE, rubPics, type RubScene } from '../src/data/massage';
 import { isAway } from '../src/systems/autopilot';
 import { realLifeFree } from '../src/systems/reallife';
 import { AI_PLACEHOLDERS, PLACEHOLDER_ART, RUB_IDS } from '../src/config/placeholders';
@@ -55,6 +55,11 @@ r = play('bed'); r.mode = 'play'; run(70, () => { rubMove(200 + 60 * Math.random
 r = play('bed'); run(1); rubLeave(); run(0.6); ok(!rubOn(), 'Esc: back at once'); r = play('bed'); run(T.RUB_IDLE_SEC + 0.2); ok(r.mode === 'let' && r.line === RUB_LINES.bored, 'left alone 12 s: "Fine. Go play."'); run(3); ok(!rubOn(), '...and he is back');
 r = play('bed'); r.mode = 'play'; run(8, () => { rubMove(300, 300); if (!r.down) rubDown(); }); rubUp(); run(T.RUB_IDLE_SEC - 1); ok(r.mode === 'play', 'the 12 s start again with every touch');
 r = play('bed', false); r.mode = 'play'; N().fallen = { t: 0 } as any; run(0.1); ok(r.line === RUB_LINES.fell, 'the party falls: "Go. They need you."'); run(3); ok(!rubOn(), '...and he is back');
+// the wine (#622): one answer, and no way round it
+r = play('bath'); ok(r.mode === 'wine' && r.line === RUB_WINE.ask, 'the bath starts with her wine'); run(1); rubMove(100, 100); rubDown(); ok(r.mode === 'wine', 'a press beside the answer does nothing'); run(T.RUB_IDLE_SEC + 3); ok(r.mode === 'wine', 'she waits, however long');
+rubMove(480, 294); rubDown(); ok(r.mode === 'given' && r.line === RUB_WINE.thanks, '"Here you go.": she has the glass'); rubLeave(); run(0.5); ok(rubOn(), 'Esc does nothing while she thanks him'); run(3); ok(r.mode === 'ask' && r.line === RUB.bath!.ask, 'then her foot'); rubLeave(); run(0.6); ok(!rubOn(), 'and from there Esc leaves');
+r = play('bath'); run(1); rubLeave(); ok(r.mode === 'given', 'Esc at the wine gives it to her: there is no other answer'); r = play('bath'); run(1); rubKey(); ok(r.mode === 'given', 'Space or Enter too');
+peaks = 0; sounds = []; r = play('bath'); run(1); rubKey(); run(3.5); rubKey(); run(2); rubSpots(16); ok(peaks === 1 && r.n === 3, 'the bath: three freed, the stretch once'); rubSpots(14); ok(!rubOn() && sounds.includes('splash') && !sounds.includes('sleep'), 'foam in his face, she is wide awake, and back');
 // the flat holds, the raid doesn't
 night(); const n = N(); n.location = 'dungeon'; rubStart('bed', true); ok(isAway(), 'the raid runs on by itself, as when he is away'); ok(!realLifeFree(), 'nothing else is asked of him'); const v = n.visit.stage, mood = n.mood, th = n.threat; for (let i = 0; i < 60 * 8; i++) step(1 / 60); ok(n.visit.stage === v && n.threat > th && n.mood === mood, 'no visit, no Mood lost, the night goes on');
 // a release

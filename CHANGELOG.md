@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.437.0 (2026-12-24)
+
+**The wine and the bath** (#622), on the massage's code, from the dev panel's Real life tab. Not in the week yet (#623).
+
+- "Babe, bring my wine?", one answer, she holds the glass, then her foot out of the foam.
+- One foot, three sore spots, toes that curl in waves, the long stretch, foam in his face.
+- The wine can't be skipped once he stands there: Esc gives it to her too.
+- 22 AI placeholder pictures. A release without them keeps the wine as it was.
+- The foam and the cushion are drawn in each picture's own colours.
+- Seeded sims byte for byte the same.
+
 ## 0.436.0 (2026-12-24)
 
 **The foot massage in the bedroom** (#621), from the dev panel's Real life tab. Not in the week yet (#623).

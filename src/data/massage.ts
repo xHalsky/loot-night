@@ -28,6 +28,17 @@ export const RUB: Partial<Record<RubScene, RubDef>> = {
     feet: ['base', 'splay', 'half', 'full', 'curlu', 'curll', 'curlb', 'ow1', 'ow2'], faces: ['watch', 'closed', 'melt', 'ouch', 'tickle', 'drowsy', 'asleep'], gives: ['base', 'curlu', 'curll', 'curlb'],
     end: { x: 1364.07, y: 867.12, w: 1010.93 }, y0: 6, pan: 62, askAt: [430, 75],
   },
+  bath: {
+    first: 'wine', two: false, gap: 44,
+    spots: [{ x: 277.5, y: 135, f: 0 }, { x: 329.5, y: 142, f: 0 }, { x: 280, y: 179, f: 0 }, { x: 252.5, y: 220, f: 0 }, { x: 249, y: 266, f: 0 }],
+    toes: [{ x: 344.5, y: 69, f: 0, toe: true, cx: 353, cy: 93 }, { x: 303.5, y: 68.5, f: 0, toe: true, cx: 315, cy: 86 }, { x: 273, y: 100, f: 0, toe: true, cx: 274.5, cy: 109.5 }],
+    low: () => false, toesAt: (x, y) => y < 119 - (x - 266) * 0.12,
+    leg: (x, y) => (x < 115 && y > 286 ? 'knee' : x < 210 && y > 187.5 && y < 300 ? 'calf' : 'bed'),
+    hint: 'Hold and rub her foot in small circles', ask: "This one. It's killing me.", calf: ['Nice. But my foot.', 'Other end, babe.'], knee: "Easy. That's a knee.", last: 'Mm. My hero.',
+    curl: (q, wave) => (q.toe && wave % 1.25 > 0.6 ? 'base' : 'curl'), curlAll: 'curl',   // on a sore toe they curl in waves, and the spot goes with the toe
+    feet: ['base', 'splay', 'half', 'full', 'curl', 'ow1', 'ow2'], faces: ['watch', 'closed', 'melt', 'ouch', 'tickle'], gives: ['base', 'curl'],
+    end: { x: 1331, y: 352, w: 1450 }, y0: 0, pan: 32, askAt: [415, 30],
+  },
 };
 /** What she says while he rubs; each beat picks one. */
 export const RUB_LINES = {
@@ -36,8 +47,10 @@ export const RUB_LINES = {
   tickle: ['Ha! Stop it!', 'That tickles!', 'No no no!'], ow: ['Ow! Gently.', 'Ow! Not so hard.'], enough: 'Careful, mister.', peak: 'Ohhh...', asleep: '...zzz',
   fell: 'Go. They need you.', bored: 'Fine. Go play.',
 } as const;
+/** The wine (#622), before the bath's: she asks, one answer, she has the glass. */
+export const RUB_WINE = { ask: 'Babe, bring my wine?', answer: 'Here you go.', thanks: 'Mm. Thank you.', since: "Since you're here...", got: "You've got something on your face.", at: [415, 30] as [number, number], opt: { x: 395, y: 280, w: 190, h: 29 } } as const;
 export const RUB_GOLD = 'Click to help her';
 /** The boys, once she is asleep. */
 export const RUB_BOYS = ['The Boys', 'dutch??'] as const;
 /** Every picture a scene needs. */
-export const rubPics = (s: RubScene): string[] => { const d = RUB[s]; return d ? [...d.feet, ...d.faces.map(f => `f_${f}`), ...['closed', 'melt'].flatMap(f => [1, 2, 3].map(i => `f_${f}_${i}`)), 'wide', 'open', 'give'].map(k => `rub_${s}_${k}`) : []; };
+export const rubPics = (s: RubScene): string[] => { const d = RUB[s]; return d ? [...d.feet, ...d.faces.map(f => `f_${f}`), ...['closed', 'melt'].flatMap(f => [1, 2, 3].map(i => `f_${f}_${i}`)), 'wide', 'open', 'give', ...(d.first === 'wine' ? ['wine', 'hold'] : [])].map(k => `rub_${s}_${k}`) : []; };
