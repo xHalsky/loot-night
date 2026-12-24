@@ -107,7 +107,7 @@ async def main():
                     sig = await ev('JSON.stringify([g.screen, n && Math.round(n.clock), n && n.floor, n && n.phase, g.paused])')
                     same = same + 1 if sig == last_sig else 0; last_sig = sig
                     if same >= 6:
-                        flags = await ev("JSON.stringify({voice: !!g.voice, howto: g.howto, paused: g.paused, held: g.screen==='night' && !!g.night && (!!g.voice || !!g.howto), monitor: n && n.monitor, game: n && n.game && n.game.kind, pre: n && n.pre && n.pre.id, visit: n && n.visit && n.visit.stage, scare: n && n.scare, location: n && n.location})")
+                        flags = await ev("JSON.stringify({voice: !!g.voice, howto: g.howto, paused: g.paused, held: g.screen==='night' && !!g.night && (!!g.voice || !!g.howto), monitor: n && n.monitor, game: n && n.game && n.game.kind, pre: n && n.pre && n.pre.id, visit: n && n.visit && n.visit.stage, switching: !!(n && n.switching), step: (L.tut && L.tut.cur() || {}).id,  scare: n && n.scare, location: n && n.location})")
                         await go('resume'); after = await ev('g.paused')
                         report['stuck'].append({'at': cur['where'], 'state': sig, 'flags': flags, 'paused_after_resume': after}); same = 0
             info = await ev("({day: g.day, screen: g.screen, clock: n && Math.round(n.clock), floor: n && n.floor, phase: n && n.phase, gold: g.gold, cash: g.cash, levels: g.heroes.map(h => h.level), paused: g.paused})")

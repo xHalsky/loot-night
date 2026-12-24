@@ -3,10 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.419.2 (2026-12-24)
+
+- **RESUME works in the middle of the switch to Excel** (Fixes #598): Esc within the 1.5 s of an alt-tab opened the pause, and then no click did anything, only Esc got out. It was in 0.416.0 already. Found by
+  `test/monkey.py`, which now names the switch and the step when it gets stuck. New `test/pausemenu.py`.
+
 ## 0.419.1 (2026-12-24)
 
-- **A pause can always be left** (Fixes #597): with the game paused over her caught picture or the plug's blackout, RESUME and Esc did nothing (since 0.417.0). No key or click gets a player there, only the random player
-  of `test/monkey.py` did. While paused, the pause menu gets every key and click.
+- **A pause can always be left** (Fixes #597): with the game paused over her caught picture or the plug's blackout, RESUME and Esc did nothing (since 0.417.0). No key or click gets a player there. While paused, the pause menu gets every key and click.
 - `test/leancost.py`: her spotted door line is read on a believed visit (a catch moves her words to her picture since 0.417.0).
 
 ## 0.419.0 (2026-12-24)

@@ -1215,7 +1215,7 @@ window.addEventListener('pointerdown', ev => {
 }, true);
 // Alt-tab blackout: no input reaches anything until the switch finishes (window capture runs before every other listener).
 window.addEventListener('pointerdown', ev => {
-  if (S.g.night?.switching && !tutHolds() && !caughtUp() && !coachHitAt(ev) && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); }   // P4 (#283): not over a Heads-up: it holds the night, so the switch would never end and the click on Got it would never land
+  if (S.g.night?.switching && !S.g.paused && !tutHolds() && !caughtUp() && !coachHitAt(ev) && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); }   // P4 (#283): not over a Heads-up: it holds the night, so the switch would never end and the click on Got it would never land
 }, true);
 
 /** T5 (#284): a callout takes input above every app layer: a pointer down on one of its controls reaches it even in the alt-tab blackout. */
