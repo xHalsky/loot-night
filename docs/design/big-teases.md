@@ -20,19 +20,21 @@ The first scene after New game, before the couch, at 19:58 in the bedroom. It is
 
 - No timer: the zip waits. It never goes back up. The pull follows the hand at 170 px a second at most, so a flick can't tear it open.
 - A click on the pull moves it one notch (an eighth of the way), and so do Space and Enter once her line is typed.
-- Her words sit in the opener's paper window at the top right, over the curtain. They never cover her. Her TV starts with the couch.
+- The picture fills the screen inside the couch scene's frame (#607): the dotted plum round it, the stitched border, the heart crest, the place's plate, no cards. Her words sit in
+  a small paper window at the top right, over the curtain. They never cover her. Her TV starts with the couch.
 - Rules `src/systems/zip.ts`, run by the opener (`prologue.ts`); the view `render/prologueView.ts`; the drawing `render/page/tease.js`; the numbers `ZIP_*` in `tuning.ts`; the lines `src/data/teases.ts`.
 - No picture (a release build): the opener starts on the couch.
 
-**How the zip is drawn.** Two pictures and a pull, all on the 640 x 360 grid, in one set of 48 colours. Inside the opening the open picture shows, outside it the closed one. The opening's edges are
+**How the zip is drawn.** Two pictures and a pull, 1:1 on the grid (606 x 330 inside the frame), in one set of 48 colours. Inside the opening the open picture shows, outside it the closed one. The opening's edges are
 the open picture's own teeth and folds, row by row, moved in towards the track. Nothing is scaled, no colour is mixed. Outside her dress the two files are the same bytes, so the room never flickers.
 
-**For the redraw.** The dress closed and the dress open, same pose, same everything else. `tools/art/tease_pass.py` cuts the pull out, finds the track and the edges and writes `src/data/zipPath.gen.ts`.
+**For the redraw.** The dress closed and the dress open, same pose, same everything else. `tools/art/tease_pass.py` cuts the pull out, finds the track, the edges and the row it ends on, and writes `src/data/zipPath.gen.ts`.
 The bedroom has to be one room across the zip, come to bed and the lean.
 
-**The sound.** One real zipper, CC0 (`tools/sfx/freesound/`), cut into single teeth and short pieces of the run. A slow hand plays the teeth, a quick one the run, a still hand nothing.
+**The sound** (#606). Real zippers, CC0 (`tools/sfx/freesound/`), never cut up. Two ways, Paweł picks (`T.ZIP_SOUND`): A, whole real tugs one after another while the hand moves; B, a jacket's pull
+straightened to an even tooth rate, so its tone rises and falls with the hand. A still hand is silent. The catch and the stop have their own real clicks.
 
-**Rejected.** A dissolve from the zip to the tee: two of her in one picture, and she changes clothes there. Her words in the big window at the bottom: it covers the zip's last third.
+**Rejected.** The recording cut into 60 ms pieces set off by the pull (0.420.0): it sounded like a toy. Single teeth set at the hand's rate: the real tone was gone. A dissolve from the zip to the tee: two of her in one picture, and she changes clothes there. Her words in the big window at the bottom: it covers the zip's last third.
 
 ## Monday: the goodnight photo (0.421.0)
 

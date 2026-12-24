@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.422.0 (2026-12-24)
+
+- **Monday's zip sounds like a zipper** (#606): real CC0 zippers played whole, no more cut into pieces. Two versions for Paweł's ear: A, real tugs one after another while the hand moves; B, a jacket's pull whose
+  tone rises and falls with the hand (`T.ZIP_SOUND`; A by default). Buttons for both in the dev panel's Real life tab. The catch and the stop are real clicks too.
+- **The full-screen scenes wear the couch scene's frame** (Fixes #607): the stitched border, the heart crest, the place's plate, padding round it, no cards. The zip and the tee are baked again at 606 x 330, still 1:1.
+- The bake reads the zip's end from the open picture, ready for the lower one (#608).
+
 ## 0.421.2 (2026-12-24)
 
 - **The phone step opens her chat** (Fixes #605): the click it asks for opened the newest chat, so the boys writing after her hid her photo. While the step is up the phone opens on Jessie.

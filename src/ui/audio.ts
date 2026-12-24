@@ -3,7 +3,7 @@
 // Buses: game (the RPG and the desk), apt (her, beyond your door: muffled while it is shut, #158, and by the headset),
 // room (in your room: the dog, your own door; the headset only) and loud (through the speakers, never muffled).
 import { T } from '../config/tuning';
-import { MIX, LOOP_SEC, LOOP_PAD, AMBIENCE, END_CUE } from '../data/sounds';
+import { MIX, LOOP_SEC, LOOP_PAD, AMBIENCE, END_CUE, ZIP_RING } from '../data/sounds';
 import type { Room } from '../core/state';
 
 let ctx: AudioContext | null = null;
@@ -115,6 +115,26 @@ function alignVault() {
   for (const c of VAULT_STEMS) loopAt[c] = [ls, Math.min(buffers[c][0].duration, ls + LOOP_SEC[c])];
 }
 
+// Her dress zip (tools/sfx/zip.py). T.ZIP_SOUND 0: real tugs, whole, one after another while the hand moves; 1: one long level pull whose tone is the hand's speed.
+let zipSrc: { src: AudioBufferSourceNode; g: GainNode; at: number; pos: number; rate: number; end: number } | null = null, zipPos = 0, zipTug = 0;
+/** The zip's state, for the tests: is it running, its speed and where its loudness is going. */
+export const zipNow = { on: false, rate: 0, vol: 0 };
+function zipOff(t: number, tau: number) { const z = zipSrc; if (!z) return; zipPos = z.pos + (t - z.at) * z.rate; z.g.gain.cancelScheduledValues(t); z.g.gain.setTargetAtTime(0, t, tau); z.src.stop(t + tau * 8); zipSrc = null; }
+function zipHand(speed: number) {
+  if (!ctx || !master) return;
+  const t = ctx.currentTime, tugs = T.ZIP_SOUND === 0, cue = tugs ? 'zip_tug' : 'zip_level', list = buffers[cue], M = tugs ? T.ZIP_TUG : T.ZIP_LEVEL;
+  if (speed <= T.ZIP_HUSH_SPEED || !list?.length) { zipNow.on = false; zipNow.vol = 0; zipOff(t, 0.018); return; }
+  const h = speed / T.ZIP_HAND_SPEED, rate = Math.max(M.rate[0], Math.min(M.rate[1], h ** M.pow)), vol = (MIX[cue] ?? 0.5) * Math.min(1, M.soft + (1 - M.soft) * h);
+  if (zipSrc && tugs && t > zipSrc.end) zipOff(t, 0.02);   // this tug is nearly through: the next one starts over its end
+  if (!zipSrc) {
+    const b = list[tugs ? zipTug++ % list.length : 0], src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; src.playbackRate.value = rate; g.gain.value = 0;
+    if (!tugs) { src.loop = true; src.loopStart = 0.1; src.loopEnd = 0.1 + ZIP_RING; zipPos %= ZIP_RING; } else zipPos = 0;
+    src.connect(g); g.connect(master); src.start(t, tugs ? 0.03 : 0.1 + zipPos); zipSrc = { src, g, at: t, pos: zipPos, rate, end: tugs ? t + (b.duration - 0.03) / rate - 0.09 : Infinity }; heard.push(cue); heardAt.push([cue, t]);
+  }
+  zipSrc.pos += (t - zipSrc.at) * zipSrc.rate; zipSrc.at = t; zipSrc.rate = rate;
+  zipSrc.src.playbackRate.setTargetAtTime(rate, t, 0.05); zipSrc.g.gain.setTargetAtTime(vol, t, 0.02);
+  zipNow.on = true; zipNow.rate = rate; zipNow.vol = vol;
+}
 /** Test hook (#189, test/scripts/pickupvideo.py): everything the game plays, as a stream to record. */
 export function audioTap(): MediaStream | null {
   if (!ctx || !master) return null;
@@ -949,8 +969,9 @@ export const sfx = {
   monitorOff() { play('cg_monoff', { bus: 'loud' }); },    // her 3rd catch: the button, the backlight dying
   monitorOn() { play('cg_monon', { bus: 'loud' }); },
   plugPull() { play('cg_plug', { bus: 'loud' }); },        // the plug out of the wall, the speakers' pop, the PC's fans running down
-  /** Her dress zip (big teases §4): a piece of the recording for every few rows the pull passes; single teeth when the hand is slow, the run when it is quick. */
-  zip(speed: number, when = 0) { const k = Math.min(1, speed / T.ZIP_PX_SEC); play(speed < T.ZIP_RUN_SPEED ? 'zip_tooth' : 'zip_run', { bus: 'loud', when, rate: (0.86 + 0.22 * k) * (0.98 + Math.random() * 0.04), vol: 0.7 + 0.3 * k }); },
+  /** Her dress zip (big teases §4), every frame while the scene is up: real pulls, never cut up; their speed (the teeth's
+   *  tone) and loudness are the hand's (px a second; 0: still, silent). */
+  zipHand(speed: number) { zipHand(speed); },
   zipSnag() { play('zip_snag', { bus: 'loud' }); },
   zipEnd() { play('zip_end', { bus: 'loud' }); },
   /** She bursts in and he is caught: the door hits the wall. */

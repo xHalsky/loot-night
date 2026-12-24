@@ -53,6 +53,19 @@ function sfFrame(x, y, w, h, paper) {
     rectI(cx, cy, 6, 6, C9.rose); frameI(cx, cy, 6, 6, C9.void); rectI(cx + 2, cy + 2, 2, 2, C9.pink); putI(cx + 1, cy + 1, C9.moon);
   }
 }
+/** The heart crest on the middle of a picture window's top edge. */
+function sfCrest(R) {
+  const cx = R.x + R.w / 2;
+  rectI(cx - 14, R.y - 5, 28, 10, C9.plum); frameI(cx - 14, R.y - 5, 28, 10, C9.void);   // 5 px above the edge to 4 px into the frame: it never covers the art
+  for (const dx of [-11, -10, 8, 9]) putI(cx + dx, R.y - 1, C9.rose);
+  sfHeart(cx - 3, R.y - 3, C9.rose, null);
+}
+/** The place's plate on a picture's top left: plum, a pink edge, cream caps. */
+function sfPlate(str, A) {
+  const w = measure(str.toUpperCase(), 'head') + 16;
+  rectI(A.x + 6, A.y + 6, w, 17, C9.plum); frameI(A.x + 6, A.y + 6, w, 17, C9.void); rectI(A.x + 6, A.y + 6, 3, 17, C9.rose);
+  text(str.toUpperCase(), A.x + 14, A.y + 9, 'head', C9.skin);
+}
 function sfBackdrop() {
   rectI(0, 0, 640, 360, C9.plum);
   for (let y = 0; y < 360; y += 8) for (let x = (y & 8) ? 8 : 0; x < 640; x += 16) putI(x, y, C9.purple);
@@ -83,17 +96,8 @@ function drawSceneFrame(v) {
   sfFrame(SF_WIN.x, SF_WIN.y, SF_WIN.w, SF_WIN.h, C9.plum);
   const A = sfRGB(v.img), B = v.imgFrom ? sfRGB(v.imgFrom) : null, k = v.k ?? 1;
   for (let j = 0; j < SF_ART.h; j++) for (let i = 0; i < SF_ART.w; i++) F.I[(SF_ART.y + j) * 640 + SF_ART.x + i] = A ? SF_ART_PIX : C9.void;   // the picture's own pixels go in at the end, under the menu
-  {   // the heart crest on the middle of the top edge
-    const cx = SF_WIN.x + SF_WIN.w / 2;
-    rectI(cx - 14, SF_WIN.y - 5, 28, 10, C9.plum); frameI(cx - 14, SF_WIN.y - 5, 28, 10, C9.void);   // 5 px above the edge to 4 px into the frame: it never covers the art
-    for (const dx of [-11, -10, 8, 9]) putI(cx + dx, SF_WIN.y - 1, C9.rose);
-    sfHeart(cx - 3, SF_WIN.y - 3, C9.rose, null);
-  }
-  if (v.plate) {   // the location plate: plum, a pink edge, cream caps
-    const w = measure(v.plate.toUpperCase(), 'head') + 16;
-    rectI(SF_ART.x + 6, SF_ART.y + 6, w, 17, C9.plum); frameI(SF_ART.x + 6, SF_ART.y + 6, w, 17, C9.void); rectI(SF_ART.x + 6, SF_ART.y + 6, 3, 17, C9.rose);
-    text(v.plate.toUpperCase(), SF_ART.x + 14, SF_ART.y + 9, 'head', C9.skin);
-  }
+  sfCrest(SF_WIN);
+  if (v.plate) sfPlate(v.plate, SF_ART);
 
   // ---- the when card
   if (v.when) {

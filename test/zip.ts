@@ -34,6 +34,6 @@ start(); run(2.5); n = 0; while (zipStage() === 'pull' && n < 30) { proAdvance(t
 start(); run(2.5); zipGrab(180); run(0.6); zipRelease(); run(1); ok(zipY() === ZIP_PULL.y, 'held and let go without moving: not a click');
 start(); run(0.2); proSkip(); ok(run(0.1) && !proOn() && !zipOn(), 'Skip intro ends the whole opener from the zip');
 proStart(); ok(!zipOn() && proLine().line === 'Hey, you. Long day?' && proFade() === 0, 'without its pictures (a release) the opener starts on the couch');
-ok([ZIP_TRACK, ZIP_LEFT, ZIP_RIGHT].every(a => a.length === 140) && ZIP_TRACK.every((x, i) => i < 12 || i + ZIP_ROW0 > 295 || (ZIP_LEFT[i] < x + 1 && ZIP_RIGHT[i] > x - 1)), "the track runs between the open back's edges");
+const N = ZIP_END - ZIP_ROW0 + 1; ok([ZIP_TRACK, ZIP_LEFT, ZIP_RIGHT].every(a => a.length === N) && ZIP_TRACK.every((x, i) => i < 14 || i > N - 6 || (ZIP_LEFT[i] < x + 1 && ZIP_RIGHT[i] > x - 1)), "the track runs between the open back's edges");
 ok([ZIP_ASK, ZIP_CAREFUL, ZIP_FAR, TEE_LINE].every(l => !/[—–]/.test(l.line)), 'no dashes in her lines');
 console.log(bad ? `${bad} FAILED` : 'PASS'); process.exit(bad ? 1 : 0);

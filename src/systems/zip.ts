@@ -35,6 +35,9 @@ export function zipDid(): ZipDid { const d = Z.did; Z.did = none(); return d; }
 
 export function zipStart() { Object.assign(Z, { on: true, stage: 'pull', y: ZIP_PULL.y, to: ZIP_PULL.y, held: false, off: 0, from: 0, moved: 0, heldT: 0, catchT: -1, line: ZIP_ASK, lineT: 0, t: 0, picT: 9, fade: -1, sp: 0, did: none() }); }
 export function zipStop() { Z.on = false; Z.held = false; }
+/** How fast the pull goes, evened out: the mouse comes in steps. */
+const hand = (v: number, dt: number) => { Z.sp += (v - Z.sp) * (1 - Math.exp(-dt * 11)); };
+export const zipSpeed = () => Z.sp;
 const say = (l: ProLine) => { Z.line = l; Z.lineT = 0; };
 const clamp = (y: number) => Math.max(ZIP_PULL.y, Math.min(ZIP_END, y));
 
@@ -57,10 +60,10 @@ export function zipUpdate(dt: number): boolean {
   if (!zipCutting()) Z.lineT += dt;
   if (Z.stage !== 'pull') return false;
   const c = zipCatchY();
-  if (zipCaught()) { Z.catchT += dt; if (!zipCaught()) Z.did.free = Z.to > Z.y; return false; }
-  Z.sp += ((Z.to > Z.y ? Math.min(T.ZIP_PX_SEC, (Z.to - Z.y) / dt) : 0) - Z.sp) * Math.min(1, dt * 12);   // how fast the hand is, evened out: the mouse comes in steps
-  if (Z.to <= Z.y) return false;   // it only goes down
-  const was = Z.y; Z.y = Math.min(Z.to, Z.y + T.ZIP_PX_SEC * dt);
+  if (zipCaught()) { Z.sp = 0; Z.catchT += dt; if (!zipCaught()) Z.did.free = Z.to > Z.y; return false; }
+  const was = Z.y; if (Z.to <= Z.y) { hand(0, dt); return false; }   // it only goes down
+  Z.y = Math.min(Z.to, Z.y + T.ZIP_PX_SEC * dt);
+  hand((Z.y - was) / dt, dt);
   if (Z.catchT < 0 && Z.y >= c) { Z.y = c; Z.catchT = 0; Z.did.caught = true; say(ZIP_CAREFUL); }
   Z.did.rows += Math.round(Z.y) - Math.round(was); Z.did.speed = Z.sp;
   if (Z.y >= ZIP_END) { Z.y = ZIP_END; Z.held = false; Z.stage = 'far'; Z.picT = 0; Z.did.end = true; say(ZIP_FAR); }

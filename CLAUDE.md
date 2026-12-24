@@ -149,9 +149,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/herbatch3.py        # her sprites batch 3 in Chrome at x2 and x3: the lean-in's faces, the lap sit (webcam faces, the back of her head), the evening faces, her eight caught pictures, leaving; `release` checks the code-drawn art (0.252.0 on)
     npx tsx test/zip.ts              # Monday's zip as rules (#600): the hand, the catch, the stop, the notch, no timer, the tee, the couch
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
-    python3 test/scripts/zip_clip.py # a clip of it with the game's own sound and a GIF (test/shots/zip/)
+    python3 test/scripts/zip_clip.py [0|1]  # a clip of it with the game's own sound (0: the tugs, 1: the level pull) and a GIF (test/shots/zip/)
     python3 tools/art/tease_pass.py zip <closed.jpg> <open.jpg>  # the big teases' pictures: the zip's pair, its pull and its path; `one <picture.jpg> <id>` any other
-    python3 tools/sfx/zip.py         # her dress zip from one CC0 recording (tools/sfx/freesound/)
+    python3 tools/sfx/zip.py         # her dress zip from three CC0 recordings (tools/sfx/freesound/)
     python3 test/caught.py [2 3]     # the caught visits (#592) in Chrome at x2 and x3: three catches and a 4th, the night held, the eye landing, a click in the switch to Excel and away from the desk, the 3rd catch's dark with the phone lit, the plug's blackout deaf to keys; stills test/shots/caught_*
     python3 test/scripts/caught_stills.py [2 3]  # every case of the dev panel's "Caught, each picture" row with its line, LET OFF, SAFE, the dark and the plug; sheets test/shots/caughtvisits/
     python3 test/scripts/caught_clip.py  # a clip with the game's own sound: a first catch, the 3rd catch's dark, the plug; each new cue's level over the fight (test/shots/caughtvisits/caught_visits.mp4)

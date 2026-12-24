@@ -6,7 +6,7 @@
 export const MIX: Record<string, number> = {
   // her (apartment bus, also scaled by room distance)
   cg_burst: 0.8, cg_turn: 1, cg_caught: 0.8, cg_letoff: 0.55, cg_safe: 0.4, cg_monoff: 0.85, cg_monon: 0.6, cg_plug: 0.95,   // after her caught picture (2026-12-24)
-  zip_tooth: 0.9, zip_run: 0.9, zip_snag: 0.7, zip_end: 0.7,   // her dress zip (tools/sfx/zip.py, one CC0 recording): tune by ear
+  zip_tug: 0.95, zip_level: 0.9, zip_snag: 0.6, zip_end: 0.6,   // her dress zip (tools/sfx/zip.py, real CC0 zippers): tune by ear
   step: 0.75, stepsoft: 0.55, latch: 0.55, door: 0.5, doorclose: 0.45, plate: 0.35, hum: 0.4,
   tv: 0.3, laugh: 0.26, credits: 0.34,   // through the set's speaker (#158)
   kettle: 0.5, kettleoff: 0.5, shower: 0.5, dryer: 0.45,   // kettle: the full boil, a step over kettle_boil2 (at 0.4 it was quieter; #595)
@@ -114,3 +114,5 @@ export const DIE_CUE: Record<string, string> = {
 };
 /** Each boss's own roar when ENRAGED (the enrage cue's variants); the Abbot's when he wakes. */
 export const ENRAGE_OF: Record<string, number> = { bailiff: 0, shark: 1, landlord: 2, troll: 3 };
+/** The length of `zip_level`'s ring in seconds, as tools/sfx/zip.py prints it. */
+export const ZIP_RING = 2.40014;

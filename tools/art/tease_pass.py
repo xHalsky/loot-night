@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The big teases' pictures (claude/loot-night-big-teases.md): Paweł's full-size files (2576 x 1449) -> 640 x 360, each in its own 48 colours, no dither.
+"""The big teases' pictures (claude/loot-night-big-teases.md): Paweł's full-size files (2576 x 1449) -> 606 x 330 (the scene frame's inside), each in its own 48 colours, no dither.
 AI PLACEHOLDERS (Paweł redraws each one). The zip's two pictures share one 48: the game draws the open one inside the opening and the closed one outside
 it, pixel by pixel. Outside her dress the open file is the closed one, byte for byte, so nothing in the room flickers. The pull is cut out of the closed one:
   tease_zip_closed   the dress shut, without its pull (the track runs up to the top)
   tease_zip_open     open to her waist, whole, with its own pull
-  tease_zip_pull     the pull alone, 1-bit alpha; it goes back at PULL (src/data/teases.ts) to give the closed picture as Paweł sent it
-   python3 tools/art/tease_pass.py zip <tease_zip_closed.jpg> <tease_zip_open.jpg>
+  tease_zip_pull     the pull alone, 1-bit alpha; it goes back at ZIP_PULL (src/data/zipPath.gen.ts) to give the closed picture as Paweł sent it
+   python3 tools/art/tease_pass.py zip <tease_zip_closed.jpg> <tease_zip_open.jpg> [x0,y0,x1,y1: the pull's box in the closed file]
    python3 tools/art/tease_pass.py one <picture.jpg> <id>
    python3 tools/art/tease_pass.py photo <goodnight_bed.jpg> goodnight_bed"""
 import sys, os, numpy as np, cv2
@@ -13,9 +13,11 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lean_rooms_pass import palette
 from fit_polaroids import to_lab
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src/assets/scenes/placeholder'); W, H = 640, 360
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src/assets/scenes/placeholder'); W, H = 606, 330   # inside the scene frame's border
+TOP = 0.73        # the 16:9 picture is 11 rows taller than that: this much of them comes off its top
 def load(f):
-    im = Image.open(f).convert('RGB'); assert abs(im.width / im.height - W / H) < 0.01, im.size; return im
+    im = Image.open(f).convert('RGB'); assert abs(im.width / im.height - 16 / 9) < 0.01, im.size
+    h = round(im.width * H / W); t = round((im.height - h) * TOP); return im.crop((0, t, im.width, t + h))
 small = lambda im: np.asarray(im.resize((W, H), Image.LANCZOS))
 def snap(a, p):
     L, P = to_lab(a.astype(float)), to_lab(p[None].astype(float))[0]; return np.stack([((r[:, None] - P[None]) ** 2).sum(-1).argmin(1) for r in L]).astype(np.uint8)
@@ -25,31 +27,32 @@ def save(ix, p, n, alpha=None):
     else: o = Image.fromarray(ix); o.putpalette(p.tobytes()); o.save(f'{OUT}/{n}.png')
     print(n, ix.shape[1], 'x', ix.shape[0], len(np.unique(a.reshape(-1, 3), axis=0)), 'colours')
 
-def path(C, O, px, py, pw):
-    """the zip's own geometry, read off the two pictures: per grid row the closed track's middle column and the open back's first and last column (the teeth
-    sit just outside them) -> src/data/zipPath.gen.ts"""
-    blue = lambda a: (a[..., 2].astype(int) - a[..., 0]) > 8
+def path(C, O, px, py, pw, ph, x0, x1):
+    """the zip's own geometry, read off the two pictures: per row the closed track's middle column and the open back's first and last column (the teeth sit
+    just outside them), and the row the pull ends on (where the open back closes) -> src/data/zipPath.gen.ts. x0..x1: the columns of her dress."""
     skin = lambda a: (a[..., 0].astype(int) - a[..., 2] > 40) & (a[..., 0] > 150)
-    Y0, Y1 = 172, 298; Z, L, R = {}, {}, {}; z = px + pw / 2
     grey = lambda a: (np.abs(a[..., 0].astype(int) - a[..., 2]) < 32) & (a.sum(-1) > 240)
-    for y in range(py + 28, H):   # the track: grey on navy, followed down from the pull
+    Z, L, R = {}, {}, {}; z = px + pw / 2
+    for y in range(py + ph + 1, len(C)):   # the track: grey on navy, followed down from the pull
         xs = [x for x in range(int(z) - 5, int(z) + 6) if grey(C[y, x])]; z = np.mean(xs) if xs else z; Z[y] = z
-    for y in range(Y0, Y1):
-        zz = Z.get(y, Z[py + 28]); mid = int(np.clip(zz, 240, 330)); xs = np.nonzero(skin(O[y, 240:345]))[0] + 240
-        if len(xs) == 0: continue
-        run = [mid] if skin(O[y, mid]) else [xs[np.abs(xs - mid).argmin()]]
-        l = r = run[0]
-        while l - 1 > 240 and (skin(O[y, l - 1]) or skin(O[y, l - 2])): l -= 1
-        while r + 1 < 345 and (skin(O[y, r + 1]) or skin(O[y, r + 2])): r += 1
-        L[y], R[y] = l, r
-    ys = np.arange(160, 300); f = lambda d: [round(float(v), 1) for v in np.interp(ys, sorted(d), [d[k] for k in sorted(d)])]
+    last = py + 6
+    for y in range(py + 6, len(O)):
+        mid = int(round(Z.get(y, Z[py + ph + 1]))); xs = [x for x in range(max(x0, mid - 12), min(x1, mid + 13)) if skin(O[y, x])]
+        if not xs: break   # the back has closed: the pull is here
+        l = r = mid if mid in xs else min(xs, key=lambda x: abs(x - mid))
+        while l - 1 > x0 and (skin(O[y, l - 1]) or skin(O[y, l - 2])): l -= 1
+        while r + 1 < x1 and (skin(O[y, r + 1]) or skin(O[y, r + 2])): r += 1
+        L[y], R[y] = l, r; last = y
+    row0, end = py - 6, last + 1; ys = np.arange(row0, end + 1); f = lambda d: np.interp(ys, sorted(d), [d[k] for k in sorted(d)])
     med = lambda v: [float(np.median(v[max(0, i - 2):i + 3])) for i in range(len(v))]
-    z = np.convolve(np.pad(f(Z), 6, mode='edge'), np.ones(13) / 13, 'valid')
-    open(os.path.join(OUT, '../../../data/zipPath.gen.ts'), 'w').write('// Generated by tools/art/tease_pass.py from the zip\'s two pictures: a redraw re-bakes it. One value a grid row, from row 160.\n'
-      + 'export const ZIP_ROW0 = 160;\n' + ''.join(f'export const {n} = [{", ".join(str(round(float(q), 1)).removesuffix(".0") for q in v)}];\n' for n, v in (('ZIP_TRACK', z), ('ZIP_LEFT', med(f(L))), ('ZIP_RIGHT', med(f(R)))))
-      + f'/** Where the pull sits in the closed picture (its top left). */\nexport const ZIP_PULL = {{ x: {px}, y: {py} }};\n')
+    z = np.convolve(np.pad(f(Z), 6, mode='edge'), np.ones(13) / 13, 'valid'); num = lambda v: ', '.join(str(round(float(q), 1)).removesuffix('.0') for q in v)
+    open(os.path.join(OUT, '../../../data/zipPath.gen.ts'), 'w').write("// Generated by tools/art/tease_pass.py from the zip's two pictures, in the picture's own pixels: a redraw re-bakes it. One value a row, from ZIP_ROW0.\n"
+      + f'export const ZIP_ROW0 = {row0};\n' + ''.join(f'export const {n} = [{num(v)}];\n' for n, v in (('ZIP_TRACK', z), ('ZIP_LEFT', med(f(L))), ('ZIP_RIGHT', med(f(R)))))
+      + f'/** Where the pull sits in the closed picture (its top left), and its size. */\nexport const ZIP_PULL = {{ x: {px}, y: {py}, w: {pw}, h: {ph} }};\n/** Its top row when the zip is all the way down. */\nexport const ZIP_END = {end};\n')
+    print('pull', px, py, pw, ph, 'end', end, 'of', len(O))
 
-def zip_pair(fc, fo):
+def zip_pair(fc, fo, box='1134,668,1190,776'):
+    top = Image.open(fc).height - load(fc).height; top = round(top * TOP)
     c, o = np.asarray(load(fc)).copy(), np.asarray(load(fo)).copy()
     k = o.shape[1] / W
     # where the two differ: her dress and her back, one blob; everywhere else the open file takes the closed one's pixels
@@ -58,7 +61,7 @@ def zip_pair(fc, fo):
     m = np.uint8(l == 1 + st[1:, 4].argmax()); m = cv2.dilate(m, np.ones((13, 13), np.uint8)); x, y, w, h = cv2.boundingRect(m); print('differs in', x / k, y / k, w / k, h / k)
     o = np.where(m[..., None] == 1, o, c)
     # the pull, at full size: grey metal on navy, the biggest blob in its box
-    px0, py0, px1, py1 = 1134, 668, 1190, 776; hsv = cv2.cvtColor(c[py0:py1, px0:px1], cv2.COLOR_RGB2HSV); s = np.uint8((hsv[..., 1] < 95) | (hsv[..., 2] < 45))
+    px0, py0, px1, py1 = map(int, box.split(',')); py0 -= top; py1 -= top; hsv = cv2.cvtColor(c[py0:py1, px0:px1], cv2.COLOR_RGB2HSV); s = np.uint8((hsv[..., 1] < 95) | (hsv[..., 2] < 45))
     s = cv2.morphologyEx(s, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); n, l, st, _ = cv2.connectedComponentsWithStats(s); s = np.uint8(l == 1 + st[1:, 4].argmax())
     full = np.zeros(c.shape[:2], np.uint8); full[py0:py1, px0:px1] = s * 255
     base = cv2.inpaint(c, cv2.dilate(full, np.ones((9, 9), np.uint8)), 7, cv2.INPAINT_TELEA)
@@ -67,13 +70,14 @@ def zip_pair(fc, fo):
     ic, io, ib = snap(C, p), snap(O, p), snap(B, p)
     warm = (p[:, 0].astype(int) - p[:, 2]) > 45; a = a & ~warm[ic] & ~np.roll(warm[ic], 1, 0)   # the neckline's skin that shows over the slider is not the slider
     P = p.astype(int); lamp = (P[:, 0] > 170) & (P[:, 0] - P[:, 1] < 38) & (P[:, 0] - P[:, 2] > 45); q = np.nonzero(~lamp)[0]   # the lamp's yellow stays in the lamp: on her neck it is a square blot
-    for ix in (ic, io, ib): r = ix[100:300, 250:345]; r[lamp[r]] = q[((to_lab(p[None].astype(float))[0][r[lamp[r]]][:, None] - to_lab(p[None].astype(float))[0][q][None]) ** 2).sum(-1).argmin(1)]
+    X, Y, w = int(x / k), int(y / k), int(w / k)
+    for ix in (ic, io, ib): r = ix[Y - 10:, X:X + w]; r[lamp[r]] = q[((to_lab(p[None].astype(float))[0][r[lamp[r]]][:, None] - to_lab(p[None].astype(float))[0][q][None]) ** 2).sum(-1).argmin(1)]
     ys, xs = np.nonzero(a); X0, Y0, X1, Y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
     ib = np.where((ic != ib) & ~cv2.dilate(np.uint8(a), np.ones((3, 3), np.uint8)).astype(bool), ic, ib)   # the closed one is itself everywhere but under the pull
-    save(ib, p, 'tease_zip_closed'); save(io, p, 'tease_zip_open'); save(ic[Y0:Y1, X0:X1], p, 'tease_zip_pull', np.uint8(a[Y0:Y1, X0:X1])); print('PULL at', X0, Y0)
-    path(p[ic], p[io], X0, Y0, X1 - X0)
+    save(ib, p, 'tease_zip_closed'); save(io, p, 'tease_zip_open'); save(ic[Y0:Y1, X0:X1], p, 'tease_zip_pull', np.uint8(a[Y0:Y1, X0:X1]))
+    path(p[ic], p[io], X0, Y0, X1 - X0, Y1 - Y0, X, X + w)
 if __name__ == '__main__':
-    if sys.argv[1] == 'zip': zip_pair(*sys.argv[2:4])
+    if sys.argv[1] == 'zip': zip_pair(*sys.argv[2:5])
     elif sys.argv[1] == 'photo':   # a phone photo: 180 x 240, 3:4
         im = Image.open(sys.argv[2]).convert('RGB'); assert abs(im.width / im.height - 0.75) < 0.01, im.size
         a = np.asarray(im.resize((180, 240), Image.LANCZOS)); p = palette(a); save(snap(a, p), p, sys.argv[3])
