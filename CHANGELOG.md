@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.434.0 (2026-12-24)
+
+**The first boot is shorter** (#618).
+
+- **The DOS lines and Halsky Labs are out of the launch** (Paweł took out the DOS lines and one of the two logos; which one was the design chat's call: Halsky Labs already opens the title screen). From the desktop it goes to
+  Procrastination Studios, out of the black. Then the title, the login and the load as they were.
+- **The theme now starts with Procrastination Studios:** it picks up at its offset over 0.5 s, by the launch's own skip rule.
+- The first boot with no input is about 22 s, from 28. Clicked through, about 8 s, from 11.
+- Mike's, Lance's and Billy's bubbles land during Procrastination Studios, never two within 1.6 s.
+- Nine sounds nobody hears any more are out of the build.
+- Seeded sims byte for byte the same.
+
 ## 0.433.0 (2026-12-24)
 
 **The den** (#617; `docs/design/intro.md`).

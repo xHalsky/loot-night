@@ -8,18 +8,18 @@
 // launch makes no Noise (the night hasn't started).
 import { PK } from 'virtual:pagekit';
 import { S } from '../core/state';
-import { launchT, launchSkipped, launchFrom, launchRate, launchJumps } from '../systems/launch';
+import { launchT, launchSkipped, launchFrom, launchRate, launchJumps, launchSteps } from '../systems/launch';
 import { T as TU } from '../config/tuning';
 import { startAt, cueLen, cueVariants, audioTime, setTimedVol, type TimedSrc } from './audio';
 import { stepLaunchSheet, type LaunchSheet } from '../systems/launchSheet';
 
 type Voice = { cue: string; k: number; at: number; h: TimedSrc | null; kind: 'shot' | 'music' | 'loop'; to?: number; fin?: number; fout?: number; vol?: number };
-let jumpSeen = 0, jumpAt = -1;   // a click's skip (0.220.0): which one was handled, and when (audio time) the music began to fade in
+let stepSeen = 0, jumpSeen = 0, jumpAt = -1;   // a click's skip (0.220.0): which one was handled, and when (audio time) the music began to fade in
 let sheet: LaunchSheet | null = null, lastT = -1, voices: Voice[] = [], dead = false, music: Voice | null = null, loops: Voice[] = [];
 /** For the tests: every cue fired, in order, with its launch time. */
 export const launchFired: [number, string][] = [];
 
-function reset() { stopLaunchSound(); voices = []; music = null; loops = []; lastT = -1; dead = false; launchFired.length = 0; jumpSeen = 0; jumpAt = -1; }
+function reset() { stopLaunchSound(); voices = []; music = null; loops = []; lastT = -1; dead = false; launchFired.length = 0; jumpSeen = 0; stepSeen = 0; jumpAt = -1; }
 /** Stops every launch sound now (the skip; leaving the night). */
 export function stopLaunchSound() { for (const v of [...voices, ...(music ? [music] : []), ...loops]) { v.h?.stop(0.05); v.h = null; } dead = true; }
 
@@ -42,6 +42,7 @@ export function updateLaunchSound() {
     for (const v of [...voices, ...(music ? [music] : []), ...loops]) { v.h?.stop(0.05); v.h = null; }
     voices = []; lastT = T - 1e-6;
   }
+  if (launchSteps() !== stepSeen) { stepSeen = launchSteps(); jumpAt = audioTime(); voices = []; lastT = T - 1e-6; }   // the desktop steps to Procrastination Studios (#618): what sounds rings out, the theme comes in at its offset, faded
   if (g.paused || g.screen !== 'night') {   // pause holds it all: stopped now, restarted where T is on unpause
     for (const v of [...voices, ...(music ? [music] : []), ...loops]) { v.h?.stop(0.04); v.h = null; }
     lastT = T; return;

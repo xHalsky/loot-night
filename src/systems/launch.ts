@@ -2,7 +2,7 @@
 // launches Age of Judgment on the monitor for 40 s while the boys' first chat comes in on the phone in your hand. Every
 // night after it starts at the login (T 25). One clock for the monitor, the chat and the sound: T starts when the chat
 // comes up, stops while paused and runs at a rate per stage (0.220.0, claude/loot-night-launch-skip.md: about 28 s on the
-// first boot, the load 2 s every night). A click or Space skips the logos and the title (a player who has seen the launch:
+// first boot, the load 2 s every night). A click or Space skips the logo and the title (a player who has seen the launch:
 // everything before the login); nothing starts the night before it ends. The render side is render/page/aoj.js (launchScreen), the
 // sound ui/launchSound.ts.
 import type { BoysLine } from '../data/voice';
@@ -15,7 +15,7 @@ import { launchSeenPref, setLaunchSeen } from '../ui/prefs';
 export const WELCOME = 'Welcome to Age of Judgment. The sky has judged. Ravenhold endures.';
 
 let T = 0, running = false, of: unknown = null, skipped = false, frozen = false, from = 0;
-let stageReal = 0, stageAt = -1, jumps = 0, sinceJump = 1e9;
+let stageReal = 0, stageAt = -1, jumps = 0, sinceJump = 1e9, steps = 0;
 const dropped = new Set<number>();
 const ST = () => TU.LAUNCH_STAGES;
 const LOGIN = () => ST().findIndex(s => s[0] === 'login');
@@ -34,6 +34,8 @@ export const launchSkipped = () => skipped;
  *  restarts the music faded in, the monitor dissolves over it). */
 export const launchJumps = () => jumps;
 export const launchSinceJump = () => sinceJump;
+/** How many times the clock has stepped by itself over what is no longer there (#618: the desktop to Procrastination Studios): the theme picks up at the new T, faded in. */
+export const launchSteps = () => steps;
 
 /** How fast the launch's clock runs at t (0.220.0): a rate per stage (LAUNCH_RATE), the load (the Log in press to the
  *  town) in LAUNCH_FAST_SEC on every night, 1 before and after. */
@@ -48,7 +50,7 @@ export function launchAdvance(t: number, real: number): number {
     const i = launchStage(t); if (i < 0) return t + real;
     const r = launchRate(t), end = ST()[i][2], need = (end - t) / r;
     if (real <= need) return t + real * r;
-    real -= need; t = end;
+    real -= need; t = ST()[i + 1]?.[1] ?? end;   // the next stage: it may start later than this one ends (#618)
   }
   return t;
 }
@@ -56,7 +58,7 @@ export function launchAdvance(t: number, real: number): number {
  *  end until the town has faded in and the music's last chord is out. */
 export function updateLaunch(real: number) {
   const g = S.g, v = g.voice;
-  if (v?.launch && v !== of) { of = v; from = v.launch === 'login' ? TU.LAUNCH_LOGIN_AT : 0; T = from; running = true; skipped = false; stageReal = 0; stageAt = launchStage(T); jumps = 0; sinceJump = 1e9; dropped.clear(); }   // a new night's launch: from the start, or from the login
+  if (v?.launch && v !== of) { of = v; from = v.launch === 'login' ? TU.LAUNCH_LOGIN_AT : 0; T = from; running = true; skipped = false; stageReal = 0; stageAt = launchStage(T); jumps = 0; steps = 0; sinceJump = 1e9; dropped.clear(); }   // a new night's launch: from the start, or from the login
   if (!running) return;
   if (!v && T < TU.LAUNCH_SEC) { running = false; return; }   // the chat closed before it loaded (the tests' and the dev panel's shortcuts): no launch tonight
   if (g.paused || g.screen !== 'night') return;
@@ -64,14 +66,14 @@ export function updateLaunch(real: number) {
   const was = T;
   if (!frozen) T = launchAdvance(T, real);
   sinceJump += real;
-  const st = launchStage(T); if (st !== stageAt) { stageAt = st; stageReal = 0; } else stageReal += real;
+  const st = launchStage(T); if (st !== stageAt) { if (stageAt >= 0 && st > 0 && ST()[st][1] > ST()[stageAt][2] + 1e-9) steps++; stageAt = st; stageReal = 0; } else stageReal += real;
   if (was < TU.LAUNCH_LOGIN_AT + 1e-9 && T >= TU.LAUNCH_LOGIN_AT && !launchSeenPref()) setLaunchSeen();   // seen once the login is reached (kept in the settings)
   if (was < TU.LAUNCH_SEC && T >= TU.LAUNCH_SEC && !skipped) toast(WELCOME, '#f2e9d8', 'GAME');   // the town is in: its welcome
   if (T >= TU.LAUNCH_SOUND_END && !v?.launch) running = false;   // done: the town is in, the chord rang out
 }
-/** A click anywhere on the screen or Space during the launch (0.220.0). A new player skips the two logos and the title to
+/** A click anywhere on the screen or Space during the launch (0.220.0). A new player skips the logo and the title to
  *  the next stage; a player who has seen the launch skips anything before the login to it. Nothing in a stage's first
- *  LAUNCH_SKIP_GUARD_SEC; the desktop, the DOS boot, the login and the load never. True if it skipped. */
+ *  LAUNCH_SKIP_GUARD_SEC; the desktop, the login and the load never. True if it skipped. */
 export function launchPress(): boolean {
   if (!running || frozen || T >= TU.LAUNCH_SEC || S.g.paused || S.g.screen !== 'night') return false;
   const i = launchStage(T); if (i < 0 || stageReal < TU.LAUNCH_SKIP_GUARD_SEC) return false;

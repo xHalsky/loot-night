@@ -1,8 +1,7 @@
 # The Halsky Labs card (0.367.0, claude/loot-night-halsky-mark.md section 4): the asset in logos.js (HALSKY_CARD) is the spec's
 # grid (docs/ref/halsky-labs-mark.txt) and, where Paweł's PNG is there (docs/ref/halsky-labs-mark.png), that PNG pixel for pixel;
 # the title draws it at (5, 5) pixel-equal, crisp at x2 and x3, the region in its five colours only; the old badge's corner is the
-# clean art (title_bg's own pixels); the confirm box's checker covers the card; the launch's sting shows the same card centred on
-# its 474 x 232 screen at (199, 60), pixel-equal once it has scanned in, nothing else of the sting over it. Stills in
+# clean art (title_bg's own pixels); the confirm box's checker covers the card (the launch's sting went out in 0.434.0). Stills in
 # test/shots/halskymark/. Run after `npm run build`.
 import asyncio, json, os, re, base64, io
 from playwright.async_api import async_playwright
@@ -74,20 +73,6 @@ async def main():
                     await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500)
                     await pg.locator('#titleArea').screenshot(path=f'{OUT}/title_box_x2.png')
                 else: check(False, 'the title frame hook answers')
-                # the launch's sting: the same card centred on its screen (474 x 232), pixel-equal once it has scanned in
-                for T, name in ((7.5, 'sting_held'), (7.75, 'sting_lock'), (9.5, 'sting_presents')):
-                    d = await pg.evaluate(f"()=>{{const c = window.__lootnight.pk.launch({T}); return c ? [c.width, c.height, Array.from(c.getContext('2d').getImageData(0, 0, c.width, c.height).data)] : null}}")
-                    if not d: check(False, 'PK.launch answers'); break
-                    cw, chh, D = d
-                    lp = lambda x, y, kk=1: tuple(D[(y * cw + x) * 4:(y * cw + x) * 4 + 3])
-                    im = Image.new('RGB', (cw, chh)); im.putdata([tuple(D[i:i + 3]) for i in range(0, len(D), 4)]); im.resize((cw * 2, chh * 2), Image.NEAREST).save(f'{OUT}/{name}_x2.png')
-                    x0, y0 = (cw - W) // 2, (chh - H) // 2
-                    if T == 7.5:
-                        check((cw, chh, x0, y0) == (474, 232, 199, 60), f'the sting\'s screen is {cw} x {chh}: the card centred at ({x0}, {y0})')
-                        check(region_diff(lp, x0, y0) == 0, 'the sting: the card pixel-equal once scanned in, nothing over it')
-                    if T == 9.5:
-                        inner = sum(1 for y in range(4, H - 4) for x in range(4, W - 4) if lp(x0 + x, y0 + y) != RGB[GRID[y][x]])
-                        check(inner == 0, f'with PRESENTS up: nothing of the sting inside the card (its sparkles twinkle on the frame, up to 3 px in; {inner} px)')
             check(not errs, f'no page errors {errs[:2]}')
             await pg.close()
         await b.close()

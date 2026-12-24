@@ -105,12 +105,12 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   `LAUNCH_SKIP_GUARD_SEC`), never on a key repeat; Enter adds nothing, Esc still pauses; no "click to skip" label. A skip
   jumps T to the stage's start and lands with a 0.2 s 8 x 8 Bayer dissolve from the last frame
   (`LAUNCH_SKIP_DISSOLVE_SEC`); its sound fires nothing it jumped over and the theme and the rain pick up at the new T,
-  faded in over 0.5 s. No input, the first boot is about 28 s; clicking through, about 11 to 13 s; a seen launch clicked
+  faded in over 0.5 s. No input, the first boot is about 22 s since 0.434.0 (#618; 28 before); clicking through, about 8 s; a seen launch clicked
   at once, about 6 s. The beats: Windows 98 and the Age of Judgment icon (the broken halo)
-  double-clicked (0 to 3.2 s); the engine's start-up lines (to 6.2); **Halsky Labs**, the publisher, its mark the Halsky Labs
-  card since 0.367.0 (`HALSKY_CARD`, 76 × 111, `docs/ref/halsky-labs-mark.txt`, centred on the monitor at (199, 60); to 10.6);
+  double-clicked (0 to 3.2 s); the display mode switches to black and the clock steps to 10.6 (the DOS start-up lines and Halsky Labs were here until
+  0.434.0: Paweł took out the DOS lines and one of the two logos, and Halsky Labs already opens the title screen); the theme comes in there at its offset, faded in over 0.5 s, as after a skip;
   **Procrastination Studios**, the developer, its sine scroller snaking under it (to 17; 2 s longer since #151 and #153 so the
-  scroller can be read; both logos redrawn for #133: each holds once it is in and the next screen fades in over it,
+  scroller can be read; redrawn for #133: it holds once it is in and the title fades in over it,
   dithered, `LAUNCH_XFADE` in `aoj.js`); the title, rain and lightning over the fallen angel, the halo forged, JUDGMENT
   struck (to 25); the login, "dutch" and nine stars typed, Log in (to 33); logging in and the world loading (to 40). Then the town fades in from black (dithered, 0.9 s, `LAUNCH_FADE_SEC`) and the feed
   gets the realm's welcome, "Welcome to Age of Judgment. The sky has judged. Ravenhold endures." (empty before; #145:

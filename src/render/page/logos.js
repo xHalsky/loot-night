@@ -380,27 +380,6 @@ function halskyCard(x0, y0, row = 1e9) {
   for (let y = 0; y < C.h; y++) { if (y > row) break;
     for (let x = 0; x < C.w; x++) putI(x0 + x, y0 + y, y > row - 1.5 ? P.moon : y > row - 4 && ((x + y) & 1) ? P.s6 : C.idx[y * C.w + x]); }
 }
-// the card's outer frame as a mask (its sparkles)
-function halskyFrameMask() { const C = halskyCardPx(); return fnMask('hlframe', C.w + 2, C.h + 2, (x, y) => x >= 1 && y >= 1 && x <= C.w && y <= C.h && (x === 1 || y === 1 || x === C.w || y === C.h)); }
-const HL_T = { scan: 0.45, scanLen: 0.75, lock: 1.42, presents: 2.0 };   // the old beats (the lock was the word's: fly 1.0 + 0.42)
-const eOut3 = (k) => 1 - (1 - k) ** 3;
-function halskyLabs(u, len, cx, cy) {
-  const C = halskyCardPx(), x0 = Math.round(cx - C.w / 2), y0 = Math.floor(cy - C.h / 2), WY = y0 + 78;   // WY: the wordmark's middle row
-  sceneStars(u, clamp(u / 0.4));
-  const sp = clamp((u - HL_T.scan) / HL_T.scanLen);
-  if (sp > 0) halskyCard(x0, y0, sp >= 1 ? 1e9 : sp * (C.h + 2));
-  const locked = u >= HL_T.lock, flash = locked && u < HL_T.lock + 0.08, st = locked ? clamp((u - HL_T.lock) / 0.45) : 0;
-  if (st > 0 && st < 1) { const half = Math.round(20 + 150 * eOut3(st)); for (let x = Math.round(cx - half); x <= Math.round(cx + half); x++) { const f = 1 - Math.abs(x - cx) / half; if (lgBay(x, WY) < f * (1 - st)) putI(x, WY, f > 0.6 ? P.moon : P.s6); } }
-  if (locked) sparkles(halskyFrameMask(), 'halskyFrame', x0 - 1, y0 - 1, u + 0.37, 0.8, st < 1 ? 1 - st : 0);
-  const pr = clamp((u - HL_T.presents) / 0.45), py = y0 + C.h + 12;
-  if (pr > 0) {
-    const pw = measure('PRESENTS', 'tinyL', 3), half = Math.round(100 * eIO(pr)), gapW = pw / 2 + 8;
-    for (let x = cx - half; x <= cx + half; x++) { if (Math.abs(x - cx) < gapW) continue; putI(x, py + 4, P.s3); putI(x, py + 5, P.s1); }
-    textRows('PRESENTS', cx, py, 'tinyL', (dy) => (pr < 1 && lgBay(cx + dy, py + dy) > pr ? P.s2 : [P.moon, P.moon, P.s6, P.s6, P.s5, P.s5, P.s4, P.s4, P.s3, P.s3][Math.min(9, dy)]), { align: 'c', ls: 3, shadow: P.void });
-  }
-  return { mx: cx, my: WY, glow: flash ? 1 : st > 0 ? 0.6 * (1 - st) : 0 };
-}
-
 // ---------------------------------------------------------------------------
 // PROCRASTINATION STUDIOS (#133, Paweł: changed completely, after the old cracktros and demos the pirate scene put
 // before the games; the name and its tagline kept). A big chrome PROCRASTINATION in a spiky display face (New
@@ -408,7 +387,7 @@ function halskyLabs(u, len, cx, cy) {
 // signature; "Established: Eventually..." in Grenze Regular at 16 px (#171, #172: readable, single-pixel stems, its spiky
 // serifs kin to the logo's; it was "est. eventually" in uncial, then Grenze Bold), a copper gradient through it, in a
 // dark band between two rules; a
-// sine scroller over two copper bars at the bottom; a parallax starfield. In: it fades in over Halsky Labs with the
+// sine scroller over two copper bars at the bottom; a parallax starfield. In: it fades in out of black with the
 // stars; the logo drops in from above and bounces, wobbling, and lands in a burst of sparkles; its reflection; the band
 // opens; the copper bars swing in and the scroller starts. Then it holds until the title fades in over it.
 // ---------------------------------------------------------------------------

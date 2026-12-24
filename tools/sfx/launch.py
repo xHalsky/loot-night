@@ -2,9 +2,9 @@
 LAUNCH_MUSIC in src/render/page/aoj.js). Registered into make.py:
 
     python3 tools/sfx/make.py aoj_theme          # the theme alone
-    python3 tools/sfx/make.py hl_hit aoj_strike   # any cue
+    python3 tools/sfx/make.py aoj_strike   # any cue
 
-The real PC's sounds stay clean (mouse, crt, cdspin, kb_clack; the hard drive's chatter, hdd, is no longer on the
+The real PC's sounds stay clean (mouse, crt, kb_clack; the hard drive's chatter, hdd, is no longer on the
 cue sheet: Paweł, #127). Every other cue is the game's
 own and goes through the console chain (ps1.py): 22,050 Hz, the ADPCM round trip, the console's reverb. The theme is
 sampled instruments sequenced on that chain, 24 voices at most, in stereo.
@@ -260,26 +260,6 @@ def register(cue, write, level, kenney, out_dir):
         place(x, D.hp(D.white(0.25), 3000) * D.env_exp(0.25, 0.05) * 0.06, 0.13, 1.0)
         write('crt', x, 'desk')
 
-    @cue('cdspin')
-    def _cdspin():
-        D.seed(5300)
-        d = 2.7
-        t = tt(d)
-        f = 40 + 140 * (1 - np.exp(-t / 0.7))
-        motor = D.lp(D.osc(f, d, 'saw'), 900, 2) * 0.25
-        whir = D.bp(D.white(d), 300, 1200) * 0.05 * (0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(f) / SR))
-        hi = D.osc(1500 + 2500 * (1 - np.exp(-t / 0.8)), d) * 0.012
-        x = (motor + whir + hi) * np.clip(t / 0.25, 0, 1) * np.clip((d - t) / 0.4, 0, 1)
-        for at in (0.4, 0.42, 1.1, 1.13, 1.16, 1.9):
-            place(x, D.click(0.006, 2000, 6000, 0.0012) * 0.3, at)
-        write('cdspin', x, 'desk')
-
-    # ------------------------------------------------ the engine
-    @cue('bootline')
-    def _bootline():
-        D.seed(5400)
-        write('bootline', trim_tail(game(tick(1760, 0.05, 0.8), 1.2, 0.15)), 'desk')
-
     # ------------------------------------------------ Halsky Labs (#133: an 80s studio-gear sting, through the Amiga chain)
     def sweep_saw(f, d, fc0, fc1, bw=0.9, n=40):
         """A saw through a resonant filter sweeping from fc0 to fc1 (additive: each harmonic weighted by the filter)."""
@@ -315,90 +295,6 @@ def register(cue, write, level, kenney, out_dir):
             seg = D.bp(nz[max(0, j0 - blk * 4):j0 + blk], fc * (1 - q / 2), fc * (1 + q))
             y[j0:j0 + blk] = seg[-len(nz[j0:j0 + blk]):]
         return y * env
-
-    @cue('hl_line')
-    def _hl_line():
-        D.seed(5510)
-        d = 0.9
-        t = tt(d)
-        y = sweep_saw(110, d, 220, 5200) * np.clip(t / 0.01, 0, 1) * np.exp(-np.clip(t - 0.42, 0, None) / 0.18) * 0.5
-        y += 0.6 * sweep_saw(220.5, d, 200, 4000) * np.clip(t / 0.01, 0, 1) * np.exp(-np.clip(t - 0.42, 0, None) / 0.18) * 0.3
-        place(y, dsine(2637, 0.4, 0.09) * 0.25, 0.42)   # it settles on a bright ping
-        write('hl_line', trim_tail(amiga(y * 0.6)), 'desk')
-
-    @cue('hl_scan')
-    def _hl_scan():
-        D.seed(5610)
-        d = 0.78
-        x = np.zeros(secs(d))
-        at = 0.0
-        while at < d - 0.03:   # data: square blips hopping between tones, like a tape loader, soft
-            f = float(D.rng.choice([1200, 1600, 2400, 3200]))
-            seg = D.osc(f, 0.018, 'square', 0.5) * 0.25 * np.clip(tt(0.018) / 0.001, 0, 1)
-            place(x, seg, at, D.rng.uniform(0.5, 1.0))
-            at += D.rng.uniform(0.016, 0.03)
-        x = D.bp(x, 700, 5000) * np.clip(tt(d) / 0.05, 0, 1) * np.clip((d - tt(d)) / 0.12, 0, 1)
-        write('hl_scan', trim_tail(amiga(x * 0.7)), 'desk')
-
-    @cue('hl_fly')
-    def _hl_fly():
-        D.seed(5710)
-        d = 0.44
-        t = tt(d)
-        env = (t / d) ** 1.6 * np.clip((d - t) / 0.02, 0, 1)
-        y = swept_noise(d, 400, 4200, env)
-        write('hl_fly', trim_tail(amiga(y * 0.8)), 'desk')
-
-    @cue('hl_hit')
-    def _hl_hit():
-        D.seed(5810)
-        d = 2.6
-        x = np.zeros(secs(d))
-        # the stab: a sampler's orchestra hit, a D minor chord of brass saws and strings, a sharp attack, short
-        st = tt(0.5)
-        env = np.clip(st / 0.004, 0, 1) * np.exp(-st / 0.14)
-        stab = np.zeros(len(st))
-        for f, a in ((73.4, 1.0), (146.8, 0.9), (220, 0.8), (293.7, 0.7), (349.2, 0.6), (440, 0.5), (587.3, 0.35)):
-            stab += sweep_saw(f, 0.5, 3000, 900, 1.2, 30) * a
-        place(x, stab * env * 0.3, 0.0)
-        # a gated reverb snare under it (the 80s)
-        sn = D.bp(D.white(0.3), 900, 7000) * np.exp(-tt(0.3) / 0.07) + 0.6 * dsine(190, 0.3, 0.05)
-        sn = D.reverb(sn, 0.6, 0.6)[:secs(0.3)] * np.clip((0.3 - tt(0.3)) / 0.02, 0, 1)
-        place(x, sn * 0.5, 0.0)
-        place(x, dsine(55, 0.6, 0.18) * 0.6, 0.0)
-        # then an FM bell chord ringing on
-        for f in (587.3, 698.5, 880.0):
-            place(x, fm(f, 3.5, 2.2, 2.2, 0.25, 0.9) * 0.16, 0.03)
-            place(x, fm(f / 2, 1.0, 2.2, 1.4, 0.4, 1.1) * 0.1, 0.03)
-        write('hl_hit', trim_tail(amiga(x)), 'desk')
-
-    @cue('hl_badge')
-    def _hl_badge():
-        D.seed(5910)
-        x = np.zeros(secs(0.45))
-        for at, l in ((0.0, 0.035), (0.1, 0.035), (0.2, 0.09)):
-            b = D.osc(1975, l, 'square', 0.5) * np.clip(tt(l) / 0.001, 0, 1) * np.clip((l - tt(l)) / 0.004, 0, 1)
-            place(x, D.lp(b, 6000) * 0.35, at)
-        write('hl_badge', trim_tail(amiga(x)), 'desk')
-
-    @cue('hl_presents')
-    def _hl_presents():
-        D.seed(6010)
-        x = np.zeros(secs(1.8))
-        place(x, fm(880, 2.0, 1.4, 1.2, 0.2, 0.6) * 0.3, 0.0)
-        place(x, fm(1174.7, 2.0, 1.4, 1.0, 0.2, 0.7) * 0.25, 0.16)
-        write('hl_presents', trim_tail(amiga(x)), 'desk')
-
-    @cue('hl_glint')
-    def _hl_glint():
-        D.seed(6110)
-        d = 0.9
-        x = np.zeros(secs(d))
-        for k in range(9):
-            f = 3000 + 3200 * k / 8 + D.rng.uniform(-150, 150)
-            place(x, dsine(f, 0.18, 0.05) * 0.18 * np.sin(np.pi * (k + 0.5) / 9), 0.05 + k * 0.065)
-        place(x, swept_noise(0.7, 3000, 9000, np.sin(np.pi * tt(0.7) / 0.7) ** 2) * 0.12, 0.0)
-        write('hl_glint', trim_tail(amiga(x)), 'desk')
 
     # ------------------------------------------------ Procrastination Studios (#133: a cracktro, its tracker jingle)
     @cue('ps_drop')

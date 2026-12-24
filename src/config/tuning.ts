@@ -383,19 +383,21 @@ export const T = {
   // logo holds 2 s longer (10.6 to 17; #153), so everything from the title on is 2 s later than it was (38 then).
   LAUNCH_SEC: 40, LAUNCH_FADE_SEC: 0.9, LAUNCH_SOUND_END: 42,
   // The launch by stage (claude/loot-night-launch-skip.md, 0.220.0): the clock runs at a rate per stage, so the first boot
-  // is about 28 s and every night's load is LAUNCH_FAST_SEC. Stage bounds in launch seconds (they match render/page/aoj.js
+  // is about 22 s and every night's load is LAUNCH_FAST_SEC. Stage bounds in launch seconds (they match render/page/aoj.js
   // LAUNCH, with its login split at the Log in press) and how fast T runs in each (T seconds a real second).
-  LAUNCH_STAGES: [['desktop', 0, 3.2], ['engine', 3.2, 6.2], ['publisher', 6.2, 10.6], ['developer', 10.6, 17], ['title', 17, 25], ['login', 25, 30.4], ['load', 30.4, 40]] as [string, number, number][],
-  LAUNCH_RATE: { desktop: 1.6, engine: 2.0, publisher: 1, developer: 1, title: 1, login: 1.5 } as Record<string, number>,   // the load: LAUNCH_FAST_FROM to LAUNCH_SEC in LAUNCH_FAST_SEC
+  LAUNCH_STAGES: [['desktop', 0, 3.2], ['developer', 10.6, 17], ['title', 17, 25], ['login', 25, 30.4], ['load', 30.4, 40]] as [string, number, number][],
+  // since 0.434.0 (#618) the DOS start-up lines and Halsky Labs (3.2 to 10.6) are out: from the desktop the clock steps to Procrastination
+  // Studios, and the theme comes in there at its offset, as after a skip. The rest keeps its numbers: the theme, the cues and the scenes hang on them
+  LAUNCH_RATE: { desktop: 1.6, developer: 1, title: 1, login: 1.5 } as Record<string, number>,   // the load: LAUNCH_FAST_FROM to LAUNCH_SEC in LAUNCH_FAST_SEC
   // a click or Space: a new player skips the two logos and the title to the next stage, a player who has seen the launch
   // (the settings' `launch`, set when T first reaches the login) skips anything before the login to it. None in a stage's
   // first LAUNCH_SKIP_GUARD_SEC (real); it lands with a LAUNCH_SKIP_DISSOLVE_SEC 8 x 8 Bayer dissolve and the music fades in
-  LAUNCH_SKIPPABLE: ['publisher', 'developer', 'title'], LAUNCH_SKIP_GUARD_SEC: 0.35, LAUNCH_SKIP_DISSOLVE_SEC: 0.2, LAUNCH_SKIP_MUSIC_FADE_SEC: 0.5,
+  LAUNCH_SKIPPABLE: ['developer', 'title'], LAUNCH_SKIP_GUARD_SEC: 0.35, LAUNCH_SKIP_DISSOLVE_SEC: 0.2, LAUNCH_SKIP_MUSIC_FADE_SEC: 0.5,
   // the first Monday's chat by stage: [stage, its dots start this many real s into the stage]; each lands CHAT_LAUNCH_TYPING
   // real s later, but the last ('load', 0) lands with the town. A skip drops every bubble of the stages it jumps over not
   // yet landed. Later nights: the dots start as the login fades in, bubbles land at CHAT_LOGIN_LAND real s (a fourth
   // and more, CHAT_LOGIN_GAP after the one before)
-  CHAT_LAUNCH_STAGE: [['desktop', 0.2], ['engine', 0], ['publisher', 1.4], ['developer', 0.6], ['login', 0], ['login', 1.6], ['load', 0]] as [string, number][],
+  CHAT_LAUNCH_STAGE: [['desktop', 0.2], ['developer', 0], ['developer', 1.7], ['developer', 3.4], ['login', 0], ['login', 1.6], ['load', 0]] as [string, number][],
   CHAT_LAUNCH_TYPING: 1.6, CHAT_LOGIN_LAND: [1.6, 3.6, 5.6], CHAT_LOGIN_GAP: 2.0,
   // Every night after the first Monday starts from the login (#127, Paweł 2026-11-27): T starts at 25, a dithered fade in
   // from black over it, the sound from T 25 (the theme at its offset and the rain faded in)

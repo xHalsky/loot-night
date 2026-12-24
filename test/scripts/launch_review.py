@@ -1,5 +1,5 @@
 # The launch for review by ear and eye (0.220.0, claude/loot-night-launch-skip.md): a fresh save's first boot with no input
-# and one clicked through (a click 1 s into Halsky Labs, Procrastination and the title), recorded from the game's own output;
+# and one clicked through (a click 1 s into Procrastination and the title), recorded from the game's own output;
 # a GIF of the clicked-through one; the measured real time of each stage and the bubbles' landings, and a later night's
 # login to the town. Writes test/shots/launch_full.mp3, launch_clicked.mp3, launch_clicked.gif, launch_times.txt.
 # Run after `npm run build`; needs ffmpeg.
@@ -55,7 +55,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         await run(b, 'launch_full', set())
-        await run(b, 'launch_clicked', {'publisher', 'developer', 'title'})
+        await run(b, 'launch_clicked', {'developer', 'title'})
         await run(b, 'launch_later_night', set(), later=True)
         await b.close()
     open('test/shots/launch_times.txt', 'w').write('\n'.join(out_lines) + '\n')
@@ -77,7 +77,7 @@ async def gif():   # the clicked-through launch as a 12 fps GIF, from the browse
         while time.time() - start < 30:
             st = await ev("L.launch.stage()"); now = time.time() - start
             if st != stage: seen[st] = now; stage = st
-            if st in ('publisher', 'developer', 'title') and st not in clicked and now - seen[st] >= 1.0: await pg.mouse.click(640, 250); clicked.add(st)
+            if st in ('developer', 'title') and st not in clicked and now - seen[st] >= 1.0: await pg.mouse.click(640, 250); clicked.add(st)
             if st == 'game' and now - seen['game'] > 2.5: break
             await pg.wait_for_timeout(40)
         await cdp.send('Page.stopScreencast')

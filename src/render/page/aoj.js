@@ -407,7 +407,7 @@ function screenBoot(t, o = {}) {
 // ===========================================================================
 // the developer's logo holds 6.4 s (#151, Paweł: its scroller needs reading time; it was 4.4, then 8.4 was too long,
 // #153), so from the title on everything is 2 s later than it was before #151
-const LAUNCH = [['desktop', 0, 3.2], ['engine', 3.2, 6.2], ['publisher', 6.2, 10.6], ['developer', 10.6, 17], ['title', 17, 25], ['login', 25, 33], ['enter', 33, 40], ['game', 40, 1e9]];
+const LAUNCH = [['desktop', 0, 3.2], ['developer', 10.6, 17], ['title', 17, 25], ['login', 25, 33], ['enter', 33, 40], ['game', 40, 1e9]];
 const LAUNCH_END = 40;
 const launchPhase = (T) => { for (const [k, a, b] of LAUNCH) if (T >= a && T < b) return [k, T - a, b - a]; return ['game', T - LAUNCH_END, 1e9]; };
 // THE LAUNCH'S SOUND (aoj-world §7b): the cue sheet in launch seconds, fired once as T passes each time; one music cue
@@ -417,15 +417,7 @@ const LAUNCH_SOUND = [
   // Windows 98
   [1.25, 'mouse', 'pc: the double-click, first'], [1.45, 'mouse', 'pc: the double-click, second'],
   [2.85, 'crt', 'pc: the display mode switches: a relay clunk, the whine cut, the line collapses'],
-  // the engine
-  [3.25, 'cdspin', 'pc: the CD drive spins up under the start-up lines (2.6 s, quiet)'],
-  ...[0, 1, 2, 3, 4, 5, 6].map((n) => [3.45 + n * 0.34, 'bootline', 'the engine: a soft tick per start-up line']),
-  // Halsky Labs (publisher), u = T - 6.2 (#133: the scene's flair, an 80s studio-gear sting through the Amiga's sound; the card since 0.367.0;
-  // it holds, the next screen fades in over it)
-  [6.65, 'hl_scan', 'the card rasters in behind its scanline: a soft digital data chirp (0.75 s)'],
-  [7.62, 'hl_hit', 'the card locks: the flash, the lens streak across its wordmark and a burst of sparkles on its frame: a sampler orchestra stab with a gated snare and an FM bell chord ringing on (the sting\'s one big beat; since 0.367.0 the card has no chrome word, badge or glint, and their four cues are off)'],
-  [8.2, 'hl_presents', 'PRESENTS opens from the middle: a soft FM chime, two notes'],
-  // Procrastination Studios (developer), u = T - 10.6 (#133: a cracktro; it fades in over Halsky Labs and holds)
+  // Procrastination Studios (developer), u = T - 10.6 (#133: a cracktro; it fades in and holds)
   [10.75, 'ps_drop', 'the logo drops in from above: a falling whistle (0.4 s)'],
   [11.15, 'ps_mod', 'it lands on the first kick of a 4-channel tracker jingle (125 BPM, arpeggio chords, a bass, the drums, a lead) that ends on a D minor chord ringing out by 17 s (a bar more since #151, #153)'],
   // the title, u = T - 17
@@ -519,30 +511,9 @@ const switchOsd = (to) => switchCanvas('osd:' + to, () => {
   const l1 = to === 'excel' ? '1024 x 768  60Hz' : '800 x 600  75Hz', bw = Math.max(measure(l1, 'tiny'), measure('Analog', 'tiny')) + 10, x = W - bw - 7, y = 7;
   rectI(x, y, bw, 23, P.g1); text(l1, x + 5, y + 4, 'tiny', P.g5); text('Analog', x + 5, y + 13, 'tiny', P.g5);
 });
-// ---- 2. the engine booting: black, lines of text a little at a time
-const ENGINE_LINES = [['AGE OF JUDGMENT  v2.4.1', ''], ['Iron Engine 3 · Procrastination Studios', ''], ['Video: 640 x 480, 16-bit colour', 'OK'], ['Sound: 44 kHz stereo', 'OK'], ['Input: keyboard, mouse', 'OK'], ['Loading ravenhold.pak', 'OK'], ['Patch server: up to date', 'OK']];
-function launchEngine(u) {
-  const F = launchBuf(); rectI(0, 0, W, H, P.void);
-  const shown = Math.floor((u - 0.25) / 0.34);
-  ENGINE_LINES.forEach(([l, ok], n) => {
-    if (n > shown) return;
-    const y = 14 + n * 10 + (n > 1 ? 6 : 0);
-    text(l, 14, y, 'tiny', n < 2 ? P.moon : P.s5);
-    if (ok) { const dots = '.'.repeat(Math.max(2, 34 - l.length)); text(dots, 14 + measure(l, 'tiny') + 3, y, 'tiny', P.s2); text(ok, 190, y, 'tiny', n === shown && (u * 6) % 1 < 0.5 ? P.s3 : P.g5); }
-  });
-  if (Math.floor(u * 3) % 2 === 0) rectI(14, 14 + (Math.min(shown, ENGINE_LINES.length - 1) + 1) * 10 + 6, 4, 6, P.s5);
-  return launchOut(F, [], [1, 1, 1], false);
-}
-// ---- 3. the publisher: Halsky Labs (logos.js). It holds once it is in; the developer's screen fades in over it.
-function launchPublisher(u, len) {
-  const F = launchBuf(), cx = 237, cy = 116;   // the card centred on the 474 x 232 screen: its top-left (199, 60) (0.367.0)
-  rect(0, 0, W, H, 0.02, M_STONE);
-  const r = halskyLabs(u, len, cx, cy);
-  return launchOut(F, [{ x: r.mx, y: r.my, r: 120, i: 0.8 * r.glow, c: [1.2, 1.15, 1.3] }], [0.3, 0.3, 0.4]);
-}
-// ---- 4. the developer: Procrastination Studios (logos.js), faded in over Halsky Labs; it holds, the title fades in
+// ---- 4. the developer: Procrastination Studios (logos.js), faded in out of black; it holds, the title fades in
 function launchDeveloper(u, len) {
-  if (u < LAUNCH_XFADE) { const prev = snapLaunch(launchPublisher(LAUNCH_LEN.publisher, LAUNCH_LEN.publisher)); return ditherFrom(developerFrame(u, len), prev, u / LAUNCH_XFADE); }
+  if (u < LAUNCH_XFADE) { const c = developerFrame(u, len); ditherBlack(c, 1 - u / LAUNCH_XFADE); return c; }   // out of the black the display mode leaves (0.434.0: Halsky Labs was here)
   return developerFrame(u, len);
 }
 function developerFrame(u, len) {
@@ -553,7 +524,7 @@ function developerFrame(u, len) {
 }
 // The studio logos hold and the next screen fades in over them (#133, Paweł: no animation out): a palette-exact
 // dithered crossfade over LAUNCH_XFADE seconds. snapLaunch copies a frame aside (every screen draws into one canvas).
-const LAUNCH_XFADE = 0.5, LAUNCH_LEN = { publisher: 4.4 - 1e-3, developer: 6.4 - 1e-3 };
+const LAUNCH_XFADE = 0.5, LAUNCH_LEN = { developer: 6.4 - 1e-3 };
 let LAUNCH_SNAP = null;
 function snapLaunch(c) { if (!LAUNCH_SNAP || LAUNCH_SNAP.width !== c.width || LAUNCH_SNAP.height !== c.height) { LAUNCH_SNAP = document.createElement('canvas'); LAUNCH_SNAP.width = c.width; LAUNCH_SNAP.height = c.height; } const g = LAUNCH_SNAP.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(c, 0, 0); return LAUNCH_SNAP; }
 // over c, keep the old frame where the Bayer value is at or above k (k: 0 all old, 1 all new)
@@ -667,8 +638,6 @@ function launchEnter(u, len) {
 function launchScreen(T, only) {
   const [k, u, len] = only ? [only, T, LAUNCH.find((p) => p[0] === only)[2] - LAUNCH.find((p) => p[0] === only)[1]] : launchPhase(T);
   if (k === 'desktop') return launchDesktop(only ? u % len : u);
-  if (k === 'engine') return launchEngine(only ? u % len : u);
-  if (k === 'publisher') return launchPublisher(only ? u % len : u, len);
   if (k === 'developer') return launchDeveloper(only ? u % len : u, len);
   if (k === 'title') return launchTitle(only ? u % len : u);
   if (k === 'login') return launchLogin(only ? u % len : u, len);

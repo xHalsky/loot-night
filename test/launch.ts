@@ -12,7 +12,7 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight, endNight } from '../src/systems/night';
 import { FIRST_CHAT } from '../src/data/voice';
 import { chatDown } from '../src/systems/week';
-import { launchAdvance, updateLaunch, launchT, launchHolds, launchChatAt, firstChatAt, loginChatAt, skipLaunch, launchSkipped, launchRate, launchPress, launchStage, launchJumps } from '../src/systems/launch';
+import { launchAdvance, updateLaunch, launchT, launchHolds, launchChatAt, firstChatAt, loginChatAt, skipLaunch, launchSkipped, launchRate, launchPress, launchStage, launchJumps, launchSteps } from '../src/systems/launch';
 import { launchSeenPref, setLaunchSeen } from '../src/ui/prefs';
 import { stepLaunchSheet, LAUNCH_JUMP_SEC } from '../src/systems/launchSheet';
 
@@ -23,7 +23,8 @@ const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + 
 const src = readFileSync(new URL('../src/render/page/aoj.js', import.meta.url), 'utf8');
 const a = src.indexOf('const LAUNCH_SOUND = ['), b = src.indexOf('\n', src.indexOf('const LAUNCH_MUSIC', a));
 const sheet = runInNewContext(src.slice(a, b) + '\n({ sound: LAUNCH_SOUND, loops: LAUNCH_LOOPS, music: LAUNCH_MUSIC })') as { sound: [number, string, string][]; loops: [string, number, number, number, number][]; music: { cue: string; at: number; end: number } };
-ok(sheet.sound.length >= 45 && sheet.sound.length <= 70, `the cue sheet: ${sheet.sound.length} cues (about 50)`);
+ok(sheet.sound.length >= 30 && sheet.sound.length <= 45, `the cue sheet: ${sheet.sound.length} cues (about 36 since the DOS lines and Halsky Labs are out, #618)`);
+ok(!sheet.sound.some(([at]) => at > 3.2 && at < 10.6), 'no cue between the desktop and Procrastination Studios');
 const strike = sheet.sound.find(c => c[1] === 'aoj_strike');
 ok(!!strike && Math.abs(strike[0] - 21.15) < 1e-9, 'the strike at 21.15 s (the second bolt, the theme\'s downbeat; 19.15 before the developer\'s logo held longer, #151, #153)');
 ok(sheet.music.cue === 'aoj_theme' && sheet.music.at === 6.2 && sheet.music.end > 41, 'the theme from 6.2 s to after the town is in');
@@ -56,19 +57,20 @@ S.g.paused = true; run(3); S.g.paused = false;
 ok(Math.abs(launchT() - 0.5 * 1.6) < 0.03, 'pause stops it');
 // 0.220.0 (claude/loot-night-launch-skip.md): a rate per stage; the stages' real lengths and the whole first boot
 const realIn = (k: string) => { const [, a2, b2] = T.LAUNCH_STAGES.find(x => x[0] === k)!; return (b2 - a2) / launchRate((a2 + b2) / 2); };
-const want0: Record<string, number> = { desktop: 2.0, engine: 1.5, publisher: 4.4, developer: 6.4, title: 8.0, login: 3.6, load: 2.0 };
+const want0: Record<string, number> = { desktop: 2.0, developer: 6.4, title: 8.0, login: 3.6, load: 2.0 };
 ok(Object.entries(want0).every(([k, r]) => Math.abs(realIn(k) - r) < 1e-9), 'the stages in real s: ' + Object.keys(want0).map(k => `${k} ${realIn(k).toFixed(1)}`).join(', '));
-ok(Math.abs(Object.values(want0).reduce((x, y) => x + y) - 27.9) < 1e-9, 'the first boot: about 28 s (27.9) to the town');
+ok(Math.abs(Object.values(want0).reduce((x, y) => x + y) - 22) < 1e-9, 'the first boot: about 22 s to the town (27.9 before 0.434.0)');
+ok(Math.abs(launchAdvance(0, 2.0 + 0.5) - 11.1) < 1e-9 && launchAdvance(0, 1.99) < 3.2 && Math.abs(launchAdvance(0, 22) - 40) < 1e-9, 'the clock steps from the desktop to Procrastination Studios (3.2 to 10.6)');
 ok(launchRate(41) === 1 && launchRate(-1) === 1, '1 before and after');
 const PAGE = runInNewContext(src.slice(src.indexOf('const LAUNCH = ['), src.indexOf('\n', src.indexOf('const LAUNCH = ['))) + '\nLAUNCH') as [string, number, number][];
-ok(T.LAUNCH_STAGES.slice(0, 5).every(([k, a2, b2], i) => PAGE[i][0] === k && PAGE[i][1] === a2 && PAGE[i][2] === b2) && PAGE.find(x => x[0] === 'login')![1] === 25, 'the stages match the page\'s LAUNCH (its login split at the Log in press)');
+ok(T.LAUNCH_STAGES.slice(0, 3).every(([k, a2, b2], i) => PAGE[i][0] === k && PAGE[i][1] === a2 && PAGE[i][2] === b2) && PAGE.find(x => x[0] === 'login')![1] === 25, 'the stages match the page\'s LAUNCH (its login split at the Log in press)');
 // the chat by stage: six bubbles (three cut), Mike's line new; none lands within 1.6 s of another; the last with the town
 ok(FIRST_CHAT.length === 7 && FIRST_CHAT[1][1] === 'launching. never skipping this intro' && T.CHAT_LAUNCH_STAGE.length === 7, 'seven bubbles (E5 #538: the Eclipse\'s), Mike\'s new line');
 ok(!FIRST_CHAT.some(c => /patch notes|nerfed|night spawns|tab to excel/i.test(c[1])) && FIRST_CHAT[6][1].startsWith("we're at the cathedral"), 'the cut lines gone; Mike\'s "we\'re at the cathedral" the last (#272)');
 const real0 = (t2: number) => { let r = 0; for (const [, a2, b2] of T.LAUNCH_STAGES) { if (t2 <= a2) break; r += (Math.min(t2, b2) - a2) / launchRate((a2 + b2) / 2); } return r; };
 const lands = FIRST_CHAT.map((_, k) => real0(firstChatAt(k)[1]));
 ok(lands.every((l, k) => k === 0 || l - lands[k - 1] >= 1.6 - 1e-9), 'no two land within 1.6 real s: ' + lands.map(l => l.toFixed(1)).join(', '));
-ok(firstChatAt(6)[1] === T.LAUNCH_SEC && firstChatAt(1)[1] > 6.2 && firstChatAt(1)[1] < 6.4, 'Mike\'s DOS-boot bubble lands early in Halsky Labs; the last with the town');
+ok(firstChatAt(6)[1] === T.LAUNCH_SEC && [1, 2, 3].every(k => T.LAUNCH_STAGES[launchStage(firstChatAt(k)[1])][0] === 'developer'), 'Mike, Lance and Billy land in Procrastination Studios; the last with the town');
 const shownAt = (s2: number) => launchChatAt(FIRST_CHAT, s2);
 ok(shownAt(0.2 * 1.6 - 0.01).typing === null && shownAt(0.2 * 1.6 + 0.01).typing === 'Billy' && shownAt(1.8 * 1.6 + 0.01).lines.length === 1, 'Billy types 0.2 s into the desktop, lands at 1.8 s');
 ok(shownAt(22).lines.length === 4 && shownAt(25.01).typing === 'Mike' && shownAt(28).typing === 'Billy' && shownAt(30.39).lines.length === 6 && shownAt(39.99).typing === 'Mike' && shownAt(40).lines.length === 7, 'the login: Mike\'s moon, Billy\'s bug (E6), then Mike types through the load and lands with the town');
@@ -103,7 +105,7 @@ ok([0, 1, 2].every(k => Math.abs(lreal(loginChatAt(k)[1]) - [1.6, 3.6, 5.6][k]) 
 ok(at3(25.001).typing === chat3[0][0] && at3(loginChatAt(0)[1]).lines.length === 1 && at3(39.99).lines.length === 2 && at3(40).lines.length === 3, 'typing from the fade in; the last lands with the town');
 ok(Math.abs(lreal(loginChatAt(3)[1]) - 7.6) < 1e-9, 'a replay\'s fourth lands 2 s after the town (7.6 s in)');
 // the load (every night): the Log in press to the town in LAUNCH_FAST_SEC; the login's typing at 1.5
-ok(Math.abs(launchRate(27) - 1.5) < 1e-9 && Math.abs(launchRate(32) - (40 - 30.4) / 2) < 1e-9 && launchRate(40) === 1 && launchRate(2) === 1.6 && launchRate(5) === 2 && launchRate(8) === 1, 'rates: desktop 1.6, DOS 2, logos and title 1, login 1.5, the load 4.8, 1 after');
+ok(Math.abs(launchRate(27) - 1.5) < 1e-9 && Math.abs(launchRate(32) - (40 - 30.4) / 2) < 1e-9 && launchRate(40) === 1 && launchRate(2) === 1.6 && launchRate(12) === 1 && launchRate(20) === 1, 'rates: desktop 1.6, the logo and the title 1, login 1.5, the load 4.8, 1 after');
 const lc0 = N().clock, r0 = launchT(); let real = 0;
 while (launchHolds() && real < 20) { updateLaunch(1 / 60); real += 1 / 60; }
 ok(Math.abs(real - 5.6) < 0.05, `later nights: the town in ${real.toFixed(2)} real s from the fade in (5.6; was 7.4)`);
@@ -131,12 +133,11 @@ fresh(false);
       if (did) break;
     }
   }
-  const want1 = ['desktop@0.1:-', 'desktop@1:-', 'engine@0.1:-', 'engine@1:-', 'publisher@0.1:-', 'publisher@1:skip', 'developer@0.1:-', 'developer@1:skip', 'title@0.1:-', 'title@1:skip', 'login@0.1:-', 'login@1:-', 'load@0.1:-', 'load@1:-'];
-  ok(JSON.stringify(res) === JSON.stringify(want1), 'a new player: only the logos and the title skip, never in their first 0.35 s: ' + res.join(' '));
-  fresh(false); go(10); run(0.5); launchPress(); ok(Math.abs(launchT() - 10.6) < 1e-9, 'Halsky Labs goes to Procrastination (T 10.6)');
-  run(0.5); launchPress(); ok(Math.abs(launchT() - 17) < 1e-9, 'Procrastination to the title (T 17)');
+  const want1 = ['desktop@0.1:-', 'desktop@1:-', 'developer@0.1:-', 'developer@1:skip', 'title@0.1:-', 'title@1:skip', 'login@0.1:-', 'login@1:-', 'load@0.1:-', 'load@1:-'];
+  ok(JSON.stringify(res) === JSON.stringify(want1), 'a new player: only the logo and the title skip, never in their first 0.35 s: ' + res.join(' '));
+  fresh(false); go(10.7); ok(launchSteps() === 1 && launchJumps() === 0, 'the desktop goes to Procrastination by itself: a step, not a skip'); run(0.5); launchPress(); ok(Math.abs(launchT() - 17) < 1e-9, 'Procrastination to the title (T 17)');
   run(0.3); ok(!launchPress() && launchT() < 17.5, 'not again within 0.35 s of the stage starting');
-  run(0.1); ok(launchPress() && launchT() === 25 && launchJumps() === 3, 'the title to the login (T 25)');
+  run(0.1); ok(launchPress() && launchT() === 25 && launchJumps() === 2, 'the title to the login (T 25)');
   ok(launchSeenPref(), 'the login reached: the launch is seen (the settings)');
   fresh(false); go(1); while (launchT() < 25) updateLaunch(1 / 60); ok(launchSeenPref(), '...also when the login is reached with no skip');
 }
@@ -145,8 +146,8 @@ fresh(false);
 S.g = initialState(); S.g.day = 0; startNight(); run(1 / 60);
 let clicks = 0, realT = 0; while (launchHolds() && realT < 60) { updateLaunch(1 / 60); realT += 1 / 60; if (launchPress()) clicks++; }
 const got = launchChatAt(FIRST_CHAT, 40).lines.map(l => l[1]);
-ok(clicks === 3 && realT > 9 && realT < 13, `a new player clicking all through: 3 skips, the town in ${realT.toFixed(1)} s (about 11)`);
-ok(got.length === 5 && got[3] === 'probably a bug' && got[0] === "yo. i'm here" && got[1].startsWith('launching') && got[2].startsWith("anyone else's moon") && got[4].startsWith("we're at the cathedral"), 'Lance\'s Halsky Labs bubble and Billy\'s developer bubble never come (half-typed ones too): ' + got.join(' | '));
+ok(clicks === 2 && realT > 7 && realT < 10, `a new player clicking all through: 2 skips, the town in ${realT.toFixed(1)} s (about 8)`);
+ok(got.length === 4 && got[2] === 'probably a bug' && got[0] === "yo. i'm here" && got[1].startsWith("anyone else's moon") && got[3].startsWith("we're at the cathedral"), 'the three bubbles of Procrastination Studios never come (half-typed ones too): ' + got.join(' | '));
 // a seen launch: a click in the desktop lands on the login; only the login's bubbles come
 fresh(true);
 S.g = initialState(); S.g.day = 0; startNight(); run(0.5);
