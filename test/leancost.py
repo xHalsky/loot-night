@@ -62,6 +62,7 @@ async def run(b, vw, vh, day):
     await pg.mouse.up()
     check(sp['cause'] == 'spotted' and sp['stage'] in ('hall', 'handle') and sp['near'], f'x{k}: she comes to check, from the living room (near: no far stage) ({sp["stage"]})')
     await pg.wait_for_timeout(600); await pg.screenshot(path=f'test/shots/leancost/spotted_walk_x{k}.png')
+    await ev("n.monitor = 'excel'; 0")   # believed: her doorway line stays in her bubble (a catch moves her words to her picture, 0.417.0)
     for _ in range(60):
         if await ev("n.visit.stage === 'in'"): break
         await pg.wait_for_timeout(100)

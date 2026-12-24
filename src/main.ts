@@ -1201,7 +1201,7 @@ monCanvas.addEventListener('pointerleave', () => q4Hover(null));
 // Her caught picture holds the night, so its click must get through the two guards below (a switch that is held never ends); in the plug's dark the PC is
 // dead and nothing answers: no click, no key.
 const caughtUp = () => caughtT(performance.now()) >= 0;
-window.addEventListener('pointerdown', ev => { if (plugDark() && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+window.addEventListener('pointerdown', ev => { if (plugDark() && !S.g.paused && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
 // Away from the desk (a pre-emptive action): nothing on the desk reacts, only the away card.
 window.addEventListener('pointerdown', ev => {
   const t = ev.target as HTMLElement;
@@ -1245,7 +1245,7 @@ window.addEventListener('keydown', ev => {
   if (g.screen === 'results' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) {   // her pink button (#205); not in the first moment, so a key held as the night ended doesn't skip it
     ev.preventDefault(); if (resultsAt >= 0 && performance.now() / 1000 - resultsAt >= T.RESULTS_KEY_GUARD_SEC) { sfx.click(); actions.morning(''); } return; }
   if (g.screen !== 'night' || !g.night) return;
-  if (plugDark()) { ev.preventDefault(); return; }   // the PC is dead: no pause, no alt-tab, nothing
+  if (plugDark() && !g.paused) { ev.preventDefault(); return; }   // the PC is dead: no pause, no alt-tab, nothing (paused already: the pause can always be left)
   const n = g.night;
   if (ev.key === ' ' && launchHolds()) { ev.preventDefault(); if (!ev.repeat) launchPress(); return; }   // the launch (0.220.0): Space skips a logo or the title (a seen launch: all before the login); a held key once
   if (ev.key === 'Escape') { ev.preventDefault(); if (!ev.repeat) escKey(n); return; }   // T6 (#285): the one Esc handler (ui/layers.ts); a held key closes one window, not three and the pause
@@ -1255,7 +1255,7 @@ window.addEventListener('keydown', ev => {
     if (ev.key.toLowerCase() === 'g') { ev.preventDefault(); actions.inspectDrink(''); return; }
     if (ev.key === 'Enter') { ev.preventDefault(); actions.inspectClose(''); return; }   // Esc is Later through the stack (T6)
   }
-  if (caughtT(performance.now()) >= 0) { ev.preventDefault(); caughtEnd(performance.now()); return; }   // her screen takes the key (V7)
+  if (caughtT(performance.now()) >= 0 && !g.paused) { ev.preventDefault(); caughtEnd(performance.now()); return; }   // her screen takes the key (V7)
   if (g.howto) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (g.voice) voiceOk(); else actions.howtoClose(''); } return; }   // Esc is the same through the stack (T6)   // the boys' chat: Let's go (Enter, Space or Esc); the night waits
   if (g.paused) return;
   if (n.switching) { ev.preventDefault(); return; }
@@ -1564,7 +1564,7 @@ function drawAfterCaught(now: number) {
 }
 window.addEventListener('pointerdown', ev => {
   const now = performance.now();
-  if (caughtT(now) < 0 || (ev.target as HTMLElement).closest('#debug')) return;
+  if (caughtT(now) < 0 || S.g.paused || (ev.target as HTMLElement).closest('#debug')) return;   // paused: the pause's buttons first
   ev.preventDefault(); ev.stopImmediatePropagation(); caughtEnd(now);
 }, true);
 // The plan (V9, #74): the renderer's blueprint off the wall over her panel; everything behind it dims. The sheet is
@@ -2225,7 +2225,7 @@ layerDefs([
 /** Esc on the night: her screen first (as built), the pause's own levels, then the stack, Excel's own Esc, the pause. */
 function escKey(n: NonNullable<typeof S.g.night>) {
   const g = S.g, now = performance.now();
-  if (caughtT(now) >= 0) { caughtEnd(now); return; }                         // her screen takes the key (V7)
+  if (caughtT(now) >= 0 && !S.g.paused) { caughtEnd(now); return; }          // her screen takes the key (V7)
   if (g.paused) { if (recordOpen) recordOpen = false; else g.paused = false; return; }   // inside the pause: back a level, then resume
   const r = escPress(now);
   if (r.did === 'end') { plog('esc', { w: r.id }); return; }               // one press, one thing: it closed something, it never also pauses
@@ -2805,7 +2805,7 @@ function ptrZone(e: Element | null, cx: number, cy: number): PtrZone {
 }
 function ptrZoneRaw(e: Element | null, cx: number, cy: number): PtrZone {
   const ev = { clientX: cx, clientY: cy }, g = S.g, n = g.night;
-  if (plugDark()) return { world: 'hide', base: 'point' };   // the PC is dead: nothing of it is left on the screen
+  if (plugDark() && !g.paused) return { world: 'hide', base: 'point' };   // the PC is dead: nothing of it is left on the screen
   if (n?.lean && !g.paused) return { world: 'hide', base: 'point' };   // B (#381): leaned in, no pointer anywhere; the mouse is his head
   if (!e) return { world: 'game', base: 'point' };
   if (e.closest('#debug')) return { world: 'game', base: ptrBase(ptrCss(e)).base };   // the dev panel: a tool, in the game's pointer

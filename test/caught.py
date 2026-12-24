@@ -98,7 +98,7 @@ async def main(k):
         st = "JSON.stringify([g.paused, n.monitor, !!n.switching, !!n.game, n.preMenu, g.screen])"; s0 = await ev(st)
         for key in ('Tab', 'Escape', 'g', '1', ' '): await pg.keyboard.press(key)
         await pg.mouse.click(150 * k, 300 * k); await pg.wait_for_timeout(200); check(await ev(st) == s0 and '"night"' in s0, f'the blackout: nothing answers ({s0})'); await shot('plug')
-        await pg.wait_for_timeout(3600); check(await ev('g.screen') == 'results', 'then the results')
+        await ev('g.paused=true; 0'); await pg.wait_for_timeout(3600); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); check(not await ev('g.paused'), 'a pause over the blackout can be left (#597)'); await pg.wait_for_timeout(400); check(await ev('g.screen') == 'results', 'then the results')
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))
         await b.close()
     # the sheet: each held screen next to its still (stills are 640 x 360: shown at 2x)
