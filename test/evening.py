@@ -32,7 +32,8 @@ async def main():
                     await pg.wait_for_timeout(50)
                 return False
             async def unplug():   # a night lost to the plug, then its morning, then the morning's button
-                await ev("n.mood = 100; 0"); await until("g.screen === 'results'", 12000); await go('morning'); await pg.wait_for_timeout(300)
+                await ev("n.mood = 100; 0"); await pg.wait_for_timeout(2500); await pg.keyboard.press('Space'); await until("g.screen === 'results'", 12000);   # her picture waits for a press, then the dark (0.417.0)
+                await go('morning'); await pg.wait_for_timeout(300)
             async def to_menu():
                 for _ in range(40):
                     if await ev("L.prologue.choosing()"): return True
