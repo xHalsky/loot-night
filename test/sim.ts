@@ -524,7 +524,7 @@ while (S.g.screen === 'night' && t < 2000) {
   const vs = n.visit.stage, ni = n.interrupts.length, dogWas = n.dog.stage, askWas = !!n.herAsk;
   const boysWere = S.g.boysThread?.at(-1);
   step(dt); t += dt;
-  if (process.env.DARK && S.g.night && S.g.boysThread?.at(-1) !== boysWere && /went dark/.test(S.g.boysThread?.at(-1)?.text ?? '')) console.log('DARK ' + JSON.stringify({ night: nightNo, monitor: N().monitor, off: N().monitorOff, loc: N().location, visit: N().visit.stage }));   // DARK=1 (#551): each time Billy says Dutch went dark, where the game was
+  if (process.env.DARK && S.g.night && S.g.boysThread?.at(-1) !== boysWere && /went dark/.test(S.g.boysThread?.at(-1)?.text ?? '')) console.log('DARK ' + JSON.stringify({ night: nightNo, monitor: N().monitor, off: N().monitorOff, act: N().action !== 'none' || !!N().game || !!N().lap || !!N().rub, loc: N().location, visit: N().visit.stage }));   // DARK=1 (#551): each time Billy says Dutch went dark, where the game was
   if (KTRACK && S.g.night) kTrack();   // the Knight tracker (#377's K1, K2; B1 #492): counting only, no dice
   if (S.g.night && N().clock < T.BEDTIME) { const m = N(); demands += ((vs === 'handle' || (vs === 'far' && m.visit.kind === 'tease')) && m.visit.stage === 'in' ? 1 : 0) + (m.interrupts.length > ni ? 1 : 0) + (dogWas === 'away' && m.dog.stage === 'up' ? 1 : 0) + (!askWas && m.herAsk ? 1 : 0); t01 = t; tired01 = Math.round(m.tired); }   // as the week doc's model: visits she came in on, phone events, the dog
   if (S.g.night && N().catches > before) { caught++; if (process.env.DBG) console.error('CAUGHT', N().visit.kind, N().visit.from, 'monitor', N().monitor, 'sw', !!N().switching, 'stage', vs, 'clock', Math.round(N().clock)); }

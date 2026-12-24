@@ -9,7 +9,7 @@ const files: string[] = [];
 const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|js)$/.test(f) && !/\.gen\.ts$/.test(f)) files.push(p); } };
 walk('src');
 // her calling him, his passing "babe": these stay (her.md §4)
-const ALLOWED = [/^Babe\? It's nine\. You said one hour\.$/, /^"Babe\.\.\. come to bed\."$/, /^BABE\?$/, /^Coming, babe$/, /^"Baaabe\."$/, /^Babe\?! What happened\?$/, /^Babe\? I'm home\.$/, /^Babe\? My feet are dying\. Those heels\.$/, /^Lower, babe\.$/, /^Other end, babe\.$/, /^Babe, bring my wine\?$/];   // N4 (#448): her first line at full, to him
+const ALLOWED = [/^Babe\? It's nine\. You said one hour\.$/, /^"Babe\.\.\. come to bed\."$/, /^BABE\?$/, /^Coming, babe$/, /^"Baaabe\."$/, /^Babe\?! What happened\?$/, /^Babe\? I'm home\.$/, /^"?Babe\? My feet are dying\. Those heels\."?$/, /^Lower, babe\.$/, /^Other end, babe\.$/, /^Babe, bring my wine\?$/];   // N4 (#448): her first line at full, to him
 const bad: string[] = [];
 for (const f of files) {
   const src = readFileSync(f, 'utf8').split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n').replace(/\s\/\/\s.*$/gm, '');   // a trailing comment: "  // ..." (a URL's // has no space before it)
@@ -23,5 +23,5 @@ const all = files.map(f => readFileSync(f, 'utf8')).join('\n');
 ok(all.includes("'Jessie unsent a photo.'"), '"Jessie unsent a photo."');
 ok(/text\('Jessie', 14, 2, 'head'/.test(all) && /text\('JESSIE', nx/.test(all), 'her panel\'s header and the scene frame\'s card say Jessie / JESSIE');
 ok(/who: 'Jessie', line:/.test(all), 'the opener\'s speaker is Jessie');
-ok(/label: towel \? 'TOWEL!' : 'WINE\?'/.test(all), 'her window labels lose the word: TOWEL!, WINE?');
+ok(/label: feet \? 'BABE\?' : towel \? 'TOWEL!' : 'WINE\?'/.test(all), 'her window labels lose the word: TOWEL!, WINE?');
 console.log(fails ? `${fails} FAILED` : 'PASS'); process.exit(fails ? 1 : 0);

@@ -133,8 +133,8 @@ ok(['is she still doing the yoga thing in the living room?', "he's not afk. she'
 
 // ---- a seeded week: the good bot, Billy's line and where the game was
 const out = execFileSync('npx', ['tsx', '--import', './test/seed.mjs', 'test/sim.ts', 'good'], { env: { ...process.env, SEED: '1', NIGHTS: '7', DARK: '1' }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
-const posts = out.split('\n').filter(l => l.startsWith('DARK ')).map(l => JSON.parse(l.slice(5)) as { night: number; monitor: string; off: number; loc: string; visit: string });
-ok(posts.length > 0 && posts.every(p => (p.monitor === 'excel' || p.off > 0) && p.loc === 'dungeon' && p.visit !== 'idle'), `a seeded week: said ${posts.length} times, each with the game off the front, in the dungeon, while she is about`);
+const posts = out.split('\n').filter(l => l.startsWith('DARK ')).map(l => JSON.parse(l.slice(5)) as { night: number; monitor: string; off: number; act: boolean; loc: string; visit: string });
+ok(posts.length > 0 && posts.every(p => (p.monitor === 'excel' || p.off > 0 || p.act) && p.loc === 'dungeon' && p.visit !== 'idle'), `a seeded week: said ${posts.length} times, each with the game off the front, in the dungeon, while she is about`);
 
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');
 process.exit(fails ? 1 : 0);

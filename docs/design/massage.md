@@ -25,6 +25,18 @@ Spec: `claude/loot-night-massage.md` in the claude.ai Project. The approved refe
 - Three tickles, and the end: foam in his face. "You've got something on your face."
 - A release without the pictures keeps the wine as it was.
 
+## In the week (#623, `src/systems/massageweek.ts`)
+
+- **Tuesday, the bedroom**, once a save. From 21:45 (`RUB_BED_FROM`) to 23:00 she goes and lies down as soon as her next thing starts, and calls through the door: "Babe? My feet are dying. Those heels." One answer: "Coming."
+- It waits for the stolen mouse to be over and 20 game minutes more (`RUB_AFTER_MOUSE_MIN`). If the mouse never found its moment, from 22:40 she stops waiting for it.
+- **Saturday, the wine and the bath**, once a save. She asks 8 s (`RUB_WINE_SEC`) into her first bath of the night. The bath doesn't run out while she waits for a moment that fits, or while he is with her. The towel comes at the end of that bath as before.
+- **When it fits** (`rubFits`): the raid on the screen, no boss, no rare drop held, no card choice, no step, no visit, phone, dog or Goblin Fuel. A missed moment comes at the next one that fits.
+- **It pays, once finished:** Mood 10 (`RUB_MOOD`) and 60 game minutes without a visit (`RUB_QUIET_MIN`). After the bedroom she sleeps through that hour and nothing wakes her; then she gets up. The glass pays the wine's Goodwill.
+- **It costs nothing:** not answered on Tuesday, she says "Never mind." Left early, let go, or the party down: no Mood, no quiet hour, nothing taken. The wine not brought is as in [her.md](her.md).
+- The phone and the dog still come in the quiet hour. A towel he ignores still brings her to the door: that is his doing.
+- The wine is in week one for this bath only. The odd wine of a later bath stays in week two.
+- `NORUB=1 test/sim.ts` plays the week without them; `test/scripts/rubweek.py` puts whole weeks side by side.
+
 ## How it is drawn (`src/render/page/massage.js`, `src/render/massageView.ts`)
 
 - In the zip's frame, 1:1. Three sets of 48 colours a scene: her feet, her face, the big pictures. The dent, the blushes and the glow are worked out in full colour and put back into her feet's own 48.
@@ -34,4 +46,4 @@ Spec: `claude/loot-night-massage.md` in the claude.ai Project. The approved refe
 - `tools/art/massage_pass.py` bakes the pictures, `tools/sfx/massage.py` the sounds (her voice from her murmur's own throat; the cushion, the foam and the glass are CC0 recordings).
 - Every picture is an AI placeholder. A release without them skips the scene.
 
-`test/massage.ts` plays the prototype's own recorded hands (`test/data/massage_trace.json`) and wants the same pose, face and line at the same moment. `test/massage.py` checks the picture in Chrome and Firefox.
+`test/massageweek.ts` holds the week's rules, `test/massageweek.py` her two asks in Chrome. `test/massage.ts` plays the prototype's own recorded hands (`test/data/massage_trace.json`) and wants the same pose, face and line at the same moment. `test/massage.py` checks the picture in Chrome and Firefox.

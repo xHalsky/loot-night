@@ -277,7 +277,10 @@ has you):
 | Request | When | Her window | Bring it | Ignore it (`ASK_SEC` 15) |
 |---|---|---|---|---|
 | "Babe, towel!" (`TOWEL_CHANCE` 0.5 of showers and baths, from Saturday) | As she gets out, in place of the hair dryer or the drain | TOWEL! "I forgot my towel. Bring me one?" | Bring her a towel: `TOWEL_AWAY_SEC` 10 away from the PC (the away card: Bringing her a towel; in playtest builds the right screen shows `towel.png`, an AI placeholder at 492 x 360, 1:1, in place of the dimmed screen and the chair, the card on top and moved to the left, x 8, so she is fully visible, 0.221.0). She opens the door in her towel, steam behind her: "My hero." Goodwill +`ASK_GOODWILL` 15; then the hair dryer or the drain | Mood +`ASK_IGNORE_MOOD` 10, "Fine. I'll get it myself.", and she comes to your door in her towel, dripping: a Peek, catch rules apply |
+| "Babe? My feet are dying." (Tuesday, once a save, #623) | 21:45 to 23:00, from the bedroom | BABE? One answer | Coming.: the foot massage ([massage.md](massage.md)) | Nothing: "Never mind." |
 | "Babe, bring my wine?" (`WINE_CHANCE` 0.5 of baths) | `WINE_AT_SEC` 25 to 60 s into her bath | WINE? "Bring my wine? It's on the counter." | Bring it to her: `WINE_AWAY_SEC` 12 away. "Mmm. Thank you." Goodwill +15; her bath goes on | As the towel: she gets out for it, by way of your door |
+
+Saturday's first bath has its own wine, and his hands after it (#623, [massage.md](massage.md)).
 
 Her routine waits while she asks and while you bring it. Back early from the away card (its close box) counts as
 ignoring her. Her voice is a sound of its own (`babe`: the tease's "babe?", "baaabe.", "babe, towel!", "babe, wine?").

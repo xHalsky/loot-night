@@ -159,6 +159,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/massage.ts          # the foot massage (#621) and the wine (#622) as rules: the approved prototype's recorded hands give the same poses, faces and lines at the same moments; where the spots may be, the stretch once, leaving, what holds
     python3 test/massage.py [2 3] [bed bath]  # the same in Chrome (and Firefox) with the real mouse: the way in, three spots freed, the ring pink only on a spot, the picture gives none away, the skin gives only on that sole, the frame rate; stills test/shots/massage/
     python3 tools/art/massage_pass.py <ready_2x>  # its pictures from Paweł's massage.zip; python3 tools/sfx/massage.py: its sounds
+    npx tsx test/massageweek.ts      # when she asks for his hands (#623): Tuesday's hour, 20 min after the mouse, what stops her, once a save, ignored for nothing; Saturday's wine near the start of the bath, the bath held, the towel after; the quiet hour, the nap, Mood once
+    python3 test/massageweek.py [2 3]  # her two asks in Chrome with the real mouse, into the scene and out by Esc; stills test/shots/massage/week_*
+    python3 test/scripts/rubweek.py [seeds] [good|distracted] [sec]  # whole weeks with and without them (NORUB=1 test/sim.ts), Tuesday and Saturday side by side; RUB_SEEK: how long the bot looks for a sore spot
     npx tsx test/zip.ts              # Monday's zip as rules (#600): the hand, the catch, the stop, the notch, no timer, the tee, the couch
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
     python3 test/bedpic.py [2 3]     # come to bed's big picture (#603) in Chrome with the real mouse: after 1.5 s of looking, 1:1, the built answer on it, put away, the visit's prices as built
