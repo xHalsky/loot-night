@@ -106,8 +106,8 @@ async def main():
             await pg.keyboard.press('Enter'); await pg.wait_for_timeout(2000)
             check(await ev("L.prologue.step()") == 5, 'line 6')
             await pg.keyboard.press('Enter'); await pg.wait_for_timeout(2400)
-            await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
-            check(await ev("L.prologue.view().fade") > 0, 'after line 6 the picture fades to void')
+            await pg.keyboard.press('Enter'); check(await until(pg, "L.prologue.den.on()", 3), 'after line 6 the picture fades to the den (#617)')
+            await pg.wait_for_timeout(1500); await pg.keyboard.press('Enter')
             check(await until(pg, "g.screen === 'night' && L.launch.t() >= 0", 3), 'then the first Monday\'s launch')
             check(not await ev("L.prologue.on()"), 'the opener is over')
             # banked

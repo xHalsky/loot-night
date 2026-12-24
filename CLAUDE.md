@@ -153,6 +153,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 tools/sfx/intro.py       # its sounds from the CC0 recordings in tools/sfx/intro/ (sources: SOURCES.md there)
     npx tsx test/den.ts              # the den between the couch and the desk (#617) as rules: its sounds' times, it waits, a press at any moment, Skip intro, the unconfirmed licences
     python3 test/den.py [2 3] [release]  # the same in Chrome (and Firefox): 1:1 in its 64 colours, the frame rate in the light, the fan on to the desk; `release` is refused without the harp's and the choir's own files; stills test/shots/den/
+    python3 test/desktop.py [2 3]    # the first Monday's desktop (#619) in Chrome (and Firefox) with the real mouse and keys: it waits, the gold after 4 s, each joke opened and closed, the game started with one open, a seen launch; stills test/shots/desktop/
     python3 tools/art/den_pass.py    # the den's plate, mask, colours, dust and sparkles from tools/art/den_src/; python3 tools/sfx/den.py: its sounds
     npx tsx test/zip.ts              # Monday's zip as rules (#600): the hand, the catch, the stop, the notch, no timer, the tee, the couch
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
@@ -239,7 +240,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/weekmap.py          # the week-one map picture: 334 x 232, only Moonwell 32, the pass reproduces it byte for byte (#317)
     python3 test/prologue.py         # the opener: title, opener, launch; the menu (mouse, arrows, Space, 1 and 2), the typing, the bank, the sound (#271)
     npx tsx test/titlemenu.ts        # the title's buttons as rules (#426): plates per state, the caption, focus, what each plate does, the keys
-    python3 test/halskymark.py       # the Halsky Labs card (0.367.0): the asset = the grid (and Paweł's PNG if in docs/ref), the title at (5, 5) pixel-equal at x2 and x3, the old corner clean, the box's checker over it, the sting's card centred (199, 60); stills test/shots/halskymark/
+    python3 test/halskymark.py       # the Halsky Labs card (0.367.0): the asset = the grid (and Paweł's PNG if in docs/ref), the title at (5, 5) pixel-equal at x2 and x3, the old corner clean, the box's checker over it; stills test/shots/halskymark/
     python3 test/titlebuttons.py     # the title's buttons in Chrome (#426): the four states at x2 and x3, the save's bytes on NO and Esc, keys, the box's guard, sound with no autoplay flag; `release`: no week-two screen
     python3 test/sceneframe.py       # the scene frame as a reusable piece: card fields hidden, the art 1:1 in its own colours (0.200.0)
     python3 test/scripts/sceneframe_stills.py  # the opener's stills at 1x and 3x: typing, the ▶, the menu, line 4b

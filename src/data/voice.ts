@@ -27,7 +27,7 @@ export const SHOTS: Record<string, { name: string; crop: [number, number] }> = {
   shot_town: { name: 'The town', crop: [119, 70] }, shot_four: { name: 'The four', crop: [231, 59] },
 };
 export const FIRST_CHAT: BoysLine[] = [   // by stage (CHAT_LAUNCH_STAGE, 0.220.0; claude/loot-night-launch-skip.md 3): a skipped stage's never come.
-  ['Billy', "yo. i'm here"],                       // the desktop
+  ['Billy', "yo. realm's up"],                       // the desktop
   ['Mike', 'launching. never skipping this intro'],   // the DOS boot (lands early in Halsky Labs); was "still can't skip the intro", untrue since 0.220.0
   ['Lance', "good. it's the best part"],             // Halsky Labs
   ['Billy', 'this intro looks like an old crack intro lol'],   // Procrastination: his own intro, not your screen

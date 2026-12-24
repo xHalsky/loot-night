@@ -8,6 +8,8 @@ declare module 'virtual:pagekit' {
     classHex(cls: string): string;
     ready(): boolean;
     /** The alt-tab's Windows (#237): the desktop, and the monitor's mode box for the screen it goes to (474 x 232). */
+    setDesk(d: unknown): void;
+    deskHits(open: string | null): { x: number; y: number; w: number; h: number; act: string; arg: string }[];
     switchDesk(): HTMLCanvasElement;
     switchOsd(to: string): HTMLCanvasElement;
     /** Dev (#247): console warnings, once each, for a character a face lacks (a box is drawn) or a display size not baked. */

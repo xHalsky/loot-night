@@ -3,7 +3,7 @@ import { excelLocked } from '../systems/turn';
 import { textsUp, textsView, textsWake } from '../systems/texts';
 import { tutHint } from '../systems/tutorial';
 import { on } from '../systems/week';
-import { launchHolds, WELCOME } from '../systems/launch';
+import { launchHolds, launchDesk, launchStarting, WELCOME } from '../systems/launch';
 import { battOn, battery } from '../systems/home';
 import { isWitching } from '../systems/affixes';
 // (desk.js drawDeskLive): the taskbar, the Tonight note, the keyboard's lights, the phone lying on the desk, the YOU
@@ -90,7 +90,7 @@ export function deskView(phoneHover = false) {
   const ph = deskPhone();
   const hn = tutHint();   // skills' hint (#302): the desk keyboard's 1 blinks with skill slot 1
   return { hintKey: hn && hn.id === 'skills' && hn.shown && hn.on ? '1' : null, deadKeys: deadKeys(),
-    screen: n.monitor === 'excel' ? 'excel' : 'rpg', noExcel: excelLocked(), feedOff: feedHidden() || undefined,   // the first Monday's allowance: Excel's button isn't on the taskbar yet (#272)
+    screen: n.monitor === 'excel' ? 'excel' : 'rpg', noExcel: excelLocked(), noRpg: !!launchDesk() || launchStarting() || undefined, feedOff: feedHidden() || undefined,   // the first Monday's allowance: Excel's button isn't on the taskbar yet (#272)
     clock: fmtClock(n.clock), cash: Math.floor(g.cash), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(), lootHold: lootHoldView(),
     you: { tired: on('tired'), zone: on('headset'), fuel },   // the YOU card shows what is in tonight (#56)
     tired: Math.round(n.tired), yawn: T.TIRED_YAWN, zone: n.headset ? Math.round(n.zone * 30) : 0, headset: n.headset,

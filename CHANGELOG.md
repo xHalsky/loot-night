@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.435.0 (2026-12-24)
+
+**A desktop you can click** (#619). The first Monday only. All the design chat's calls, for Paweł's review.
+
+- **The desktop waits for the player.** One click on Age of Judgment starts it, with the double click's sound. After 4 s with nothing opened the icon blinks gold, and Space starts it too.
+- **Four joke icons**, one small Windows 98 window: Recycle Bin, Work Stuff, anniversary.txt, Sales Report.xls. One at a time, closed by its X or Esc; the report has one button, No. Excel still arrives with the lie.
+- Age of Judgment starts with a joke window open.
+- **Billy:** "yo. realm's up" (was "yo. i'm here"). **Mike's** "launching. never skipping this intro" comes at the click.
+- The taskbar has no game button until the game runs. The icons and the window are in the desk's colours; the wallpaper keeps its teal.
+- The alt-tab's desktop is the same one, so it has the same five icons (My Computer and Old Report.xls are gone).
+- A player who has seen the launch goes from the click to the login.
+- Checks: `test/launch.ts`, `test/desktop.py`. Seeded sims byte for byte the same.
+
 ## 0.434.0 (2026-12-24)
 
 **The first boot is shorter** (#618).

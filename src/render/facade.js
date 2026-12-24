@@ -60,6 +60,9 @@ export const PK = {
   /** A skip in the launch (0.220.0): over c, keep old where the 8 x 8 Bayer value is at or above k (k 0 all old, 1 all new). */
   ditherFrom: (c, old, k) => ditherFrom(c, old, k),
   /** The alt-tab's Windows (#237, aoj.js), 474 x 232: the desktop, and the monitor's mode box for the screen it goes to. */
+  /** The first Monday's desktop (#619): what is open and the icon's blink, before launch() draws it; what it answers to. */
+  setDesk: (d) => setDesk98(d),
+  deskHits: (open) => deskHits98(open),
   switchDesk: () => { const c = switchDesk(); setRes(BA_W, GS_H); return c; },
   switchOsd: (to) => { const c = switchOsd(to); setRes(BA_W, GS_H); return c; },
   launchSheet: () => ({ sound: LAUNCH_SOUND, loops: LAUNCH_LOOPS, music: LAUNCH_MUSIC, end: LAUNCH_END }),

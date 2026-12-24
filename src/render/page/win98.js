@@ -99,11 +99,11 @@ function taskbar98(st, t, screen) {
   const rw = Math.max(76, measure('Age of Judgment · Tab', 'tiny') + 18);
   // the Intern waits at a full sheet: Excel's button flashes gold until you collect (#184)
   const full = st.xlFull && screen !== 'excel', xl = full ? 'Sales Report.xls · Sheet full · Tab' : screen === 'excel' ? 'Sales Report.xls' : 'Sales Report.xls · Tab', xw = Math.max(76, measure(xl, 'tiny') + 18);   // in Excel the status bar says it
-  if (typeof dhit === 'function') { dhit(x, y0 + 3, rw, 11, 'showRpg', '', 'tab:rpg'); if (!st.noExcel) dhit(x + rw + 3, y0 + 3, xw, 11, 'showExcel', '', 'tab:excel'); }
+  if (typeof dhit === 'function') { if (!st.noRpg) dhit(x, y0 + 3, rw, 11, 'showRpg', '', 'tab:rpg'); if (!st.noExcel) dhit(x + rw + 3, y0 + 3, xw, 11, 'showExcel', '', 'tab:excel'); }
   // a rare+ drop holding the walk (#189): the button lights in its rarity colour, flashing in the last seconds, a 2 px bar
   // draining along its bottom (it stays under the blinks and the trouble flash)
   const lh = st.lootHold, lit = lh && (!lh.late || Math.floor(t * 4) % 2 === 0) ? P[RARITY_TEXT[lh.r] || 's6'] : null;
-  task(x, screen === 'excel' ? 'Age of Judgment · Tab' : 'Age of Judgment', lnIcon8, screen !== 'excel', flash, rw, false, lit);   // the RPG he plays (#102)
+  if (!st.noRpg) task(x, screen === 'excel' ? 'Age of Judgment · Tab' : 'Age of Judgment', lnIcon8, screen !== 'excel', flash, rw, false, lit);   // the RPG he plays (#102)
   if (lh) { rectI(x + 1, y0 + 11, rw - 2, 2, P.u1); rectI(x + 1, y0 + 11, Math.round((rw - 2) * lh.k), 2, lit != null ? P.moon : P[RARITY_TEXT[lh.r] || 's6']); }
   x += rw + 3;
   if (st.noExcel) x += 6;   // the first Monday's allowance (#272): no Excel yet; its button comes in at the lie

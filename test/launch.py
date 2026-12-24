@@ -76,7 +76,7 @@ async def main():
         check(await ev("!g.voice && !g.howto"), "Let's go: the phone goes down, the night starts (no How-to cards, #195)")
         check(await ev("n.log.some(l=>l.text.startsWith('Welcome to Age of Judgment'))"), 'the welcome line in the feed')
         # ---- the skips (0.220.0), with the real mouse and keyboard, in a new page (its settings: a new player)
-        pg2 = await (await b.new_context(viewport={'width': 1280, 'height': 720})).new_page()
+        pg2 = await (await b.new_context(viewport={'width': 1280, 'height': 720})).new_page(); await pg2.add_init_script('window.__lnDesktop = true')
         pg2.on('pageerror', lambda e: errs.append(str(e)))
         ev2 = lambda js: pg2.evaluate(EV, js)
         await pg2.goto('file:///home/claude/loot-night/dist/index.html'); await pg2.wait_for_timeout(600)
@@ -112,18 +112,18 @@ async def main():
         check(all(e == 0 for e, _ in got.values()), 'no skip at 0.1 s into any stage (the 0.35 s guard)')
         check(all(got[(n_, h)][1] == want[n_] for n_, _ in STAGES for h in ('click', 'space')), 'at 1 s only Procrastination and the title skip, by a click or Space: ' + str([(n_, h, l) for n_, h, e, l, _ in res]))
         check(await ev2("L.launch.seen()") and await pg2.evaluate("()=>JSON.parse(localStorage.getItem('lootnight.prefs')).launch") == 1, 'the login reached: the launch seen, kept in the settings (launch: 1)')
-        # seen, a fresh save: a click in the desktop goes to the login, only the login's two bubbles come
+        # seen, a fresh save: Age of Judgment's icon goes to the login (#619), only Billy's bubble before the login's
         await pg2.evaluate("()=>{localStorage.removeItem('lootnight.save.v3')}"); await pg2.reload(); await pg2.wait_for_timeout(600)
         await pg2.mouse.click(640, 360); await pg2.evaluate(GO, 'newGame'); await pg2.wait_for_timeout(700)
         for _ in range(40):
             if await ev2("L.launch.t() > 1.0"): break
             await pg2.wait_for_timeout(50)
-        t_desk = await ev2("L.launch.t()"); await pg2.mouse.click(640, 250); await pg2.wait_for_timeout(100)
-        check(t_desk < 3.2 and await ev2("L.launch.stage()") == 'login', f'a seen launch, a fresh save: a click in the desktop (T {t_desk:.1f}) goes to the login')
+        t_desk = await ev2("L.launch.t()"); await pg2.mouse.click(640, 250); await pg2.wait_for_timeout(100); check(await ev2('!!L.launch.desk()'), 'a click beside the icons does nothing'); await pg2.mouse.click(380, 54); await pg2.wait_for_timeout(100)
+        check(t_desk < 1.21 and await ev2("L.launch.stage()") == 'login', f'a seen launch, a fresh save: a click on the icon (T {t_desk:.1f}) goes to the login')
         for _ in range(100):
             if await ev2("L.launch.t() >= 40"): break
             await pg2.wait_for_timeout(100)
-        lines = await ev2("L.launch.chat().lines.map(l=>l[1])")
+        lines = [l for l in await ev2("L.launch.chat().lines.map(l=>l[1])") if l != "yo. realm's up"]
         check(len(lines) == 3 and lines[0].startswith("anyone else's moon") and lines[2].startswith("we're at the cathedral"), f'only the login\'s bubbles: {lines}')
         await pg2.screenshot(path='test/shots/launch_seen_town.png')
         print('ERRORS', errs); check(not errs, 'no page errors')

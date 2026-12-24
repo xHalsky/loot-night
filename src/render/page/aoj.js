@@ -399,7 +399,7 @@ function screenBoot(t, o = {}) {
 }
 
 // ===========================================================================
-// THE LAUNCH (night one, 20:00): not interactive, it sets the mood. On the monitor: Windows 98, the icon
+// THE LAUNCH (night one, 20:00): the player opens it on the desktop (#619), then it sets the mood. On the monitor: Windows 98, the icon
 // double-clicked; the display mode switches and the engine boots; the publisher's logo; the developer's logo; the
 // Age of Judgment title; the login screen, account and password typed in, Log in pressed; logging in; the world
 // loading; then Ravenhold. Meanwhile, on the phone in your hand, the boys' first chat comes in a bubble at a time,
@@ -407,7 +407,7 @@ function screenBoot(t, o = {}) {
 // ===========================================================================
 // the developer's logo holds 6.4 s (#151, Paweł: its scroller needs reading time; it was 4.4, then 8.4 was too long,
 // #153), so from the title on everything is 2 s later than it was before #151
-const LAUNCH = [['desktop', 0, 3.2], ['developer', 10.6, 17], ['title', 17, 25], ['login', 25, 33], ['enter', 33, 40], ['game', 40, 1e9]];
+const LAUNCH = [['desktop', 0, 1.2], ['start', 1.2, 3.2], ['developer', 10.6, 17], ['title', 17, 25], ['login', 25, 33], ['enter', 33, 40], ['game', 40, 1e9]];
 const LAUNCH_END = 40;
 const launchPhase = (T) => { for (const [k, a, b] of LAUNCH) if (T >= a && T < b) return [k, T - a, b - a]; return ['game', T - LAUNCH_END, 1e9]; };
 // THE LAUNCH'S SOUND (aoj-world §7b): the cue sheet in launch seconds, fired once as T passes each time; one music cue
@@ -467,33 +467,75 @@ function pointer(x, y, kind = 'arrow') { spr(Math.round(x), Math.round(y), kind 
 // Age of Judgment's desktop icon, 18 x 18: the broken halo on a dark tile, its spark crimson (#127; the taskbar's is
 // lnIcon8 in win98.js). The monitor's own desktop (ui/monitor.ts) shows it too.
 function aojIcon18(x, y) { rectI(x, y, 18, 18, P.void); for (let a = 0; a < 40; a++) { const an = a / 40 * 6.283 - Math.PI; let d = an + Math.PI / 4; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 0.5) continue; putI(Math.round(x + 9 + Math.cos(an) * 6), Math.round(y + 9 + Math.sin(an) * 6), Math.cos(an + 2.4) > 0 ? P.u6 : P.u4); } putI(x + 13, y + 5, P.crimson); }
-// the desktop and its icons (the launch's first beat, and the alt-tab's Windows, #237); sel: Age of Judgment selected
-function desktop98(sel) {
+// the desktop and its icons (the first Monday's, which the player clicks, #619; and the alt-tab's Windows, #237)
+const DESK_ICONS = [['Age of Judgment', 'aoj'], ['Recycle Bin', 'bin'], ['Work Stuff', 'work'], ['anniversary.txt', 'txt'], ['Sales Report.xls', 'xls']];
+const DESK_X = 22, DESK_Y = 10, DESK_DY = 40;
+// a sheet of paper with a corner folded, 12 x 16
+function page98(x, y) { rectI(x, y, 12, 16, P.moon); frameI(x, y, 12, 16, P.u4); for (let k = 0; k < 4; k++) for (let i = 9 - k + 1; i < 12; i++) if (k + (11 - i) < 3) putI(i + x, y + k, P.g3); lineI(x + 8, y, x + 11, y + 3, P.u4); }
+function icon98(k, x, y) {   // 22 wide, at most 19 tall
+  if (k === 'aoj') aojIcon18(x + 2, y);
+  if (k === 'bin') { for (let j = 0; j < 15; j++) { const w = 12 - Math.floor(j / 5); rectI(x + 11 - w / 2 | 0, y + 2 + j, w, 1, j % 3 === 0 ? P.s3 : P.s5); } rectI(x + 3, y + 1, 16, 2, P.s4); }
+  if (k === 'work') { rectI(x + 2, y + 2, 8, 4, P.u5); rectI(x + 2, y + 4, 18, 13, P.u6); rectI(x + 2, y + 4, 18, 1, P.moon); rectI(x + 2, y + 5, 1, 12, P.moon); rectI(x + 19, y + 5, 1, 12, P.u4); rectI(x + 2, y + 17, 18, 1, P.u4); rectI(x + 3, y + 3, 6, 1, P.moon); }
+  if (k === 'txt') { page98(x + 5, y); for (let j = 4; j < 14; j += 3) rectI(x + 7, y + j, j === 10 ? 5 : 8, 1, P.u4); }
+  if (k === 'doc') { page98(x + 5, y); for (let j = 4; j < 14; j += 2) rectI(x + 7, y + j, 8, 1, P.u5); rectI(x + 2, y + 7, 8, 8, P.wblue); text('w', x + 4, y + 9, 'tiny', P.moon); }
+  if (k === 'bmp') { page98(x + 5, y); rectI(x + 7, y + 4, 8, 8, P.s3); rectI(x + 7, y + 9, 8, 3, P.g4); rectI(x + 11, y + 5, 2, 2, P.gold); }
+  if (k === 'xls') { rectI(x + 5, y, 12, 17, P.moon); rectI(x + 5, y, 12, 3, P.g4); for (let j = 5; j < 16; j += 3) rectI(x + 6, y + j, 10, 1, P.g5); rectI(x + 2, y + 9, 7, 7, P.g4); text('x', x + 4, y + 10, 'tiny', P.moon); }
+}
+function desktop98(sel, gold) {
   rectI(0, 0, W, H, P.g3);
-  const icons = [['Age of Judgment', 'aoj'], ['My Computer', 'pc'], ['Recycle Bin', 'bin'], ['Old Report.xls', 'xls']];
-  icons.forEach(([lab, k], n) => {
-    const x = 22, y = 10 + n * 40, on = sel && k === 'aoj';
-    if (k === 'pc') { rectI(x + 3, y, 16, 12, P.u5); rectI(x + 5, y + 2, 12, 8, on ? P.s2 : P.s3); rectI(x + 6, y + 3, 4, 2, P.s5); rectI(x + 7, y + 13, 8, 2, P.u4); rectI(x + 2, y + 15, 18, 3, P.u5); }
-    if (k === 'bin') { for (let j = 0; j < 15; j++) { const w = 12 - Math.floor(j / 5); rectI(x + 11 - w / 2 | 0, y + 2 + j, w, 1, j % 3 === 0 ? P.s3 : P.s5); } rectI(x + 3, y + 1, 16, 2, P.s4); }
-    if (k === 'aoj') aojIcon18(x + 2, y);
-    if (k === 'xls') { rectI(x + 5, y, 12, 17, P.moon); rectI(x + 5, y, 12, 3, P.g4); for (let j = 5; j < 16; j += 3) rectI(x + 6, y + j, 10, 1, P.g5); rectI(x + 2, y + 9, 7, 7, P.g4); text('x', x + 4, y + 10, 'tiny', P.moon); }
+  DESK_ICONS.forEach(([lab, k], n) => {
+    const x = DESK_X, y = DESK_Y + n * DESK_DY, on = sel === k, lit = gold && k === 'aoj';
+    icon98(k, x, y); if (lit) { frameI(x, y - 2, 22, 22, P.gold); frameI(x - 1, y - 3, 24, 24, P.gold); }   // open me: two pixels of gold round it
     const tw = measure(lab, 'tiny'), lx = x + 11 - Math.floor(tw / 2);
-    if (on) { rectI(lx - 2, y + 21, tw + 4, 9, P.s2); frameI(lx - 2, y + 21, tw + 4, 9, P.moon); }
-    text(lab, x + 11, y + 23, 'tiny', P.moon, { align: 'c', shadow: on ? null : P.void });
+    if (on) { rectI(lx - 2, y + 21, tw + 4, 9, P.wnavy); frameI(lx - 2, y + 21, tw + 4, 9, P.moon); }
+    text(lab, x + 11, y + 23, 'tiny', lit ? P.gold : P.moon, { align: 'c', shadow: on ? null : P.void });
   });
 }
-// ---- 1. Windows 98: the desktop, the Age of Judgment icon double-clicked, the hourglass, then black
+// the one small window the four jokes share: its place never changes, so they open one at a time (clear of the icons and of the phone in his hand)
+const DESK_WIN = { x: 92, y: 40, w: 238, h: 116 };
+const DESK_JOKES = {
+  bin: { title: 'Recycle Bin', files: [['gym_plan.doc', 'doc'], ['gym_plan_2.doc', 'doc'], ['gym_plan_FINAL.doc', 'doc']] },
+  work: { title: 'Work Stuff', files: [['loot_001.bmp', 'bmp'], ['loot_002.bmp', 'bmp'], ['loot_003.bmp', 'bmp']], foot: '412 objects' },
+  txt: { title: 'anniversary.txt', lines: ['1. flowers', '2.'] },
+  xls: { title: 'Sales Report.xls', ask: ['Last opened: 3 weeks ago.', 'Open anyway?'], button: 'No' },
+};
+// Windows is the desk's, so in the desk's colours (as the taskbar under it), not the game's; the wallpaper keeps the teal it has always had
+let DESK98_SET = null;
+function desk98Set() { if (!DESK98_SET) { const d = deskSet(DESK_VARIANT), at = (a) => a.map((v, i) => (i === P.g3 ? null : v)); DESK98_SET = { ...d, PAL: at(d.PAL), PAL_RGB: at(d.PAL_RGB), PAL_LAB: at(d.PAL_LAB) }; for (const k of ['PAL', 'PAL_RGB', 'PAL_LAB']) DESK98_SET[k][P.g3] = PAL_BASE[k][P.g3]; } return DESK98_SET; }
+function deskOut(F) { usePal(desk98Set()); const c = launchOut(F, [], [1, 1, 1], false); usePal(PAL_BASE); return c; }
+function deskWindow(k) {
+  const D = DESK_WIN, J = DESK_JOKES[k], [x, y, w, h] = w98Window(D.x, D.y, D.w, D.h, J.title, { dialog: true, icon: k === 'xls' ? xlIcon8 : null });
+  if (J.ask) {
+    J.ask.forEach((l, n) => text(l, x + w / 2, y + 24 + n * 13, 'tiny', P.u1, { align: 'c' }));
+    const b = { x: x + Math.floor(w / 2) - 24, y: y + 64, w: 48, h: 15 }; w98Raised(b.x, b.y, b.w, b.h); frameI(b.x - 1, b.y - 1, b.w + 2, b.h + 2, P.u1); text(J.button, b.x + 24, b.y + 5, 'tiny', P.u1, { align: 'c' }); return;
+  }
+  const fh = J.foot ? h - 13 : h - 1; w98Sunken(x + 1, y + 1, w - 2, fh - 1);
+  if (J.lines) J.lines.forEach((l, n) => text(l, x + 8, y + 9 + n * 11, 'tiny', P.u1));
+  if (J.files) J.files.forEach(([l, ic], n) => { const cx = x + 1 + Math.round((w - 2) * (n + 0.5) / 3); icon98(ic, cx - 11, y + 16); text(l, cx, y + 39, 'tiny', P.u1, { align: 'c' }); });
+  if (J.foot) { w98Sunken(x + 1, y + h - 12, w - 2, 11, P.u6); text(J.foot, x + 6, y + h - 9, 'tiny', P.u1); }
+}
+// what the desktop's window and its icons answer to (screen px; the last match wins, so: the icons, the window over them, its X and its button)
+function deskHits98(open) {
+  const D = DESK_WIN, out = DESK_ICONS.map(([lab, k], n) => { const tw = Math.max(26, measure(lab, 'tiny') + 4); return { x: DESK_X + 11 - Math.floor(tw / 2), y: DESK_Y + n * DESK_DY - 3, w: tw, h: 34, act: 'desk98', arg: k }; });
+  if (open) {
+    out.push({ x: D.x, y: D.y, w: D.w, h: D.h, act: '', arg: '' });
+    out.push({ x: D.x + D.w - 15, y: D.y + 3, w: 13, h: 12, act: 'desk98', arg: 'close' });
+    if (open === 'xls') out.push({ x: D.x + 3 + Math.floor((D.w - 6) / 2) - 25, y: D.y + 78, w: 50, h: 17, act: 'desk98', arg: 'close' });
+  }
+  return out;
+}
+// ---- 1. Windows 98: the desktop. It waits for the player (D: what is open, the icon's gold blink); then the hourglass, then black
+let DESK98 = null;
+const setDesk98 = (d) => { DESK98 = d; };
 function launchDesktop(u) {
-  const F = launchBuf();
-  desktop98(u > 1.25);
-  // the pointer: in from the right, onto the icon, two clicks, then the hourglass while it starts
-  const k = clamp(u / 1.1), ease = 1 - (1 - k) ** 3, px0 = 300, py0 = 150, px1 = 33, py1 = 17;
-  const px = lerp(px0, px1, ease), py = lerp(py0, py1, ease), clickA = u > 1.25 && u < 1.33, clickB = u > 1.45 && u < 1.53;
-  if (clickA || clickB) for (const [dx, dy] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) putI(px1 + dx, py1 + dy, P.moon);
-  pointer(px, py, u > 1.6 ? 'wait' : 'arrow');
-  const c = launchOut(F, [], [1, 1, 1], false);
+  const D = DESK98 || {}, F = launchBuf(); desktop98(D.open || null, D.gold); if (D.open) deskWindow(D.open);
+  return deskOut(F);
+}
+function launchStart(u) {   // u from the click
+  const F = launchBuf(); desktop98('aoj');
+  const c = deskOut(F);
   // the display mode switching: black, a line collapsing
-  if (u > 2.85) { const g = c.getContext('2d'); g.fillStyle = PAL[P.void]; g.fillRect(0, 0, W, H); if (u < 3.0) { g.fillStyle = PAL[P.moon]; g.fillRect(0, H / 2 - 1, W, 2); } }
+  if (u > 1.65) { const g = c.getContext('2d'); g.fillStyle = PAL[P.void]; g.fillRect(0, 0, W, H); if (u < 1.8) { g.fillStyle = PAL[P.moon]; g.fillRect(0, H / 2 - 1, W, 2); } }
   return c;
 }
 // ---- the alt-tab (#237): Windows between the two screens, drawn here so its text is the grid's Tiny5 (it was system
@@ -501,11 +543,11 @@ function launchDesktop(u) {
 const SWITCH_C = {};
 function switchCanvas(key, draw) {
   if (SWITCH_C[key]) return SWITCH_C[key];
-  const F = launchBuf(); draw(); const L = launchOut(F, [], [1, 1, 1], false);
+  const F = launchBuf(); draw(); const L = key === 'desk' ? deskOut(F) : launchOut(F, [], [1, 1, 1], false);
   const c = document.createElement('canvas'); c.width = L.width; c.height = L.height; c.getContext('2d').drawImage(L, 0, 0);
   return (SWITCH_C[key] = c);
 }
-const switchDesk = () => switchCanvas('desk', () => desktop98(false));
+const switchDesk = () => switchCanvas('desk', () => desktop98(null));
 const switchOsd = (to) => switchCanvas('osd:' + to, () => {
   rectI(0, 0, W, H, P.void);
   const l1 = to === 'excel' ? '1024 x 768  60Hz' : '800 x 600  75Hz', bw = Math.max(measure(l1, 'tiny'), measure('Analog', 'tiny')) + 10, x = W - bw - 7, y = 7;
@@ -638,6 +680,7 @@ function launchEnter(u, len) {
 function launchScreen(T, only) {
   const [k, u, len] = only ? [only, T, LAUNCH.find((p) => p[0] === only)[2] - LAUNCH.find((p) => p[0] === only)[1]] : launchPhase(T);
   if (k === 'desktop') return launchDesktop(only ? u % len : u);
+  if (k === 'start') return launchStart(only ? u % len : u);
   if (k === 'developer') return launchDeveloper(only ? u % len : u, len);
   if (k === 'title') return launchTitle(only ? u % len : u);
   if (k === 'login') return launchLogin(only ? u % len : u, len);

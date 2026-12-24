@@ -48,12 +48,11 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   shooters (an inside joke for Paweł's friends) and read as plain gamer talk without them: no film, character or game is
   named, and a quote is kept exact only up to five words. **The first Monday** is their chat, live (`FIRST_CHAT`), paced
   to **the launch** (#127, below), its bubbles by stage since 0.220.0 (`CHAT_LAUNCH_STAGE`;
-  `claude/loot-night-launch-skip.md` 3): six, one at a time, each after the name and three hopping dots (1.6 real s,
+  `claude/loot-night-launch-skip.md` 3): seven, one at a time, each after the name and three hopping dots (1.6 real s,
   `CHAT_LAUNCH_TYPING`; a soft tick as each lands). Each belongs to a stage and its dots start a set number of real
-  seconds into it, so on a no-skip first boot they land at about 1.8, 3.6, 6.5, 10.1, 23.9 and 27.9 s; **a skip drops
-  every bubble of the stages it jumps over not yet landed, half-typed ones too.** The desktop: Billy's realm is up; the
-  DOS boot: Mike "launching. never skipping this intro" (it lands early in Halsky Labs; was "still can't skip the
-  intro", untrue since the skips); Halsky Labs: Lance "good. it's the best part"; Procrastination: Billy "this intro
+  seconds into it; never two within 1.6 s of each other; **a skip drops
+  every bubble of the stages it jumps over not yet landed, half-typed ones too.** The desktop: Billy "yo. realm's up"; his click on Age of Judgment:
+  Mike "launching. never skipping this intro"; Procrastination Studios: Lance "good. it's the best part", then Billy "this intro
   looks like an old crack intro lol" (his own intro: the boys only ever see their own screens, Paweł 2026-12-09); the
   title: none (its sounds stand alone); the login: Mike's "anyone else's moon look weird in town", Billy's "probably a bug" (E6, #547; in Lance's place), then
   at the Log in press Mike's "we're at the cathedral. get in", landing with the town. Cut in 0.220.0: Billy's patch
@@ -93,21 +92,24 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
 - **The launch** (#127, the v2 redesign; [aoj-world.md](aoj-world.md) §6 to §7b; `systems/launch.ts`,
   the screens `render/page/aoj.js` and `logos.js`, the sound `ui/launchSound.ts`): before the first night the PC
   launches Age of Judgment on the monitor while the boys' first chat comes in: launch seconds 0 to 40 (`LAUNCH_SEC`),
-  about 28 real s since 0.220.0. One clock for the monitor, the chat and the sound: T starts when the chat comes up,
+  about 21 real s from the player's click on the desktop. One clock for the monitor, the chat and the sound: T starts when the chat comes up,
   stops while paused, and runs at a rate per stage (`launchRate`, `LAUNCH_STAGES`, `LAUNCH_RATE`; real s in brackets):
-  the desktop 1.6x (2.0), the DOS boot 2x (1.5), Halsky Labs, Procrastination and the title 1x (4.4, 6.4, 8.0), the
+  the desktop waits (below), the game starting 1.6x (1.25), Procrastination and the title 1x (6.4, 8.0), the
   login to the Log in press 1.5x (3.6, its typing faster), the load 4.8x (2.0, every night); the night's clock waits all
   through it. **The skips** (0.220.0; `claude/loot-night-launch-skip.md`): a click anywhere on the screen or Space
-  (`launchPress`) takes a new player from Halsky Labs to Procrastination, from Procrastination to the title and from
-  the title to the login; the desktop, the DOS boot, the login and the load never skip. **A player who has seen the
+  (`launchPress`) takes a new player from Procrastination to the title and from
+  the title to the login; the desktop (its icons answer instead), the login and the load never skip. **A player who has seen the
   launch** (the settings' `launch`, rev 1, set when T first reaches the login on any launch; the dev panel's New player
-  wipes it) skips anything before the login straight to it. Never in a stage's first 0.35 s (real,
+  wipes it) skips anything before the login straight to it, and his click on the icon goes there. Never in a stage's first 0.35 s (real,
   `LAUNCH_SKIP_GUARD_SEC`), never on a key repeat; Enter adds nothing, Esc still pauses; no "click to skip" label. A skip
   jumps T to the stage's start and lands with a 0.2 s 8 x 8 Bayer dissolve from the last frame
   (`LAUNCH_SKIP_DISSOLVE_SEC`); its sound fires nothing it jumped over and the theme and the rain pick up at the new T,
-  faded in over 0.5 s. No input, the first boot is about 22 s since 0.434.0 (#618; 28 before); clicking through, about 8 s; a seen launch clicked
-  at once, about 6 s. The beats: Windows 98 and the Age of Judgment icon (the broken halo)
-  double-clicked (0 to 3.2 s); the display mode switches to black and the clock steps to 10.6 (the DOS start-up lines and Halsky Labs were here until
+  faded in over 0.5 s. From the click, the first boot is about 21 s; clicking through, about 7; a seen launch, about 6. **The desktop waits for the player** (0.435.0, #619,
+  the design chat's calls; `launchDesk`, `deskClick`): one click on Age of Judgment opens it, with the double click's sound. After 4 s with nothing opened
+  (`DESK_BLINK_AFTER_SEC`) its icon blinks gold and Space opens it too. Four joke icons share one small window, one at a time, closed by its X or Esc: Recycle Bin (three gym
+  plans), Work Stuff (loot screenshots, 412 objects), anniversary.txt, Sales Report.xls ("Last opened: 3 weeks ago. Open anyway?", one button, No; it never opens Excel). Nothing is under the phone, the taskbar has no
+  game button until it runs, and the icons and the window are in the desk's colours on the old teal. Under automation it opens by itself after 2 s unless a check sets `__lnDesktop`. Rejected: a playable Windows, minigames, a fifth joke, any tutorial text.
+  The beats: Windows 98, the click (0 to 3.2 s); the display mode switches to black and the clock steps to 10.6 (the DOS start-up lines and Halsky Labs were here until
   0.434.0: Paweł took out the DOS lines and one of the two logos, and Halsky Labs already opens the title screen); the theme comes in there at its offset, faded in over 0.5 s, as after a skip;
   **Procrastination Studios**, the developer, its sine scroller snaking under it (to 17; 2 s longer since #151 and #153 so the
   scroller can be read; redrawn for #133: it holds once it is in and the title fades in over it,

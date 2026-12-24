@@ -4,7 +4,7 @@ import { rpgFrozen } from './waitCue';
 import { PK } from 'virtual:pagekit';
 import { S } from '../core/state';
 import { buildBattleView, liveActive, panelActive, panelView, type PartyPointer } from './rpgView';
-import { launchT, launchFrom, launchSinceJump } from '../systems/launch';
+import { launchT, launchFrom, launchSinceJump, launchDesk } from '../systems/launch';
 import { launchEvent } from './eclipseView';
 import { T } from '../config/tuning';
 import { sfx } from '../ui/audio';
@@ -67,13 +67,14 @@ export function drawLiveRpg(cv: HTMLCanvasElement) {
   lastDraw = now;
   if (launchOn()) {   // the launch (#127): the monitor runs it instead, the battle area and the panel from one frame
     { const v = launchEvent(); PK.launchEvent(v && { ...v, leftSide: launchFrom() === 0 }); }   // the Eclipse's news on the login (E5, #538)
+    const dk = launchDesk(); PK.setDesk(dk);   // the desktop he clicks (#619)
     const lt = launchT(), lf = PK.launch(lt) as HTMLCanvasElement | null;
     if (lf) {
       const f0 = launchFrom(); if (f0 > 0 && lt < f0 + T.LAUNCH_LOGIN_FADE_SEC) PK.ditherBlack(lf, 1 - (lt - f0) / T.LAUNCH_LOGIN_FADE_SEC);   // from the login: a dithered fade in from black (#127)
       const sj = launchSinceJump();   // a skip (0.220.0): the frame before it dissolves into the new stage over LAUNCH_SKIP_DISSOLVE_SEC (8 x 8 Bayer)
       if (sj < T.LAUNCH_SKIP_DISSOLVE_SEC && launchSnap) PK.ditherFrom(lf, launchSnap, sj / T.LAUNCH_SKIP_DISSOLVE_SEC);
       else { if (!launchSnap || launchSnap.width !== lf.width || launchSnap.height !== lf.height) { launchSnap = document.createElement('canvas'); launchSnap.width = lf.width; launchSnap.height = lf.height; } const sg = launchSnap.getContext('2d')!; sg.clearRect(0, 0, lf.width, lf.height); sg.drawImage(lf, 0, 0); }
-      cv.getContext('2d')!.drawImage(lf, 0, 0, 334, 232, 0, 0, 334, 232); hits = [];
+      cv.getContext('2d')!.drawImage(lf, 0, 0, 334, 232, 0, 0, 334, 232); hits = dk ? PK.deskHits(dk.open) as typeof hits : [];
       const sp = document.getElementById('spArea') as HTMLCanvasElement | null;
       if (sp && panelShown) { sp.getContext('2d')!.drawImage(lf, 334, 0, 140, 232, 0, 0, 140, 232); panelHits = []; }
       const ms = performance.now() - now; msAvg = msAvg ? msAvg * 0.9 + ms * 0.1 : ms; return;
