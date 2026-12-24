@@ -150,6 +150,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/caught_clip.py  # a clip with the game's own sound: a first catch, the 3rd catch's dark, the plug; each new cue's level over the fight (test/shots/caughtvisits/caught_visits.mp4)
     python3 tools/art/caught_pass.py <folder> [out]  # her eight caught pictures from the green cutouts and the empty doorway
     python3 tools/sfx/caught_sfx.py  # the door as she bursts in, the eye, the monitor off and on, the plug
+    npx tsx test/mix.ts              # the sound mix (#595): no level sits in a comment, the kettle gets louder with every boil
     npx tsx test/lapLight.ts         # the lap sit's monitor light (0.256.0): idle L0/L1, the flash and its restart, the hooks, reduced motion, never Math.random
     python3 test/laplight.py         # the lap sit's light in Chrome at x2 and x3: every face at all four levels 1:1 in place, the flicker, the flashes, the fallback
     python3 test/scripts/leave_stills.py  # the leave beat (V2, #524) in Chrome: her line, her walking away, the door shut at x2 and x3, a GIF at x2 and the sound log (test/shots/leave/)

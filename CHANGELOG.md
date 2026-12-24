@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.418.1 (2026-12-24)
+
+- **Nine sound levels were never read** (Fixes #595): they sat behind a comment in `src/data/sounds.ts`, so those cues played at the default 0.5. Read now: the hair dryer 0.45, the Souls, list, and respec cues 0.4,
+  the skill tree 0.45 (1 to 2 dB quieter); the shower, the kettle's click and the build cue were 0.5 anyway. The kettle's full boil stays at 0.5, not its old 0.4: at 0.4 it was quieter than the stage before it, and
+  the boil getting louder tells how long is left. New `test/mix.ts`. Seeded sims byte for byte the same.
+
 ## 0.418.0 (2026-12-24)
 
 - **She bursts in** (Fixes #596; spec `claude/loot-night-caught-visits.md` §7g): on a catch the door hits the wall as her picture lands, bounces, and creaks back while she stares (`cg_burst`, Paweł's pick).

@@ -7,7 +7,8 @@ export const MIX: Record<string, number> = {
   // her (apartment bus, also scaled by room distance)
   cg_burst: 0.8, cg_turn: 1, cg_caught: 0.8, cg_letoff: 0.55, cg_safe: 0.4, cg_monoff: 0.85, cg_monon: 0.6, cg_plug: 0.95,   // after her caught picture (2026-12-24)
   step: 0.75, stepsoft: 0.55, latch: 0.55, door: 0.5, doorclose: 0.45, plate: 0.35, hum: 0.4,
-  tv: 0.3, laugh: 0.26, credits: 0.34,   // through the set's speaker (#158) kettle: 0.4, kettleoff: 0.5, shower: 0.5, dryer: 0.45,
+  tv: 0.3, laugh: 0.26, credits: 0.34,   // through the set's speaker (#158)
+  kettle: 0.5, kettleoff: 0.5, shower: 0.5, dryer: 0.45,   // kettle: the full boil, a step over kettle_boil2 (at 0.4 it was quieter; #595)
   flush: 0.55, tap: 0.5, bye: 0.65, breath: 0.25, creak: 0.4, bath: 0.5, drain: 0.55, babe: 0.7,
   // her activities in stages (watching her H3, #480; tools/sfx/her_stages.py, synthesised placeholders): tune by ear
   kettle_fill: 0.4, kettle_base: 0.5, kettle_boil1: 0.35, kettle_boil2: 0.4, kettle_pour: 0.45, stir_tea: 0.4, stir_cocoa: 0.4,
@@ -52,7 +53,8 @@ export const MIX: Record<string, number> = {
   rpg_fallen_step: 0.42, rpg_fallen_body: 0.5, rpg_fallen_shut: 0.6, rpg_fallen_rain: 0.3,
   rpg_gaoler_say: 0.75, rpg_gaoler_keys: 0.5, rpg_turnkey_drag: 0.45, rpg_thrown_thunder: 0.45,
   rpg_floordrop: 0.3, rpg_glint: 0.3, rpg_lost: 0.55, rpg_pickup: 0.3, rpg_loot: 0.5, rpg_identify: 0.4,
-  rpg_gold: 0.45, rpg_goldpick: 0.45, rpg_golddrop: 0.28, rpg_goldhoard: 0.4, rpg_sell: 0.45,   // gold on the floor (#219) rpg_souls: 0.4, rpg_list: 0.4, rpg_build: 0.5, rpg_tree: 0.45, rpg_respec: 0.4,
+  rpg_gold: 0.45, rpg_goldpick: 0.45, rpg_golddrop: 0.28, rpg_goldhoard: 0.4, rpg_sell: 0.45,   // gold on the floor (#219)
+  rpg_souls: 0.4, rpg_list: 0.4, rpg_build: 0.5, rpg_tree: 0.45, rpg_respec: 0.4,
   rpg_equip: 0.45, rpg_unequip: 0.4, rpg_drop: 0.4, rpg_lock: 0.45,
   rpg_heavy: 0.8,   // #375: the weight under a heavy hit on the party, under Smash's and EXECUTE's own cues
   rpg_curio: 0.4, rpg_pick: 0.4, rpg_chest: 0.5, rpg_crash: 0.7, rpg_kick: 0.6, rpg_glass: 0.6, rpg_groan: 0.5,
