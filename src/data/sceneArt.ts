@@ -18,6 +18,7 @@ export const CAUGHT_PICS = ['caught_letdown', 'caught_smirk', 'caught_worried', 
 export const SELFIE_ART: Record<string, { id: string; crop: [number, number]; preview?: string }> = {
   jersey: { id: 'selfie_hoodie', crop: [53, 38] },
   duvet: { id: 'selfie_bed', crop: [53, 68] },
+  goodnight: { id: 'goodnight_bed', crop: [50, 65] },   // Monday's goodnight photo (#601): her face, one shoulder and its strap, so the bubble never reads as undressed; without it the code-drawn duvet selfie
   // her weekday selfies (0.368.0, claude/loot-night-weekday-selfies.md §5): AI placeholders, the code-drawn duvet selfie without them
   couch_intro: { id: 'selfie_couch_intro', crop: [90, 60] },   // her shin and foot up, the TV behind (Paweł, 0.373.0: more legs)
   couch_episode: { id: 'selfie_couch_episode', crop: [62, 44] },   // the same

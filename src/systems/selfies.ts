@@ -12,7 +12,9 @@ import { sfx } from '../ui/audio';
 import { moodZone } from './meters';
 import { textIn } from './texts';
 import { SHOTS } from '../data/voice';
+import { rules } from './week';
 import { plog } from './plog';
+import { GOODNIGHT_LINE, GOODNIGHT_LINE_RED } from '../data/teases';
 
 /** With her text: maybe a photo. */
 export function maybeSelfie(): boolean {
@@ -25,18 +27,19 @@ export function sendSelfie(key?: string, keep = false, stay = false) {
   const k = key ?? pick(['jersey', 'duvet']);
   herSay('photo', k === 'jersey' && top ? `jersey:${top}` : k);   // in her gift (#91), if she has one on tonight
   const t = S.g.herThread!; t[t.length - 1].at = n.threat;
-  if (keep) t[t.length - 1].keep = true;   // Monday's goodnight selfie never unsends in 60 s (that is Friday's rule); it goes with the night
-  if (stay) t[t.length - 1].stay = true;   // a weekday selfie (0.368.0) never unsends, not even at the night's end; no 60 s on it
+  if (keep) t[t.length - 1].keep = true;   // her goodnight selfie never unsends in 60 s (that is Friday's rule); it goes with the night
+  if (stay) t[t.length - 1].stay = true;   // a weekday selfie (0.368.0) and Monday's goodnight photo never unsend, not even at the night's end; no 60 s on it
 }
-/** Monday's goodnight (O4, spec §6 chapter 4): as she goes to bed, her text. Mood not red (the Sweet star's own test, easy on purpose):
- *  the duvet selfie and "night night"; otherwise "night" alone. Once a night. */
+/** Her goodnight (O4), as she goes to bed, once a night. Monday's (claude/loot-night-big-teases.md §4, #601): her text and her photo in bed, whatever her
+ *  Mood (red: cooler words, the same photo), on every Monday played; the photo never goes, not even with the night. The other nights she goes to bed: Mood
+ *  not red (the Sweet star's own test, easy on purpose) "night night" and the duvet selfie, else "night" alone. */
 export function goodnightText() {
   const n = N();
   if (n.goodnight) return;
   n.goodnight = true;
-  const happy = moodZone(n.mood) !== 'red', line = happy ? 'night night' : 'night';   // no heart: the chat's tiny face has no ♥ (the monkey's missing-glyph report), spec §15 said pixel it or drop it
+  const happy = moodZone(n.mood) !== 'red', monday = rules().day % 7 === 0, line = monday ? (happy ? GOODNIGHT_LINE : GOODNIGHT_LINE_RED) : happy ? 'night night' : 'night';   // no heart: the chat's tiny face has no ♥
   herSay('l', line); textIn('Jessie', 'babe', line);
-  if (happy) sendSelfie('duvet', true);
+  if (monday) sendSelfie('goodnight', false, true); else if (happy) sendSelfie('duvet', true);
 }
 /** The photo lines still waiting to be opened, and how long each has. */
 export const photoLeft = (l: ChatLine) => l.s === 'photo' && !l.seen && !l.stay && l.night === S.g.nightsPlayed ? Math.max(0, T.SELFIE_SEC - (N().threat - (l.at ?? 0))) : null;

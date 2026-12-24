@@ -6,7 +6,8 @@ it, pixel by pixel. Outside her dress the open file is the closed one, byte for 
   tease_zip_open     open to her waist, whole, with its own pull
   tease_zip_pull     the pull alone, 1-bit alpha; it goes back at PULL (src/data/teases.ts) to give the closed picture as Paweł sent it
    python3 tools/art/tease_pass.py zip <tease_zip_closed.jpg> <tease_zip_open.jpg>
-   python3 tools/art/tease_pass.py one <picture.jpg> <id>"""
+   python3 tools/art/tease_pass.py one <picture.jpg> <id>
+   python3 tools/art/tease_pass.py photo <goodnight_bed.jpg> goodnight_bed"""
 import sys, os, numpy as np, cv2
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -73,4 +74,7 @@ def zip_pair(fc, fo):
     path(p[ic], p[io], X0, Y0, X1 - X0)
 if __name__ == '__main__':
     if sys.argv[1] == 'zip': zip_pair(*sys.argv[2:4])
+    elif sys.argv[1] == 'photo':   # a phone photo: 180 x 240, 3:4
+        im = Image.open(sys.argv[2]).convert('RGB'); assert abs(im.width / im.height - 0.75) < 0.01, im.size
+        a = np.asarray(im.resize((180, 240), Image.LANCZOS)); p = palette(a); save(snap(a, p), p, sys.argv[3])
     else: a = small(load(sys.argv[2])); p = palette(a); save(snap(a, p), p, sys.argv[3])

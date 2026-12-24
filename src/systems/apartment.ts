@@ -71,7 +71,7 @@ function goToBed(wake = 0) {
   n.noise = 0;   // asleep, what she hears fills her waking bar instead (#445): the row is blank
   a.t = 99999; a.moving = T.APT_MOVE_SEC; a.soundT = 1; a.cued = false;
   if (first || wake > 0) toast(first ? 'She went to bed.' : 'She went back to bed.', '#b98cff');
-  if (first && on('goodnight')) goodnightText();   // Monday (O4): her goodnight text and the duvet selfie
+  if (first && on('goodnight')) goodnightText();   // Monday (O4): her goodnight text and her photo
 }
 
 function pickActivity() {

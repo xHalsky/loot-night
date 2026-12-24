@@ -53,7 +53,7 @@ export const DEV_ACTS: { id: string; label: string; act: ActivityId; bed?: 'mask
   { id: 'sleep', label: 'Asleep', act: 'sleep', stages: ['on'] },
 ];
 /** Every photo she can send: the two late-night ones and the weekday ones. */
-export const DEV_PHOTOS: Btn[] = [['jersey', 'Your hoodie'], ['duvet', 'Duvet'], ...WEEKDAY_PHOTOS.map(p => [p.key, p.fake ? 'Fakeout: saved you a spot' : p.key.replace(/_/g, ' ')] as Btn)];
+export const DEV_PHOTOS: Btn[] = [['jersey', 'Your hoodie'], ['duvet', 'Duvet'], ['goodnight', 'Monday: goodnight'], ...WEEKDAY_PHOTOS.map(p => [p.key, p.fake ? 'Fakeout: saved you a spot' : p.key.replace(/_/g, ' ')] as Btn)];
 export const DEV_TEXTS: Btn[] = [['night', 'Night night'], ['nightRed', 'Night (upset)'], ['bedtime', 'Coming to bed?'], ['life', 'Life text, next']];
 export const DEV_NOTES: string[] = [...EVE_NOTES.day.filter(Boolean), EVE_NOTES.thursday, EVE_NOTES.eclipseEve, EVE_NOTES.saturdayMia, EVE_NOTES.saturdayFirst, EVE_NOTES.caughtLast, EVE_NOTES.brokePromise];
 export const DEV_MORNINGS: Btn[] = [['green', 'Happy'], ['yellow', 'Grumpy'], ['red', 'Upset'], ['unplugged', 'Unplugged']];
