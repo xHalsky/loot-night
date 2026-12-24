@@ -1,3 +1,4 @@
+import { plugScene } from './caughtShot';
 import { settlePromises, noteNightEnd } from './promises';
 import { noteStart } from './note';
 import { easeNightEnded, easeNightStarted } from './ease';
@@ -87,7 +88,7 @@ export function checkNightEnd() {
   const n = N();
   if (eclipseNow()) n.mood = Math.min(n.mood, T.MOOD_MAX - 1);   // the Eclipse (E2, #535): nobody pulls the plug during it; one short, never shown
   warnRun();
-  if (n.mood >= T.MOOD_MAX) endNight('unplugged');
+  if (n.mood >= T.MOOD_MAX) { if (plugScene()) return; endNight('unplugged'); }   // her picture and the blackout first (caughtView.ts); headless at once
   else if (rules().end && n.clock >= rules().end) endNight('sleep', true);   // Monday: bedtime ends the night, as a Sleep (#56)
   else if (n.clock >= T.DAWN) endNight('dawn');
 }

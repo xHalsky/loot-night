@@ -139,6 +139,7 @@ export interface VisitState {
   safe?: boolean;   // the night's first chance (the week, #56): a catch on it is let go
   inAge?: number; minStay?: number; heard?: string;   // V1: real seconds since the door opened, the stay her lines need (from the door's opening), what she said this visit
   ecl?: boolean;    // she set out during the Eclipse (#535): no check, no catch
+  letoff?: boolean; // she saw the game and bought his excuse (the eye has said so already)
   woke?: boolean;   // she got up because you woke her (her wake-up keeps its own opening, N4)
   cause?: 'soon' | 'full' | 'own' | 'spotted';   // why she came (the Noise rework, #445): past the mark, full, or her own visit (a peek's first line names it, N4); spotted: she saw you peeking (H4)
   bed?: boolean; looked?: number; gw?: number; esc?: boolean; fakeout?: 'peek' | 'jump'; beat?: 'call' | 'smile' | 'warm';   // the tease (#85): come to bed (#89), seconds you looked, Goodwill it paid, escalated; fakeout: the fakeout D's pose (#527)
@@ -448,6 +449,8 @@ export interface Night {
   reroll?: { id: string; line: number; options: Affix[] } | null;                  // a paid reroll waiting for its pick: the old line, then two new ones
   appraised?: { id: string; t: number } | null;                                     // the Appraiser's reveal in the panel
   everCaught: boolean; unidentifiedFound: number;
+  shot?: import('../systems/caughtShot').CaughtShot;   // the last catch: her picture, her line, what it cost
+  verdict?: import('../systems/caughtShot').VisitVerdict;   // a visit that checked and was no catch, for the eye (taken by the view)
   goblin: { t: number; dur: number; caught: number | null; x: number } | null;   // #245: t counts up to dur (his run); caught: seconds since the click (null: running); x: where he stands once caught (it scrolls with the floor)
   fx: FloatFx[]; vfx: Vfx[]; juice: Juice[]; beams: { x: number; color: string; t: number }[];
   toasts: Toast[];

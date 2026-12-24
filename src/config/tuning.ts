@@ -987,7 +987,11 @@ export const T = {
   EAR_COLOR: 'lilac' as 'beige' | 'plum' | 'lilac',   // the ear's own colour: her 16 only; Paweł picked lilac (2026-12-18; plum vanishes on the stats' plum, beige was the alternative)
   BATH_AJAR_HEAR: 2,              // the bath's door ajar: she hears you this much better (and you her music)
   SCARE_SEC: 0.8,
-  CAUGHT_HOLD_SEC: 3.2,           // after the scare her screen stays this long so the cost can be read; a click or a key ends it (V7)
+  CAUGHT_HOLD_SEC: 20,            // her picture waits for a click or a key (the night holds under it); left alone, it goes after this long
+  EYE: { open: 0.18, fly: 1.15, land: 1.55, end: 2.05, letoff: 1.6, safe: 1.3 },   // the eye after a visit, seconds: caught, it opens, flies to its slot and lands; let off and safe, how long they show
+  DARK_EYE_AT: 0.8,               // the monitor off (3rd catch): this long in the dark before the eye opens
+  DARK_BOX_AT: 2.9,               // ...and the monitor's No signal box comes up
+  PLUG_DARK_SEC: 3.6,             // she pulled the plug: this long in the dark before the night's end
 
   // --- She goes to bed (when: NIGHT_SCHEDULE bed, Friday on) ---
   WAKE_DECAY: 0.5,

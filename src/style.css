@@ -522,6 +522,7 @@ kbd{ border: 1px solid #4a3a5c; padding: 0 4px; background: #241b2e; }
 #prologueArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 37; image-rendering: pixelated; display: none; background: #0a0814; }   /* the opener (#271): over the title */
 #titleArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 36; image-rendering: pixelated; display: none; background: #0a0814; }   /* the title (#198): full frame, over everything the night leaves */
 #planArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 30; image-rendering: pixelated; display: none; }
+#cfxArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 39; image-rendering: pixelated; display: none; pointer-events: none; }   /* the eye after a visit, the dark (caughtfx.js) */
 #caughtArea { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 40; image-rendering: pixelated; display: none; cursor: pointer; }
 #dogOv { position: absolute; left: 0; top: 0; width: 984px; height: 720px; z-index: 6; image-rendering: pixelated; pointer-events: none; }
 #feedArea { position: absolute; left: 676px; top: 592px; width: 302px; height: 122px; z-index: 7; image-rendering: pixelated; display: none; touch-action: none; cursor: grab; }   /* the game chat (#138): over the desk and the dog's overlay */

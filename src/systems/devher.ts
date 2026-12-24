@@ -31,6 +31,8 @@ type Btn = [id: string, label: string];
 export const DEV_VISITS: [string, Btn[]][] = [
   ['She checks on you', [['pass', 'You pass'], ['forgiven', 'Let go, once'], ['caught1', 'Caught 1'], ['caught2', 'Caught 2'], ['caught3', 'Caught 3'], ['soon', 'Heard you'], ['full', 'Noise full'],
     ['spotted', 'Saw you peeking'], ['woke', 'You woke her'], ['look', 'Just looks'], ['fake', 'Walks past']]],
+  ['Caught, each picture', [['shot:own', 'Let down'], ['shot:chat', 'Came to talk'], ['shot:spotted', 'Spotted'], ['shot:lag', 'Too slow'], ['shot:noise', 'Slipper'], ['shot:yoga', 'After yoga'], ['shot:mask', 'After the mask'], ['shot:woke', 'Woken'],
+    ['shot:wet', 'After a shower'], ['shot:asked', 'Towel ignored'], ['shot:second', 'Glare'], ['shot:back', 'You switched back'], ['shot:click', 'Click']]],
   ['She asks something', [['quip:peek', 'Aside'], ['quip:idle', 'You sit idle'], ['quip:seal', 'Sealed door'], ['night', 'Good night'], ['chat', 'Chat'], ['lapsit', 'Lap sit'], ['leanin', 'Lean in']]],
   ['She brings or wants', [['snack', 'Snack'], ['cans', 'Snack, finds cans'], ['tea', 'Tea'], ['cuddle', 'Cuddle'], ['towel', 'Gets her towel'], ['wine', 'Gets her wine']]],
   ['She teases', [['tease', 'Tease'], ['tease2', 'Tease, asks again'], ['fakeD', 'Fakeout: made you look'], ['bed', 'Come to bed'], ['beat', 'Eclipse: Baby, wait.']]],
@@ -100,6 +102,15 @@ export function devVisit(id: string) {
     case 'pass': screen('excel'); come('peek'); break;
     case 'forgiven': screen('rpg'); come('peek', { safe: true }); break;
     case 'caught1': case 'caught2': case 'caught3': screen('rpg'); n.catches = Number(what.slice(-1)) - 1; n.forgiven = true; n.excused = true; come('peek'); break;
+    case 'shot': {   // each caught picture, by its case
+      screen('rpg'); n.forgiven = true; n.excused = true; n.catches = arg === 'second' ? 1 : arg === 'click' ? 2 : 0;
+      n.apt.activity = arg === 'yoga' || arg === 'mask' ? arg : arg === 'wet' ? 'shower' : 'tv';
+      if (arg === 'woke') { startVisit(true); toDoor('peek', { woke: true }); break; }
+      come(arg === 'chat' ? 'chat' : 'peek', { cause: arg === 'spotted' ? 'spotted' : arg === 'noise' ? 'full' : 'own', ask: arg === 'asked' ? 'towel' : undefined });
+      if (arg === 'lag') n.switching = { to: 'excel', t: 1.4, max: 1.5 };
+      if (arg === 'back') { screen('excel'); inDoor({ result: 'pass', t: 3 }); screen('rpg'); }
+      break;
+    }
     case 'soon': case 'full': screen('excel'); come('peek', { cause: what }); break;
     case 'spotted': screen('excel'); spottedVisit(); toDoor('peek', { cause: 'spotted' }); break;
     case 'woke': screen('excel'); startVisit(true); toDoor('peek', { woke: true }); break;
@@ -179,6 +190,6 @@ export const devGoodwill = (g: number) => { S.g.goodwill = g; };
 /** The night ends now, on this morning. */
 export function devMorning(id: string) {
   const n = N(); clear();
-  if (id === 'unplugged') { endNight('unplugged'); return; }
+  if (id === 'unplugged') { n.mood = T.MOOD_MAX; return; }   // the real one: her picture, the blackout, then the night's end
   n.mood = id === 'green' ? 0 : id === 'yellow' ? (T.MOOD_GREEN + T.MOOD_RED) / 2 : T.MOOD_RED + 5; endNight('sleep', true);
 }

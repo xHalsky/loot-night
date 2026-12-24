@@ -219,7 +219,10 @@ export const PK = {
   /** #475: where a card tooltip sits in an area of w x h (the dim leaves that rectangle as drawn): { x, y, w, h }. */
   tipPlace: (tip, w, h) => tipPlace(tip, w, h),
   /** Caught (V7, #72; grid doc 7e): the full-frame scare, 640 x 360. rung 1 to 3, T seconds since the catch, cost the line. */
-  caught: (rung, T, cost, pic) => drawCaughtLive(rung, T, cost, pic),
+  caught: (rung, T, cost, pic, head) => drawCaughtLive(rung, T, cost, pic, head),
+  /** The eye after a visit (caught, let off, safe), transparent 640 x 360; the dark over the frame (the monitor off, the plug) from her panel and the right screen. */
+  eye: (v) => drawEye(v),
+  dark: (v, her, rs) => drawDark(v, her, rs),
   /** The cable fix (V6): start it on the game's deal and rule; the pointer in scene px; draw it over the right screen. */
   cableStart: (deal, plug, elapsed) => { cableGame(deal, plug, elapsed); },
   cableDown: (x, y) => !!(CABLE.live && CABLE.live.down(x, y)),

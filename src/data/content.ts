@@ -62,7 +62,6 @@ export const VISIT_CUE: Record<string, string> = {
 export const MOM_REPLIES = ['mhm', 'really?!', 'wow'];
 
 export const PEEK_PASS = ['"Okay. Don\'t stay up too late."', '"Mhm. Spreadsheets. Sure."', '"Wow, so productive."'];   // "Want tea? No? Okay." is her aside now (HER_ASKS, 0.228.0)
-export const PEEK_CAUGHT = ['"Is that... an angel?"', '"Work, huh?"', '"Seriously? Again?"'];
 /** A fake-out (Paweł, 2026-12-20): once she is there (systems/apartment.ts). It never names the room (Paweł, 2026-12-23, #584): finding her is the lean's. */
 export const FAKEOUT_LINE = "She walked right past.";
 

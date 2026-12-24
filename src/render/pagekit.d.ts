@@ -27,7 +27,9 @@ declare module 'virtual:pagekit' {
     ebPile(pile: { id: number; o: number[]; u: number[]; s: number; st?: number }[]): void;
     monitorOff(t: number, secs: number): HTMLCanvasElement;
     noSignal(t: number): HTMLCanvasElement;
-    caught(rung: number, T: number, cost: string, pic?: HTMLImageElement | null): HTMLCanvasElement;
+    caught(rung: number, T: number, cost: string, pic?: HTMLImageElement | null, head?: string): HTMLCanvasElement;
+    eye(v: { kind: string; t: number; note: string; n: number; to: [number, number]; k: object }): HTMLCanvasElement;
+    dark(v: { kind: string; t: number; left: number; boxAt: number; cardTop: number }, her: HTMLCanvasElement, rs: HTMLCanvasElement): HTMLCanvasElement;
     cuddle(bg: HTMLCanvasElement | null, st: unknown, t: number, pic?: HTMLImageElement | null): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     pause(t: number, ptr?: string): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     closeBox(hot: boolean): HTMLCanvasElement;

@@ -22,7 +22,8 @@ import { toastAs, say, readSec } from '../core/fx';
 import { DOOR_FIRST } from '../data/doorLines';
 const toast = toastAs('HER');   // feed tag (#49)
 import { sfx, ambience } from '../ui/audio';
-import { PEEK_PASS, PEEK_CAUGHT, CHAT_QS } from '../data/content';
+import { PEEK_PASS, CHAT_QS } from '../data/content';
+import { caughtShotFor, visitVerdict } from './caughtShot';
 import { applyAnswer, answerHold, SWEET, RUDE, SILENT, type AnswerKind } from './answers';
 import { quipRoll, startQuip, updateQuip } from './asides';
 import { updatePromises } from './promises';
@@ -64,6 +65,7 @@ export function endVisit() {
   const n = N();
   const v = n.visit;
   if (v.stage === 'in') sfx.doorClose();      // she pulls the door shut behind her
+  if (v.stage === 'in' && v.checked && ['pass', 'chatGood', 'chatMeh', 'chatBad', 'quipDone'].includes(v.result) && !v.letoff) visitVerdict('safe');   // she looked, she believed it: the eye shuts
   if (v.stage === 'in' && !v.fake) n.lastVisitKind = v.kind;   // no aside on the visit right after a chat visit (0.228.0)
   v.stage = 'idle'; v.checked = false; v.chat = null; v.quip = null; v.minStay = 0; v.inAge = 0;   // V1
   n.cansHidden = false;                       // you pull the cans back out
@@ -98,7 +100,7 @@ export function startVisit(woken = false, kind?: VisitKind) {
   v.cause = woken || kind ? 'own' : N().apt.doorCause ?? 'own'; N().apt.doorCause = undefined;   // why she came (#445)
   v.stage = 'far'; v.t = FAR; v.fake = !woken && !kind && !N().apt.forceKind && v.cause === 'own' && chance(T.FAKEOUT_CHANCE); v.checked = false; v.result = ''; v.chat = null; v.woke = woken;   // she heard you: never a fake-out
   if (!v.fake) boysSay('herVisit');   // the boys' chat (#109)
-  v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.fakeout = undefined; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
+  v.letoff = false; v.bed = false; v.looked = 0; v.gw = 0; v.esc = false; v.fakeout = undefined; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
   v.from = woken ? 'sleep' : N().apt.activity;
   { const ap = N().apt; v.room = woken ? 'bedroom' : ap.doorFrom ?? (ap.moving > 0 ? 'hallway' : ap.room); ap.doorFrom = undefined; v.near = ROOM_DISTANCE[v.room] === 'next'; }   // where she set out from (H2)
   v.kind = kind ?? N().apt.forceKind ?? pickKind(v.from, woken);   // a pre-emptive action can set the type
@@ -465,18 +467,18 @@ function caught(why: 'missed' | 'lag' | 'back' | 'away' = 'missed') {
   const n = N();
   if (n.visit.safe) {   // the night's first chance (#56): she lets it go, once
     n.visit.safe = false; n.visit.result = 'forgiven'; n.visit.chat = null; n.visit.t = 1.8;
-    toast('She sees the game. "Raid night? Fine. Just this once."', '#ff9ab8'); sfx.kiss();
+    toast('She sees the game. "Raid night? Fine. Just this once."', '#ff9ab8'); sfx.kiss(); visitVerdict('letoff', 'Just this once');
     return;
   }
   if (hasLife('excuses') && !n.excused) {   // of Infinite Excuses: once a night she buys it
-    n.excused = true; n.visit.result = 'pass';
+    n.excused = true; n.visit.result = 'pass'; n.visit.letoff = true;
     addMood(T.AFFIX_EXCUSE_MOOD, 'excuse');
-    toast(`You: "It's a team-building exercise, for work." She squints. She buys it. Once. ${moodTxt(T.AFFIX_EXCUSE_MOOD)}.`, '#ff7ab8'); sfx.good();
+    toast(`You: "It's a team-building exercise, for work." She squints. She buys it. Once. ${moodTxt(T.AFFIX_EXCUSE_MOOD)}.`, '#ff7ab8'); sfx.good(); visitVerdict('letoff', `Your excuse worked · ${moodTxt(T.AFFIX_EXCUSE_MOOD)}`);
     return;
   }
   if (tryForgive()) {   // Goodwill 60+: once a night she lets it go (and leaves: no second look)
     n.visit.result = 'forgiven'; n.visit.chat = null; n.visit.t = 1.8;
-    toast(`She sees the game. Sighs. "I know, I know. Raid night." Forgiven (Goodwill -${T.GOODWILL_FORGIVE}).`, '#ff9ab8'); sfx.kiss();
+    toast(`She sees the game. Sighs. "I know, I know. Raid night." Forgiven (Goodwill -${T.GOODWILL_FORGIVE}).`, '#ff9ab8'); sfx.kiss(); visitVerdict('letoff', `Goodwill -${T.GOODWILL_FORGIVE}`);
     return;
   }
   n.everCaught = true;
@@ -486,9 +488,10 @@ function caught(why: 'missed' | 'lag' | 'back' | 'away' = 'missed') {
   n.scare = T.SCARE_SEC;
   sfx.sting();
   const step = Math.min(n.catches, 3);
-  const line = pick(PEEK_CAUGHT);
-  toast(`CAUGHT! ${line}`, '#ff8a80');
-  stayToRead(line);
+  const shot = n.shot = caughtShotFor(why, step);   // her picture and her line, by why she came (caughtShot.ts)
+  n.say = [];   // her line is with her picture (it waits for a click): no bubble of it, or of her opening, after
+  toast(`CAUGHT! ${shot.line}`, '#ff8a80');
+  stayToRead('');
   addMood(Math.round(T.CATCH_MOOD[step - 1] * (wearing('fury') ? T.GIFT_FURY_CATCH_MOOD : 1)), 'caught');   // in the Goblin Fury tee she gets it (#91)
   n.guilt = T.GUILT_SEC; toast(`Guilt: party -${Math.round(T.GUILT_DMG * 100)}% damage for ${T.GUILT_SEC} s.`, '#ff8a80');   // every rung (echo)
   if (step === 1) { n.flow = T.FLOW_MIN; toast('Warning: Flow reset.', '#ff8a80'); }

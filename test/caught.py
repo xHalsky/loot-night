@@ -1,7 +1,8 @@
 # Caught (V7, #72; grid doc 7e): she peeks while the game is on screen, three times. Each catch plays the 0.8 s scare
 # (flash, interlaced punch-in, shake) and holds her screen with the text window: the rung's face and what the catch
 # cost. A click during the scare does nothing (and never reaches the game); a click after it, a key, or the hold running
-# out puts it away. Screenshots test/shots/caught_*.png and a sheet test/shots/caught_sheet.png next to stills 031 to 033.
+# out (CAUGHT_HOLD_SEC, 20 s) puts it away. The night is held while she is up. Then the eye says CAUGHT and lands on her panel; the
+# 3rd catch's click turns the monitor off with its full 8 s (claude/loot-night-caught-visits.md). Screenshots test/shots/caught_*.png and a sheet test/shots/caught_sheet.png next to stills 031 to 033.
 # (the redesign's reference stills are archived in the git tag design-archive-0.158: missing here, the sheet shows the build alone)
 import asyncio, os
 from playwright.async_api import async_playwright
@@ -40,35 +41,39 @@ async def main():
 
         # 1st: the scare, a click during it (ignored), then a click after it
         c = await catch(); await shot('1_scare')
-        check(c['rung'] == 1 and c['line'].startswith('Caught 1 of 3 tonight') and 'Flow reset' in c['line'] and 'Guilt' in c['line'], f"1st: {c['line']}")
+        check(c['rung'] == 1 and c['line'] and 'Flow reset' in c['cost'] and 'Guilt' in c['cost'], f"1st: {c['pic']} \"{c['line']}\" {c['cost']}")
         await pg.mouse.click(640, 360)
         check((await pg.evaluate(CA))['t'] >= 0, 'a click during the scare does not put it away')
         await pg.wait_for_timeout(900); await shot('1_held')
+        t0 = await ev("n.t"); await pg.wait_for_timeout(500); check(await ev("n.t") == t0, 'the night is held while she is up')
+        check(await ev("L.eyes()") == 0, 'her panel does not count it yet')
         before = await ev("[g.screen, n.monitor, !!n.game]")
         await pg.mouse.click(1000, 400)
         check((await pg.evaluate(CA))['t'] < 0, 'a click after the scare puts it away')
         check(await ev("[g.screen, n.monitor, !!n.game]") == before, 'the click never reached the game')
-        await pg.wait_for_timeout(5000)
+        await pg.wait_for_timeout(500); await shot('1_eye'); await pg.wait_for_timeout(1500); check(await ev("L.eyes()") == 1, 'the eye landed: her panel shows 1')
+        await pg.wait_for_timeout(3000)
 
         # 2nd: a key after the scare (Tab, the alt-tab key: it must not switch to Excel)
         c = await catch(); await pg.wait_for_timeout(1000); await shot('2_held')
-        check(c['rung'] == 2 and c['line'].startswith('Caught 2 of 3') and 'Flow' not in c['line'], f"2nd: {c['line']}")
+        check(c['rung'] == 2 and c['pic'] in ('caught_glare', 'caught_tank', 'caught_towel') and 'Flow' not in c['cost'], f"2nd: {c['pic']} \"{c['line']}\" {c['cost']}")
         await pg.keyboard.press('Tab'); await pg.wait_for_timeout(150)
         check((await pg.evaluate(CA))['t'] < 0, 'a key puts it away')
         check(not await ev("!!n.switching || n.monitor === 'excel'"), 'the key never reached the game (no alt-tab)')
         await pg.wait_for_timeout(5000)
 
-        # 3rd: the hold runs out on its own; her monitor-off follows
+        # 3rd: her click turns the monitor off, for its whole time after the player's click
         c = await catch(); await ev("g.timeScale=1; 0"); await pg.wait_for_timeout(1000); await shot('3_held')
-        check(c['rung'] == 3 and 'monitor off for 8 s' in c['line'] and 'Flow reset' in c['line'], f"3rd: {c['line']}")
+        check(c['rung'] == 3 and 'monitor off for 8 s' in c['cost'] and 'Flow reset' in c['cost'], f"3rd: {c['pic']} \"{c['line']}\" {c['cost']}")
+        left = await ev("n.monitorOff"); await pg.mouse.click(640, 360)
+        check(left > 7.5, f'the monitor-off waits for the click ({left:.1f} s left)')
         await pg.wait_for_timeout(3400)
-        check((await pg.evaluate(CA))['t'] < 0, 'the hold runs out (4 s)')
         check(await ev("n.monitorOff > 0"), 'the monitor is off after it')
         await shot('3_after')
         # a 4th catch keeps the 3rd face and says the count
         await ev("n.monitorOff=0; g.timeScale=3; 0"); await pg.wait_for_timeout(5000)
         c = await catch()
-        check(c['rung'] == 3 and c['line'].startswith('Caught 4 ·'), f"4th: {c['line']}")
+        check(c['rung'] == 3 and await ev('n.catches') == 4, f"4th: {c['pic']} \"{c['line']}\"")
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))
         await b.close()
     # the sheet: each held screen next to its still (stills are 640 x 360: shown at 2x)

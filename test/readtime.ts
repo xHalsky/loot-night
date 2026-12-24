@@ -9,7 +9,8 @@ import { updateVisits, triggerVisitNow, chatAnswer } from '../src/systems/visits
 import { readSec } from '../src/core/fx';
 import { answerHold, SWEET, MEH, RUDE, SILENT, REACTIONS } from '../src/systems/answers';
 import { DOOR_FIRST } from '../src/data/doorLines';
-import { PEEK_PASS, PEEK_CAUGHT } from '../src/data/content';
+import { PEEK_PASS } from '../src/data/content';
+import { CAUGHT_LINES } from '../src/systems/caughtShot';
 import { herTyping } from '../src/systems/herType';
 
 let fails = 0;
@@ -60,10 +61,10 @@ for (const cause of ['own', 'soon', 'full'] as const) {
 ok(worst.slack >= -DT * 1.5, `every door line and pass line stays long enough to read, Excel busy (the tightest: "${worst.line}", ${worst.slack.toFixed(2)} s spare)`);
 const longDoor = Object.values(DOOR_FIRST).flat().reduce((a, b) => (b.length > a.length ? b : a), ''), longPass = PEEK_PASS.reduce((a, b) => (b.length > a.length ? b : a), '');
 ok(want(longDoor + longPass) <= T.VISIT_STAY_MAX_SEC, `her longest door line and pass line: ${want(longDoor + longPass).toFixed(2)} s, capped at ${T.VISIT_STAY_MAX_SEC} s`);
-{   // a catch on the first look: her opening and the caught line
+{   // a catch on the first look: her opening at the door; the caught line is with her picture
   n = night(); n.visit.safe = false; S.g.goodwill = 0;
   const r = peek('own', true);
-  ok(r.result === 'caught' && PEEK_CAUGHT.some(l => r.heard.endsWith(l)) && r.inSec >= want(r.heard) - DT * 1.5, `a catch stays ${r.inSec.toFixed(2)} s for "${r.heard}" (needs ${want(r.heard).toFixed(2)} s)`);
+  ok(r.result === 'caught' && CAUGHT_LINES.own.some(l => l === n.shot?.line) && r.inSec >= want(r.heard) - DT * 1.5, `a catch (her line is on her picture, held until a click) stays ${r.inSec.toFixed(2)} s for "${r.heard}" (needs ${want(r.heard).toFixed(2)} s)`);
 }
 {   // a short pass: never under VISIT_IN_SEC
   n = night(); n.visit.safe = false;

@@ -2,7 +2,7 @@
 # where it belongs (read off the presented grid), nothing of its colours out of place, every grid pixel a flat k x k block.
 #   #356 her questions: the five lean-in faces, anchored to the frame's bottom right, the face by the lean-in's state.
 #   #358 her evening's six faces: each slot's picture 1:1 in the scene frame, the room the opener's own pixels; a live evening through the stage.
-#   #359 caught's rungs (caught, caught_2, caught_3) 1:1 on the caught screen, live; leaving in the doorway for a moment after a visit.
+#   her eight caught pictures (the caught visits) 1:1 on the caught screen, live; leaving in the doorway for a moment after a visit.
 #   #357 the lap sit: the four faces in the webcam (the view at grid size, drawn over him), the back of her head over the battle.
 # `python3 test/herbatch3.py release` builds a release (every own/ file faked) and checks the code-drawn art shows instead.
 # Stills: test/shots/b3_*.png
@@ -128,20 +128,20 @@ async def evening(pg, ev, k, sheet):
         else: await pg.keyboard.press('Enter')
         await pg.wait_for_timeout(250)
 async def caught(pg, ev, k, sheet):
-    for rung in (1, 2, 3):
-        want = ['caught', 'caught_2', 'caught_3'][rung - 1]; got = await ev(f"L.endFrames.caughtArt({rung})")
-        if REL: check(got is None, f'x{k} caught rung {rung}: the release has no picture, the baked faces show ({got})'); continue
-        check(got == want, f'x{k} caught rung {rung}: {want} ({got})')
-        await ev(f"n.catches = {rung - 1}; 0"); await ev(f"n.catches = {rung}; n.scare = 1; 0")
+    for rung, want in enumerate(['caught_letdown', 'caught_smirk', 'caught_worried', 'caught_tank', 'caught_towel', 'caught_glare', 'caught_click', 'unplugged_cord'], 1):
+        got = await ev(f"L.endFrames.caughtArt('{want}')")
+        if REL: check(not got, f'x{k} caught {rung}: the release has no picture, the baked faces show ({got})'); continue
+        check(got, f'x{k} caught {rung}: {want} is there ({got})')
+        await ev(f"n.catches = {rung - 1}; 0"); await ev(f"n.shot = {{pic: '{want}', line: 'A line.', cost: '', rung: {min(rung, 2)}}}; n.catches = {rung}; n.scare = 1; 0")
         for _ in range(40):
             if await pg.evaluate("()=>document.getElementById('caughtArea').style.display") == 'block': break
             await pg.wait_for_timeout(50)
         await pg.wait_for_timeout(1100)
         kk, grid, bad, back = await grid_of(pg)
         src = np.asarray(Image.open(SC + want + '.png').convert('RGB')); eq = (grid == src).all(-1)
-        check(eq.mean() > 0.8, f'x{k} caught rung {rung}: {want}.png 1:1 on the caught screen ({eq.mean():.0%} of the frame; WE NEED TO TALK. and its line over it)')
-        check(not bad.any(), f'x{k} caught rung {rung}: every grid pixel a flat {k}x{k} block')
-        sheet.append((f'caught_{rung}', back))
+        check(eq.mean() > 0.8, f'x{k} caught {rung}: {want}.png 1:1 on the caught screen ({eq.mean():.0%} of the frame; her words over it)')
+        check(not bad.any(), f'x{k} caught {rung}: every grid pixel a flat {k}x{k} block')
+        sheet.append((want, back))
         for _ in range(60):
             if await pg.evaluate("()=>document.getElementById('caughtArea').style.display") != 'block': break
             await pg.mouse.click(640, 360); await pg.wait_for_timeout(200)

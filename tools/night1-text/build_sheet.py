@@ -85,7 +85,8 @@ W = 'All night: her checks, her texts, the boys'
 add(W, 'Lance? (Billy), she\'s on her way', 'boys chat', 'boys herVisit', boys['BOYS_LINES']['herVisit'][0][0][1])
 add(W, 'Billy, you missed their call', 'boys chat', 'boys late', boys['BOYS_LINES']['late'][0][0][1])
 for i, l in enumerate(content['PEEK_PASS']): add(W, 'Her, a check you passed', 'her line', f'content PEEK_PASS[{i}]', l)
-for i, l in enumerate(content['PEEK_CAUGHT']): add(W, 'Her, caught (after "CAUGHT!")', 'her line', f'content PEEK_CAUGHT[{i}]', l)
+for k, ls in content['CAUGHT_LINES'].items():
+    for i, l in enumerate(ls): add(W, f'Her, caught, on her picture ({k})', 'her line', f'caughtShot CAUGHT_LINES.{k}[{i}]', l)
 add(W, 'Feed, the night\'s first catch is forgiven', 'her line', 'visits caught safe', 'She sees the game. "Raid night? Fine. Just this once."')
 add(W, 'Her panel, forgiven', 'her panel', 'herView forgiven', '"I know, I know. Raid night." She lets it go.')
 add(W, 'Her panel, caught', 'her panel', 'herView caught', 'Caught.')

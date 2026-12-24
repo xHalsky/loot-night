@@ -943,6 +943,12 @@ export const sfx = {
   /** The desk slam (him, in the room). */
   slam() { if (!play('slam', { bus: 'loud' })) { tone(70, 0.5, 'sawtooth', 0.25, 0, 35, 'loud'); noise(0.4, 0.4, 900, 0, 'loud'); } },
   /** Caught: only for her (the boss enrage has its own roar now). */
+  eyeCaught() { play('cg_caught', { bus: 'loud' }); },     // the eye slams open, flies, lands in its slot (T.EYE's times are baked in)
+  eyeLetOff() { play('cg_letoff', { bus: 'loud' }); },
+  eyeSafe() { play('cg_safe', { bus: 'loud' }); },
+  monitorOff() { play('cg_monoff', { bus: 'loud' }); },    // her 3rd catch: the button, the backlight dying
+  monitorOn() { play('cg_monon', { bus: 'loud' }); },
+  plugPull() { play('cg_plug', { bus: 'loud' }); },        // the plug out of the wall, the speakers' pop, the PC's fans running down
   sting() { [233, 247, 370, 392].forEach(f => tone(f, 0.6, 'sawtooth', 0.22, 0, undefined, 'loud')); noise(0.5, 0.5, 4000, 0, 'loud'); },
 };
 

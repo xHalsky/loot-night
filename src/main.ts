@@ -75,7 +75,7 @@ import { resultsView } from './render/resultsView';
 import { cuddleView, winToCuddle, CUD_WIN, cuddleFace, cuddleFaceWant, faceLog } from './render/herWinView';
 import { demandActive } from './systems/reallife';
 import { PLAN, PLAN_MIRROR } from './ui/plan';
-import { caughtTick, caughtT, caughtEnd, caughtShot, caughtReset } from './render/caughtView';
+import { caughtTick, caughtT, caughtEnd, caughtShot, caughtReset, eyeView, darkView, plugDark, caughtLit } from './render/caughtView';
 import { dogStroked, DOG_SPOTS } from './render/dogView';
 import { GRID_W, GRID_H, STAGE_K, gridScale } from './render/grid';
 import { atlasize } from './ui/domtext';
@@ -134,11 +134,11 @@ import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
 import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, KITCHEN_EXTRA, BEAT_CG, FAKE_A, FAKE_A_FILES, FAKE_DOOR, type LeanSet } from './data/herSprites';
 import { setFakeArt } from './systems/fakeouts';
-import { MORNING_ART, CAUGHT_ART, CAUGHT_RUNGS, caughtArtFor, SELFIE_ART, TOWEL_ART, WINE_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
+import { MORNING_ART, CAUGHT_PICS, SELFIE_ART, TOWEL_ART, WINE_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
 const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
 // the night's end pictures start loading at boot
-for (const a of Object.values(MORNING_ART)) stillImage(a.id); CAUGHT_RUNGS.forEach(id => stillImage(id));
+for (const a of Object.values(MORNING_ART)) stillImage(a.id); CAUGHT_PICS.forEach(id => stillImage(id));
 const starPics = () => ({ sweet: stillImage(STAR_ART.sweet), unseen: stillImage(STAR_ART.unseen), deep: stillImage(STAR_ART.deep) });   // the star reward polaroids (0.224.0)
 starPics();
 for (const id of Object.values(CUDDLE_ART)) stillImage(id);   // the cuddle picture's four faces (0.225.0)
@@ -172,7 +172,7 @@ import { autoSalvageTip } from './render/tips';
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
 setDrinkPointed(() => hover.key === 'desk:drink');   // the fuel rush F1: the pips preview the next can while the Drink button is pointed at
-(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, beatMusicNow, leanSpeed: () => leanSpeed(), leanAt: (u: number) => leanTo(u), leanSpot: () => { const h = leanHer(); return h && { ...h, u: leanU(h.x) }; }, fuelMult: (v: number) => setRushAttackMult(v), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? caughtPic(rung) : null), caughtArt: (rung: number) => caughtArtFor(rung, id => !!stillImage(id)), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, ahh: ahhNow, coughAhh: () => { sfx.cough(); sfx.ahh(); }, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => { const v = herView() as Record<string, unknown>; return { ...v, win: herDialog() ?? v.win }; }, herDialog: () => herDialog(), /* #378: the tests read her window where it is now */ herTip: (k: string) => herTip(k), noiseFx: () => noiseFxView(), noiseAdd: (v: number, src: NoiseSrc) => noiseAdd(v, src), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, lapQs: () => LAP_QS, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
+(window as unknown as Record<string, unknown>).__lootnight = { S, pk: PK, eyes: () => caughtLit(), beatMusicNow, leanSpeed: () => leanSpeed(), leanAt: (u: number) => leanTo(u), leanSpot: () => { const h = leanHer(); return h && { ...h, u: leanU(h.x) }; }, fuelMult: (v: number) => setRushAttackMult(v), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_PICS[[0, 5, 6][rung - 1] ?? 0]) : null), caughtArt: (id: string) => !!stillImage(id), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, ahh: ahhNow, coughAhh: () => { sfx.cough(); sfx.ahh(); }, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => { const v = herView() as Record<string, unknown>; return { ...v, win: herDialog() ?? v.win }; }, herDialog: () => herDialog(), /* #378: the tests read her window where it is now */ herTip: (k: string) => herTip(k), noiseFx: () => noiseFxView(), noiseAdd: (v: number, src: NoiseSrc) => noiseAdd(v, src), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, lapQs: () => LAP_QS, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -233,6 +233,7 @@ stage.innerHTML = `
   <canvas id="fuelArea" width="640" height="360"></canvas>
   <canvas id="coachArea" width="640" height="360"></canvas>
   <canvas id="tipArea" width="640" height="360"></canvas>
+  <canvas id="cfxArea" width="640" height="360"></canvas>
   <canvas id="caughtArea" width="640" height="360"></canvas>
   <canvas id="microArea" width="640" height="360"></canvas>`;
 // #229: the one picture on screen (ui/present.ts) over the stage, and over it the few things that are plain DOM (the
@@ -1527,18 +1528,31 @@ function canRect() { const im = stillImage(FUEL_CAN); return im ? { x: T.FUEL_CA
 
 // Caught (V7, #72): the renderer's full-frame scare, then her screen held until a click or a key (or CAUGHT_HOLD_SEC).
 // Clicks and keys during it go to it, never to the game under it.
+const cfxCanvas = el('cfxArea') as HTMLCanvasElement, cfxCtx = cfxCanvas.getContext('2d')!;
 const caughtCanvas = el('caughtArea') as HTMLCanvasElement, caughtCtx = caughtCanvas.getContext('2d')!;
 function drawCaughtScreen() {
   const now = performance.now(); caughtTick(now);
   const t = PK.ready() ? caughtT(now) : -1;
   caughtCanvas.style.display = t >= 0 ? 'block' : 'none';
+  drawAfterCaught(now);
   if (t < 0) return;
   hover.key = '';
   const c = caughtShot();
-  caughtCtx.drawImage(PK.caught(c.rung, t, c.line, caughtPic(c.rung)), 0, 0);
+  caughtCtx.drawImage(PK.caught(c.rung, t, c.cost, stillImage(c.pic), c.line), 0, 0);
+}
+/** The dark (the monitor off, the plug) and the eye, over the frame; clicks pass through. The lean and the phone in his hand stay lit: only the desk and his room go dark. */
+let cfxOn = false;
+function drawAfterCaught(now: number) {
+  const d = PK.ready() ? darkView(now) : null, e = PK.ready() ? eyeView(now) : null, on = !!d || !!e;
+  if (on !== cfxOn) { cfxOn = on; cfxCanvas.style.display = on ? 'block' : 'none'; }
+  if (!on) return;
+  cfxCtx.clearRect(0, 0, 640, 360);
+  if (d) cfxCtx.drawImage(PK.dark(d, herCanvas, rsCanvas), 0, 0);
+  if (d?.kind === 'off' && phoneShown()) cfxCtx.clearRect(148, 0, 492, 360);
+  if (d?.kind === 'off' && S.g.night?.lean) cfxCtx.clearRect(148, 0, 492, 360);
+  if (e) cfxCtx.drawImage(PK.eye(e), 0, 0);
 }
 /** The rung's picture (0.255.0): its own, else the first catch's, else none (the baked faces). */
-function caughtPic(rung: number) { const id = caughtArtFor(rung, x => !!stillImage(x)); return id ? stillImage(id) : null; }
 window.addEventListener('pointerdown', ev => {
   const now = performance.now();
   if (caughtT(now) < 0 || (ev.target as HTMLElement).closest('#debug')) return;
@@ -2782,6 +2796,7 @@ function ptrZone(e: Element | null, cx: number, cy: number): PtrZone {
 }
 function ptrZoneRaw(e: Element | null, cx: number, cy: number): PtrZone {
   const ev = { clientX: cx, clientY: cy }, g = S.g, n = g.night;
+  if (plugDark()) return { world: 'hide', base: 'point' };   // the PC is dead: nothing of it is left on the screen
   if (n?.lean && !g.paused) return { world: 'hide', base: 'point' };   // B (#381): leaned in, no pointer anywhere; the mouse is his head
   if (!e) return { world: 'game', base: 'point' };
   if (e.closest('#debug')) return { world: 'game', base: ptrBase(ptrCss(e)).base };   // the dev panel: a tool, in the game's pointer

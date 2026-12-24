@@ -8,6 +8,7 @@
 // The speaker in the PC's tray (#167) turns both off: the tracks hold their place silently, the effects play on.
 import { S } from '../core/state';
 import { music, deskMusic, setAojSound } from './audio';
+import { plugDark } from '../render/caughtView';
 import { launchHolds } from '../systems/launch';
 import { musicOn } from './prefs';
 import { T } from '../config/tuning';
@@ -40,12 +41,12 @@ export const muteMusic = (on: boolean) => { muted = on; };
 export function deskMusicFor(): string | null {
   const g = S.g, n = g.night;
   if (g.screen !== 'night' || !n || launchHolds()) return null;
-  return n.monitor === 'excel' && !n.switching ? 'mus_excel' : null;
+  return n.monitor === 'excel' && !n.switching && !plugDark() && !(n.monitorOff > 0 && !n.unplugged) ? 'mus_excel' : null;
 }
 /** Age of Judgment's window is not in front: Excel is, or the switch to it has begun (until the switch back ends). */
 export function aojHidden(): boolean {
   const g = S.g, n = g.night;
-  return g.screen === 'night' && !!n && (n.monitor === 'excel' || n.switching?.to === 'excel');
+  return g.screen === 'night' && !!n && (n.monitor === 'excel' || n.switching?.to === 'excel' || (n.monitorOff > 0 && !n.unplugged) || plugDark());   // the monitor off (her 3rd catch) or the PC (the plug): its sound with it
 }
 
 /** Every frame. */

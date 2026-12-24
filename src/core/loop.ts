@@ -39,6 +39,7 @@ import { updateLaunch } from '../systems/launch';
 import { updateTurn, turnScale } from '../systems/turn';
 import { updateBeat, beatScale } from '../systems/beat';
 import { updateAutosave } from '../systems/save';
+import { caughtHolds } from '../systems/caughtShot';
 import { updateFlee, fleeHold } from '../systems/flee';
 
 const STEP = 1 / 60;
@@ -47,7 +48,7 @@ const STEP = 1 / 60;
 export function step(dt: number) {
   const g = S.g;
   if (g.screen === 'cliff') { updateCliff(dt); return; }   // the week-one cliffhanger (#312), on its own clock
-  if (g.screen !== 'night' || g.paused || g.howto || !g.night || tutHolds()) return;   // a stopping thought holds the night (#194, T7)
+  if (g.screen !== 'night' || g.paused || g.howto || !g.night || tutHolds() || caughtHolds()) return;   // a stopping thought holds the night (#194, T7), and so do her caught picture and the plug's scene
   const life = !g.realLifeOff;   // debug (#52, 1.1): real life off, nobody is home
   updateMeters(dt);      // clocks, flow, mood, noise, busy, buffs
   updatePre(dt);
