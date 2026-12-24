@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.430.0 (2026-12-24)
+
+**The flat's new plan, the lean's minimap, the hallway across from his door** (#611; the design chat's patch, `docs/design/flat-plan.md`).
+
+- **The plan on his wall matches the flat lean:** out of his door, left to right, living room, kitchen, a piece of wall, bedroom, bathroom. The sheet's note is new. His eyes flick left for the kitchen.
+- **The same plan is a minimap in the lean's lower right corner,** with a cone for what the slit shows. It replaces the strip of four cells. It never shows her, nor hints where she is.
+- **The hallway behind her** is the wall across from his door, Paweł's picture, at the door and behind all eight caught pictures. There the bedroom stands open, as in the corridor. Her cutouts are the same pixels in the same place.
+- My call: the poster is painted out behind the caught pictures. Her head hid all but a corner of its black frame, a dark square in her hair.
+- The narrow crack and a release's doorway still draw the old hallway: #612, not built.
+- New: `test/plan.ts`. Seeded sims byte for byte the same.
+
 ## 0.429.0 (2026-12-24)
 
 **The zip clacks with Paweł's own sound, and three new photo previews** (#606, #609).

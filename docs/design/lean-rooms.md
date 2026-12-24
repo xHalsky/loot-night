@@ -15,7 +15,7 @@ The design chat's spec `claude/loot-night-lean-rooms.md` (2026-12-23), in short,
 - **The control:** he pushes the mouse and the view scrolls that way until he nudges it back. A view tied to the mouse would stop at the screen's edge: the flat is about 7
   screens wide. Capped at 360 px a second, 35% of that while she is in the slit.
 - Always starts on the dark wall in the middle; the first lean ever 420 px from her. Near her the view slides to her picture's height, never before.
-- A shut door stands in for a room she is behind. 48 colours a room. The TV redrawn for this size. The four rooms with a gold tick replace the stops 1 2 3.
+- A shut door stands in for a room she is behind. 48 colours a room. The TV redrawn for this size. The four rooms with a gold tick replaced the stops 1 2 3; the minimap replaces them (her.md, The lean's minimap).
 - The hall mirror is parked: it has no place in this view.
 
 **Case against (given):** her panel names the room (no more, #583), so the search is mostly travel; a longer lean is longer without seeing the fight, which hits the player who barely plays

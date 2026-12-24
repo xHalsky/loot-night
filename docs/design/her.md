@@ -68,24 +68,21 @@ chip goes to its source's place (my call: no room for it anywhere in the webcam 
 shout's line. `test/noise.ts`, `test/noisechips.py`.
 
 **The plan** (a sheet taped to the wall in the webcam view, only its corner in frame; #35, #41; screen.md). A blue architect's floor plan:
-white walls, door swings, furniture, a dashed line of sight from your door. It never marks where she is. Click
-it for the large version: it teaches the layout, which rooms are next to yours (Noise by distance) and what the
-crack shows. It is the layout Paweł approved for lean in (2026-11-20, grid doc 7l; in since 0.85, `src/ui/plan.ts`,
-the page's sheet): your room is at the hallway's end, so the crack looks straight down it; on the right wall the
-kitchen's open doorway (1), then the bedroom door; at the far end the bathroom's pocket door facing you (2: the tub's
-foot end through it); on the left the arch into the living room (3: the TV, the couch, her yoga mat), and on that wall
-the hall mirror once you buy it. The kitchen is beside your room and the living room runs along the
-hallway's left side, so both share your walls. Your desk is on the far wall, facing away from the door, so the
-door is right behind you as in the webcam view, and your bed is along the same wall (0.49.7, #65; they were the
-other way round). The numbers 1 to 3 are the order the crack reveals them. The sheet
-has no front door: nothing in the game uses it, and the crack doesn't show one. (0.49.6, #64: 0.49.5 put your
-room beside the hallway and the front door at its end, but the crack's one vanishing point means you look down
-the hallway's length; before that the sheet still showed the layout from before the crack view.)
+white walls, door swings, furniture, what the crack can show. It never marks where she is. Click it for the large version: it teaches the
+layout, who hears you best (Noise by distance) and which way each room is in the lean. The layout follows the lean's flat
+(`src/data/leanFlat.ts`): out of your door, left to right, the living room (open to the hallway; the TV, the couch with its back to you, the
+yoga mat), the kitchen's open doorway, a piece of wall (where the lean starts), the bedroom's door, and the bathroom at the hallway's right end.
+Your room shares a wall with the living room. Your desk is on the far wall, so the door is right behind you as in the webcam view. The sheet
+has no front door: nothing in the game uses it (#64). `test/plan.ts` holds the sheet, the webcam's corner and the lean together.
+
+**The lean's minimap.** A darker scrap of the same plan taped to the wall in the lean's lower right corner: YOU in gold, a beige cone from your
+door for what the slit shows, stopped by the walls, the room you look into lit and named under it, an arrow the way you push. It
+replaces the strip of four cells. It never shows her, nor hints where she is: it is the same picture wherever she is (`test/leanflat.py`).
 
 Taken off the wall (grid doc 7g), the sheet is the renderer's pixel blueprint over her panel and the monitor's left
 edge, everything behind it dimmed: paper, grid, pencil and edge blues on top of her 16 colours, chalk walls with
 their doorways open, windows as a thin double line, door swings, pencil furniture, room names, YOU in gold, what the
-crack can see as a lighter wedge cast from your door's latch, dashed sight lines in her pink to 1 2 3, the note under
+crack can see as a lighter wedge cast from your door's latch, the note under
 it; masking tape on the top corners and a curled corner. It closes with its ✕, Esc or a click anywhere off it. The
 layout comes from `ui/plan.ts` as data (walls, windows, furniture shapes, swings, stops), the same walls the webcam's
 corner draws.
@@ -160,7 +157,7 @@ shut; then the door opens to its full width (`LEAN_OPEN_SEC`, `LEAN_SLIT` 160 px
 fixed close size (she stands 379 px): living room, kitchen, [he starts here], bedroom, bathroom; 3679 px long, `data/leanFlat.ts`. There is no wide view. Every lean opens on the
 dark wall in the middle, never on her. There is no pointer: **pushing the mouse left or right scrolls the view that way** and it keeps going until a nudge
 back (`leanPush`; touching the screen's edge is a full push), at `LEAN_SPEED` (360 px a second) at most, so a quick swipe finds nothing; at `LEAN_ON_HER`
-(0.35) of that while she is in the slit. Near her the view slides up or down to her picture (`LEAN_NEAR`), never before. Under the slit the four rooms with a gold tick, and a
+(0.35) of that while she is in the slit. Near her the view slides up or down to her picture (`LEAN_NEAR`), never before. In the lower right corner the minimap, and a
 gold "move" until the player has looked round once (banked). Search times at full push, the right way first: kitchen 0.9 s, sheet mask 2.7, yoga 3.0,
 bath 3.5, couch 4.5, the bedroom about 1. The first lean ever opens 420 px from her. A room she is in with its door shut shows the shut door (the shower, the toilet, a
 shut bath). **The bedroom** (0.409.0, #581, [lean-bedroom.md](lean-bedroom.md)): each night she is on the phone or she reads, and later she sleeps, the lamp off. Let go of the door and you're back. While you lean: **Eyes busy**

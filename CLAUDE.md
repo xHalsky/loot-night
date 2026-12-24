@@ -158,7 +158,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/caught.py [2 3]     # the caught visits (#592) in Chrome at x2 and x3: three catches and a 4th, the night held, the eye landing, a click in the switch to Excel and away from the desk, the 3rd catch's dark with the phone lit, the plug's blackout deaf to keys; stills test/shots/caught_*
     python3 test/scripts/caught_stills.py [2 3]  # every case of the dev panel's "Caught, each picture" row with its line, LET OFF, SAFE, the dark and the plug; sheets test/shots/caughtvisits/
     python3 test/scripts/caught_clip.py  # a clip with the game's own sound: a first catch, the 3rd catch's dark, the plug; each new cue's level over the fight (test/shots/caughtvisits/caught_visits.mp4)
-    python3 tools/art/caught_pass.py <folder> [out]  # her eight caught pictures from the green cutouts and the empty doorway
+    python3 tools/art/caught_pass.py <folder> [out]  # her eight caught pictures from the green cutouts and the empty doorway; `doorway <picture>` puts a new doorway behind her cutouts (tools/art/caught_cut/)
+    npx tsx test/plan.ts             # the flat's plan (#611): the sheet, the webcam's corner and the lean agree, every activity can be seen from his door, his eyes flick to the lean's side
     python3 tools/sfx/caught_sfx.py  # the door as she bursts in, the eye, the monitor off and on, the plug
     python3 test/pausemenu.py        # a pause can always be left (#597, #598): RESUME by a real click and Esc, in the switch to Excel, her caught picture, the dark, the plug
     npx tsx test/mix.ts              # the sound mix (#595): no level sits in a comment, the kettle gets louder with every boil

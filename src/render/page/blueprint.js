@@ -1,8 +1,7 @@
 // ===========================================================================
 // The plan, taken off the wall (redesign of the build's plan window, src/ui/plan.ts v0.49.8 and panels.ts planHtml).
 // The build gives the content: the layout (walls with their openings, door swings, windows, furniture, room names,
-// your gold YOU), the dashed line of sight from your door with 1 2 3, the title, the subtitle and the note. It never
-// marks where she is. The look: a blueprint sheet in pixels, her panel's 16 colours plus four blueprint blues of its
+// your gold YOU), what the crack shows, the title, the subtitle and the note. It never marks where she is. The look: a blueprint sheet in pixels, her panel's 16 colours plus four blueprint blues of its
 // own (paper, grid, pencil, the paper's edge), Tiny5 only; walls 2 px in chalk white, furniture 1 px in pale pencil,
 // a faint 8 px grid, what the crack shows as a lighter wedge; masking tape at the top corners, a curled corner, a
 // shadow. Over her panel; everything behind it dims with a 50% void checker (the PC-98 way).
@@ -12,26 +11,43 @@ const PL = { edge: 16, paper: 17, grid: 18, pencil: 19 };
 const PLAN_RGB = PLAN_PAL.map((h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
 const PLAN_AT = { x: 8, y: 38, w: 196 };          // the sheet on the 640 x 360 frame
 const PLAN_S = 0.92, PLAN_O = [6, 37];            // sheet units (0..200) to sheet px, and where the drawing starts
+// The layout, one set of data for the big sheet and the lean's minimap (planMini). It follows the lean's flat (data/leanFlat.ts): from your door,
+// left to right, the living room, the kitchen, the wall between two doorways he starts on, the bedroom, the bathroom. Sheet units, 0..200.
 const PLAN_WALLS9 = [
-  [2, 2, 198, 2], [2, 2, 2, 198], [2, 198, 198, 198], [198, 2, 198, 198],
-  [70, 84, 80, 84], [98, 84, 112, 84], [136, 84, 198, 84],
-  [96, 108, 140, 108],                                   // the hallway's left wall: the arch 70..96 into the living room
-  [140, 84, 140, 88], [140, 104, 140, 198],
-  [70, 56, 70, 85], [70, 99, 70, 101],                    // the far end: the bathroom's door 85..99, the living room 101..
-  [2, 100, 70, 100], [2, 56, 70, 56],                     // the bathroom (approved 2026-11-20: it moved to the far end)
-  [110, 2, 110, 84],
+  [2, 2, 154, 2], [2, 2, 2, 198], [2, 198, 128, 198],                                             // outer: north, west, south
+  [154, 2, 154, 80], [154, 46, 198, 46], [198, 46, 198, 114], [154, 110, 154, 114],                // the bedroom's east wall, down to the bathroom's doorway 80..110; the bathroom
+  [60, 2, 60, 74], [60, 114, 60, 198],                                                            // the living room's east wall; open to the hallway 74..114
+  [60, 72, 84, 72], [102, 72, 108, 72], [126, 72, 154, 72],                                       // the hallway's north wall: the kitchen's opening 84..102, the bedroom's door 108..126
+  [105, 2, 105, 72],                                                                              // kitchen | bedroom
+  [60, 114, 90, 114], [106, 114, 198, 114],                                                       // the hallway's south wall: your door 90..106 (no front door on it: #64)
+  [128, 114, 128, 198],                                                                           // your room's east wall
 ];
-const PLAN_WINDOWS = [[2, 22, 2, 62], [78, 2, 102, 2], [152, 2, 188, 2], [2, 120, 2, 176], [22, 198, 90, 198], [150, 198, 188, 198]];
-const PLAN_NOTE = 'Your room is at the end of the hallway. Next to it: the kitchen and the living room (through the walls) and the hallway. She hears you best there. The bedroom is further down, the bathroom at the far end. Through the crack: 1 the kitchen, 2 the bathroom straight down the hallway, 3 the living room through its open corner.';
+const PLAN_WINDOWS = [[2, 36, 2, 64], [66, 2, 76, 2], [118, 2, 142, 2], [2, 128, 2, 176], [76, 198, 112, 198]];
+const PLAN_NOTE = 'She hears you best from the kitchen, the living room and the hallway. A bit less from the bedroom, least from the bathroom. Lean in and look left for the living room and the kitchen, right for the bedroom and the bathroom.';
+// furniture: [shape, numbers..., on the minimap too]. r: x, y, w, h, rounding; e: cx, cy, rx, ry; l: x0, y0, x1, y1; v: x, y0, y1 (2 px on a wall)
+const PLAN_FURN = [
+  ['v', [4, 72, 104], 1], ['r', [20, 73, 14, 30, 4], 1], ['r', [22, 66, 8, 6, 0], 0], ['e', [8, 67, 3, 3], 0], ['r', [8, 37, 9, 27, 0], 1], ['e', [10, 30, 4, 4], 0],   // the TV, the couch (its back to you), side table, lamp, yoga mat, plant
+  ['r', [6, 6, 44, 9, 0], 0], ['e', [30, 140, 11, 11], 0], ['r', [46, 124, 11, 44, 0], 0], ['r', [18, 178, 28, 14, 0], 0],                                                  // further in: shelves, the round table, a sideboard, a low cabinet
+  ['r', [63, 5, 25, 12, 0], 1], ['r', [66, 8, 8, 6, 0], 0], ['e', [82, 11, 2, 2], 0], ['r', [92, 5, 10, 13, 0], 1],                                                        // the counter with the sink and the kettle, the fridge
+  ['r', [107, 5, 6, 8, 0], 0], ['r', [115, 5, 23, 36, 0], 1], ['r', [117, 8, 8, 7, 0], 0], ['r', [128, 8, 8, 7, 0], 0], ['l', [115, 20, 138, 20], 1], ['r', [142, 5, 10, 14, 0], 1],   // nightstand, bed, pillows, duvet, wardrobe
+  ['r', [186, 56, 10, 12, 0], 0], ['r', [168, 73, 28, 17, 6], 1], ['r', [182, 103, 12, 9, 0], 1], ['e', [188, 107, 3, 2], 0], ['r', [157, 49, 14, 14, 0], 0], ['e', [176, 53, 4, 4], 0],   // bench, tub (its end to the door), basin, shower, toilet
+  ['r', [74, 181, 40, 13, 0], 1], ['l', [84, 191, 104, 191], 0], ['e', [94, 171, 7, 7], 0], ['r', [63, 126, 18, 38, 0], 0], ['r', [66, 129, 12, 8, 0], 0],              // your desk and monitor (the door is behind you), chair, your bed
+];
+const PLAN_SWINGS = [[108, 72, 108, 54, 108, 72, 18, 270, 360], [90, 114, 90, 130, 90, 114, 16, 0, 90]];   // the leaf, then its arc: the bedroom's, yours
+// what the lean shows, room by room: the far wall each picture is, from its left end to its right [x0, y0, x1, y1]
+const PLAN_FAR = { living: [3, 111, 3, 31], kitchen: [61, 3, 103, 3], bedroom: [107, 3, 153, 3], bathroom: [197, 49, 197, 112] };
+const PLAN_NAMES = { living: 'LIVING ROOM', kitchen: 'KITCHEN', bedroom: 'BEDROOM', bathroom: 'BATHROOM' };
+const PLAN_JOIN = 34;   // px either side of a join between two rooms: he looks along the wall's end there
 const pu = (u) => Math.round(u * PLAN_S);
-// what the crack can show: every direction through the gap at your door's latch (140, 88.4), cast against the walls
+// from a point, along an angle (radians, 0 = +x, up is negative): where the first wall stops it
+function planRay(o, a, walls) {
+  const d = [Math.cos(a), Math.sin(a)]; let best = 400;
+  for (const [x0, y0, x1, y1] of walls) { const ex = x1 - x0, ey = y1 - y0, den = d[0] * ey - d[1] * ex; if (Math.abs(den) < 1e-9) continue; const t = ((x0 - o[0]) * ey - (y0 - o[1]) * ex) / den, u = ((x0 - o[0]) * d[1] - (y0 - o[1]) * d[0]) / den; if (t > 1e-6 && u >= 0 && u <= 1 && t < best) best = t; }
+  return [o[0] + d[0] * best, o[1] + d[1] * best];
+}
+// what the crack can show: every direction out of the gap at your door's latch, stopped by the walls
 function planFan(L = PLAN_PAGE) {
-  const o = L.latch, walls = L.walls.filter((w) => w[0] !== o[0] || w[2] !== o[0]), pts = [o];
-  for (let a = -47; a <= 51; a += 0.5) {
-    const r = a * Math.PI / 180, d = [-Math.cos(r), Math.sin(r)]; let best = 400;
-    for (const [x0, y0, x1, y1] of walls) { const ex = x1 - x0, ey = y1 - y0, den = d[0] * ey - d[1] * ex; if (Math.abs(den) < 1e-9) continue; const t = ((x0 - o[0]) * ey - (y0 - o[1]) * ex) / den, u = ((x0 - o[0]) * d[1] - (y0 - o[1]) * d[0]) / den; if (t > 1e-6 && u >= 0 && u <= 1 && t < best) best = t; }
-    pts.push([o[0] + d[0] * best, o[1] + d[1] * best]);
-  }
+  const pts = [L.latch]; for (let a = -179.5; a <= -0.5; a += 0.5) pts.push(planRay(L.latch, a * Math.PI / 180, L.walls));
   return pts;
 }
 let PLAN_BUF = null, PLAN_CANVAS = null;
@@ -56,28 +72,18 @@ function planArc(cx, cy, r, a0, a1, c) {   // degrees, 0 = +x, 90 = +y (down)
 const ux = (u) => PLAN_O[0] + pu(u), uy = (u) => PLAN_O[1] + pu(u);
 // the page's layout: the plan as approved for the lean (grid doc 7l); the game passes its own (planLayout, below)
 const PLAN_PAGE = {
-  walls: PLAN_WALLS9, windows: PLAN_WINDOWS, note: PLAN_NOTE, latch: [140, 88.4],
-  stops: [[116, 68], [46, 90], [26, 125]], digits: [['1', 114, 64], ['2', 40, 89], ['3', 20, 128]],
-  labels: [['BEDROOM', 30, 54], ['BATH', 36, 82], ['KITCHEN', 154, 80], ['HALLWAY', 106, 105], ['LIVING', 66, 176], ['YOU', 152, 141, true]],
+  walls: PLAN_WALLS9, windows: PLAN_WINDOWS, note: PLAN_NOTE, latch: [104.5, 112], stops: [], digits: [],
+  labels: [['LIVING', 32, 119], ['KITCHEN', 82, 53], ['BEDROOM', 130, 53], ['BATH', 169, 105], ['HALLWAY', 107, 97], ['YOU', 94, 158, true]],
   under() {
-    // furniture (pencil, 1 px)
     const P_ = PL.pencil;
-    planRect(8, 8, 40, 42, P_); planRect(11, 11, 15, 9, P_); planRect(30, 11, 15, 9, P_); planLine(ux(8), uy(26), ux(48), uy(26), P_);
-    planRect(52, 8, 12, 12, P_); planRect(84, 6, 22, 14, P_); planRect(70, 60, 6, 18, P_);                        // bed, nightstand, wardrobe, her dresser
-    planRect(14, 88, 32, 11, P_, 6); planRect(8, 56, 14, 6, P_); planEllipse(15, 59, 4, 2, P_); planRect(2, 72, 6, 8, P_); planRect(52, 56, 18, 16, P_);   // tub, basin, toilet, shower
-    for (const [a, b, c, d] of [[136, 6, 194, 6], [194, 6, 194, 72], [194, 72, 182, 72], [182, 72, 182, 18], [182, 18, 136, 18], [136, 18, 136, 6]]) planLine(ux(a), uy(b), ux(c), uy(d), P_);
-    planEllipse(188, 30, 3, 3, P_); planEllipse(188, 44, 3, 3, P_); planRect(118, 2, 14, 10, P_); planRect(110, 48, 7, 35, P_); planEllipse(154, 50, 9, 9, P_);
-    for (let j = uy(129); j <= uy(150); j++) { putI(ux(3), j, P_); putI(ux(3) + 1, j, P_); }                      // the TV on the wall
-    planRect(24, 130, 14, 26, P_, 4); planRect(17, 104, 10, 24, P_); planRect(24, 172, 28, 18, P_, 4);              // the couch, her yoga mat
-    planRect(180, 86, 14, 34, P_); for (let j = uy(90); j <= uy(116); j++) { putI(ux(190), j, P_); putI(ux(190) + 1, j, P_); }
-    planEllipse(169, 100, 7, 7, P_); planRect(166, 134, 28, 46, P_); planRect(170, 137, 20, 9, P_); planRect(126, 122, 10, 52, P_);
-    // door swings: the leaf and its quarter circle (pencil)
-    planLine(ux(98), uy(84), ux(98), uy(66), P_); planArc(98, 84, 18, 180, 270, P_);                                // the bedroom's door
-    for (let j = uy(71); j <= uy(85); j++) putI(ux(69), j, P_);                                                       // the bathroom's, slid into its pocket
-    planLine(ux(70), uy(108), ux(96), uy(108), P_, 2);                                                                // the arch's header
-    planLine(ux(140), uy(104), ux(156), uy(104), P_); planArc(140, 104, 16, 270, 360, P_);
+    for (const [k, a] of PLAN_FURN) {
+      if (k === 'r') planRect(a[0], a[1], a[2], a[3], P_, a[4]); else if (k === 'e') planEllipse(a[0], a[1], a[2], a[3], P_);
+      else if (k === 'l') planLine(ux(a[0]), uy(a[1]), ux(a[2]), uy(a[3]), P_);
+      else for (let j = uy(a[1]); j <= uy(a[2]); j++) { putI(ux(a[0]), j, P_); putI(ux(a[0]) + 1, j, P_); }
+    }
+    for (const [x0, y0, x1, y1, cx, cy, r, a0, a1] of PLAN_SWINGS) { planLine(ux(x0), uy(y0), ux(x1), uy(y1), P_); planArc(cx, cy, r, a0, a1, P_); }
   },
-  over() { for (let i = ux(98); i <= ux(121); i++) putI(i, uy(108) - 1, C9.cyan); },   // the hall mirror
+  over() {},
 };
 function planSheet(t, L = PLAN_PAGE) {
   const W = PLAN_AT.w;
@@ -174,7 +180,7 @@ function dimNearest(r, g, b) {
 // swings, the crack's stops and their digits, the room names and the note. Until the plan change (V12) it is the
 // build's layout, drawn in the page's look.
 function planLayout(G) {
-  if (G.page) return G.mirror ? PLAN_PAGE : { ...PLAN_PAGE, over() {} };   // the approved layout (V12, #77): the hall mirror once you buy it
+  if (G.page) return PLAN_PAGE;
   const P_ = PL.pencil;
   return {
     walls: G.walls, windows: G.windows, note: G.note, latch: G.latch, stops: G.stops, digits: G.digits, labels: G.labels,
@@ -223,4 +229,44 @@ function drawPlanLive(frame, G, t) {
   }
   // the close box (the sheet's top right), and the sheet itself (a click on it does nothing; anywhere else closes)
   return { canvas: PLAN_OUT, hits: [{ x: X + PLAN_AT.w - 17, y: Y + 4 + 8, w: 12, h: 12, act: 'planClose', arg: '', tip: 'Close (Esc)' }, { x: X, y: Y, w: PLAN_AT.w, h: SH - 10 + 4, act: '', arg: '', tip: '' }] };
+}
+
+// ---------------------------------------------------------------- the lean's minimap
+// A scrap of the same plan, darker, in the lean's lower right corner, on the dark wall beside the door: where he looks. The cone is what the slit really
+// shows, stopped by the walls; the room he looks into is lit and named. It never marks her: with her on it there is no search.
+const MINI = { s: 0.5, w: 108, h: 118, ox: 4, oy: 4, half: 0.075 };   // half: the cone is never thinner than this (radians), or it can't be read
+const MINI_FLOOR = { living: [[2, 2, 60, 198]], kitchen: [[60, 2, 105, 72]], bedroom: [[105, 2, 154, 72]], bathroom: [[154, 46, 198, 114]] };
+/** The angle from your door to what the flat shows at x (leanFlat px): along each room's far wall, sweeping over the wall ends between rooms. */
+function planLook(x, rooms) {
+  const o = PLAN_PAGE.latch, at = (r, k) => { const [x0, y0, x1, y1] = PLAN_FAR[r.id]; return Math.atan2(y0 + (y1 - y0) * k - o[1], x0 + (x1 - x0) * k - o[0]); };
+  const last = rooms[rooms.length - 1], X = Math.max(0, Math.min(last.x + last.w - 1, x)), n = rooms.findIndex((r) => X < r.x + r.w), r = rooms[n], J = PLAN_JOIN;
+  const inR = (q, v) => at(q, (v - q.x) / q.w);
+  for (const [a, b] of [[rooms[n - 1], r], [r, rooms[n + 1]]]) if (a && b && Math.abs(X - b.x) < J) { const k = (X - b.x + J) / (2 * J), p = inR(a, b.x - J), q = inR(b, b.x + J); return p + (q - p) * k; }
+  return inR(r, X);
+}
+function planMini(ctx, X0, Y0, o) {
+  const { s, w, h, ox, oy } = MINI, mx = (u) => ox + Math.round(u * s), my = (u) => oy + Math.round(u * s);
+  const id = (o.rooms.find((r) => o.x < r.x + r.w) || o.rooms[3]).id, onWall = o.rooms.some((r) => r.x > 0 && Math.abs(o.x - r.x) < PLAN_JOIN), start = Math.abs(o.x - o.flat.start) < PLAN_JOIN;
+  const I = new Uint8Array(w * h).fill(PL.edge), put = (x, y, c) => { if (x >= 0 && y >= 0 && x < w && y < h) I[y * w + x] = c; };
+  if (!start) for (const [a, b, c, d] of MINI_FLOOR[id]) for (let y = my(b); y <= my(d); y++) for (let x = mx(a); x <= mx(c); x++) put(x, y, PL.paper);
+  // the cone, under the walls and the furniture
+  const mid = planLook(o.x, o.rooms), hs = (o.slit || 160) / 2, a0 = Math.min(planLook(o.x - hs, o.rooms), mid - MINI.half), a1 = Math.max(planLook(o.x + hs, o.rooms), mid + MINI.half);
+  const L = PLAN_PAGE.latch, end = planRay(L, mid, PLAN_WALLS9), far = Math.hypot(end[0] - L[0], end[1] - L[1]), fan = [[ox + L[0] * s, oy + L[1] * s]];
+  for (let k = 0; k <= 12; k++) { let p = planRay(L, a0 + (a1 - a0) * k / 12, PLAN_WALLS9); const q = far / Math.hypot(p[0] - L[0], p[1] - L[1]); if (onWall && q < 1) p = [L[0] + (p[0] - L[0]) * q, L[1] + (p[1] - L[1]) * q]; fan.push([ox + p[0] * s, oy + p[1] * s]); }   // on a wall's end nothing slips past it
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let c = false; for (let k = 0, m = fan.length - 1; k < fan.length; m = k++) { const [xk, yk] = fan[k], [xm, ym] = fan[m]; if ((yk > j + 0.5) !== (ym > j + 0.5) && i + 0.5 < (xm - xk) * (j + 0.5 - yk) / (ym - yk) + xk) c = !c; } if (c) put(i, j, C9.beige); }
+  for (let k = 0; k < 196; k++) put(Math.floor(ox + (L[0] + (end[0] - L[0]) * k / 200) * s), Math.floor(oy + (L[1] + (end[1] - L[1]) * k / 200) * s), C9.beige);   // its middle, so the tip never breaks up
+  const line = (x0, y0, x1, y1, c) => { for (let j = Math.min(y0, y1); j <= Math.max(y0, y1); j++) for (let i = Math.min(x0, x1); i <= Math.max(x0, x1); i++) put(i, j, c); };
+  for (const [k, a, mini] of PLAN_FURN) { if (!mini) continue;
+    if (k === 'v') line(mx(a[0]), my(a[1]), mx(a[0]), my(a[2]), PL.pencil); else if (k === 'l') line(mx(a[0]), my(a[1]), mx(a[2]), my(a[3]), PL.pencil);
+    else { const x0 = mx(a[0]), y0 = my(a[1]), x1 = mx(a[0] + a[2]), y1 = my(a[1] + a[3]), r = a[4] ? 1 : 0; line(x0 + r, y0, x1 - r, y0, PL.pencil); line(x0 + r, y1, x1 - r, y1, PL.pencil); line(x0, y0 + r, x0, y1 - r, PL.pencil); line(x1, y0 + r, x1, y1 - r, PL.pencil); } }
+  for (const [a, b, c, d] of PLAN_WALLS9) line(mx(a), my(b), mx(c), my(d), C9.moon);
+  line(mx(94) - 1, my(158) - 1, mx(94) + 1, my(158) + 1, C9.gold);   // you
+  for (let i = 0; i < w; i++) { put(i, 0, PL.paper); put(i, h - 1, PL.paper); } for (let j = 0; j < h; j++) { put(0, j, PL.paper); put(w - 1, j, PL.paper); }
+  const g = glyphs(start ? 'HALLWAY' : PLAN_NAMES[id], 'tiny'), gx = Math.round((w - g.w) / 2), gy = h - 11; for (let k = 0; k < g.pts.length; k += 2) put(gx + g.pts[k], gy + g.pts[k + 1], C9.moon);
+  // the arrow the way he pushes, either side of the name
+  const ps = o.push || 0; for (const d of [-1, 1]) for (let i = 0; i < 3; i++) for (let j = -i; j <= i; j++) put(d < 0 ? 5 + i : w - 6 - i, gy + 3 + j, d * ps > 0.13 ? C9.gold : PL.pencil);
+  const img = ctx.createImageData(w, h); for (let k = 0; k < w * h; k++) { const c = PLAN_RGB[I[k]]; img.data[k * 4] = c[0]; img.data[k * 4 + 1] = c[1]; img.data[k * 4 + 2] = c[2]; img.data[k * 4 + 3] = 255; }
+  ctx.putImageData(img, X0, Y0);
+  ctx.fillStyle = PC98[C9.beige]; ctx.fillRect(X0 + (w >> 1) - 11, Y0 - 3, 22, 6); ctx.fillStyle = PC98[C9.tan]; ctx.fillRect(X0 + (w >> 1) - 11, Y0 + 2, 22, 1);   // masking tape
+  LEAN_LAST.mini = { x: X0, y: Y0, w, h, room: start ? 'hallway' : id, cone: [a0, a1], end };
 }

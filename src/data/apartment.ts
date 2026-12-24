@@ -19,11 +19,11 @@ export const wet = (id: string) => id === 'shower' || id === 'bath';
 export const ACT_BY_ID = Object.fromEntries(ACTIVITIES.map(a => [a.id, a])) as Record<ActivityId, ActivityDef>;
 export const ROOM_NAME: Record<Room, string> = { living: 'Living room', kitchen: 'Kitchen', bathroom: 'Bathroom', bedroom: 'Bedroom', hallway: 'Hallway' };
 // How far each room is from yours on the blueprint (docs/design/her.md, Noise by distance). The plan as approved for
-// lean in (#77): your room at the hallway's end shares walls with the kitchen and the living room; the bedroom is off
-// the hallway further down (middle), the bathroom at the far end (far). Swapped from the build's first plan
+// the flat lean (ui/plan.ts): your room is next to the living room and across the hallway from the open kitchen; the bedroom is behind
+// its door (middle), the bathroom at the hallway's far end (far). Swapped from the build's first plan
 // (decisions 2026-11-23): she hears you half as well from the bath, twice as well on her phone in the bedroom.
 export const ROOM_DISTANCE: Record<Room, 'next' | 'middle' | 'far'> = { hallway: 'next', living: 'next', kitchen: 'next', bathroom: 'far', bedroom: 'middle' };
 /** Which side of the webcam picture each room is on, for his eyes (#37): -1 the viewer's left, 1 the right.
  *  The camera looks at him from his desk; your door is behind him, the hallway straight beyond it. As in the
- *  crack (#64): the kitchen, the bathroom and the bedroom are on the right, the living room on the left. */
-export const ROOM_LOOK: Record<Room, number> = { living: -1, bathroom: 1, bedroom: 1, kitchen: 1, hallway: 1 };
+ *  lean's flat: the living room and the kitchen are on the left, the bedroom and the bathroom on the right. */
+export const ROOM_LOOK: Record<Room, number> = { living: -1, bathroom: 1, bedroom: 1, kitchen: -1, hallway: 1 };

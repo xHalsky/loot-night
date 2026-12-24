@@ -4,7 +4,7 @@
 // everything is). It scrolls; it is not the real view from his door, so nothing here is a camera. One grid px of a room is one px on screen.
 // The rooms: Paweł's pictures in their own 48 colours; without them (a release) LEAN_CODE's flat blocks. Her: her sprites in her 24, or the rig.
 // The door's leaf and frame: the desk's Graphite.
-const LEAN_LAST = { xl: 200, xr: 296, seen: 0, her: null, hint: null, hand: null };   // the last frame drawn, for the tests and the coach marks
+const LEAN_LAST = { xl: 200, xr: 296, seen: 0, her: null, hint: null, hand: null, mini: null };   // the last frame drawn, for the tests and the coach marks
 const LEAN = { cx: 246, W: 492, H: 360, her: 379 };   // the slit's middle; her standing height
 const LEAN_PAL = [...PC98, '#17191e', '#24272e', '#363b44', '#2b2723', '#433d37', '#625a51', '#8d8479', '#c9c3b8'];
 const LEAN_INT = LEAN_PAL.map((h) => parseInt(h.slice(1), 16));
@@ -361,8 +361,8 @@ function leanProps(S, rx0, top, xl, xr, t, props) {
     for (let j = 0; j < fh; j++) { const hw = fw * Math.sin(Math.PI * (j + 1) / (fh + 1)); for (let i = -hw; i <= hw; i++) put(sx + i + (j > fh * 0.6 ? fl : 0), y0 - hh - 1 - j, j < fh * 0.35 ? HC.moon : HC.gold); }
   }
 }
-// the UI over the lean: the red bar (she can see you) at the top, over the slit, where the eyes are; the flat's four
-// rooms at the bottom.
+// the UI over the lean: the red bar (she can see you) at the top, over the slit, where the eyes are; the plan's
+// minimap in the lower right corner, on the dark wall.
 function leanUI(ctx, o, w, xl) {
   const crim = '#d23c5a', t = o.t || 0, look = o.look || 'busy';
   const fill = o.bar != null ? o.bar : look === 'sees' ? Math.min(1, (t % 3.2) * 0.7) : 0;   // the game passes its bar
@@ -376,13 +376,7 @@ function leanUI(ctx, o, w, xl) {
   ctx.fillStyle = '#363b44'; ctx.fillRect(bx - 1, by - 1, bw + 2, 6); ctx.fillStyle = '#0a0814'; ctx.fillRect(bx, by, bw, 4);
   if (fill > 0) { ctx.fillStyle = crim; ctx.fillRect(bx, by, Math.round(bw * fill), 4); ctx.fillStyle = '#e88a9c'; ctx.fillRect(bx, by, Math.round(bw * fill), 1); }
   if (look === 'tell') { ctx.fillStyle = crim; for (let x = 0; x < bw; x += 4) if (Math.sin(t * 9) > 0) ctx.fillRect(bx + x, by + 1, 2, 2); }
-  // the flat: its four rooms as cells, a gold tick where he looks, an arrow the way he pushes
-  if (!o.rooms) return;
-  const mw = 92, sy = LEAN.H - 14, sx = Math.max(14, xl - 120), at = (x) => sx + Math.round(x / o.flat.w * mw);
-  ctx.fillStyle = '#0a0814'; ctx.fillRect(sx - 11, sy - 3, mw + 22, 12);
-  for (const r of o.rooms) { ctx.fillStyle = '#d9a69c'; ctx.fillRect(at(r.x), sy - 1, at(r.x + r.w) - at(r.x) - 1, 5); ctx.fillStyle = '#0a0814'; ctx.fillRect(at(r.x) + 1, sy, at(r.x + r.w) - at(r.x) - 3, 3); }
-  ctx.fillStyle = '#f1a934'; ctx.fillRect(at(o.x) - 1, sy - 1, 3, 7);
-  const ps = o.push || 0; for (const d of [-1, 1]) { ctx.fillStyle = d * ps > 0.13 ? '#f1a934' : '#525a65'; for (let i = 0; i < 3; i++) ctx.fillRect(d < 0 ? sx - 8 + i : sx + mw + 6 - i, sy + 1 - i, 1, 1 + 2 * i); }
+  if (o.rooms) planMini(ctx, LEAN.W - MINI.w - 8, LEAN.H - MINI.h - 8, o);   // where he looks: the plan's minimap (blueprint.js)
 }
 // D (#382; docs/design/lean-control.md): his left hand round the door's edge, lower left of the slit, its fingertips LEAN_HAND.tip px past
 // the leaf's edge (into the gap, nothing more), its bottom off the frame; it moves with the edge as the door opens. Paweł's placeholder picture

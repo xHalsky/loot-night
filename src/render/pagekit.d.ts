@@ -39,6 +39,7 @@ declare module 'virtual:pagekit' {
     leanSeen(): number;
     leanHer(): { src: string; x: number; y: number; w: number; h: number } | null;
     leanHint(): number[] | null;
+    leanMini(): { x: number; y: number; w: number; h: number; room: string; cone: [number, number]; end: [number, number] } | null;
     leanHand(): (number | string)[] | null;
     lean(o: { act: string; stage: number; u: number; x?: number; top?: number; her?: { x: number; y: number } | null; rooms?: readonly { id: string; x: number; w: number }[]; flat?: { w: number; h: number }; shut?: string | null; push?: number; bathProps?: { img: HTMLImageElement | null; at: object }; bed?: object; bedShadow?: HTMLImageElement | null; slit: number; look: string; bar: number; t: number; open?: number; ui?: boolean; seePx?: number; hint?: boolean; hand?: HTMLImageElement | null; art?: Record<string, { img: HTMLImageElement | null; ax: number; ay: number; mode: string }> | null; roomPix?: import('./leanRooms').LeanRoomPix | null }): HTMLCanvasElement;
     setPhotoArt(f: (key: string) => { img: HTMLImageElement; crop: [number, number] } | null): void;

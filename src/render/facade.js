@@ -159,6 +159,7 @@ export const PK = {
   leanSeen: () => LEAN_LAST.seen,
   /** The lean's move hint in the last frame drawn (#381), for the tests: [x, y, w, h] or null. */
   leanHint: () => LEAN_LAST.hint,
+  leanMini: () => LEAN_LAST.mini,   // the minimap: where it is, the room it names, the cone's angles and end (the tests)
   /** His hand in the last lean frame (#382): [x, y, w, h, 'picture' | 'code'] or null. */
   leanHand: () => LEAN_LAST.hand,
   herWrap: (s, w = 90) => wrap9(s, w),   // her text's wrap, for the tests' fit lists (#373, #378)

@@ -3,11 +3,12 @@
 AI PLACEHOLDERS (Paweł redraws each one). The doorway is zoomed so its opening is wider than she is; for `click` it stays far behind her: she has
 walked up to the screen. Every cutout is sized by the same measure, eyes to chin (EYE_CHIN px). Colours: her own 24 a picture, flat; the doorway
 its own 24 with a light 4 x 4 ordered dither. 1-bit cutout, no smoothing in the game.
-  python3 tools/art/caught_pass.py <folder with caught_*.jpg and unplugged_cord.jpg> [out folder]"""
+  python3 tools/art/caught_pass.py <folder with caught_*.jpg and unplugged_cord.jpg> [out folder]
+  python3 tools/art/caught_pass.py doorway <caught_door picture> [out folder]   a new doorway behind her: her cutouts (tools/art/caught_cut/, each in its place and colours) don't change"""
 import sys, os
 import numpy as np
 from PIL import Image
-SRC = sys.argv[1]; OUT = sys.argv[2] if len(sys.argv) > 2 else 'src/assets/scenes/placeholder'
+NEW = sys.argv[1] == 'doorway'; ARG = sys.argv[2:] if NEW else sys.argv[1:]; SRC = ARG[0]; OUT = ARG[1] if len(ARG) > 1 else 'src/assets/scenes/placeholder'; CUTS = 'tools/art/caught_cut'
 W, H = 640, 360
 EYE_CHIN = 58
 # id: eyes' row and chin's row in the source, the column that goes to the picture's centre, where the chin's row lands
@@ -44,7 +45,7 @@ def kmeans(px, k, it=24, seed=3):
     return c.round()
 def snap(a, pal): return pal[((a[..., None, :] - pal) ** 2).sum(-1).argmin(-1)]
 def door(zoom, cy):
-    a = load('caught_door'); h, w = a.shape[:2]; cw, ch = w / zoom, w / zoom * H / W; cx = 1286
+    a = np.asarray(Image.open(SRC).convert('RGB')).astype(np.float32) if NEW else load('caught_door'); h, w = a.shape[:2]; cw, ch = w / zoom, w / zoom * H / W; cx = 1286
     box = (cx - cw / 2, max(0, cy - ch / 2)); im = Image.fromarray(a.astype(np.uint8)).crop((int(box[0]), int(box[1]), int(box[0] + cw), int(box[1] + ch)))
     return np.asarray(im.resize((W, H), Image.BOX)).astype(float)
 def dither(a, spread=9):
@@ -52,9 +53,14 @@ def dither(a, spread=9):
 os.makedirs(OUT, exist_ok=True)
 near, far = dither(door(1.62, 640)), dither(door(1.0, 724))
 def save(n, bg, rgb, m):
-    pal = kmeans(rgb[m], 24); out = bg.copy(); out[m] = snap(rgb[m], pal)
-    Image.fromarray(out.astype(np.uint8)).quantize(64, dither=0).convert('RGB') if False else Image.fromarray(out.astype(np.uint8)).save(os.path.join(OUT, n + '.png'))
-    print(n, 'colours', len(np.unique(out.reshape(-1, 3), axis=0)), 'bottom', m[-1].sum())
+    pal = kmeans(rgb[m], 24); her = snap(rgb, pal).astype(np.uint8); os.makedirs(CUTS, exist_ok=True)
+    Image.fromarray(np.dstack([her * m[..., None], m * 255]).astype(np.uint8), 'RGBA').save(os.path.join(CUTS, n + '.png')); put(n, bg)
+def put(n, bg):
+    c = np.asarray(Image.open(os.path.join(CUTS, n + '.png'))); m = c[..., 3] > 0; out = bg.copy(); out[m] = c[m][:, :3]
+    Image.fromarray(out.astype(np.uint8)).save(os.path.join(OUT, n + '.png')); print(n, 'colours', len(np.unique(out.reshape(-1, 3), axis=0)), 'bottom', m[-1].sum())
+if NEW:
+    for n in JOBS: put(n, near)
+    put('caught_click', far); sys.exit()
 for n, (ey, chin, cx, at) in JOBS.items():
     a, al = cut(load(n)); s = EYE_CHIN / (chin - ey); rgb, m = fit(a, al, s, round(W / 2 - cx * s), round(at - chin * s)); save(n, near, rgb, m)
 a, al = cut(load('caught_click')); s = W / a.shape[1]; rgb, m = fit(a, al, s, 0, 0); save('caught_click', far, rgb, m)

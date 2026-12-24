@@ -81,6 +81,15 @@ async def main():
             check(abs(await ev(X) - 1973) < 1.5 and await ev("L.leanSeen()") == 0, f'x{k}: it opens on the middle wall, she is not in view'); check(not await ev("L.pointer.info().shown") and await ev("!!L.pk.leanHint() && !!L.pk.leanHand()"), f'x{k}: no pointer; the hint and his hand are up')
             await pg.mouse.move(door[0] - 700, door[1], steps=3); await pg.mouse.move(door[0], door[1], steps=3); await pg.wait_for_timeout(250); d = 1973 - await ev(X)
             check(abs(d) < 150 and await ev("L.leanSeen()") == 0, f'x{k}: a quick swipe 700 px and back moves the view {d:.0f} px: she is not found')
+            # the minimap (blueprint.js planMini): it names the room he looks into, its cone ends in that room, and it is the same wherever she is
+            M = await ev("L.pk.leanMini()"); clip = {'x': (148 + M['x']) * k, 'y': M['y'] * k, 'width': M['w'] * k, 'height': M['h'] * k}; SP = ((300, 'living'), (850, 'living'), (1620, 'kitchen'), (1973, 'hallway'), (2400, 'bedroom'), (3218, 'bathroom'), (3476, 'bathroom')); pics = []
+            for act, room in (('tv', 'living'), ('tea', 'kitchen'), ('mask', 'bathroom')):
+                await ev(SET(act, room, 50, 'mask' if act == 'mask' else None) + '0'); one = []
+                for x, want in SP:
+                    await ev(f"L.leanAt(({x} - 32) / 3615); n.lean.lookT=99; 0"); await pg.wait_for_timeout(120); got = await ev("L.pk.leanMini()"); one.append(await pg.screenshot(clip=clip)); act == 'tv' and check(got['room'] == want, f"x{k}: the minimap at {x}: {got['room']}")
+                pics.append([Image.open(io.BytesIO(q)).convert('RGB').tobytes() for q in one])
+            check(pics[0] == pics[1] == pics[2] and len(set(pics[0])) == len(SP), f'x{k}: the minimap never shows where she is (7 looks, the same with her in three rooms)')
+            await ev(SET('tv', 'living', 50) + 'L.leanAt((1973 - 32) / 3615); n.lean.lookT=99; 0')
             x0 = await ev(X); await pg.mouse.move(0, door[1], steps=4); await pg.wait_for_timeout(300); a = await ev(X); await pg.wait_for_timeout(1000); c = await ev(X); dist[k] = a - c
             check(280 < a - c < 440, f'x{k}: at the screen\'s left edge it goes on scrolling, about LEAN_SPEED ({a - c:.0f} px in 1 s)')
             for _ in range(120):
