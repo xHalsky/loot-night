@@ -2073,6 +2073,8 @@ function drawGhost(hn: NonNullable<ReturnType<typeof tutHint>>) {
   if (fade < 0.5) { const hand = ptrSprite('gauntletOpen'); coachCtx.drawImage(hand.c, cx - hand.hot[0], cy - hand.hot[1]); }
 }
 let stepPreviewOn = false;   // O1's stills: the preview owns the coach canvas
+/** His thought about her open photo is up (`selfie`, #604): it goes in front of the photo, at its foot, and the photo stays lit. */
+const overPhoto = () => !!S.g.night?.photo && tutCur()?.id === 'selfie';
 function drawCoachScreen() {
   if (stepPreviewOn) return;
   const g = S.g, now = performance.now(), live = tutCur(), ghost = live ? null : tutGhost(), c = live ?? ghost;   // the ghost: the keycap's 0.15 s flash after the action landed
@@ -2084,13 +2086,13 @@ function drawCoachScreen() {
   const hintOn = !!hn && hn.shown && PK.ready() && g.screen === 'night' && !g.paused && !g.howto && !(g.night?.scare) && caughtT(now) < 0 && !inspectOpen;
   if (hintOn) { gate = null; coachCanvas.style.display = 'block'; coachHits = []; tutRectNow = null; if (now - coachAt >= 66) { coachAt = now; drawHint(hn!); } return; }
   const on = !!go || (on0 && !!c);
-  coachCanvas.style.display = on ? 'block' : 'none';
+  coachCanvas.style.display = on ? 'block' : 'none'; coachCanvas.style.zIndex = on && overPhoto() ? '46' : '';   // #604: his thought in front of her photo (#modalArea is 45)
   if (!on) { gate = null; coachHits = []; tutRectNow = null; return; }
   coachAt = now;   // #473: redrawn every frame (the dimmed copy of the frame follows the live layers, her slowed walk included; the arrow's bob is a whole pixel a step by the clock, T4 #268)
   // O2 (#458): every step in one look (PK.step): the dim with its target cut out and ringed, the box at the bottom centre
-  const stepOf = (kind: 'do' | 'see' | 'story', page: string | undefined, gold: string | undefined, shapes: (StepShape | null)[], side: string | undefined, bt: number, tag: string, extra: { keyed?: boolean; n?: number; done?: boolean } = {}) => {
+  const stepOf = (kind: 'do' | 'see' | 'story', page: string | undefined, gold: string | undefined, shapes: (StepShape | null)[], side: string | undefined, bt: number, tag: string, extra: { keyed?: boolean; n?: number; done?: boolean; low?: boolean } = {}) => {
     const a = stepLookArgs(shapes, tag); gateLook = a.look;
-    return PK.step({ kind, page, gold, side, bt, t: now / 1000, nudge: tutNudgeY(), flash: !!ghost, ...a, holes: tipHoles(), ...extra }, now / 1000);
+    return PK.step({ kind, page, gold, side, bt, t: now / 1000, nudge: tutNudgeY(), flash: !!ghost, ...a, holes: overPhoto() ? [PK.photoRect(S.g.night!.photo!.key)] : tipHoles(), ...extra }, now / 1000);
   };
   let r: ReturnType<typeof PK.step>, rects: (R4 | null)[] = [], shapesNow: (StepShape | null)[] = [];
   if (go) { const d = TUT.letsgo; rects = [go]; shapesNow = [{ rect: go, clip: layerClip(go) }]; r = stepOf('do', undefined, d.body, shapesNow, d.side ?? 'right', now / 1000, 'letsgo'); }
@@ -2106,7 +2108,7 @@ function drawCoachScreen() {
     } else {
       const pg = tutPage()!, page = lines[Math.min(pg.page, lines.length - 1)] ?? '', typed = Math.min(page.length, pg.typed);
       if (d.form === 'thought') talkTick(page, typed, T.THOUGHT_VOICE, now / 1000, T.THOUGHT_VOL);   // his blip as it types
-      r = stepOf(kind, page, undefined, shapes, d.side ?? 'below', c!.t, c!.id, { n: typed, done: typed >= page.length });
+      r = stepOf(kind, page, undefined, shapes, d.side ?? 'below', c!.t, c!.id, { n: typed, done: typed >= page.length, low: overPhoto() });
     }
   }
   tutRectsNow = go ? [] : rects.filter((x): x is R4 => !!x); tutRectNow = tutRectsNow[0] ?? null;   // the tests' L.tut.rect(): the first target

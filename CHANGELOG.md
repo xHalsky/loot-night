@@ -3,6 +3,10 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.421.1 (2026-12-24)
+
+- **His thought about her goodnight photo can be read** (Fixes #604): its box was drawn under the photo's window. Now it sits in front, at the photo's foot, and the photo stays lit while the rest dims.
+
 ## 0.421.0 (2026-12-24)
 
 - **Monday's goodnight photo always comes** (Fixes #601; `claude/loot-night-big-teases.md` §4). Every Monday she goes to bed she sends the new photo, whatever her Mood: "Your side's cold.", or with her Mood red

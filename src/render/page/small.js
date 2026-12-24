@@ -740,6 +740,7 @@ function stepEdge(outline, bb, side, cross) {
  *  centre of the desk (fallback: true; the debug overlay lists it). */
 function stepPlace(o, B) {
   const r0 = (o.rects || []).filter(Boolean)[0], look = o.look, W = 640, pad1 = (o.pad ?? 2) + 1;
+  if (!r0 && o.low) return { box: [156 + Math.floor((476 - B.w) / 2), 354 - B.h], arrow: null, side: null, fallback: false };   // his thought about her open photo (#604): under her, over the photo's foot
   if (!r0) {   // no target (a story page): centred on the monitor's picture
     return { box: [STEP_PICTURE[0] + Math.floor((STEP_PICTURE[2] - B.w) / 2), STEP_PICTURE[1] + Math.floor((STEP_PICTURE[3] - B.h) / 2)], arrow: null, side: null, fallback: false };
   }

@@ -61,7 +61,13 @@ async def main():
             check(pi >= 0, f'her photo is in the chat ({pi})')
             await go(f'photoOpen|{pi}'); await pg.wait_for_timeout(300)
             check(await until("(L.tut.cur()||{}).id === 'selfie'", 8000), 'opening it: `selfie` (a story)')
-            await pg.wait_for_timeout(500); await pg.screenshot(path=f'test/shots/bed_{mood}_selfie.png')
+            await pg.wait_for_timeout(500)
+            await pg.wait_for_timeout(3500)
+            await pg.screenshot(path=f'test/shots/bed_{mood}_selfie.png')
+            from PIL import Image
+            im = Image.open(f'test/shots/bed_{mood}_selfie.png').convert('RGB'); r = await ev("L.tut.arrow().rect"); want = Image.open('src/assets/scenes/placeholder/goodnight_bed.png').convert('RGB'); px, py = (await ev("L.pk.photoRect('goodnight')"))[:2]
+            paper = sum(im.getpixel((x * K, (r[1] + 8) * K)) == im.getpixel(((r[0] + 8) * K, (r[1] + 8) * K)) for x in range(r[0] + 8, r[0] + r[2] - 8)); check(paper == r[2] - 16, f'his thought is whole, in front of the photo ({paper} of {r[2] - 16} px of its paper)')
+            off = sum(im.getpixel(((px + 6 + x) * K, (py + 16 + y) * K)) != want.getpixel((x, y)) for y in range(0, 206) for x in range(180)); check(off == 0, f'above the Goodwill chip the photo is lit, 1:1 ({off} off)')
             for _ in range(8):
                 if (await ev("(L.tut.cur()||{}).id")) != 'selfie': break
                 await pg.keyboard.press('Enter'); await pg.wait_for_timeout(250)

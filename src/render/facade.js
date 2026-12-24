@@ -143,6 +143,8 @@ export const PK = {
   shot: (key) => shotWarm(key).canvas,
   /** Her selfies as pictures (0.221.0): f(key) -> { img, crop: [x, y] } or null (the code-drawn selfie). */
   setPhotoArt: (f) => PHONEOS.setSelfieArt(f),
+  /** Her open photo's window, frame px (#604). */
+  photoRect: (key) => PHONEOS.photoBox(key),
   photo: (key, t, o) => {
     shotWarm(key); const c = smCanvas('photo', 640, 360), g = c.getContext('2d'); g.clearRect(0, 0, 640, 360);
     PHONEOS.photoWindow(g, key, t, o || {});
