@@ -36,7 +36,7 @@ The bedroom has to be one room across the zip, come to bed and the lean.
 
 **The sound** (#606). Paweł, 2026-12-24: one sound for every step, its pitch changing with the way down, right for a fast pull and for little ones. The sound is his own `clack.mp3` (15:09), a small tick and the clack 46 ms after
 it. A step on its own is the whole of it; the steps of a pull that runs come closer together than its two hits, so they are the clack alone (`T.ZIP_WHOLE_SEC`; my call). 32 steps (`T.ZIP_STEPS`) on the audio clock, about 35 a second at
-most, so a fast pull stays even. The pitch climbs (`T.ZIP_PITCH`; my call: up reads as getting there). The catch and the stop are the same clack, lower (`tools/sfx/zip.py`). Its source and licence are to be confirmed before it ships.
+most, so a fast pull stays even. The pitch climbs (`T.ZIP_PITCH`; my call: up reads as getting there). The catch and the stop are the same clack, lower (`tools/sfx/zip.py`). It is from freesound.org; which sound and its licence are to be confirmed before it ships.
 
 **Rejected.** One recording cut into 60 ms pieces set off by the pull (0.420.0): it sounded like a toy. Whole recorded pulls, or one whose tone follows the hand (0.422.0): their own speed is heard, too fast for a slow hand. A click from the zipper Paweł sent with a built ring under it (0.423.0): thin. Clacks with a thump under them, a latch, a wood block or a bolt (0.426.0), and three dry clicks (0.428.0), all built from free recordings: not the sound he had in his head. A dissolve from the zip to the tee: two of her in one picture, and she changes clothes there. Her words in the big window at the bottom: it covers the zip's last third.
 

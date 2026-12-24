@@ -2,7 +2,7 @@
 """Her dress zip: Paweł's own clack for every step of the pull (zip/clack.mp3, 2026-12-24; claude/loot-night-big-teases.md §4). It is two hits: a small tick, and the clack 46 ms later.
   zip_step   the whole of it, as he sent it: a step on its own     zip_hit    only the clack: the steps of a pull that runs, closer together than its two hits
   zip_snag   it catches: the clack twice, lower and dull           zip_end    the stop: the whole of it, lower and with more weight
-The game plays the steps higher the lower the pull is (sfx.zipClack, T.ZIP_PITCH). **Not shippable yet:** source and licence of clack.mp3 from Paweł, to confirm.
+The game plays the steps higher the lower the pull is (sfx.zipClack, T.ZIP_PITCH). **Not shippable yet:** clack.mp3 is from freesound.org (Paweł); which sound and its licence are to be confirmed.
 Not this: a recording cut in pieces (0.420.0), whole recorded pulls (0.422.0: too fast), a built ring under a click (0.423.0: thin), clacks and clicks built from other recordings (0.426.0, 0.428.0).
    python3 tools/sfx/zip.py [out folder]"""
 import os, subprocess, sys, numpy as np

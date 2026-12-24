@@ -35,8 +35,8 @@ recordings in `fuel/found/`, copied as given (MP3, 44.1 kHz, 128 kbps; their lev
 - `fuel_cough` (he chokes, 0.50 s, mono; replaces the pack's `sfx-D-cough`): source and licence: from Paweł, to confirm.
 - `fuel_ahh` (his satisfied ahh, 1.07 s, stereo): source and licence: from Paweł, to confirm.
 
-`zip_*` (her dress zip, #606) comes from `zip.py`: all of it from Paweł's `zip/clack.mp3` (0.34 s, stereo, 128 kbps). **Not shippable yet:** source and licence:
-from Paweł, to confirm.
+`zip_*` (her dress zip, #606) comes from `zip.py`: all of it from Paweł's `zip/clack.mp3` (0.34 s, stereo, 128 kbps). Source: freesound.org (Paweł, 2026-12-24).
+**Not shippable yet:** which sound it is and its licence (Freesound has CC0, CC BY and CC BY-NC; BY-NC can't go in a game we sell).
 
 `fuel_mus_*` (Goblin Fuel's music, #409) comes from `fuel_music.py`: the design chat's WAVs in `fuel/music/`, encoded as given (no level
 match); `fuel_music_synth.py` and `fuel_music_chip.py` are the scripts that made them (they reproduce them byte for byte).
