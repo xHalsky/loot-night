@@ -2,14 +2,14 @@
 // The big teases (claude/loot-night-big-teases.md): one picture of her, through his eyes, over the whole screen in the couch scene's frame (sceneframe.js: the
 // dotted plum, the stitched border, the heart crest, the place's plate; no cards); her words in a small paper window on the picture.
 // Monday's zip is three pictures and a pull. To her waist: the closed one, and inside the opening the waist one, whose own teeth and fold run along the
-// opening (row by row, moved in towards the track). From the waist on her strap has slipped: the last picture, its V drawn up to where the pull is, and
-// the closed dress under the pull. No colour is mixed; the last stretch of the V leaves rows out to fit.
-//   v = { img, imgFrom (606 x 330), k (0..1, the 8 x 8 Bayer from imgFrom to img), zip: { slip (past the waist), closed, waist, low, pull, y (the pull's row), row0, track, left, right, lowRight, lowFlap,
+// opening (row by row, moved in towards the track). From the waist on her strap has slipped: the last picture as it is, its two
+// rows of teeth drawn together so that they meet at the pull, the closed dress outside them. No colour is mixed and nothing is scaled.
+//   v = { img, imgFrom (606 x 330), k (0..1, the 8 x 8 Bayer from imgFrom to img), zip: { slip (past the waist), closed, waist, low, pull, y (the pull's row), row0, track, left, right, lowLeft, lowRight,
 //         at: {x, y}, end (at her waist), last (all the way), glow (0 none, 1 gold) } | null, zipFrom (the same, on imgFrom), say: { who, line, n, done, t, more (a ▶ when done) } | null,
 //         box: { x, y }, plate, fade, dark (0..1: the picture alone goes dark, her words stay), spot: { x, y, rx, ry, k (0..1 held), on, glow } | null }
 //   (zip, spot: in the picture's pixels; box: on the 640 x 360)
 // ===========================================================================
-const TZ_EDGE = 3, TZ_HANG = 5, TZ_FROM = 34, TZ_SIDE = 6;   // the teeth's width; the pull hangs from this row of it (main.ts zipHitAt knows it too); the last V moves from this far over the waist, with this much of the dress beside it
+const TZ_EDGE = 3, TZ_HANG = 5, TZ_FROM = 34;    // the teeth's width; the pull hangs from this row of it (main.ts zipHitAt knows it too); the last teeth start to close from this far over the waist
 let TZ_CV = null, TZ_KEY = '', TZ_BOX = null;
 const TZ_W = 192, TZ_WIN = { x: 12, y: 10, w: 616, h: 340 }, TZ_ART = { x: 17, y: 15, w: 606, h: 330 };
 const tzAt = (z, a, r) => a[Math.max(0, Math.min(a.length - 1, r - z.row0))];
@@ -28,12 +28,19 @@ function tzOpening(z) {
 const tzPullX = (z) => Math.round(z.track[Math.max(0, Math.min(z.track.length - 1, z.y + TZ_HANG - z.row0))] - z.track[0]) + z.at.x;
 function tzZip(D, z) {
   let own = false; const P = sfRGB(z.pull), px = (S, sx, sy, x, y) => { const s = (sy * S.w + sx) * 4, d = (y * TZ_ART.w + x) * 4; if (S.D[s + 3] < 128) return; D[d] = S.D[s]; D[d + 1] = S.D[s + 1]; D[d + 2] = S.D[s + 2]; };
-  if (z.slip) {   // the last picture is under it: its V from TZ_FROM over the waist down is taken off (the closed dress), then set back so that it ends at the pull
-    const C = sfRGB(z.closed), O = sfRGB(z.low), top = z.end - TZ_FROM, tip = z.y + 1, k = (z.last + 1 - top) / (tip - top), foot = z.last + z.pull.height + 2;
-    const L = (y) => Math.round(tzAt(z, z.lowFlap, y)) - 2, R = (y) => Math.round(tzAt(z, z.lowRight, y)) + TZ_SIDE;   // from the flap's teeth to a little of the dress on the right
+  if (z.slip) {   // the last picture is under it, its strap off: her back is its own, 1:1; only the two rows of teeth stand closer, so that they meet at the pull, with the closed dress outside them
+    const C = sfRGB(z.closed), O = sfRGB(z.low), top = z.end - TZ_FROM, tip = z.y + 1, k = (z.last + 1 - top) / (tip - top), foot = z.last + z.pull.height + 3, L = (r) => tzAt(z, z.lowLeft, r), R = (r) => tzAt(z, z.lowRight, r);
     if (z.y >= z.last) own = true; else {
-      for (let y = top; y < foot; y++) for (let x = L(y) - (y < z.last - 2 ? 3 : 9); x <= R(y); x++) px(C, x, y, x, y);   // (its own pull hangs a little to the left)
-      for (let y = top; y < tip; y++) { const q = Math.min(z.last, Math.round(top + (y - top) * k)), dx = Math.round(tzAt(z, z.track, y) - tzAt(z, z.track, q)); for (let x = L(q); x <= R(q); x++) px(O, x, q, x + dx, y); }
+      const at = (y) => { const q = Math.min(z.last - 1, Math.round(top + (y - top) * k)), d = tzAt(z, z.track, y) - tzAt(z, z.track, q); return { q, l: Math.round(Math.max(L(y), L(q) + d)), r: Math.round(Math.min(R(y), R(q) + d)) }; };
+      for (let y = top; y < foot; y++) {
+        const e = y < tip ? at(y) : null, x0 = Math.round(L(y)) - (y < z.last - 2 ? 4 : 7), x1 = Math.round(R(y)) + (y < z.last - 2 ? 4 : 7);
+        for (let x = x0; x <= x1; x++) if (!e || x < e.l || x > e.r) px(C, x, y, x, y);
+        if (!e) continue;
+        const n = y + 1 < tip ? at(y + 1) : e, ql = Math.round(L(e.q)), qr = Math.round(R(e.q));
+        for (let i = -2; i <= 1; i++) { px(O, ql + i, e.q, e.l + i, y); px(O, qr - i, e.q, e.r - i, y); }
+        for (let x = e.l; x < n.l - 1; x++) px(O, ql, e.q, x, y);   // a slanted edge: a row's teeth run on to where the next one's start
+        for (let x = e.r; x > n.r + 1; x--) px(O, qr, e.q, x, y);
+      }
     }
   } else if (z.y >= z.end) { D.set(sfRGB(z.waist).D.subarray(0, D.length)); own = true; }   // at her waist: the waist picture, whole, with its own pull
   else {

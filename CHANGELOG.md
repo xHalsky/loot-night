@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.428.0 (2026-12-24)
+
+**The zip's last picture, and a click for every step** (#608, #606).
+
+- **The last picture is Paweł's `zip_open_zoomed_out_safe`** (his decision, 14:25), whole and untouched: the dress open below her hips, one strap slipped, black briefs that cover her. The zip runs 39 rows further
+  down than in 0.426.0. It catches at her waist as before, her strap slips on the next pull, and then the picture under it is the real one; only its two rows of teeth stand closer together, so that they meet at the pull.
+  `ZIP_LAST` 0 still makes her waist the end, if testers find it too much.
+- **Every step is a click** (Paweł: "None of the zip sounds right, it needs to be more of a *click*"). The clacks with a thump under them are out. Each new one is over in 15 to 25 ms, from real CC0 recordings (VCSL's ratchet, claves
+  and wood click, Kenney's metal click). Three to pick from in the dev panel: A ratchet (the default, my call), B pen, C switch. The pitch still climbs on the way down. The stop is a press stud going home.
+- 32 steps over the longer way (they were 24), so a step is as long as before. Two clicks never land closer than 24 ms, so one slow frame doesn't bunch them.
+- The new fan service rule (Paweł, 14:22) is in `CLAUDE.md` and the design bible (docs only, its own commit).
+- Checked: `test/zip.ts`, `test/zip.py` at x2 and x3; every picture 1:1 in its own colours. Seeded sims byte for byte the same.
+
 ## 0.427.1 (2026-12-24)
 
 - **The come to bed step no longer stops the night** (Fixes #610): the game runs under it and she stays lit beside the answer, so looking at her, waiting or "Coming, babe" all end it. Before, only the answer did, and it ends the night.

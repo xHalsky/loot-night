@@ -189,6 +189,7 @@ const heardAt: [string, number][] = [];
 export const soundLogT = (clear = false) => { const out = heardAt.slice(); if (clear) heardAt.length = 0; return out; };
 
 /** The zip's pitch at `at` (0..1) of the way: T.ZIP_PITCH octaves from the first step to the stop, as recorded in the middle. */
+let zipLast = -1;
 export const zipRate = (at: number) => 2 ** (T.ZIP_PITCH * (at - 0.5));
 /** Starts a sample cue; returns its source and gain (to stop it), or null when it is not loaded (yet). */
 function start(cue: string, o: PlayOpts = {}): { src: AudioBufferSourceNode; g: GainNode } | null {
@@ -951,8 +952,11 @@ export const sfx = {
   monitorOff() { play('cg_monoff', { bus: 'loud' }); },    // her 3rd catch: the button, the backlight dying
   monitorOn() { play('cg_monon', { bus: 'loud' }); },
   plugPull() { play('cg_plug', { bus: 'loud' }); },        // the plug out of the wall, the speakers' pop, the PC's fans running down
-  /** Her dress zip (big teases §4): one clack a step, `at` 0..1 of the way down, `sec` into this frame (so a fast pull stays even); its pitch climbs with the way. */
-zipClack(at: number, sec = 0) { const cue = ['zip_a', 'zip_b', 'zip_c'][T.ZIP_CLACK] ?? 'zip_a'; play(cue, { bus: 'loud', when: sec, rate: zipRate(at), vol: 0.85 + 0.15 * at, offset: onsetAt[cue] }); },
+  /** Her dress zip (big teases §4): one click a step, `at` 0..1 of the way down, `sec` into this frame (so a fast pull stays even); its pitch climbs with the way. */
+zipClack(at: number, sec = 0) {
+    const cue = ['zip_a', 'zip_b', 'zip_c'][T.ZIP_CLACK] ?? 'zip_a', now = audioTime(), want = now + sec, t = Math.max(want, zipLast + T.ZIP_GAP_SEC);   // a late frame never lands two on top of each other
+    zipLast = Math.min(t, want + 0.08); play(cue, { bus: 'loud', when: zipLast - now, rate: zipRate(at), vol: 0.85 + 0.15 * at, offset: onsetAt[cue] });
+  },
   zipSlip() { play('stepsoft', { bus: 'loud', vol: 0.8, rate: 1.5 }); },   // her strap, the cloth
   zipSnag() { play('zip_snag', { bus: 'loud', offset: onsetAt.zip_snag }); },
   zipEnd() { play('zip_end', { bus: 'loud', rate: zipRate(1) / 2 ** (Math.abs(T.ZIP_PITCH) / 2), offset: onsetAt.zip_end }); },

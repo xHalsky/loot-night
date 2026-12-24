@@ -6,7 +6,7 @@
 export const MIX: Record<string, number> = {
   // her (apartment bus, also scaled by room distance)
   cg_burst: 0.8, cg_turn: 1, cg_caught: 0.8, cg_letoff: 0.55, cg_safe: 0.4, cg_monoff: 0.85, cg_monon: 0.6, cg_plug: 0.95,   // after her caught picture (2026-12-24)
-  zip_a: 0.8, zip_b: 0.8, zip_c: 0.8, zip_snag: 0.85, zip_end: 0.9,   // her dress zip (tools/sfx/zip.py): tune by ear
+  zip_a: 1, zip_b: 1, zip_c: 1, zip_snag: 0.85, zip_end: 1.3,   // her dress zip (tools/sfx/zip.py): tune by ear
   step: 0.75, stepsoft: 0.55, latch: 0.55, door: 0.5, doorclose: 0.45, plate: 0.35, hum: 0.4,
   tv: 0.3, laugh: 0.26, credits: 0.34,   // through the set's speaker (#158)
   kettle: 0.5, kettleoff: 0.5, shower: 0.5, dryer: 0.45,   // kettle: the full boil, a step over kettle_boil2 (at 0.4 it was quieter; #595)

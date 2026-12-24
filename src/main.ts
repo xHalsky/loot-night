@@ -520,7 +520,7 @@ function eveningNow(i: number) {
 }
 /** The dev panel: Monday's opener from the zip, now; the night after it starts fresh. */
 function openerNow() { S.g.night = null; S.g.screen = 'title'; S.g.paused = false; S.g.howto = false; S.g.voice = null; prologueBegin(); }
-// Monday's zip (claude/loot-night-big-teases.md §4): the pull follows the mouse; every step of it is a clack
+// Monday's zip (claude/loot-night-big-teases.md §4): the pull follows the mouse; every step of it is a click
 const zipHitAt = (ev: PointerEvent) => {
   if (!zipOn() || zipStage() !== 'pull') return false;
   const [x, y] = canvasXY(prologueCanvas, ev), m = T.ZIP_HIT_PX, py = zipY(), px = ZIP_PULL.x + ZIP_TRACK[Math.min(ZIP_TRACK.length - 1, py + 5 - ZIP_ROW0)] - ZIP_TRACK[0], u = x - TEASE_ART.x, v = y - TEASE_ART.y;

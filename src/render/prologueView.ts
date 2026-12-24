@@ -3,7 +3,7 @@
 import { PRO_TIME, PRO_ASK, PRO_CHOICES, ProPic } from '../data/prologue';
 import { proLine, proTyped, proLineDone, proChoosing, proFade, proT, proPic, proPicFrom, proDissolve, proSel } from '../systems/prologue';
 import { zipOn, zipStage, zipY, zipGlow, zipDissolve, zipFade, zipT, zipCutting, zipSlip } from '../systems/zip';
-import { ZIP_ART, ZIP_ROW0, ZIP_TRACK, ZIP_LEFT, ZIP_RIGHT, ZIP_LOW_RIGHT, ZIP_LOW_FLAP, ZIP_PULL, ZIP_WAIST, ZIP_LOW, ZIP_PLATE } from '../data/teases';
+import { ZIP_ART, ZIP_ROW0, ZIP_TRACK, ZIP_LEFT, ZIP_RIGHT, ZIP_LOW_RIGHT, ZIP_LOW_LEFT, ZIP_PULL, ZIP_WAIST, ZIP_LOW, ZIP_PLATE } from '../data/teases';
 import { stillImage } from './stillArt';
 import { whenCard, herCard } from './sceneFrameView';
 
@@ -33,7 +33,7 @@ export function prologueView() {
 export function zipView() {
   if (!zipOn()) return null;
   const st = zipStage(), L = proLine(), pic = (id: string) => stillImage(id), closed = pic(ZIP_ART.closed), low = pic(ZIP_ART.low), k = zipDissolve(), sl = zipSlip(), pull = st === 'pull';
-  const zip = (slip: boolean) => ({ slip, closed, waist: pic(ZIP_ART.waist), low, pull: pic(ZIP_ART.pull), y: zipY(), row0: ZIP_ROW0, track: ZIP_TRACK, left: ZIP_LEFT, right: ZIP_RIGHT, lowRight: ZIP_LOW_RIGHT, lowFlap: ZIP_LOW_FLAP, at: ZIP_PULL, end: ZIP_WAIST, last: ZIP_LOW, glow: zipGlow() });
+  const zip = (slip: boolean) => ({ slip, closed, waist: pic(ZIP_ART.waist), low, pull: pic(ZIP_ART.pull), y: zipY(), row0: ZIP_ROW0, track: ZIP_TRACK, left: ZIP_LEFT, right: ZIP_RIGHT, lowRight: ZIP_LOW_RIGHT, lowLeft: ZIP_LOW_LEFT, at: ZIP_PULL, end: ZIP_WAIST, last: ZIP_LOW, glow: zipGlow() });
   const slips = pull && sl >= 0 && sl < 1, from = slips || (!pull && k < 1), done = sl >= 0 ? low : pic(ZIP_ART.waist);
   return {   // the slip and the last stretch into the whole picture: the state before it dissolves away
     img: pull ? (sl >= 0 ? low : closed) : st === 'far' || zipCutting() ? done : pic(ZIP_ART.tee), imgFrom: from ? (slips || sl < 0 ? closed : low) : null, k: slips ? sl : k, zip: pull ? zip(sl >= 0) : null, zipFrom: from ? zip(!slips && sl >= 0) : null,
