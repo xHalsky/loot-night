@@ -19,15 +19,17 @@ export const SELFIE_ART: Record<string, { id: string; crop: [number, number]; pr
   jersey: { id: 'selfie_hoodie', crop: [53, 38] },
   duvet: { id: 'selfie_bed', crop: [37, 64] },
   goodnight: { id: 'goodnight_bed', crop: [50, 65] },   // Monday's goodnight photo (#601): her face, one shoulder and its strap, so the bubble never reads as undressed; without it the code-drawn duvet selfie
+  pillow: { id: 'goodnight_pillow', crop: [34, 56] },   // her goodnight on the other nights (Friday to Sunday): hugging his pillow
   // her weekday selfies (0.368.0, claude/loot-night-weekday-selfies.md §5): AI placeholders, the code-drawn duvet selfie without them
-  couch_intro: { id: 'selfie_couch_intro', crop: [90, 60] },   // her shin and foot up, the TV behind (Paweł, 0.373.0: more legs)
-  couch_episode: { id: 'selfie_couch_episode', crop: [62, 44] },   // the same
-  couch_climax: { id: 'selfie_couch_climax', crop: [54, 24] },   // the funeral on her TV (Paweł, 0.373.0)
-  couch_credits: { id: 'selfie_couch_credits', crop: [53, 34] },   // the credits and her toes (0.370.0)
-  headstand: { id: 'selfie_headstand', crop: [40, 150] },          // her face
+  // new pictures on 2026-12-24 (claude/loot-night-selfies-v2.md, #609): her own view down her legs to the TV, one a stage; her face on the others
+  couch_intro: { id: 'selfie_couch_intro', crop: [66, 60] },   // her feet, the wine and her show's first people
+  couch_episode: { id: 'selfie_couch_episode', crop: [72, 58] },   // the dinner on her TV
+  couch_climax: { id: 'selfie_couch_climax', crop: [56, 66] },   // her glass and her knee
+  couch_credits: { id: 'selfie_couch_credits', crop: [28, 86] },   // her legs
+  headstand: { id: 'selfie_yoga', crop: [36, 48] },   // right after it (the key is the old photo's: it is in saved chats)
   pasta_closeup: { id: 'selfie_pasta_closeup', crop: [53, 50] },   // her eyes over the pot
-  bed_reading: { id: 'selfie_bed_reading', crop: [50, 138] },      // the book and her hand
-  mirror_selfie: { id: 'selfie_mirror', crop: [36, 26] },          // her face and the phone
+  bed_reading: { id: 'selfie_bed_reading', crop: [52, 164] },   // her face, upside down on purpose
+  mirror_selfie: { id: 'selfie_mirror', crop: [62, 44] },
   // the fakeout B (#527): its bubble is its own picture (74 x 54, painted whole), not a crop; Paweł 2026-12-21 11:38
   fake_couch: { id: 'selfie_fake_couch', crop: [53, 34], preview: 'selfie_fake_couch_preview' },
 };

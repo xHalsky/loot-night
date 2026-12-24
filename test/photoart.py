@@ -53,9 +53,9 @@ async def main():
         await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose')
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(900)
         # --- the two selfies: the bubble in her thread, the photo window ---
-        WEEKDAY = [('couch_intro', 'selfie_couch_intro', (90, 60)), ('couch_episode', 'selfie_couch_episode', (62, 44)), ('couch_climax', 'selfie_couch_climax', (54, 24)), ('couch_credits', 'selfie_couch_credits', (53, 34)),
-                   ('headstand', 'selfie_headstand', (40, 150)), ('pasta_closeup', 'selfie_pasta_closeup', (53, 50)), ('bed_reading', 'selfie_bed_reading', (50, 138)), ('mirror_selfie', 'selfie_mirror', (36, 26))]   # her weekday selfies (0.368.0)
-        for key, pic, crop in [('jersey', 'selfie_hoodie', (53, 38)), ('duvet', 'selfie_bed', (37, 64)), ('goodnight', 'goodnight_bed', (50, 65))] + WEEKDAY:
+        WEEKDAY = [('couch_intro', 'selfie_couch_intro', (66, 60)), ('couch_episode', 'selfie_couch_episode', (72, 58)), ('couch_climax', 'selfie_couch_climax', (56, 66)), ('couch_credits', 'selfie_couch_credits', (28, 86)),
+                   ('headstand', 'selfie_yoga', (36, 48)), ('pasta_closeup', 'selfie_pasta_closeup', (53, 50)), ('bed_reading', 'selfie_bed_reading', (52, 164)), ('mirror_selfie', 'selfie_mirror', (62, 44))]   # her weekday selfies (0.368.0)
+        for key, pic, crop in [('jersey', 'selfie_hoodie', (53, 38)), ('duvet', 'selfie_bed', (37, 64)), ('goodnight', 'goodnight_bed', (50, 65)), ('pillow', 'goodnight_pillow', (34, 56))] + WEEKDAY:
             await go('dbgSelfie', key); await pg.wait_for_timeout(300)
             if key not in ('jersey', 'duvet'): await ev("g.herThread[g.herThread.length - 1].stay = true; 0")   # as the life text sends it: no 60 s
             await ev("n.phone = n.phone; 0")

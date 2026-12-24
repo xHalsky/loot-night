@@ -32,14 +32,14 @@ export function sendSelfie(key?: string, keep = false, stay = false) {
 }
 /** Her goodnight (O4), as she goes to bed, once a night. Monday's (claude/loot-night-big-teases.md §4, #601): her text and her photo in bed, whatever her
  *  Mood (red: cooler words, the same photo), on every Monday played; the photo never goes, not even with the night. The other nights she goes to bed: Mood
- *  not red (the Sweet star's own test, easy on purpose) "night night" and the duvet selfie, else "night" alone. */
+ *  not red (the Sweet star's own test, easy on purpose) "night night" and the photo with his pillow, else "night" alone. */
 export function goodnightText() {
   const n = N();
   if (n.goodnight) return;
   n.goodnight = true;
   const happy = moodZone(n.mood) !== 'red', monday = rules().day % 7 === 0, line = monday ? (happy ? GOODNIGHT_LINE : GOODNIGHT_LINE_RED) : happy ? 'night night' : 'night';   // no heart: the chat's tiny face has no ♥
   herSay('l', line); textIn('Jessie', 'babe', line);
-  if (monday) sendSelfie('goodnight', false, true); else if (happy) sendSelfie('duvet', true);
+  if (monday) sendSelfie('goodnight', false, true); else if (happy) sendSelfie('pillow', true);
 }
 /** The photo lines still waiting to be opened, and how long each has. */
 export const photoLeft = (l: ChatLine) => l.s === 'photo' && !l.seen && !l.stay && l.night === S.g.nightsPlayed ? Math.max(0, T.SELFIE_SEC - (N().threat - (l.at ?? 0))) : null;

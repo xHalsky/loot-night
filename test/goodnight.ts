@@ -37,7 +37,7 @@ n = night(0, T.MOOD_RED + 5); toBed(n); ok(both(GOODNIGHT_LINE_RED), `Mood red: 
 n = night(0, T.MOOD_GREEN + 1); toBed(n); ok(both(GOODNIGHT_LINE), 'Mood yellow: as green');
 S.g.day = 0; startNight(); n = N(); n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.walkby = true; toBed(n); ok(thread().filter(l => l.text === 'goodnight').length === 2, 'Monday played again: she sends it again');
 for (const d of [0, 1, 2, 3, 4, 5, 6]) { night(d); console.log(`     ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][d]}: she goes to bed at ${bedAt() === Infinity ? 'no hour' : bedAt() / 60 - 24 + ' h past midnight'}`); }
-n = night(4, 10); toBed(n); ok(thread()[0].text === 'night night' && thread()[1]?.text === 'duvet' && thread()[1].keep === true, 'another night she goes to bed: "night night" and the duvet selfie, as built');
+n = night(4, 10); toBed(n); ok(thread()[0].text === 'night night' && thread()[1]?.text === 'pillow' && thread()[1].keep === true, 'another night she goes to bed: "night night" and the photo with his pillow');
 n = night(4, T.MOOD_RED + 5); toBed(n); ok(thread().length === 1 && thread()[0].text === 'night', '...red: "night" alone, as built');
 n = night(7, 10); toBed(n); ok(both(GOODNIGHT_LINE), "week two's Monday: hers again");
 // asleep means quiet: Noise is Tuesday's

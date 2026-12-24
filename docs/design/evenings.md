@@ -240,7 +240,9 @@ Filled in as J1 to J6 land.
 ### Her weekday selfies (0.368.0, #516)
 - **Which:** `data/jessie.ts` `WEEKDAY_PHOTOS`: the key, her activity, the TV's stage for the couch set, her line, and `pic` (the
   picture is in the build). The couch set is `tv` by `herStage()` (intro 0, episode 1, climax 2, credits 3); the headstand is
-  `yoga`; the pasta is `tea` (the kitchen); bed reading and the mirror selfie are `phone` in the bedroom (getting ready for bed).
+  `yoga` (the photo is right after it since 0.427.0); the pasta is `tea` (the kitchen); bed reading and the mirror selfie are `phone` in the bedroom (getting ready for bed).
+- **The pictures** (0.427.0, #609; `claude/loot-night-selfies-v2.md`): Paweł's new set. The TV photos are her own view down her legs to the TV, four poses, the wine going down through the show; the mirror is her in his blue shirt; reading is
+  upside down on purpose; yoga is a selfie on the mat (the key is still `headstand`: it is in saved chats). Texts, moments and Goodwill as before. 24 colours lost the wine and her blush, so each has its own 48.
 - **When:** `systems/lifetexts.ts`. A life text due (its timing and pool dice unchanged) checks first: no photo yet tonight, a calm
   moment (`photoCalm`: `realLifeFree()`, so no visit, lean-in, interrupt or the `REAL_LIFE_GAP_SEC` gap, no enemy wind-up; no
   boss fight; no rare hold), and an unseen photo that fits her activity and the TV's stage. Then her line goes with the photo

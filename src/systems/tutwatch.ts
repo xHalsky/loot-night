@@ -267,7 +267,7 @@ export function tutWatch(dt: number) {
   if (n.apt.asleep && !W.asleep && monday && on('goodnight')) tut('bed');   // O5 (§6 chapter 4): midnight, she has gone to bed (a story)
   if (n.monPhoto && !W.monPhoto && monday) tut('phone', 'photo');   // Monday's photo (weekday-selfies §6): the phone is taught on it, before 21:00
   if (!!n.goodnight && !W.goodnight && monday) tut('phone');   // her goodnight text: click the phone (banked if the photo taught it)
-  if (!!n.photo?.first && !W.photo && ['goodnight', 'duvet'].includes(n.photo.key)) tut('selfie');   // her goodnight photo opened for the first time (#522: never a weekday photo's)
+  if (!!n.photo?.first && !W.photo && ['goodnight', 'pillow', 'duvet'].includes(n.photo.key)) tut('selfie');   // her goodnight photo opened for the first time (#522: never a weekday photo's)
   if (n.apt.asleep && !W.asleep && on('bed')) tut('asleep');   // she went to bed: his stopping thought (the night's one more)
   // ---- the phone
   const withHer = ['hall', 'handle', 'in'].includes(n.visit.stage) || !!n.lap;   // at your door, or leaning into your face after it

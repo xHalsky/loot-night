@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.427.0 (2026-12-24)
+
+- **Eight new photos of hers** (Fixes #609; `claude/loot-night-selfies-v2.md`): the four from the couch (her own view down her legs to the TV, one a TV stage), the mirror in his blue shirt, reading upside down, the yoga selfie in place of the
+  headstand, and a goodnight photo with his pillow on Friday to Sunday. Only the pictures and their bubble crops change; every text, moment and price is as it was.
+- Each has its own 48 colours: with 24 the wine turned brown and her blush went.
+- The duvet photo of 0.423.1 stays for her late "its cold" texts. Dev panel: "Friday on: goodnight".
+- Seeded sims byte for byte the same.
+
 ## 0.426.0 (2026-12-24)
 
 - **The zip, further back** (#608; `claude/loot-night-big-teases.md` §6f): three pictures in Paweł's wider room. It catches at her waist ("Careful.") and stays there; on the next pull her strap slips off and the zip runs on to its end.
