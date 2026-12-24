@@ -39,6 +39,7 @@ import { updateLaunch } from '../systems/launch';
 import { updateTurn, turnScale } from '../systems/turn';
 import { updateBeat, beatScale } from '../systems/beat';
 import { updateDeskTease, teaseOn } from '../systems/desktease';
+import { updateRub, rubOn } from '../systems/massage';
 import { updateAutosave } from '../systems/save';
 import { caughtHolds } from '../systems/caughtShot';
 import { updateFlee, fleeHold } from '../systems/flee';
@@ -50,8 +51,9 @@ export function step(dt: number) {
   const g = S.g;
   if (g.screen === 'cliff') { updateCliff(dt); return; }   // the week-one cliffhanger (#312), on its own clock
   if (g.screen !== 'night' || g.paused || g.howto || !g.night || tutHolds() || caughtHolds()) return;   // a stopping thought holds the night (#194, T7), and so do her caught picture and the plug's scene
-  if (!g.realLifeOff) updateDeskTease(dt);   // she is at his desk (#602)
-  const home = !g.realLifeOff, life = home && !teaseOn();   // debug (#52, 1.1): real life off, nobody is home; while she is at his desk the rest of the flat holds
+  if (!g.realLifeOff && !rubOn()) updateDeskTease(dt);   // she is at his desk (#602)
+  updateRub(dt);   // he is with her (#621)
+  const home = !g.realLifeOff, life = home && !teaseOn() && !rubOn();   // debug (#52, 1.1): real life off, nobody is home; while she is at his desk the rest of the flat holds
   updateMeters(dt);      // clocks, flow, mood, noise, busy, buffs
   updatePre(dt);
   updateFlee(dt);   // Flee (#454): its window's clock, the run-off

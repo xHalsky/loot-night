@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.436.0 (2026-12-24)
+
+**The foot massage in the bedroom** (#621), from the dev panel's Real life tab. Not in the week yet (#623).
+
+- The approved prototype in the game: she asks, the way in, three hidden sore spots, the ring pointer, the dent, "Ow!", the tickles, the cushion, the long stretch, asleep, "dutch??".
+- Played with the prototype's own recorded hands, the rules give the same poses, faces and lines at the same moments (`test/massage.ts`).
+- 25 AI placeholder pictures, 48 colours a set. A release without them skips the scene.
+- Placeholder sounds: her voice comes from her murmur's own synth; the cushion is a CC0 recording.
+- Leaving, being left alone or a fallen party costs nothing.
+- Seeded sims byte for byte the same.
+
 ## 0.435.1 (2026-12-24)
 
 **She comes home to black beat A** (#615, Paweł's pick by ear).

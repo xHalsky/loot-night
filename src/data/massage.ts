@@ -1,0 +1,43 @@
+// The foot massage (claude/loot-night-massage.md, #621): where the sore spots can be, what she says, which pictures. Places are in the close picture's own pixels (668 x 330: the frame's 606 plus the
+// room to pan), read off the approved prototype and halved. The rules are systems/massage.ts, the drawing render/page/massage.js. Baked by tools/art/massage_pass.py.
+export type RubScene = 'bed' | 'bath';
+export type RubFace = 'watch' | 'closed' | 'melt' | 'ouch' | 'tickle' | 'drowsy' | 'asleep';
+export type RubFeet = 'base' | 'splay' | 'half' | 'full' | 'curlu' | 'curll' | 'curlb' | 'curl' | 'ow1' | 'ow2';
+/** f: the first foot (the bedroom's upper one) or the second; toe: on a toe; cx, cy: where that toe is when they curl. */
+export interface RubSpot { x: number; y: number; f: 0 | 1; toe?: boolean; cx?: number; cy?: number }
+export interface RubDef {
+  first: 'wine' | 'ask'; two: boolean; gap: number; spots: RubSpot[]; toes: RubSpot[];
+  /** Is this on the second foot; on the toes; what of her leg is it. */
+  low: (x: number, y: number) => boolean; toesAt: (x: number, y: number) => boolean; leg: (x: number, y: number) => 'calf' | 'knee' | 'bed';
+  hint: string; ask: string; calf: string[]; knee: string; last: string;
+  curl: (q: RubSpot, wave: number) => RubFeet; curlAll: RubFeet;
+  feet: RubFeet[]; faces: RubFace[]; gives: RubFeet[];
+  /** The way in: where the close picture lies in the big one (its full-size file's pixels: x, y, width), the row the big one starts on; how far the picture pans for the stretch; her words' box. */
+  end: { x: number; y: number; w: number }; y0: number; pan: number; askAt: [number, number];
+}
+const bedLow = (x: number, y: number) => x > 302.5 - (y - 100) * 0.62;   // the line between her two feet
+export const RUB: Partial<Record<RubScene, RubDef>> = {
+  bed: {
+    first: 'ask', two: true, gap: 52.5,
+    spots: [{ x: 226, y: 106, f: 0 }, { x: 266, y: 125, f: 0 }, { x: 224, y: 156, f: 0 }, { x: 200, y: 204, f: 0 }, { x: 320, y: 176, f: 1 }, { x: 289, y: 226, f: 1 }, { x: 276, y: 280, f: 1 }],
+    toes: [{ x: 236, y: 41, f: 0, toe: true }, { x: 276.5, y: 56.5, f: 0, toe: true }, { x: 343.5, y: 119, f: 1, toe: true }, { x: 313, y: 136, f: 1, toe: true }],
+    low: bedLow, toesAt: (x, y) => (bedLow(x, y) ? y < 152.5 + (357.5 - x) * 0.3 : x > 214 && y < 72.5 + (x - 217.5) * 0.45),
+    leg: (x, y) => (x < 170 && y < 165 && y > x * 0.9 - 95 && y < x * 1.25 + 100 ? (x < 85 && y < 95 ? 'knee' : 'calf') : 'bed'),
+    hint: 'Hold and rub her feet in small circles', ask: 'Babe? My feet are dying. Those heels.', calf: ['Nice. But my feet.', 'Lower, babe.'], knee: 'Easy. Feet.', last: 'Mm. Five more minutes...',
+    curl: q => ((q.f === 1) !== !!q.toe ? 'curll' : 'curlu'), curlAll: 'curlb',   // toes he holds can't curl, so her other foot does
+    feet: ['base', 'splay', 'half', 'full', 'curlu', 'curll', 'curlb', 'ow1', 'ow2'], faces: ['watch', 'closed', 'melt', 'ouch', 'tickle', 'drowsy', 'asleep'], gives: ['base', 'curlu', 'curll', 'curlb'],
+    end: { x: 1364.07, y: 867.12, w: 1010.93 }, y0: 6, pan: 62, askAt: [430, 75],
+  },
+};
+/** What she says while he rubs; each beat picks one. */
+export const RUB_LINES = {
+  up: ['Higher.', 'Up a bit.'], down: ['Lower.', 'Down a bit.'], other: ['Other foot.', 'Now the other one.'], left: ['Left a bit.'], right: ['Right a bit.'],
+  near: ['Close...', 'Mm. Around there.', 'Warmer.'], hot: ['There. Right there.', "Don't stop.", 'Oh. Yes. That one.'], done: ["Oh... that's it.", 'How did you find that?'],
+  tickle: ['Ha! Stop it!', 'That tickles!', 'No no no!'], ow: ['Ow! Gently.', 'Ow! Not so hard.'], enough: 'Careful, mister.', peak: 'Ohhh...', asleep: '...zzz',
+  fell: 'Go. They need you.', bored: 'Fine. Go play.',
+} as const;
+export const RUB_GOLD = 'Click to help her';
+/** The boys, once she is asleep. */
+export const RUB_BOYS = ['The Boys', 'dutch??'] as const;
+/** Every picture a scene needs. */
+export const rubPics = (s: RubScene): string[] => { const d = RUB[s]; return d ? [...d.feet, ...d.faces.map(f => `f_${f}`), ...['closed', 'melt'].flatMap(f => [1, 2, 3].map(i => `f_${f}_${i}`)), 'wide', 'open', 'give'].map(k => `rub_${s}_${k}`) : []; };

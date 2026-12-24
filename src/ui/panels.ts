@@ -229,6 +229,7 @@ export function debugParts(): { tabs: string; live: string; body: string } {
       + '<p class="dim">Gold: the one a new game plays now (INTRO_HOME). Close your eyes. The night starts fresh after it.</p>'
       + sec('Between the couch and the desk', btn('dbgDen', 'The den', '', 'gold'))
       + sec('The big teases', btn('dbgOpener', 'Monday: the zip', '', 'gold') + btn('dbgTease', 'Tuesday: the mouse', 'mouse', 'gold') + btn('dbgTease', 'Wednesday: the kiss', 'kiss', 'gold') + btn('dbgTease', 'Thursday: her legs', 'legs', 'gold') + btn('dbgBedPic', 'Friday: come to bed', '', 'gold'))
+      + sec('The foot massage', btn('dbgRub', 'Tuesday: her feet, the bedroom', 'bed', 'gold'))
       + '<p class="dim">The zip plays the opener from its start; a fresh night starts after it. The others come now, over whatever is on; nothing is spent.</p>'
       + DEV_VISITS.map(([title, list]) => sec(title, list.map(([id, label]) => btn('dbgHerVisit', label, id)).join(''))).join('')
       + sec('Watch her (hold your door)', btn('dbgHerArm', 'Next lean: she almost looks', 'tell', devHer.arm === 'tell' ? 'gold' : '') + btn('dbgHerArm', 'Next lean: she sees you', 'spot', devHer.arm === 'spot' ? 'gold' : '')

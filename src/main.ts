@@ -153,6 +153,9 @@ PK.setShots(shotData, SHOTS);   // the boys' screenshots (E6, #547), drawn by th
 PK.setPhotoArt(key => { const a = SELFIE_ART[key.split(':')[0]], img = a ? stillImage(a.id) : null; return a && img ? { img, crop: a.crop, preview: a.preview ? stillImage(a.preview) : null } : null; });   // a photo key ('jersey:fury') -> its picture and bubble crop, or the code-drawn selfie
 import { prologueView, zipView, zipReady, introView, introReady, denReady, denView } from './render/prologueView';
 import { denOn, denDid, denT, denStart } from './systems/den';
+import { rubOn, rubNow, rubDid, rubStart, rubMove, rubDown, rubUp, rubKey, rubLeave } from './systems/massage';
+import { rubView, rubReady } from './render/massageView';
+import type { RubScene } from './data/massage';
 import { introOn, introStop, introDid, introBeat, introTake, introT, introFade, introLineDone } from './systems/intro';
 import { zipSlip, zipOn, zipStop, zipStage, zipY, zipHeld, zipGrab, zipMove, zipRelease, zipDid, zipCatchY, zipCaught, zipGlow } from './systems/zip';
 import { ZIP_TRACK, ZIP_ROW0, ZIP_PULL, TEASE_ART } from './data/teases';
@@ -178,7 +181,7 @@ import { autoSalvageTip } from './render/tips';
 PK.heroNames(Object.fromEntries((['knight', 'rogue', 'mage', 'healer'] as const).map(id => [id === 'healer' ? 'priest' : id, { name: HERO_NAME[id], cls: HERO_CLASS[id] }])));
 
 setDrinkPointed(() => hover.key === 'desk:drink');   // the fuel rush F1: the pips preview the next can while the Drink button is pointed at
-(window as unknown as Record<string, unknown>).__lootnight = { tease: { now: teaseNow, start: teaseStart, stop: teaseBreak, fits: teaseFits, tonight: teaseTonight, view: deskTeaseView, bed: bedPicUp, bedView: bedPicView }, S, pk: PK, eyes: () => caughtLit(), beatMusicNow, leanSpeed: () => leanSpeed(), leanAt: (u: number) => leanTo(u), leanSpot: () => { const h = leanHer(); return h && { ...h, u: leanU(h.x) }; }, fuelMult: (v: number) => setRushAttackMult(v), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_PICS[[0, 5, 6][rung - 1] ?? 0]) : null), caughtArt: (id: string) => !!stillImage(id), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, ahh: ahhNow, coughAhh: () => { sfx.cough(); sfx.ahh(); }, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => { const v = herView() as Record<string, unknown>; return { ...v, win: herDialog() ?? v.win }; }, herDialog: () => herDialog(), /* #378: the tests read her window where it is now */ herTip: (k: string) => herTip(k), noiseFx: () => noiseFxView(), noiseAdd: (v: number, src: NoiseSrc) => noiseAdd(v, src), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), openerNow, couch: () => { introStop(); zipStop(); }, den: { on: denOn, t: denT, now: () => denNow(), ready: denReady, frame: (t: number) => PK.den(denView(t)), playing: () => [...denSrc, ...(fanSrc ? [fanSrc] : [])].filter(s => !s.ended).map(s => s.cue) }, intro: { on: introOn, beat: introBeat, take: introTake, t: introT, fade: introFade, done: introLineDone, view: introView, ready: introReady, zip: () => openerNow(-1), playing: () => introSrc.filter(s => !s.ended).map(s => s.cue) }, zip: { did: zipDid, on: zipOn, stage: zipStage, y: zipY, held: zipHeld, catchY: zipCatchY, slip: zipSlip, caught: zipCaught, glow: zipGlow, view: zipView, ready: zipReady, frame: (v: unknown) => PK.tease(v).canvas }, pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, lapQs: () => LAP_QS, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { desk: launchDesk, deskHits: () => liveHitsNow(), setSeen: (v: boolean) => setLaunchSeen(v ? 1 : 0), t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
+(window as unknown as Record<string, unknown>).__lootnight = { rub: { now: rubNow, view: rubView, start: rubStart, ready: rubReady }, tease: { now: teaseNow, start: teaseStart, stop: teaseBreak, fits: teaseFits, tonight: teaseTonight, view: deskTeaseView, bed: bedPicUp, bedView: bedPicView }, S, pk: PK, eyes: () => caughtLit(), beatMusicNow, leanSpeed: () => leanSpeed(), leanAt: (u: number) => leanTo(u), leanSpot: () => { const h = leanHer(); return h && { ...h, u: leanU(h.x) }; }, fuelMult: (v: number) => setRushAttackMult(v), maxHp: (h: Parameters<typeof maxHp>[0]) => maxHp(h), genItem: (ilvl: number) => genItem(ilvl), titleFrame: (o: Parameters<typeof PK.title>[0]) => PK.title(o), titleIntroEnd: () => PK.titleIntroEnd(), itemUi: { tip: () => lastRpgTip, pop: () => popView(), hits: () => panelHitsNow() }, endFrames: { results: (d: unknown, t: number) => PK.results(d, t, false).canvas, morning: (sc: string, d: unknown, art = true) => PK.morning(sc, d, false, art ? morningPic(sc) : null, art ? starPics() : {}).canvas, caught: (rung: number, t: number, line: string, art = true) => PK.caught(rung, t, line, art ? stillImage(CAUGHT_PICS[[0, 5, 6][rung - 1] ?? 0]) : null), caughtArt: (id: string) => !!stillImage(id), resultsView: () => resultsView(), morningView: () => morningView() }, save: () => save(), load: () => load(), title: () => ({ ...TT, plates: menuPlates(), introDone: TT.open >= 0 && introAt(nowS()) >= introEnd(), state: audioState(), theme: titleMusicNow(), pressReady: cueReady('press_start'), themeReady: cueReady('title_theme') }), audio: { titleDuck: titleDuckNow, titleLevel: titleMusicLevel, seam: loopSeam, state: audioState, tap: audioTap, init: initAudio, soundStatus, ambienceNow, loopPoints, soundLog, soundLogT, doorSound, musicNow, musicFor, outputLevel, muteMusic, deskMusicNow, aojSoundNow, blinkLit, blinkAge, musicOn, vaultNow, vaultLog, vaultPos, vaultWant, bufferInfo, seamStep: loopSeamStep, fuelMusic: fuelMusicNow, ahh: ahhNow, coughAhh: () => { sfx.cough(); sfx.ahh(); }, time: audioTime, herStep: (l: number) => sfx.step(l) }, herView: () => { const v = herView() as Record<string, unknown>; return { ...v, win: herDialog() ?? v.win }; }, herDialog: () => herDialog(), /* #378: the tests read her window where it is now */ herTip: (k: string) => herTip(k), noiseFx: () => noiseFxView(), noiseAdd: (v: number, src: NoiseSrc) => noiseAdd(v, src), q4: q4Hook, plog: { lines: () => LOG, text: plogText }, resultsHits: () => morningHits, note: { state: () => (S.g.night?.note ? { ...S.g.night.note } : null), hits: () => noteHits, k: () => (S.g.night?.note?.state === 'open' ? noteK() : 0), shown: () => noteCanvas.style.display === 'block' }, prologue: { on: proOn, step: proStep, kind: proKind, view: () => (proKind() === 'evening' ? eveningView() : prologueView()), evening: () => (evePlan ? { id: evePlan.scene.id, slot: evePlan.slot, replay: evePlan.replay, callback: evePlan.callback.line } : null), eveningNow: (i: number) => eveningNow(i), openerNow, couch: () => { introStop(); zipStop(); }, den: { on: denOn, t: denT, now: () => denNow(), ready: denReady, frame: (t: number) => PK.den(denView(t)), playing: () => [...denSrc, ...(fanSrc ? [fanSrc] : [])].filter(s => !s.ended).map(s => s.cue) }, intro: { on: introOn, beat: introBeat, take: introTake, t: introT, fade: introFade, done: introLineDone, view: introView, ready: introReady, zip: () => openerNow(-1), playing: () => introSrc.filter(s => !s.ended).map(s => s.cue) }, zip: { did: zipDid, on: zipOn, stage: zipStage, y: zipY, held: zipHeld, catchY: zipCatchY, slip: zipSlip, caught: zipCaught, glow: zipGlow, view: zipView, ready: zipReady, frame: (v: unknown) => PK.tease(v).canvas }, pick: proPick, hits: () => proHits, choose: proChoose, advance: proAdvance, done: proLineDone, sel: proSel, choosing: proChoosing, moveSel: proMoveSel, confirm: proConfirm, frame: (v: unknown) => PK.sceneFrame(v).canvas, pic: (id: string) => stillImage(id), faceStill: (f: string) => faceStill(f) }, zoneLines, lapQs: () => LAP_QS, asides: { start: startQuip, answer: quipAnswer }, cuddle: { faces: () => faceLog.map(f => ({ ...f })), outro: () => !!cudOutro, pic: (f: CuddleFace) => !!cuddlePic(f) }, launch: { desk: launchDesk, deskHits: () => liveHitsNow(), setSeen: (v: boolean) => setLaunchSeen(v ? 1 : 0), t: launchT, seek: launchSeek, skip: () => actions.dbgSkipLaunch(''), fired: launchFired, jumps: launchJumps, stage: () => T.LAUNCH_STAGES[launchStage()]?.[0] ?? 'game', seen: launchSeenPref, chat: () => (S.g.voice ? launchChatAt(S.g.voice.chat, launchT()) : null) },
   loot: { drop: (r: number, x: number) => { const e = itemEntry(genItem(Math.max(1, N().floor), r)); if (e.kind === 'item') e.item.rarity = (['common', 'uncommon', 'rare', 'epic', 'legendary'] as const)[r]; N().floorLoot.push({ entry: e, x, t: 0 }); return e.id; } } };   // test hook for the Playwright scripts (#189: a drop of rarity r at x)
 
 // Q4's test hook (#182, test/q4.py and test/scripts/q4video.py): a scene of the reference's clips, its actions played at their
@@ -788,6 +791,7 @@ const actions: Record<string, (arg: string) => void> = {
   skipIntro: () => { if (!T.TEST_SKIP_INTRO) return; if (proOn()) { proSkip(); return; } if (!S.g.night) return; skipLaunch(); stopLaunchSound(); chatDown(); S.g.howto = false; S.g.voice = null; sfx.click(); },
   dbgTease: a => { if (S.g.night && S.g.screen === 'night') { S.g.debug = false; S.g.paused = false; N().monitor = 'rpg'; N().switching = null; teaseStart(a as 'mouse' | 'kiss' | 'legs', true); } },
   dbgBedPic: () => { const n = S.g.night; if (!n || S.g.screen !== 'night') return; S.g.debug = false; S.g.paused = false; devVisit('bed'); Object.assign(n.visit, { looked: T.BED_PIC_AT, pic: 0, picOff: false }); },
+  dbgRub: a => { const n = S.g.night; if (!n || S.g.screen !== 'night' || !rubReady(a as RubScene)) return; S.g.debug = false; S.g.paused = false; S.g.howto = false; n.deskTease = null; n.monitor = 'rpg'; n.switching = null; n.rub = null; rubStart(a as RubScene, true); },   // the dev panel's (#621): nothing spent, nothing paid
   dbgOpener: a => openerNow(a === '' || a == null ? -1 : Number(a)),
   // the first Monday's desktop (#619): the double click opens the game (its own cues, but a player who has seen the launch lands on the login), a joke opens on one click
   desk98: a => { if (!deskClick(a as DeskIcon | 'close')) return; if (a !== 'aoj') play('mouse'); else if (launchT() >= T.LAUNCH_LOGIN_AT) { play('mouse'); play('mouse', { when: 0.125 }); } },
@@ -1321,6 +1325,7 @@ window.addEventListener('keydown', ev => {
   if (n.switching) { ev.preventDefault(); return; }
   if (n.pre) { ev.preventDefault(); return; }     // busy with a pre-emptive action: hands full
   if (wakeUp()) { ev.preventDefault(); return; }
+  if (rubOn()) { ev.preventDefault(); if ((ev.key === ' ' || ev.key === 'Enter') && !ev.repeat) { const was = rubNow()!.mode; rubKey(); if (rubNow()?.mode !== was) sfx.click(); } return; }   // he is with her (#621): the desk's keys are out of reach
   if (teaseOn() && ev.key !== 'Tab' && ev.key !== ' ' && !Object.values(HOTKEYS).some(h => h.indexOf(ev.key.toLowerCase()) > 0)) { ev.preventDefault(); if (ev.key === 'Enter' && !ev.repeat) teasePress(); return; }   // a desk tease (#602): the raid's own keys work (the skills, Space for a drop), nothing opens over her
   if (ev.key === 'Tab') { ev.preventDefault(); teaseBreak(); altTab(); return; }
   const k = ev.key.toLowerCase();
@@ -1728,7 +1733,22 @@ let bedPicWas = false, teaseWas = '', teaseLast: [number, number] | null = null;
 const teasesLive = () => !navigator.webdriver || !!(window as unknown as { __lnTeases?: boolean }).__lnTeases;   // under automation only when a test asks
 setBedPic(() => teasesLive() && bedPicReady());
 setTeaseReady(id => teasesLive() && teasePics(id) && !phWas && !planOpen && !inspectOpen && !tutHolds());
+// The foot massage (#621; systems/massage.ts): on the same layer, over everything on the desk. His pointer is the ring in the picture.
+let rubWas = false, rubLine = '', rubStrokeAt = 0;
+const rubXY = (ev: PointerEvent): [number, number] => { const p = canvasXY(teaseCanvas, ev); return [p[0] - 17, p[1] - 15]; };
+function drawRub(): boolean {
+  const v = rubView(), r = v?.r; if (!v || !r) { if (rubWas) { rubWas = false; rubLine = ''; talkReset(); } return false; }
+  rubWas = true; hover.key = ''; askHoverKey = '';
+  if (!S.g.paused) {
+    const key = r.lk + r.line; if (key !== rubLine) { rubLine = key; talkReset(); } if (r.lt > 0 && r.line) talkTick(r.line, v.typed);
+    for (const k of rubDid()) sfx.rub(k);
+    const now = performance.now() / 1000; if (r.rub && now > rubStrokeAt) { const f = Math.min(1, r.v / 210); rubStrokeAt = now + 0.24 - 0.08 * f; sfx.rubStroke(f); }
+  }
+  teaseCanvas.style.cursor = r.mode === 'play' ? 'none' : 'default'; teaseCtx.drawImage(PK.massage(v), 0, 0); return true;
+}
 function drawTeaseLayer() {
+  if (S.g.screen === 'night' && PK.ready() && rubOn()) { teaseCanvas.style.display = 'block'; drawRub(); return; }
+  drawRub();
   const live = S.g.screen === 'night' && PK.ready() && caughtT(performance.now()) < 0, bed = live && bedPicUp(), v = live && !bed ? deskTeaseView() : null; teaseCanvas.style.display = v || bed ? 'block' : 'none';
   if (bed !== bedPicWas) { bedPicWas = bed; askCanvas.style.zIndex = bed ? '36' : ''; if (!bed) { hover.key = ''; askHoverKey = ''; if (S.g.night) S.g.night.looking = false; } }   // her question and its answer over the picture
   if (bed) { const b = bedPicView()!; S.g.night!.looking = true; if (!askHits.length) askHoverKey = ''; if (!askHoverKey) hover.key = ''; teaseCanvas.style.cursor = askHoverKey ? 'pointer' : 'default'; if (b.say) talkTick(b.say.line, b.say.n); teaseCtx.drawImage(PK.tease(b).canvas, 0, 0); return; }   // #603: she fills his eyes, wherever the pointer is
@@ -1740,14 +1760,16 @@ function drawTeaseLayer() {
 }
 teaseCanvas.addEventListener('pointerdown', ev => {
   ev.preventDefault(); ev.stopPropagation(); if (ev.button !== 0 || S.g.paused) return;
+  if (rubOn()) { rubMove(...rubXY(ev)); const was = rubNow()!.mode; rubDown(); if (rubNow()?.mode !== was) sfx.click(); try { teaseCanvas.setPointerCapture(ev.pointerId); } catch { /* the pointer is gone */ } return; }
   if (bedPicUp()) { bedPicClose(); return; }   // a press beside her answer: back to the raid, she still stands in the doorway
   const t = teaseNow(), [x, y] = canvasXY(teaseCanvas, ev); if (!t) return;
   if (t.s === 'do' && t.id === 'mouse') { teasePull(); return; }
   if (t.s === 'do' && t.id === 'legs') { if (onKnee(x, y, 1.25)) { teaseHold(true); try { teaseCanvas.setPointerCapture(ev.pointerId); } catch { /* the pointer is gone */ } } return; }
   teasePress();
 });
-for (const k of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) teaseCanvas.addEventListener(k, () => { if (!S.g.paused) teaseHold(false); });
+for (const k of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) teaseCanvas.addEventListener(k, () => { rubUp(); if (!S.g.paused) teaseHold(false); });
 window.addEventListener('pointermove', ev => {
+  if (rubOn() && !S.g.paused && !(ev.target as HTMLElement)?.closest?.('#debug')) { rubMove(...rubXY(ev)); if (!(ev.buttons & 1)) rubUp(); return; }
   if (!teaseOn() || S.g.paused || (ev.target as HTMLElement)?.closest?.('#debug')) { teaseLast = null; return; }
   const p = canvasXY(teaseCanvas, ev), was = teaseLast; teaseLast = [p[0], p[1]];
   if (was) teaseMouse(p[0] - was[0], p[1] - was[1]);
@@ -2300,6 +2322,7 @@ layerDefs([
   { id: 'bag-full', esc: 'pass', what: 'Bag full: new drop (both answers lose something)', up: () => sidePanelUp() && !!nightNow()!.dropPopup, end: () => {} },
   { id: 'discard', esc: 'safe', what: 'the discard card: Esc is Keep', up: () => sidePanelUp() && !nightNow()!.dropPopup && !!nightNow()!.discardAsk, end: () => discardKeep() },
   { id: 'bed-picture', esc: 'close', what: "come to bed's big picture (#603): Esc puts it away, the visit goes on", up: () => !!nightNow() && bedPicUp(), end: () => bedPicClose() },
+  { id: 'rub', esc: 'close', what: 'the foot massage (#621): Esc goes back to the raid, nothing lost', up: () => !!nightNow() && rubOn(), end: () => rubLeave() },
   { id: 'desk-tease', esc: 'close', what: 'her at his desk (#602): Esc breaks it off, nothing lost', up: () => !!nightNow() && teaseOn(), end: () => teaseBreak() },
   { id: 'drop-beat', esc: 'close', what: 'the Eclipse\'s event picture: Esc, as its one click', up: () => !!nightNow() && beatPicture(), end: () => beatClick() },
   { id: 'reliquary', esc: 'close', what: 'the Reliquary\'s window over the town: it waits', up: () => !!nightNow()?.relicOpen && relicWaits(), end: () => relicClose() },
@@ -2726,6 +2749,7 @@ function noteScreen(g: typeof S.g): string {
 const verTagEl = el('verTag');
 /** #389: the build's version in every scene, bottom edge, drawn last. The title draws its own BUILD line; a release shows it on the title and the pause only. */
 const verTagShown = (scr: string) => scr !== 'title' && (!RELEASE || scr === 'pause' || scr === 'record');
+let underLast = -1e9;
 function render() {
   checkDpr();   // #229
   const g = S.g;
@@ -2738,7 +2762,8 @@ function render() {
   skipIntroBtn.style.display = T.TEST_SKIP_INTRO && ((g.screen === 'night' && !!n && nightHeld()) || proOn()) ? 'block' : 'none';   // testing only (#191)
   // the webcam and her panel (V4, #69): 15 fps, a webcam's own rate (reading the webcam back and dithering it costs a
   // few ms), on the frames the battle area and the panel skip; a click or a hover on the panel shows at once
-  const tNow = performance.now(), covered = PK.ready() && caughtT(tNow) >= 0;   // her caught screen covers the whole frame (V7): nothing under it draws
+  const tNow = performance.now(), covered0 = PK.ready() && caughtT(tNow) >= 0, under = PK.ready() && rubOn(), skip = under && tNow - underLast < 1000; if (under && !skip) underLast = tNow;   // under: she covers the whole frame (#621), so what is behind her is drawn once a second
+  const covered = covered0 || skip;   // her caught screen covers the whole frame (V7): nothing under it draws
   herVoice();
   if (!covered && (herDirty || (tNow - herLast >= 62 && (tNow - liveDrewAt() >= 8 || tNow - herLast >= 150)))) { herLast = tNow; herDirty = false; drawDoor(doorCtx); drawHerPanel(); }
   // under the energy break the right screen is dimmed behind its window: drawn four times a second, for the dim
@@ -2748,8 +2773,8 @@ function render() {
     drawLivePanel(el('spArea') as HTMLCanvasElement);   // #53: the Skill Tree tab in the renderer
     drawDesk();    // V3 (#68): the right screen round the monitor, drawn by the renderer
   }
-  drawFeed();   // the game chat (#138), its own layer
-  drawPhone();   // V8 (#73): the phone in your hand, drawn by the renderer
+  if (!skip) drawFeed();   // the game chat (#138), its own layer
+  if (!skip) drawPhone();   // V8 (#73): the phone in your hand, drawn by the renderer
   if (fanSrc && !proOn() && (S.g.screen !== 'night' || launchT() < 0 || launchFired.some(([, c]) => c === 'ps_drop'))) fanOut(T.DEN_FAN_OUT_SEC);   // the PC's fan from the den, till the game sounds
   updateLaunchSound();   // the launch's sound and music (#127), on its clock
   updateMusic();   // the RPG's music (#159): town, dungeon, boss
@@ -2757,7 +2782,7 @@ function render() {
   { const di = el('deskInner'), a = deskShake * 6, tt = performance.now() / 1000;   // the dog's slam: the whole desk jolts (V6)
     di.style.transform = a > 0.2 ? `translate(${Math.round(Math.sin(tt * 61) * a)}px, ${Math.round(Math.cos(tt * 47) * a * 0.7)}px)` : ''; }
   document.querySelector('.keyboard')?.classList.toggle('rogue', S.g.heroes.some(h => h.id === 'rogue'));   // V2 (#67): the battle area in the new look
-  drawMonitor(monCtx, liveShown());
+  if (!skip) drawMonitor(monCtx, liveShown());
   drawNoiseFx();   // N3 (#447): the chips at the source and his shout (clears itself with no night)
   if (n) {
     el('headHit').style.display = on('headset') ? 'block' : 'none';   // Tuesday's (#56): nothing to click on Monday (#103)

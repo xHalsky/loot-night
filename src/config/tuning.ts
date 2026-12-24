@@ -905,6 +905,16 @@ export const T = {
   DEN_OUT_SEC: 0.6, DEN_HUSH_SEC: 0.3,   // on a press: into the dark over the first, the harp and the choir out over the second
   DEN_TV: 1,                      // her TV through the wall, as at the desk
   DEN_FAN_OUT_SEC: 2,             // the PC's fan goes on at the desk, and fades out over this once the game's own sound starts
+  // The foot massage (claude/loot-night-massage.md §2, #621): the approved prototype's numbers, in the grid's pixels
+  RUB_SPOT_PX: 16, RUB_WARM_PX: 55,       // a sore spot's reach; how far off she starts to feel it
+  RUB_SEC: 3.1,                           // rubbing until one lets go
+  RUB_STILL_PX: 7, RUB_FAST_PX: 450, RUB_BRUSH_PX: 130,   // a second: slower is pressing, faster is scrubbing; over the skin without the button, this fast tickles
+  RUB_OW_SEC: 1.7,                        // pressed this long without moving: "Ow!", half of an unfinished spot is lost
+  RUB_TICKLE_SEC: 1, RUB_KICKS: 3,        // tickled this long: she kicks; this many times: the cushion (the foam in the bath)
+  RUB_HINT_SEC: 4.5,                      // cold rubbing until she says where
+  RUB_RING_PX: 12.5,                      // his pointer: a ring
+  RUB_IN_SEC: 1.7, RUB_ASK_GUARD_SEC: 0.4, RUB_IDLE_SEC: 12, RUB_LET_SEC: 1.8, RUB_END_SEC: 3, RUB_OUT_SEC: 0.45,   // the way in; a press sooner does nothing; no touch for this long: she lets him go; her last word; the end stays; the dark back to the desk
+  RUB_AOJ_VOL: 0.35,                      // the raid, heard from her room
   // Monday's zip, before the couch (claude/loot-night-big-teases.md §4): start values, the feel is Paweł's to judge
   ZIP_PX_SEC: 170,                // the pull follows the hand at most this fast (grid px a second; all the way is 155)
   ZIP_LAST: 1,                    // how far she lets him: 1 past her waist, to the end of the zip; 0 her waist is the end (if it is too much)

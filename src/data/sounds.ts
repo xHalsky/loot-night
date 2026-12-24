@@ -7,6 +7,7 @@ export const MIX: Record<string, number> = {
   // her (apartment bus, also scaled by room distance)
   cg_burst: 0.8, cg_turn: 1, cg_caught: 0.8, cg_letoff: 0.55, cg_safe: 0.4, cg_monoff: 0.85, cg_monon: 0.6, cg_plug: 0.95,   // after her caught picture (2026-12-24)
   den_fan: 0.16, den_harp: 1, den_choir: 1,   // the den (tools/sfx/den.py, #617): the two at the approved mock's balance, the fan as quiet under them
+  rub_stroke: 0.5, rub_gasp: 0.4, rub_ahh: 0.9, rub_giggle: 0.8, rub_ow: 0.9, rub_peak: 1, rub_sleep: 0.35, rub_cushion: 1.1, rub_foam: 0.8, rub_glass: 0.6,   // the foot massage and the wine (tools/sfx/massage.py, #621, #622): placeholders, tune by ear
   intro_home: 1.5, intro_heel: 1.6, intro_coat: 1.6, intro_bare: 0.8,   // she comes home (tools/sfx/intro.py, #615): CC0 recordings; tune by ear
   zip_step: 1.5, zip_hit: 1.5, zip_snag: 1.1, zip_end: 1.4,   // her dress zip (tools/sfx/zip.py): tune by ear
   step: 0.75, stepsoft: 0.55, latch: 0.55, door: 0.5, doorclose: 0.45, plate: 0.35, hum: 0.4,

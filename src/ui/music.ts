@@ -18,6 +18,7 @@ import { updateVault, vaultAdjust } from './vault';
 import { beatMusic } from './beatMusic';
 import { beatBusy, beatPicture } from '../systems/beat';
 import { teaseOn } from '../systems/desktease';
+import { rubOn } from '../systems/massage';
 import { eyesBusy } from '../systems/eyes';
 import { fuelMusicHolds } from './audio';
 
@@ -67,5 +68,5 @@ export function updateMusic() {
   else if (cue === null && g.night?.tp) music(null, level, { fadeOut: T.TP_MUSIC_OUT_SEC });   // out by about a second (#309)
   else music(cue, level);
   deskMusic(deskMusicFor(), g.paused || !on || fuelMusicHolds() ? 0 : 1);
-  setAojSound(aojHidden() ? 0 : teaseOn() ? T.TEASE_AOJ_VOL : 1);   // under a desk tease the raid is lower (#602)
+  setAojSound(aojHidden() ? 0 : rubOn() ? T.RUB_AOJ_VOL : teaseOn() ? T.TEASE_AOJ_VOL : 1);   // under a desk tease the raid is lower (#602)
 }

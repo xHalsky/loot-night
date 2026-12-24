@@ -30,6 +30,7 @@ section in place; never append "round N" notes.
 | [flat-plan.md](flat-plan.md) | The flat's plan, the lean's minimap, the hallway across from his door (#611) |
 | [couch-v2.md](couch-v2.md) | Her on the couch (opener, evenings) and the cuddle: which picture where (#613) |
 | [intro.md](intro.md) | A new game's first minute: she comes home, the hallway, then the zip (#615) |
+| [massage.md](massage.md) | The foot massage in the bedroom and in the bath, and the wine (#621, #622, #623) |
 | [lean-bedroom.md](lean-bedroom.md) | The bedroom in the lean: the call, reading, asleep (#581) |
 | [lean-closer.md](lean-closer.md) | The kitchen in the lean, and the lean's view closing in on her (#576, #577) |
 | [lean-sight.md](lean-sight.md) | The lean's red bar rises only while he really sees her; the drift ends on her (#566) |

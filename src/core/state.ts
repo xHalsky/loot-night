@@ -311,6 +311,7 @@ export interface PartyBuff { name: string; dmg: number; speed: number; t: number
 export interface Night {
   ecl?: { fight?: boolean; killed?: boolean; lost?: boolean; tries?: number; at?: number };   // totality tonight (E3, #536): his fight is on, he fell, the Reliquary lost to a wipe
   relic?: { on: 'floor' | 'carried'; x: number; fl: number; t: number; hold?: number; held?: boolean };         // the Ascendant Reliquary tonight, not banked yet (t: seconds as it is)
+  rub?: import('../systems/massage').Rub | null;   // he is with her, rubbing her feet (#621)
   deskTease?: import('../systems/desktease').TeaseNow | null;   // a desk tease is on (#602)
   beat?: { s: 'due' | 'on' | 'cg' | 'done'; t: number; look: number; asleep?: boolean; took?: boolean; stamp?: number; out?: string };   // the drop beat (E4, #537): its stage, its clock, seconds looked at her (real)
   holding?: boolean;                                                             // Space is down on the Reliquary
