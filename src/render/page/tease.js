@@ -6,7 +6,8 @@
 // rows of teeth drawn together so that they meet at the pull, the closed dress outside them. No colour is mixed and nothing is scaled.
 //   v = { img, imgFrom (606 x 330), k (0..1, the 8 x 8 Bayer from imgFrom to img), zip: { slip (past the waist), closed, waist, low, pull, y (the pull's row), row0, track, left, right, lowLeft, lowRight,
 //         at: {x, y}, end (at her waist), last (all the way), glow (0 none, 1 gold) } | null, zipFrom (the same, on imgFrom), say: { who, line, n, done, t, more (a ▶ when done) } | null,
-//         box: { x, y }, plate, fade, dark (0..1: the picture alone goes dark, her words stay), spot: { x, y, rx, ry, k (0..1 held), on, glow } | null }
+//         box: { x, y }, plate, fade, dark (0..1: the picture alone goes dark, her words stay), spot: { x, y, rx, ry, k (0..1 held), on, glow } | null,
+//         black: a caption: nothing but it and her words, on black (the intro's first beat) | null }
 //   (zip, spot: in the picture's pixels; box: on the 640 x 360)
 // ===========================================================================
 const TZ_EDGE = 3, TZ_HANG = 5, TZ_FROM = 34;    // the teeth's width; the pull hangs from this row of it (main.ts zipHitAt knows it too); the last teeth start to close from this far over the waist
@@ -87,9 +88,14 @@ function tzSpot(D, s) {
   }
 }
 function drawTease(v) {
-  const z = v.zip, key = JSON.stringify([sfId(v.img), sfId(v.imgFrom), Math.round((v.k ?? 1) * 32), z && [sfId(z.waist), z.slip, z.y, z.glow], v.say && { ...v.say, t: 0, b: v.say.done ? Math.floor(v.say.t * 2) & 1 : 2 }, v.box, v.plate, Math.round((v.fade || 0) * 64), Math.round((v.dark || 0) * 64), v.spot && [v.spot.on, v.spot.glow, Math.floor(v.spot.k * 96)]]);
+  const z = v.zip, key = JSON.stringify([sfId(v.img), sfId(v.imgFrom), Math.round((v.k ?? 1) * 32), z && [sfId(z.waist), z.slip, z.y, z.glow], v.say && { ...v.say, t: 0, b: v.say.done ? Math.floor(v.say.t * 2) & 1 : 2 }, v.box, v.plate, Math.round((v.fade || 0) * 64), v.black || '', Math.round((v.dark || 0) * 64), v.spot && [v.spot.on, v.spot.glow, Math.floor(v.spot.k * 96)]]);
   if (key === TZ_KEY && TZ_CV) return { canvas: TZ_CV, box: TZ_BOX };
   TZ_KEY = key; if (!TZ_CV) { TZ_CV = document.createElement('canvas'); TZ_CV.width = 640; TZ_CV.height = 360; }
+  if (v.black) {   // before there is anything to see: the caption, and her voice
+    setRes(640, 360); CLIP = null; const F = buf('tease', 640, 360); F.I.fill(C9.void); bind(F); TZ_BOX = null; text(v.black, 320, 176, 'head', C9.beige, { align: 'c' }); if (v.say) tzSay(v);
+    const ctx = TZ_CV.getContext('2d'), img = ctx.createImageData(640, 360); for (let i = 0; i < 640 * 360; i++) { const q = PC98_RGB[F.I[i] < 0 ? 0 : F.I[i]]; img.data.set([q[0], q[1], q[2], 255], i * 4); }
+    ctx.putImageData(img, 0, 0); return { canvas: TZ_CV, box: TZ_BOX };
+  }
   // the picture, put together in its own pixels
   const A = sfRGB(v.img), N = TZ_ART.w * TZ_ART.h, D = new Uint8ClampedArray(N * 4); if (A) D.set(A.D.subarray(0, N * 4));
   if (z && A) tzZip(D, z);

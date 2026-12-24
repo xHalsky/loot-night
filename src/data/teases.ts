@@ -7,10 +7,19 @@ export const GOODNIGHT_LINE = "Your side's cold.";
 export const GOODNIGHT_LINE_RED = "Still mad. Your side's cold anyway.";
 /** Monday's opener, before the couch: the zip's three pictures and its pull, then the tee. Without all five (a release build) the opener starts on the couch. */
 export const ZIP_ART = { closed: 'tease_zip_closed', waist: 'tease_zip_waist', low: 'tease_zip_low', pull: 'tease_zip_pull', tee: 'tease_tee' } as const;
+/** She comes home (claude/loot-night-intro.md, #615): the hallway's two pictures, in front of the zip; the caption over the black, their plate, her lines. */
+export const INTRO_ART = { shoes: 'intro_shoes', ask: 'intro_ask' } as const;
+export const INTRO_CAPTION = 'Monday, 19:50';
+export const INTRO_PLATE = 'Hallway 19:50';
+export const INTRO_LINES: Record<'home' | 'shoes' | 'ask', ProLine> = {
+  home: { who: 'Jessie', line: "Babe? I'm home." },
+  shoes: { who: 'Jessie', line: 'Never let me buy these again.' },
+  ask: { who: 'Jessie', line: 'Help me out of this dress?' },
+};
 /** Where the picture sits on the 640 x 360, inside the scene frame (tease.js). */
 export const TEASE_ART = { x: 17, y: 15 };
 export const ZIP_PLATE = 'Bedroom 19:58';
-export const ZIP_ASK: ProLine = { who: 'Jessie', line: "Unzip me? I've been in this thing since eight." };
+export const ZIP_ASK: ProLine = { who: 'Jessie', line: "I've been in this thing since eight." };
 export const ZIP_CAREFUL: ProLine = { who: 'Jessie', line: 'Careful.' };
 export const ZIP_FAR: ProLine = { who: 'Jessie', line: "That's far enough. The rest is after nine." };
 export const TEE_LINE: ProLine = { who: 'Jessie', line: 'Stop staring. Couch.' };

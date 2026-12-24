@@ -887,6 +887,15 @@ export const T = {
   HER_READ_BASE_SEC: 1.5,         // a line of hers is on screen at least its typing + this + HER_READ_PER_CHAR_SEC a character (the dev panel has the three)
   HER_READ_PER_CHAR_SEC: 0.04,
   VISIT_STAY_MAX_SEC: 5.5,        // a pass or caught visit stays at least readSec(her opening line + her verdict), VISIT_IN_SEC to this
+  // She comes home, before the zip (claude/loot-night-intro.md, #615): start values, tune by ear and eye
+  INTRO_HOME: 1,                  // which of the three black beats a new game plays (0, 1, 2; tools/sfx/intro.py): Paweł picks
+  INTRO_HOME_SEC: [4.3, 4.3, 4.7],   // the hallway fades in this long after the first key, just after the heel
+  INTRO_LINE_AT: [2.45, 2.6, 1.75],  // "Babe? I'm home." once the door has shut
+  INTRO_HUSH_SEC: 0.8, INTRO_QUIET_SEC: 1,   // the title's theme fades out over the first number, and the first key turns after the second: nothing plays under her
+  INTRO_WAIT_SEC: 2.5,            // the black waits this long at most for its sound to be loaded and allowed
+  INTRO_FADE_SEC: 0.45,           // a picture out of the dark, and into it
+  INTRO_DIP_SEC: 0.8,             // the dark from the last click in the first hallway picture to the second one (its fade in it): the heel falls
+  INTRO_WALK_SEC: 2.0,            // the dark on the way to the bedroom (the same): her bare feet
   // Monday's zip, before the couch (claude/loot-night-big-teases.md §4): start values, the feel is Paweł's to judge
   ZIP_PX_SEC: 170,                // the pull follows the hand at most this fast (grid px a second; all the way is 155)
   ZIP_LAST: 1,                    // how far she lets him: 1 past her waist, to the end of the zip; 0 her waist is the end (if it is too much)

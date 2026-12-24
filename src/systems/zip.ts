@@ -10,7 +10,7 @@ export type ZipStage = 'pull' | 'far' | 'tee';
  *  letting go, her strap, the stop. The catch and the stop have their own sound, so their own steps are not in `steps`. */
 export interface ZipDid { steps: { at: number; sec: number }[]; caught: boolean; free: boolean; slip: boolean; end: boolean }
 const none = (): ZipDid => ({ steps: [], caught: false, free: false, slip: false, end: false });
-const Z = { on: false, stage: 'pull' as ZipStage, y: ZIP_PULL.y, to: ZIP_PULL.y, held: false, off: 0, from: 0, moved: 0, heldT: 0, hand: 0, catchT: -1, slipT: -1, line: ZIP_ASK as ProLine, lineT: 0, t: 0, picT: 9, fade: -1, did: none() };
+const Z = { on: false, stage: 'pull' as ZipStage, y: ZIP_PULL.y, to: ZIP_PULL.y, held: false, off: 0, from: 0, moved: 0, heldT: 0, hand: 0, catchT: -1, slipT: -1, line: ZIP_ASK as ProLine, lineT: 0, t: 0, picT: 9, fade: -1, up: 9, wait: false, did: none() };
 
 /** The row it ends on: past her waist, or there (T.ZIP_LAST 0). */
 export const zipEndY = () => (T.ZIP_LAST ? ZIP_LOW : ZIP_WAIST);
@@ -26,7 +26,9 @@ export const zipLine = () => (zipCutting() ? ZIP_FAR : Z.line);
 export const zipTyped = () => (zipCutting() ? 999 : Math.floor(Z.lineT * T.PROLOGUE_CPS));
 export const zipLineDone = () => zipTyped() >= Z.line.line.length;
 export const zipT = () => Z.t;
-export const zipFade = () => Math.max(0, Z.fade, 1 - Math.abs(cut() - 0.5) * 2);
+export const zipFade = () => Math.max(0, Z.fade, 1 - Math.abs(cut() - 0.5) * 2, 1 - Z.up / T.INTRO_FADE_SEC);
+/** After the intro her line waits for a click, Space or Enter, or his hand on the pull; then the pull blinks (#615). */
+export const zipWaits = () => Z.wait;
 /** How far the open picture is in (0..1) once the zip is down. */
 export const zipDissolve = () => (Z.stage === 'far' ? Math.min(1, Z.picT / T.PROLOGUE_DISSOLVE_SEC) : 1);
 /** She changes in the dark: the zip's picture goes out, the tee comes up. */
@@ -35,16 +37,17 @@ export const zipCutting = () => cut() < 0.5;
 /** It is stuck right now. */
 export const zipCaught = () => Z.catchT >= 0 && Z.catchT < T.ZIP_CATCH_SEC;
 /** The pull blinks: she has asked, and his hand isn't on it (0 no, 1 gold). */
-export const zipGlow = () => (Z.stage !== 'pull' || Z.held || !zipLineDone() || zipCaught() ? 0 : (Math.floor(Z.t * 2.4) & 1) ? 0 : 1);
+export const zipGlow = () => (Z.stage !== 'pull' || Z.held || Z.wait || !zipLineDone() || zipCaught() ? 0 : (Math.floor(Z.t * 2.4) & 1) ? 0 : 1);
 export function zipDid(): ZipDid { const d = Z.did; Z.did = none(); return d; }
 
-export function zipStart() { Object.assign(Z, { on: true, stage: 'pull', y: ZIP_PULL.y, to: ZIP_PULL.y, held: false, off: 0, from: 0, moved: 0, heldT: 0, hand: 0, catchT: -1, slipT: -1, line: ZIP_ASK, lineT: 0, t: 0, picT: 9, fade: -1, did: none() }); }
+/** `after`: the intro came before it: the bedroom comes up out of the dark, and her line waits for him. */
+export function zipStart(after = false) { Object.assign(Z, { up: after ? 0 : 9, wait: after, on: true, stage: 'pull', y: ZIP_PULL.y, to: ZIP_PULL.y, held: false, off: 0, from: 0, moved: 0, heldT: 0, hand: 0, catchT: -1, slipT: -1, line: ZIP_ASK, lineT: 0, t: 0, picT: 9, fade: -1, did: none() }); }
 export function zipStop() { Z.on = false; Z.held = false; }
 const say = (l: ProLine) => { Z.line = l; Z.lineT = 0; };
 const clamp = (y: number) => Math.max(ZIP_PULL.y, Math.min(zipEndY(), y));
 
 /** His hand on the pull, at the grid row `y` (main.ts asks only when the pointer is on it). */
-export function zipGrab(y: number) { if (!Z.on || Z.stage !== 'pull' || Z.held) return; Z.held = true; Z.off = y - Z.y; Z.from = y; Z.moved = 0; Z.heldT = 0; Z.hand = y; Z.to = Z.y; }
+export function zipGrab(y: number) { if (!Z.on || Z.stage !== 'pull' || Z.held) return; Z.held = true; Z.wait = false; Z.off = y - Z.y; Z.from = y; Z.moved = 0; Z.heldT = 0; Z.hand = y; Z.to = Z.y; }
 export function zipMove(y: number) { if (!Z.held) return; Z.hand = y; Z.moved = Math.max(Z.moved, Math.abs(y - Z.from)); Z.to = clamp(y - Z.off); }
 /** He lets go: it stays where it is. A press that never moved is a click, one notch. */
 export function zipRelease() { if (!Z.held) return; Z.held = false; const click = Z.moved < T.ZIP_CLICK_PX && Z.heldT < T.ZIP_CLICK_SEC; Z.to = Z.y; if (click) zipNotch(); }
@@ -59,6 +62,7 @@ export function zipUpdate(dt: number): boolean {
   if (!Z.on) return false;
   Z.t += dt; Z.picT += dt; if (Z.held) Z.heldT += dt;
   if (Z.fade >= 0) { Z.fade += dt / T.PROLOGUE_FADE_SEC; if (Z.fade >= 1) { zipStop(); return true; } return false; }
+  if (Z.up < T.INTRO_FADE_SEC) { Z.up += dt; return false; }
   if (!zipCutting()) Z.lineT += dt;
   if (Z.stage !== 'pull') return false;
   const c = zipCatchY();
@@ -78,6 +82,7 @@ export function zipAdvance(key = false) {
   if (!Z.on || Z.fade >= 0 || zipCutting()) return;
   const full = Z.line.line.length / T.PROLOGUE_CPS;
   if (!zipLineDone()) { Z.lineT = full + 0.001; return; }
+  if (Z.wait) { if (Z.lineT - full >= T.PROLOGUE_GUARD_SEC) Z.wait = false; return; }
   if (Z.stage === 'pull') { if (key) zipNotch(); return; }
   if (Z.lineT - full < T.PROLOGUE_GUARD_SEC) return;
   if (Z.stage === 'far') { Z.stage = 'tee'; Z.picT = 0; say(TEE_LINE); } else Z.fade = 0;

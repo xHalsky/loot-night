@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.432.0 (2026-12-24)
+
+**The intro: she comes home** (#615; `docs/design/intro.md`).
+
+- **A new game no longer opens on the zip.** First a black beat that is only heard: keys, the front door, her bag, one heel on the wood, "Babe? I'm home." Then the hallway, her last shoe. She stands up, her coat sliding: "Help me out of
+  this dress?" Then the bedroom, one line, and the zip as built. The order and both pictures are Paweł's.
+- The old line "Unzip me? I've been in this thing since eight." is split in two between the hallway and the bedroom.
+- **Real CC0 recordings,** each with its source and licence in `tools/sfx/intro/SOURCES.md`. Nothing synthesised. Three versions of the black beat in the dev panel's Real life tab; a new game plays B.
+- About 18 s from New game to the zipper's blink at reading pace, 6 s for someone clicking through.
+- **The zip's clack is CC0** ("Clicking and Clacking" by imnotdubMass, freesound 679982): nothing in the way of shipping it.
+- New: `test/intro.ts`, `test/intro.py`. Seeded sims byte for byte the same.
+
 ## 0.431.1 (2026-12-24)
 
 **His fingertip in the cuddle** (#616). One fingertip of his hand on her hip had kept its skin colour. Paweł sent the four pictures fixed; they are swapped in, baked the same way. Seeded sims byte for byte the same.

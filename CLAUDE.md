@@ -147,13 +147,17 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/herpose.ts          # her doorway sprites' pose table, the placeholders (0.238.0)
     python3 test/doorsprites.py      # her doorway and hallway sprites and the shower daydream in Chrome: each 1:1 raw in its colours, at x2 and x3, the cut edges, the fog; `release` checks the code-drawn art (0.238.0, hallway 0.241.0, daydream 0.243.0)
     python3 test/herbatch3.py        # her sprites batch 3 in Chrome at x2 and x3: the lean-in's faces, the lap sit (webcam faces, the back of her head), the evening faces, her eight caught pictures, leaving; `release` checks the code-drawn art (0.252.0 on)
+    npx tsx test/intro.ts            # she comes home (#615) as rules: the black runs by itself, every line after it waits, nothing skipped or said twice, the sounds, every recording's source
+    python3 test/intro.py [2 3] [release]  # the same in Chrome with no autoplay flag, the real mouse and keys: New game to the zip, both pictures 1:1, a fast clicker, Skip intro, the three takes; stills test/shots/intro/
+    python3 test/scripts/intro_clip.py  # clips with the game's own sound: New game to the zip at reading pace, each of the three black beats; the seconds to the blink
+    python3 tools/sfx/intro.py       # its sounds from the CC0 recordings in tools/sfx/intro/ (sources: SOURCES.md there)
     npx tsx test/zip.ts              # Monday's zip as rules (#600): the hand, the catch, the stop, the notch, no timer, the tee, the couch
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
     python3 test/bedpic.py [2 3]     # come to bed's big picture (#603) in Chrome with the real mouse: after 1.5 s of looking, 1:1, the built answer on it, put away, the visit's prices as built
     npx tsx test/desktease.ts        # the desk teases as rules (#602): when she comes and when never, the three hands, all the way, broken off, left alone, what holds under her
     python3 test/desktease.py [2 3]  # the same in Chrome with the real mouse and keys: every framing 1:1, no pointer on Tuesday, her knee, Esc, Tab; stills test/shots/desktease/ (NOTEASE=1 test/sim.ts: the sims without them)
     python3 test/scripts/zip_clip.py  # a clip of it with the game's own sound and a GIF (test/shots/zip/)
-    python3 tools/art/tease_pass.py zip <closed> <waist> <low>  # the big teases' pictures: the zip's three, its pull and its path; `desk <folder>` Tuesday to Friday's, every framing; `one <picture.jpg> <id>` any other
+    python3 tools/art/tease_pass.py zip <closed> <waist> <low>  # the big teases' pictures: the zip's three, its pull and its path; `desk <folder>` Tuesday to Friday's, every framing; `intro <folder>` the hallway's two; `one <picture.jpg> <id>` any other
     python3 tools/sfx/zip.py         # her dress zip: Paweł's clack.mp3, whole for a step on its own, the clack alone when the pull runs; the catch and the stop from it
     python3 test/caught.py [2 3]     # the caught visits (#592) in Chrome at x2 and x3: three catches and a 4th, the night held, the eye landing, a click in the switch to Excel and away from the desk, the 3rd catch's dark with the phone lit, the plug's blackout deaf to keys; stills test/shots/caught_*
     python3 test/scripts/caught_stills.py [2 3]  # every case of the dev panel's "Caught, each picture" row with its line, LET OFF, SAFE, the dark and the plug; sheets test/shots/caughtvisits/

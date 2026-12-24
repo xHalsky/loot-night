@@ -235,7 +235,7 @@ export function play(cue: string, o: PlayOpts = {}): boolean { return !!start(cu
 
 /** A source started at an offset into its cue, for sounds locked to a timeline (the launch's cue sheet, its theme and
  *  its rain): the launch stops them on pause and restarts them where its clock says. */
-export interface TimedSrc { cue: string; started: number; offset: number; gain: GainNode; src: AudioBufferSourceNode; stop(fade?: number): void }
+export interface TimedSrc { ended?: boolean; cue: string; started: number; offset: number; gain: GainNode; src: AudioBufferSourceNode; stop(fade?: number): void }
 /** How many files a cue has (0 = not loaded yet). */
 export const cueVariants = (cue: string) => buffers[cue]?.length ?? 0;
 /** A cue's length in seconds (a loop's: its loop), or -1 when it is not loaded. */
@@ -252,7 +252,9 @@ export function startAt(cue: string, k: number, offset: number, vol = 1): TimedS
   src.connect(g); g.connect(dest);
   const now = ctx.currentTime; src.start(now, off);
   const c = ctx;
-  return { cue, started: now, offset: off, gain: g, src, stop(fade = 0.03) { try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); src.stop(t + fade + 0.02); } catch { /* already stopped */ } } };
+  const h: TimedSrc = { cue, started: now, offset: off, gain: g, src, stop(fade = 0.03) { try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + fade); src.stop(t + fade + 0.02); } catch { /* already stopped */ } } };
+  src.onended = () => { h.ended = true; };
+  return h;
 }
 /** Sets a timed source's level (a loop's fade in and out), smoothed a little. */
 export function setTimedVol(h: TimedSrc, vol: number) { if (ctx) h.gain.gain.setTargetAtTime(vol * (MIX[h.cue] ?? 0.5), ctx.currentTime, 0.03); }

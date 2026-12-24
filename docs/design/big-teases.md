@@ -14,7 +14,7 @@ Her lines, the numbers and the rules by night are the design chat's calls, for h
 
 The first scene after New game, before the couch, at 19:58 in the bedroom. It is part of the opener: banked with it, skipped by Skip intro and by the bots.
 
-1. **The zip.** "Unzip me? I've been in this thing since eight." Once she has said it the pull blinks gold. He drags it down. At her waist it catches for 0.7 s: "Careful." It stays there till he pulls again.
+1. **The zip.** "I've been in this thing since eight." (She asked in the hallway, just before: [intro.md](intro.md), 0.432.0.) After a click, Space or Enter, or his hand on it, the pull blinks gold. He drags it down. At her waist it catches for 0.7 s: "Careful." It stays there till he pulls again.
    On that pull her strap slips off, one quick beat, and the zip runs on under his hand to its end below her hips, her black briefs showing: "That's far enough. The rest is after nine."
 2. **The tee.** The picture goes dark and comes back: she is pulling the tee on, the dress on the bed. "Stop staring. Couch." One click, and the couch fades up as before.
 

@@ -45,7 +45,7 @@ async def main():
             check(await until(pg, "L.title().introDone"), 'the title is up')
             await enter(pg)
             check(await until(pg, "L.prologue.on()", 4), 'a new game, first time: the opener (not the launch)')
-            check(await ev("L.prologue.zip.on()"), "...Monday's zip first (its own test is test/zip.py)"); await ev("L.prologue.couch()"); await pg.wait_for_timeout(40)
+            check(await ev("L.prologue.intro.on()"), "...she comes home first, then the zip (their own tests are test/intro.py and test/zip.py)"); await ev("L.prologue.couch()"); await pg.wait_for_timeout(40)
             check(await ev("g.screen") == 'title' and await ev("L.launch.t()") < 0, '...no night yet, no launch')
             check(await until(pg, "!!document.getElementById('skipIntro') && getComputedStyle(document.getElementById('skipIntro')).display === 'block'", 1), "the testers' Skip intro is up (a player has none)")   # shown by the next frame's render
             check(await ev("(L.audio.ambienceNow() || {}).cue") == 'tv' and await ev("(L.audio.ambienceNow() || {}).room") == 'living', 'her TV plays, clear (you are in the room)')

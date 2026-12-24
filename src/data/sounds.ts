@@ -6,6 +6,7 @@
 export const MIX: Record<string, number> = {
   // her (apartment bus, also scaled by room distance)
   cg_burst: 0.8, cg_turn: 1, cg_caught: 0.8, cg_letoff: 0.55, cg_safe: 0.4, cg_monoff: 0.85, cg_monon: 0.6, cg_plug: 0.95,   // after her caught picture (2026-12-24)
+  intro_home: 1.5, intro_heel: 1.6, intro_coat: 1.6, intro_bare: 0.8,   // she comes home (tools/sfx/intro.py, #615): CC0 recordings; tune by ear
   zip_step: 1.5, zip_hit: 1.5, zip_snag: 1.1, zip_end: 1.4,   // her dress zip (tools/sfx/zip.py): tune by ear
   step: 0.75, stepsoft: 0.55, latch: 0.55, door: 0.5, doorclose: 0.45, plate: 0.35, hum: 0.4,
   tv: 0.3, laugh: 0.26, credits: 0.34,   // through the set's speaker (#158)

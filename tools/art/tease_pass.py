@@ -7,6 +7,7 @@ are the closed one, byte for byte, so nothing in the room flickers. The pull is 
   tease_zip_low      open to the end of the zip, her briefs showing, the strap off her shoulder, whole, with its own pull (Paweł's zip_open_zoomed_out_safe)
   tease_zip_pull     the pull alone, 1-bit alpha; it goes back at ZIP_PULL (src/data/zipPath.gen.ts) to give the closed picture as Paweł sent it
    python3 tools/art/tease_pass.py zip <closed> <waist> <low> [x0,y0,x1,y1: the pull's box in the closed file]
+   python3 tools/art/tease_pass.py intro <folder with intro_shoes.jpg and intro_ask.jpg>   (she comes home, #615)
    python3 tools/art/tease_pass.py one <picture.jpg> <id> [x,y,w: a closer framing, in parts of the picture's width and height, cut from the full-size file]
    python3 tools/art/tease_pass.py desk <folder>   (Tuesday to Thursday's desk teases and Friday's bed, every framing: DESK below)
    python3 tools/art/tease_pass.py photo <goodnight_bed.jpg> goodnight_bed"""
@@ -110,6 +111,9 @@ if __name__ == '__main__':
     elif sys.argv[1] == 'photo':   # a phone photo: 180 x 240, 3:4
         im = Image.open(sys.argv[2]).convert('RGB'); assert abs(im.width / im.height - 0.75) < 0.01, im.size
         a = np.asarray(im.resize((180, 240), Image.LANCZOS)); p = palette(a); save(snap(a, p), p, sys.argv[3])
+    elif sys.argv[1] == 'intro':   # the hallway's two pictures: cropped as the zip's, so she doesn't jump on the way to the bedroom; one set of colours for the two
+        A = [small(load(f'{sys.argv[2]}/intro_{n}.jpg', ZIP_TOP)) for n in ('shoes', 'ask')]; p = palette(np.concatenate(A))
+        for a, n in zip(A, ('shoes', 'ask')): save(snap(a, p), p, 'intro_' + n)
     elif sys.argv[1] == 'desk':
         for n, fr in DESK:
             for i, b in enumerate(fr): one(f'{sys.argv[2]}/{n}.jpg', n + (f'_{i + 1}' if len(fr) > 1 else ''), b)
