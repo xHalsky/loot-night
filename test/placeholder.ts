@@ -52,6 +52,7 @@ try {
   ok(AI_PLACEHOLDERS.every(id => !carriesBytes(rel, readFileSync(PLACEHOLDER_ART.find(a => a.id === id)!.placeholder).toString('base64'))), 'clean case: the release carries no AI placeholder (the mornings and caught fall back to the code-drawn art)');
   const leakRoot = join(tmp, 'leak');
   for (const a of LIVE) { const f = join(leakRoot, a.own); mkdirSync(join(f, '..'), { recursive: true }); copyFileSync(a.placeholder, f); }   // every own/ file exists, so the missing-own check passes
+  for (const a of UNCONFIRMED_SOUNDS) { const f = join(leakRoot, a.own); mkdirSync(join(f, '..'), { recursive: true }); copyFileSync(a.baked, f); }
   const r4 = spawnSync(vite, ['build', '--mode', 'release', '--outDir', join(tmp, 'out-leak'), '--emptyOutDir'], { encoding: 'utf8', env: { ...process.env, LN_ART_ROOT: leakRoot, LN_ART_NOBLANK: '1', VITE_CONFIG_NATIVE_IGNORE_WARNING: 'true' } });   // NOBLANK: the placeholders' bytes are let into the bundle, as if the guard that blanks them were gone
   const out4 = r4.stdout + r4.stderr;
   ok(r4.status !== 0 && /AI placeholder art is in the bundle/.test(out4) && AI_PLACEHOLDERS.every(id => out4.includes(id)), 'leak case: the release is refused when an AI placeholder is in the bundle, and names both' + (r4.status === 0 ? ' (it built!)' : ''));
