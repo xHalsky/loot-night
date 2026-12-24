@@ -56,6 +56,7 @@ const OTHER: [RegExp, RegExp, string][] = [
 /** Hits about her that no spec gives a new line for: listed for Pawel, not rewritten. [file, the line] */
 const KNOWN: [string, string][] = [
   ['src/data/jessie.ts', "Found your hoodie. It's mine now."],
+  ['src/data/teases.ts', 'Never let me buy these again.'],   // the intro (#615), the design chat's line: her heels, no permission in it
 ];
 const hits: string[] = [], known: string[] = [];
 for (const f of files) {
