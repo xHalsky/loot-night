@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.429.0 (2026-12-24)
+
+**The zip clacks with Paweł's own sound, and three new photo previews** (#606, #609).
+
+- **Every step of the zip is his `clack.mp3`** (his decision, 15:09). It is a small tick and a clack 46 ms later: a step on its own plays the whole of it; when the pull runs, the steps come closer together than that, so they are the clack
+  alone (my call). The pitch climbs on the way down as before. The catch and the stop are the same clack, lower. The three clicks of 0.428.0 are out, and so is the choice in the dev panel.
+  **Before it ships:** the source and licence of `clack.mp3`, from Paweł.
+- **Three photo previews in her chat are Paweł's crops:** the mirror photo (her mouth, the open collar, her bare shoulder), reading in bed (her legs, her shorts, her stomach) and the goodnight with his pillow (her mouth, her shoulder, the
+  camisole's lace). The bubble is 74 x 54, wider and lower than his cut-outs, so each is centred on his. The other previews stay.
+- Seeded sims byte for byte the same.
+
 ## 0.428.0 (2026-12-24)
 
 **The zip's last picture, and a click for every step** (#608, #606).

@@ -520,7 +520,7 @@ function eveningNow(i: number) {
 }
 /** The dev panel: Monday's opener from the zip, now; the night after it starts fresh. */
 function openerNow() { S.g.night = null; S.g.screen = 'title'; S.g.paused = false; S.g.howto = false; S.g.voice = null; prologueBegin(); }
-// Monday's zip (claude/loot-night-big-teases.md §4): the pull follows the mouse; every step of it is a click
+// Monday's zip (claude/loot-night-big-teases.md §4): the pull follows the mouse; every step of it is a clack
 const zipHitAt = (ev: PointerEvent) => {
   if (!zipOn() || zipStage() !== 'pull') return false;
   const [x, y] = canvasXY(prologueCanvas, ev), m = T.ZIP_HIT_PX, py = zipY(), px = ZIP_PULL.x + ZIP_TRACK[Math.min(ZIP_TRACK.length - 1, py + 5 - ZIP_ROW0)] - ZIP_TRACK[0], u = x - TEASE_ART.x, v = y - TEASE_ART.y;
@@ -757,7 +757,7 @@ const actions: Record<string, (arg: string) => void> = {
   skipIntro: () => { if (!T.TEST_SKIP_INTRO) return; if (proOn()) { proSkip(); return; } if (!S.g.night) return; skipLaunch(); stopLaunchSound(); chatDown(); S.g.howto = false; S.g.voice = null; sfx.click(); },
   dbgTease: a => { if (S.g.night && S.g.screen === 'night') { S.g.debug = false; S.g.paused = false; N().monitor = 'rpg'; N().switching = null; teaseStart(a as 'mouse' | 'kiss' | 'legs', true); } },
   dbgBedPic: () => { const n = S.g.night; if (!n || S.g.screen !== 'night') return; S.g.debug = false; S.g.paused = false; devVisit('bed'); Object.assign(n.visit, { looked: T.BED_PIC_AT, pic: 0, picOff: false }); },
-  dbgOpener: a => { if (a) T.ZIP_CLACK = Number(a); openerNow(); },
+  dbgOpener: () => openerNow(),
   dbgEvening: a => eveningNow(Number(a)),   // J3: Evening now (-1, tonight's) or a scene from the picker
   dbgDay: a => { S.g.day = Number(a); startNight(); S.g.voice = null; S.g.howto = false; },   // the week (#56): play this night (0 = Monday) from 20:00, straight in (no chat, no cards: #173)
   dbgRogue: () => { if (!S.g.heroes.some(h => h.id === 'rogue')) { S.g.day = Math.max(1, S.g.day); ensureParty(); S.g.heroes.forEach(h => { h.hp = maxHp(h); }); } },   // #52, 1.7

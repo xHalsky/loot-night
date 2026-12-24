@@ -1,11 +1,11 @@
 # Monday's zip (#600) as a clip with the game's own sound and a GIF, in Chrome at x2, the real mouse: a hand that goes down unevenly, the catch, the stop, the tee, the couch. Also each cue's
-# (python3 test/scripts/zip_clip.py [0|1|2]: which click) level against her typing and the pad. test/shots/zip/zip_clip.mp4 and zip_drag.gif. After `npm run build`.
+# level against her typing and the pad. test/shots/zip/zip_clip.mp4 and zip_drag.gif. After `npm run build`.
 import asyncio, base64, os, subprocess, sys, re, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from playwright.async_api import async_playwright
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bashsound.py')).read()
-REC0 = re.search(r'REC0 = """(.*?)"""', src, re.S).group(1); REC1 = re.search(r'REC1 = """(.*?)"""', src, re.S).group(1); SR = 48000; SND = int((sys.argv[1:] or ['0'])[0]); OUT = 'test/shots/zip'; W = '/tmp/zipclip'
+REC0 = re.search(r'REC0 = """(.*?)"""', src, re.S).group(1); REC1 = re.search(r'REC1 = """(.*?)"""', src, re.S).group(1); SR = 48000; OUT = 'test/shots/zip'; W = '/tmp/zipclip'
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, Z=L.prologue.zip; return eval(js)}"
 def gif(fr, fps=20):   # the screencast's JPEG noise snapped back to the pictures' own colours, so what stands still costs nothing
     from PIL import Image; import io
@@ -35,7 +35,7 @@ async def main():
             for _ in range(int(s * 40)):
                 if await ev(js): return
                 await pg.wait_for_timeout(25)
-        await pg.evaluate("()=>window.__lootnight.prologue.openerNow()"); await ev(f"L.tut.T.ZIP_CLACK = {SND}; 0"); await pg.mouse.move(760, 520)
+        await pg.evaluate("()=>window.__lootnight.prologue.openerNow()"); await pg.mouse.move(760, 520)
         cdp = await cx.new_cdp_session(pg)
         async def ack(f): frames.append((f['metadata']['timestamp'], f['data'])); await cdp.send('Page.screencastFrameAck', {'sessionId': f['sessionId']})
         cdp.on('Page.screencastFrame', lambda f: asyncio.ensure_future(ack(f)))
@@ -56,10 +56,10 @@ async def main():
             for i in range(a, z): L.write(f"file '{i:05d}.jpg'\nduration {max(.001, (frames[i + 1][0] if i + 1 < len(frames) else frames[i][0] + .1) - frames[i][0]):.4f}\n")
     for i, (_, d) in enumerate(frames): open(f'{W}/{i:05d}.jpg', 'wb').write(base64.b64decode(d))
     lst('all', 0, len(frames)); (np.clip(x, -1, 1) * 32767).astype(np.int16).tofile(f'{W}/a.raw')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-i', f'{W}/all.txt', '-ss', f'{max(0, av):.3f}', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', f'{W}/a.raw', '-r', '30', '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', f'{OUT}/zip_clip_{SND}.mp4'], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-i', f'{W}/all.txt', '-ss', f'{max(0, av):.3f}', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', f'{W}/a.raw', '-r', '30', '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', f'{OUT}/zip_clip.mp4'], check=True)
     gif(frames[max(0, g0 - 12):g1])
     n = int(.05 * SR); c = np.cumsum(np.concatenate([[0], x ** 2])); e = 10 * np.log10((c[n:] - c[:-n]) / n + 1e-12); at = lambda t, d: e[int((t - t0) * SR):int((t - t0 + d) * SR)].max()
-    for cue in ('dlg_blip', 'zip_a', 'zip_b', 'zip_c', 'zip_snag', 'zip_end'):
+    for cue in ('dlg_blip', 'zip_step', 'zip_hit', 'zip_snag', 'zip_end'):
         v = [at(t, .08 if cue == 'dlg_blip' else .6) for c2, t in log if c2 == cue]; print(f'{cue:10s} {len(v):3d} times, {np.median(v) if v else float("nan"):.1f} dB')
-    L = [q for c, q in log if c in ('zip_a', 'zip_b', 'zip_c')]; print('clicks at', [round(q - L[0], 2) for q in L]); print(len(frames), 'frames, peak', round(20 * np.log10(np.abs(x).max()), 1), 'dBFS, sound offset', round(av, 2)); print([os.path.getsize(f'{OUT}/{f}') // 1000 for f in (f'zip_clip_{SND}.mp4', 'zip_drag.gif')], 'KB')
+    L = [q for c, q in log if c in ('zip_step', 'zip_hit')]; print('clacks at', [round(q - L[0], 2) for q in L]); print(len(frames), 'frames, peak', round(20 * np.log10(np.abs(x).max()), 1), 'dBFS, sound offset', round(av, 2)); print([os.path.getsize(f'{OUT}/{f}') // 1000 for f in (f'zip_clip.mp4', 'zip_drag.gif')], 'KB')
 asyncio.run(main())

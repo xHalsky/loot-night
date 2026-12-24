@@ -50,13 +50,13 @@ async def main():
             await ev("L.audio.soundLog(true)"); await pg.mouse.down(); await pg.wait_for_timeout(300)
             for y in range(132, 152): await mv(299, y); await pg.wait_for_timeout(45)
             await pg.wait_for_timeout(150); log = await ev("L.audio.soundLogT(true).filter(c => /^zip/.test(c[0]))"); y0 = await ev("Z.y()"); way = 155 / 32
-            check(y0 == 127 and {c for c, _ in log} == {'zip_a'} and len(log) == int((y0 - 107) / way), f'a slow hand: the pull stays on it, a click for every step ({len(log)})')
+            check(y0 == 127 and {c for c, _ in log} == {'zip_step'} and len(log) == int((y0 - 107) / way), f'a slow hand: the pull stays on it, the whole clack for every step ({len(log)})')
             await ev("L.audio.soundLog(true)"); await pg.wait_for_timeout(500); check(not await ev("L.audio.soundLog(true).some(c => /^zip/.test(c))"), 'the hand still: silent'); g, _ = await grab('2_going')
             pal = {c for im in (closed, waist, low) for _, c in im.convert('RGB').getcolors(999)}
             def her(g): return {g.getpixel((x, y)) for y in range(95, 345) for x in range(250, 380)} - pal - ptr(g)
             check(not her(g), 'mid-way every pixel of her is a colour of the three pictures ' + str(her(g) or ''))
             await mv(305, 260, 4); await until("Z.caught()"); await pg.wait_for_timeout(330); check(await ev("Z.y() === Z.catchY() && Z.y() === 196 && Z.view().say.line === 'Careful.'"), 'it catches at her waist: "Careful."'); g, _ = await grab('3_catches'); d = same(g, waist, WIN + [(290, 200, 330, 290)]); check(d == 0, f'the waist picture 1:1 ({d} off)'); check('zip_snag' in await ev("L.audio.soundLog(true)"), '...with its own sound')
-            t = [q for c, q in await ev("L.audio.soundLogT(true)") if c == 'zip_a']; d = [b2 - a2 for a2, b2 in zip(t, t[1:])]; dead = await ev('L.audio.time() === 0'); check(dead or len(d) > 5 and max(d) < 0.05 and max(d) - min(d) < 0.03, f'a quick hand: even clicks ({min(d) * 1000:.0f} to {max(d) * 1000:.0f} ms)' + (' SKIPPED: no audio clock here' if dead else ''))
+            t = [q for c, q in await ev("L.audio.soundLogT(true)") if c == 'zip_hit']; d = [b2 - a2 for a2, b2 in zip(t, t[1:])]; dead = await ev('L.audio.time() === 0'); check(dead or len(d) > 5 and max(d) < 0.05 and max(d) - min(d) < 0.03, f'a quick hand: even clacks ({min(d) * 1000:.0f} to {max(d) * 1000:.0f} ms)' + (' SKIPPED: no audio clock here' if dead else ''))
             await until("!Z.caught()"); await pg.wait_for_timeout(250); check(await ev("Z.y() === 196 && Z.slip() === -1"), '...and it stays there till he pulls again'); await mv(305, 266, 2); check(await until("Z.slip() > 0", 1), 'the next pull: her strap slips'); await until("Z.slip() === 1 && Z.y() === 202", 2); await pg.wait_for_timeout(60); g, _ = await grab('4_slipped'); check(await ev("Z.y()") == 202 and not her(g), 'then the zip runs on under his hand, every pixel a colour of the pictures ' + str(her(g) or ''))
             await mv(600, 359, 6); await until("Z.stage() === 'far'"); await pg.wait_for_timeout(60); check(await ev("Z.view().say.line") == "That's far enough. The rest is after nine.", 'she stops it at the end, his hand off the picture and still down')
             check('zip_end' in await ev("L.audio.soundLog(true)"), '...the stop is heard'); await until("Z.view().say.done"); await pg.mouse.up(); await mv(600, 60); await pg.wait_for_timeout(100); g, _ = await grab('5_far_enough'); d = same(g, low, WIN); check(d == 0, f"the open picture 1:1, whole ({d} off)")
@@ -72,7 +72,7 @@ async def main():
             check(await ev("Z.stage()") == 'far', 'four presses of Space: the strap, the stop')
             await pg.evaluate("()=>localStorage.clear()"); await new(); await until("Z.on()"); await pg.click('#skipIntro'); check(await until("g.screen === 'night' && !Z.on()"), 'Skip intro from the zip: the night')
             await pg.wait_for_timeout(600); await pg.keyboard.press('Backquote'); await pg.wait_for_timeout(200); await pg.click('#debug [data-act=dbgTab][data-arg=life]'); await pg.wait_for_timeout(300)
-            await pg.click('#debug [data-act=dbgOpener][data-arg="2"]'); check(await until("Z.on() && g.screen === 'title'"), "the dev panel's Real life tab plays it again"); check(await ev("L.tut.T.ZIP_CLACK") == 2, '...with the third click')
+            await pg.click('#debug [data-act=dbgOpener][data-arg=""]'); check(await until("Z.on() && g.screen === 'title'"), "the dev panel's Real life tab plays it again")
             check(not errs, f'no page errors {errs[:2]}'); await cx.close()
         cx = await b.new_context(viewport={'width': 1280, 'height': 720}); pg = await cx.new_page(); await pg.goto('file://' + os.path.abspath('dist/index.html')); 
         for _ in range(12):

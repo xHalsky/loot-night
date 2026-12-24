@@ -19,7 +19,7 @@ export const SELFIE_ART: Record<string, { id: string; crop: [number, number]; pr
   jersey: { id: 'selfie_hoodie', crop: [53, 38] },
   duvet: { id: 'selfie_bed', crop: [37, 64] },
   goodnight: { id: 'goodnight_bed', crop: [50, 65] },   // Monday's goodnight photo (#601): her face, one shoulder and its strap, so the bubble never reads as undressed; without it the code-drawn duvet selfie
-  pillow: { id: 'goodnight_pillow', crop: [34, 56] },   // her goodnight on the other nights (Friday to Sunday): hugging his pillow
+  pillow: { id: 'goodnight_pillow', crop: [34, 91] },   // her mouth, her shoulder and the camisole's lace; her goodnight on the other nights (Friday to Sunday): hugging his pillow
   // her weekday selfies (0.368.0, claude/loot-night-weekday-selfies.md §5): AI placeholders, the code-drawn duvet selfie without them
   // new pictures on 2026-12-24 (claude/loot-night-selfies-v2.md, #609): her own view down her legs to the TV, one a stage; her face on the others
   couch_intro: { id: 'selfie_couch_intro', crop: [66, 60] },   // her feet, the wine and her show's first people
@@ -28,8 +28,8 @@ export const SELFIE_ART: Record<string, { id: string; crop: [number, number]; pr
   couch_credits: { id: 'selfie_couch_credits', crop: [28, 86] },   // her legs
   headstand: { id: 'selfie_yoga', crop: [36, 48] },   // right after it (the key is the old photo's: it is in saved chats)
   pasta_closeup: { id: 'selfie_pasta_closeup', crop: [53, 50] },   // her eyes over the pot
-  bed_reading: { id: 'selfie_bed_reading', crop: [52, 164] },   // her face, upside down on purpose
-  mirror_selfie: { id: 'selfie_mirror', crop: [62, 44] },
+  bed_reading: { id: 'selfie_bed_reading', crop: [56, 68] },   // her legs, her shorts and her stomach (Paweł's crop, as the two around it)
+  mirror_selfie: { id: 'selfie_mirror', crop: [61, 68] },   // her mouth, the open collar, the bare shoulder
   // the fakeout B (#527): its bubble is its own picture (74 x 54, painted whole), not a crop; Paweł 2026-12-21 11:38
   fake_couch: { id: 'selfie_fake_couch', crop: [53, 34], preview: 'selfie_fake_couch_preview' },
 };

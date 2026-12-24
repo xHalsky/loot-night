@@ -98,7 +98,7 @@ async function loadCue(c: AudioContext, cue: string, e: { urls: string[]; own: b
 
 /** One-shots that must land on a beat (the Vault's drop, #246): the encoder's silence in front of the sound, in seconds,
  *  so a start can skip it. */
-const ONSET = new Set(['aoj_vault_drop', 'zip_a', 'zip_b', 'zip_c', 'zip_snag', 'zip_end']);
+const ONSET = new Set(['aoj_vault_drop', 'zip_step', 'zip_hit', 'zip_snag', 'zip_end']);
 const onsetAt: Record<string, number> = {};
 function findOnset(b: AudioBuffer): number {
   const d = b.getChannelData(0); let i = 0;
@@ -952,14 +952,16 @@ export const sfx = {
   monitorOff() { play('cg_monoff', { bus: 'loud' }); },    // her 3rd catch: the button, the backlight dying
   monitorOn() { play('cg_monon', { bus: 'loud' }); },
   plugPull() { play('cg_plug', { bus: 'loud' }); },        // the plug out of the wall, the speakers' pop, the PC's fans running down
-  /** Her dress zip (big teases §4): one click a step, `at` 0..1 of the way down, `sec` into this frame (so a fast pull stays even); its pitch climbs with the way. */
-zipClack(at: number, sec = 0) {
-    const cue = ['zip_a', 'zip_b', 'zip_c'][T.ZIP_CLACK] ?? 'zip_a', now = audioTime(), want = now + sec, t = Math.max(want, zipLast + T.ZIP_GAP_SEC);   // a late frame never lands two on top of each other
-    zipLast = Math.min(t, want + 0.08); play(cue, { bus: 'loud', when: zipLast - now, rate: zipRate(at), vol: 0.85 + 0.15 * at, offset: onsetAt[cue] });
+  /** Her dress zip (big teases §4): Paweł's clack a step, `at` 0..1 of the way down, `sec` into this frame (so a fast pull stays even); its pitch climbs with the way.
+   *  It is a tick, then the clack: a step on its own is the whole of it, the steps of a pull that runs are the clack alone. */
+  zipClack(at: number, sec = 0) {
+    const now = audioTime(), want = now + sec, whole = want - zipLast > T.ZIP_WHOLE_SEC, cue = whole ? 'zip_step' : 'zip_hit', rate = zipRate(at);
+    const t = Math.min(Math.max(want, zipLast + T.ZIP_GAP_SEC), want + 0.08);   // a late frame never lands two on top of each other
+    zipLast = t + (whole ? T.ZIP_TICK_SEC / rate : 0); play(cue, { bus: 'loud', when: t - now, rate, vol: 0.85 + 0.15 * at, offset: onsetAt[cue] });
   },
   zipSlip() { play('stepsoft', { bus: 'loud', vol: 0.8, rate: 1.5 }); },   // her strap, the cloth
   zipSnag() { play('zip_snag', { bus: 'loud', offset: onsetAt.zip_snag }); },
-  zipEnd() { play('zip_end', { bus: 'loud', rate: zipRate(1) / 2 ** (Math.abs(T.ZIP_PITCH) / 2), offset: onsetAt.zip_end }); },
+  zipEnd() { play('zip_end', { bus: 'loud', offset: onsetAt.zip_end }); },
   /** A desk tease (#602): she is suddenly there, two soft steps right beside him; his mouse tugged by its cable; his hand on her knee. */
   teaseIn() { play('stepsoft', { bus: 'loud', vol: 0.9 }); play('stepsoft', { bus: 'loud', vol: 0.7, when: 0.26 }); },
   teaseTug() { play('mouse', { bus: 'loud', rate: 0.8 }); play('stepsoft', { bus: 'loud', vol: 0.5, when: 0.03 }); },

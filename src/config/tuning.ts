@@ -896,10 +896,10 @@ export const T = {
   ZIP_CLICK_PX: 3, ZIP_CLICK_SEC: 0.35,   // a press that moved less than this and was shorter than this is a click
   ZIP_HIT_PX: 9,                  // the pull can be grabbed this far around it
   ZIP_CUT_SEC: 0.9,               // from the open zip to the tee: out to the dark and in again (she changes)
-  ZIP_STEPS: 32,                  // steps of the pull, each one a click (a notch is four; at full speed about 35 a second)
-  ZIP_GAP_SEC: 0.024,             // two clicks are never closer than this (a late frame would bunch them)
-  ZIP_CLACK: 0,                   // which click, for Paweł's ear (tools/sfx/zip.py): 0 ratchet, 1 pen, 2 switch
-  ZIP_PITCH: 0.8,                   // octaves the click climbs from the first step to the stop (below 0: it falls)
+  ZIP_STEPS: 32,                  // steps of the pull, each one a clack (a notch is four; at full speed about 35 a second)
+  ZIP_GAP_SEC: 0.024,             // two clacks are never closer than this (a late frame would bunch them)
+  ZIP_WHOLE_SEC: 0.12, ZIP_TICK_SEC: 0.046,   // Paweł's clack is a tick, then the clack this much later: whole when the last one is longer ago than the first number, else the clack alone
+  ZIP_PITCH: 0.8,                   // octaves the clack climbs from the first step to the stop (below 0: it falls)
   // the desk teases, Tuesday to Thursday (systems/desktease.ts, #602; start values)
   TEASE_DESK_FROM: 20 * 60 + 20,  // from 20:20 the first moment that fits (meant to land by 21:30)
   TEASE_DESK_HP: 0.35,            // the middle of a fight: at least this much of the pack's HP is left

@@ -34,11 +34,11 @@ together, so that they meet at the pull, with the closed dress outside them. `T.
 **For the redraw.** Closed, waist and end, same pose, same everything else. `tools/art/tease_pass.py zip` cuts the pull out, finds the track, the edges and the rows it stops on, and writes `src/data/zipPath.gen.ts`.
 The bedroom has to be one room across the zip, come to bed and the lean.
 
-**The sound** (#606). Paweł, 2026-12-24: one sound for every step, its pitch changing with the way down, right for a fast pull and for little ones; "more of a *click*". 32 steps (`T.ZIP_STEPS`), on the audio
-clock, so a fast pull stays even (about 35 a second at most). The pitch climbs (`T.ZIP_PITCH`; my call: up reads as getting there). Real CC0 recordings only (`tools/sfx/zip.py`), each over in 15 to 25 ms, no thump, no
-ring. Three to pick from (`T.ZIP_CLACK`): A ratchet (one tooth, a little metal), B pen (down and up), C switch (rounder, deeper). The catch is two dull ones, the strap a touch of cloth, the stop a press stud going home.
+**The sound** (#606). Paweł, 2026-12-24: one sound for every step, its pitch changing with the way down, right for a fast pull and for little ones. The sound is his own `clack.mp3` (15:09), a small tick and the clack 46 ms after
+it. A step on its own is the whole of it; the steps of a pull that runs come closer together than its two hits, so they are the clack alone (`T.ZIP_WHOLE_SEC`; my call). 32 steps (`T.ZIP_STEPS`) on the audio clock, about 35 a second at
+most, so a fast pull stays even. The pitch climbs (`T.ZIP_PITCH`; my call: up reads as getting there). The catch and the stop are the same clack, lower (`tools/sfx/zip.py`). Its source and licence are to be confirmed before it ships.
 
-**Rejected.** One recording cut into 60 ms pieces set off by the pull (0.420.0): it sounded like a toy. Whole recorded pulls, or one whose tone follows the hand (0.422.0): their own speed is heard, too fast for a slow hand. A click from the zipper Paweł sent with a built ring under it (0.423.0): thin. Clacks with a thump under them, a latch, a wood block or a bolt (0.426.0): not a click. A dissolve from the zip to the tee: two of her in one picture, and she changes clothes there. Her words in the big window at the bottom: it covers the zip's last third.
+**Rejected.** One recording cut into 60 ms pieces set off by the pull (0.420.0): it sounded like a toy. Whole recorded pulls, or one whose tone follows the hand (0.422.0): their own speed is heard, too fast for a slow hand. A click from the zipper Paweł sent with a built ring under it (0.423.0): thin. Clacks with a thump under them, a latch, a wood block or a bolt (0.426.0), and three dry clicks (0.428.0), all built from free recordings: not the sound he had in his head. A dissolve from the zip to the tee: two of her in one picture, and she changes clothes there. Her words in the big window at the bottom: it covers the zip's last third.
 
 ## Monday: the goodnight photo (0.421.0)
 

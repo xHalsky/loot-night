@@ -39,7 +39,7 @@ async def main():
         await ev(QUIET); await go('portal'); await pg.wait_for_timeout(900)
         # --- the two selfies: the bubble in her thread, the photo window ---
         WEEKDAY = [('couch_intro', 'selfie_couch_intro', (66, 60)), ('couch_episode', 'selfie_couch_episode', (72, 58)), ('couch_climax', 'selfie_couch_climax', (56, 66)), ('couch_credits', 'selfie_couch_credits', (28, 86)),
-                   ('headstand', 'selfie_yoga', (36, 48)), ('pasta_closeup', 'selfie_pasta_closeup', (53, 50)), ('bed_reading', 'selfie_bed_reading', (52, 164)), ('mirror_selfie', 'selfie_mirror', (62, 44)), ('pillow', 'goodnight_pillow', (34, 56))]   # her weekday selfies (0.368.0)
+                   ('headstand', 'selfie_yoga', (36, 48)), ('pasta_closeup', 'selfie_pasta_closeup', (53, 50)), ('bed_reading', 'selfie_bed_reading', (56, 68)), ('mirror_selfie', 'selfie_mirror', (61, 68)), ('pillow', 'goodnight_pillow', (34, 91))]   # her weekday selfies (0.368.0)
         LINES = {'couch_intro': "My show's on. Bye forever.", 'couch_episode': 'This show is unhinged.', 'couch_climax': "The smart one is dead. I'm in mourning.", 'couch_credits': "It's over. I need the next one.",
                  'headstand': 'Headstand. 40 seconds. Tell no one.', 'pasta_closeup': 'Bring a fork.', 'bed_reading': "Bed's cold. Just saying.", 'mirror_selfie': 'Cosy level: maximum.', 'pillow': 'night night'}
         for key, pic, crop in WEEKDAY:
