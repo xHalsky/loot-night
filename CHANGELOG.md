@@ -3,6 +3,12 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.431.1 (2026-12-24)
+
+**His fingertip in the cuddle** (#616). One fingertip of his hand on her hip had kept its skin colour. Paweł sent the four pictures fixed; they are swapped in, baked the same way. Seeded sims byte for byte the same.
+
+## 0.431.0 (2026-12-24)
+
 **Her couch and cuddle pictures redone** (#613; `docs/design/couch-v2.md`).
 
 - **She read as too young on the old couch, so those pictures are out** (Paweł's decision). His new ones are in exactly as sent: seven faces for Monday's opener and every evening, and the cuddle break's four. `couch_default` also plays neutral.
