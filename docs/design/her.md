@@ -294,7 +294,7 @@ photo." Face-down or a dead phone, you miss it. No Gallery (2026-11-20): her cha
 **Playtest builds show AI placeholder pictures for the two selfies** (0.221.0): `selfie_hoodie` (the mirror one; she wears his
 hoodie now) and `selfie_bed` (under the duvet), each the whole photo at 180 x 240 in `src/assets/scenes/placeholder/`, shown 1:1
 in the photo window in their own colours. The bubble crop (74 x 54, the photo at its own pixel size) starts at x 53, y 38 for the
-hoodie and x 53, y 68 for the bed (`SELFIE_ART` in `src/data/sceneArt.ts`). Every jersey variant (`jersey:fury`, `jersey:cathoodie`,
+hoodie and x 37, y 64 for the bed (her face: Paweł's own picture since 0.423.1, #609) (`SELFIE_ART` in `src/data/sceneArt.ts`). Every jersey variant (`jersey:fury`, `jersey:cathoodie`,
 ...) shows the hoodie picture: an AI picture cannot wear her gifts. Without a picture (a release build, which never carries them,
 or no file) the code-drawn selfies show with their own crops. Paweł's `own/` files, same names and sizes, win with no code change.
 

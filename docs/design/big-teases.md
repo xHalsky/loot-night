@@ -45,4 +45,4 @@ two dull ones. The stop is the same clack, heavy, and it rings out where the cli
 - The `phone` step and his `selfie` thought don't look at her Mood. Like every step they come once a player: if Monday's earlier photo taught the phone, her goodnight text only buzzes.
 - The bubble's crop is 1:1 from the photo: her face, one shoulder and its strap, so it never reads as undressed. `SELFIE_ART.goodnight` in `src/data/sceneArt.ts`; the picture `goodnight_bed` (180 x 240, 48 colours).
 - Without the picture (a release build): the code-drawn duvet selfie with the same words.
-- **The other nights she goes to bed (Friday to Sunday in week one) are as built:** "night night" and the duvet selfie, or "night" alone when her Mood is red.
+- **The other nights she goes to bed (Friday to Sunday in week one):** "night night" and the duvet selfie (Paweł's new one, on her side in the grey tee, 0.423.1), or "night" alone when her Mood is red.

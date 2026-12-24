@@ -3,6 +3,10 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.423.1 (2026-12-24)
+
+- **A new duvet photo** (Fixes #609): Paweł's picture, on her side in the grey tee, for her goodnights from Friday to Sunday and her late "its cold" texts. The bubble shows her face.
+
 ## 0.423.0 (2026-12-24)
 
 - **The zip opens to the small of her back** (Fixes #608): Paweł's new open picture. The way is a third longer, the opening is a clean V that fills out as the pull goes down, and at the stop the strap slips off her shoulder.
