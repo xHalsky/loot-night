@@ -70,6 +70,11 @@ for the picture to show (no mixing of placeholder and own faces). Which face sho
 redrawn, its 15 colours) are **AI placeholders** with a fallback (the opener's pictures). Which slot shows which:
 `src/data/sceneArt.ts` (`EVENING_ART`).
 
+## The big teases (0.420.0, #600)
+
+`placeholder/tease_zip_closed.png`, `tease_zip_open`, `tease_zip_pull` and `tease_tee` (`tools/art/tease_pass.py`) are **AI placeholders** with a fallback: a release skips the scene and is refused if
+one's bytes are in the bundle. `own/<id>.png` wins. See `docs/design/big-teases.md`.
+
 ## Her caught pictures (0.417.0, #592)
 
 `placeholder/caught_letdown.png`, `caught_smirk`, `caught_worried`, `caught_tank`, `caught_towel`, `caught_glare`, `caught_click` and

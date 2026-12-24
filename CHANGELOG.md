@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.420.0 (2026-12-24)
+
+- **The game opens on the zip** (Fixes #600; `claude/loot-night-big-teases.md` §4). After New game, before the couch: "Unzip me? I've been in this thing since eight." The pull blinks gold, he drags it down, it
+  catches once halfway ("Careful.") and she stops it at her waist. Then the tee, "Stop staring. Couch.", and the opener as it was. No timer. A click on the pull, Space or Enter moves it a notch.
+- The two pictures are drawn pixel by pixel into one another, 1:1 in their own 48 colours; the edges are the open picture's own teeth. They are AI placeholders: a release skips the scene.
+- The sound is one real zipper (RutgerMuller on Freesound, CC0) that follows the hand.
+- Banked with the opener; Skip intro and the bots skip it. The dev panel's Real life tab has a button for it.
+- New `test/zip.ts`, `test/zip.py`, `test/scripts/zip_clip.py`, `docs/design/big-teases.md`. Seeded sims byte for byte the same.
+
 ## 0.419.2 (2026-12-24)
 
 - **RESUME works in the middle of the switch to Excel** (Fixes #598): Esc within the 1.5 s of an alt-tab opened the pause, and then no click did anything, only Esc got out. It was in 0.416.0 already. Found by
