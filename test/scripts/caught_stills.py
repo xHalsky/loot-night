@@ -52,7 +52,8 @@ async def main():
             await P.wait(3500); await ev(keep); await P.go('dbgHerVisit', 'pass')
             for _ in range(900):
                 if await ev("n.visit.stage==='idle'"): break
-                await P.wait(30)
+                await pg.keyboard.press('5'); await P.wait(30)   # he works: she watches until he does
+            check(await ev("n.visit.stage==='idle'"), f'x{k} safe: she believed him and left')
             await P.wait(250); await grab('SAFE, opening'); await P.wait(350); await grab('SAFE'); await P.wait(1500)
             # the 3rd catch's dark, in real time
             await ev(keep); await P.go('dbgHerVisit', 'shot:click'); await up(); await P.wait(1000); left = await ev("n.monitorOff"); await pg.mouse.click(320 * k, 180 * k)
