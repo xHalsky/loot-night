@@ -65,7 +65,7 @@ export function endVisit() {
   const n = N();
   const v = n.visit;
   if (v.stage === 'in') sfx.doorClose();      // she pulls the door shut behind her
-  if (v.stage === 'in' && v.checked && ['pass', 'chatGood', 'chatMeh', 'chatBad', 'quipDone'].includes(v.result) && !v.letoff) visitVerdict('safe');   // she looked, she believed it: the eye shuts
+  if (v.stage === 'in' && v.checked && ['pass', 'chatGood', 'chatMeh', 'chatBad', 'quipDone'].includes(v.result) && !v.letoff && !noCheck()) visitVerdict('safe');   // she looked, she believed it: the eye shuts (in the Eclipse she doesn't look)
   if (v.stage === 'in' && !v.fake) n.lastVisitKind = v.kind;   // no aside on the visit right after a chat visit (0.228.0)
   v.stage = 'idle'; v.checked = false; v.chat = null; v.quip = null; v.minStay = 0; v.inAge = 0;   // V1
   n.cansHidden = false;                       // you pull the cans back out

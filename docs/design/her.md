@@ -336,22 +336,44 @@ Excel takes 1.5 s ([desk.md](desk.md)): commit on the hallway cue or earlier.
 
 **Caught (ladder per night).** Every catch: the scare and a sting, Mood +`CATCH_MOOD`, and Guilt (party
 −`GUILT_DMG` damage for `GUILT_SEC`, [synergy.md](synergy.md)). 1st: Flow reset too. 3rd and later: she turns the
-monitor off for `MONITOR_OFF_SEC` and Flow resets: black, with the monitor's own message box drifting on it as NO
-SIGNAL does (MONITOR OFF, "She turned it off: 7 s", "The party fights on."; #207, `PK.monitorOff`).
+monitor off for `MONITOR_OFF_SEC` and Flow resets. The price goes by the count alone, never by why she came (Paweł, 2026-12-23).
 
-**The caught screen** (grid doc 7e). Her, head and shoulders, in your doorway with the hallway light behind her, a
-late PC-98 dating-sim portrait over the whole frame, one face per rung: a stern glare, then her glasses blank white
-with her face in shadow, then furious with the hallway lit red. A PC-98 text window: her name on a pink tab, WE NEED
-TO TALK., and what this catch cost, written from the rules above ("Caught 1 of 3 tonight · Flow reset · Guilt: the
-party deals 10% less for 30 s"; from the 4th on, "Caught 4 · ..."). The scare is `SCARE_SEC` (a white flash, an
-interlaced punch-in, a shake that settles); then the screen holds for `CAUGHT_HOLD_SEC` so the line can be read, with
-a blinking ▼. A click or a key after the scare puts it away; clicks and keys while it is up never reach the game.
-The night runs on under it, as it does while the monitor is off.
-**Playtest builds** (0.207.0) show one AI placeholder picture, `caught` (640 x 360, 1:1 in its own colours: her in the
-doorway, arms crossed), on every rung instead of the three faces; the text window, cost lines, scare and timing are the same,
-and where the shake shows the frame's edge it repeats the picture's edge column, as the scare does today. Release builds
-fall back to the baked three faces above; Paweł's `own/caught.png` wins with no code change. Rejected (my call, for
-Paweł's review): one AI picture per rung (only one was made, and three pictures of her angry is his art to draw).
+**The caught screen** (0.417.0, #592; spec `claude/loot-night-caught-visits.md` §7; the rules' side `systems/caughtShot.ts`). Why she came
+picks her picture and her line; what she wears always wins, so she never changes between the door and the full screen: the towel
+and the tank top keep their picture on every catch.
+
+| When | Picture | Lines' pool (`CAUGHT_LINES`) |
+|---|---|---|
+| 1st: her own visit / a chat | `caught_letdown` | `own` / `chat` |
+| 1st: she spotted him at the door / the switch to Excel was still running | `caught_smirk` | `spotted` / `lag` |
+| 1st: Noise | `caught_worried` (the slipper) | `noise` |
+| After yoga, the sheet mask, woken | `caught_tank` | `yoga`, `mask`, `woke` |
+| After the shower, the bath, a request he ignored | `caught_towel` | `wet`, `bath`, `asked` |
+| 2nd / he goes back to the game while she stands there | `caught_glare` | `second` / `back` |
+| 3rd and later | `caught_click` (at the screen) | `click` |
+| She pulls the plug | `unplugged_cord` | `plug` |
+
+No line says "again" on a first catch. The scare is `SCARE_SEC` (a white flash, an interlaced punch-in, a shake that settles; no shake
+from the 3rd on). Under her line, what it cost (`caughtCost`). **The night is held** (`caughtHolds`) until a click or a key, or
+`CAUGHT_HOLD_SEC` (20 s); so the monitor's `MONITOR_OFF_SEC` start at the click. Clicks and keys while it is up never reach the game; her
+click gets through the alt-tab's and the empty chair's input guards.
+
+**The eye after a visit** (`EYE`, `render/caughtView.ts`, `render/page/caughtfx.js`). **CAUGHT:** a crimson eye slams open with "1 of 3
+tonight", flies to its slot on her Caught row, and the row counts it when it lands. **LET OFF:** she saw the game and let it go (the first
+chance, Goodwill, the excuse): a pink eye shuts, with the reason. **SAFE:** she looked and believed him: a small moss eye shuts on the Caught
+row. A visit that never looks at the screen (a snack, a cuddle, a tease, goodnight, any visit in the Eclipse) shows none. A tutorial step
+waits under the eye and the dark (not under SAFE).
+
+**The dark, the 3rd catch** (`DARK_EYE_AT`, `DARK_BOX_AT`). The click turns the monitor off: the glass, the taskbar, the keys, the desk, her note and
+the game's sound go; only her stats stay lit. His glasses go dead, then two eyes open in the dark, blink, look about, and sweat. Then the monitor's own box,
+"HDMI 2 / No signal / Entering power saving in 5 s", counts the time left. What is in his hands stays lit, alone: the phone, Goblin Fuel, the lean.
+
+**The plug** (`PLUG_DARK_SEC`, 3.6 s). When her Mood runs out: her picture with all his cables, a click, the picture tears, black. Outlines only,
+his mouth falls open and his soul leaves with its glasses on; no click and no key does anything. Then the results. The sims have no view: the night ends at once.
+
+**A release** carries none of the pictures and shows the baked portraits by the count (`caught_img.js`) with the same lines, eye and dark. Paweł's `own/<id>.png`
+wins with no code change. Rejected: a price per reason (he can't read a price list while her steps are in the hall, and cheaper Noise visits would pay him for
+being loud); a shouting 3rd picture (it reads as really angry); WE NEED TO TALK on every catch.
 
 **Lean visit.** `LEAN_CHANCE` (25%) of non-fake visits while Mood is green: no check. She leans on the
 door frame, barefoot, one foot rubbing against her other calf, smiling. Mood `LEAN_MOOD`.
@@ -589,11 +611,8 @@ visits and when she leans in. A small reaction bubble (?, !, heart, ...) over he
 - **The caught screen in the redesign's look** (0.70, V7 #72). The portraits are the handoff's baked ones and keep
   her glasses (the redesign's 2026-11-20 decision: all character art is a stand-in until Paweł draws it). The cost
   line comes from the game's rules and numbers, not the page's three fixed lines: those left Guilt off the 1st and
-  3rd rungs, and Guilt has been on every rung since the echoes. The screen holds after the 0.8 s scare: in 0.8 s the
-  window is up for under 0.7 s, too short to read what the catch cost, and the decision is that the player learns the
-  ladder from the scare. A click or a key ends the hold, as the ▼ asks; while it is up nothing under it draws (it covers
-  the whole frame). Rejected: the scare alone (unreadable); pausing the night for the hold (she is still at the door
-  and the party fights on, as with the monitor off); the page's fixed lines (they misstate the 1st catch).
+  3rd rungs, and Guilt has been on every rung since the echoes. **Changed in 0.417.0 (#592):** the night is held until his click,
+  so the cost can be read and the 3rd catch's dark is whole. Rejected: the scare alone (unreadable); the page's fixed lines (they misstate the 1st catch).
 
 - **Snack run never looks at the screen** (0.17): rewarding the player who reads the cue with staying in
   the game is what makes the cue worth reading. Hiding the cans costs one click during the footsteps,

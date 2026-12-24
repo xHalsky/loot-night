@@ -16,12 +16,12 @@ Full-picture stills, drawn 1:1 on the battle area (334 x 232 on the grid), alrea
 and `AI_PLACEHOLDERS` there: the release build is refused while either has no `own/` file, and again if either one's bytes are in
 the finished bundle. Playtest builds carry them.
 
-## The mornings and caught (0.207.0)
+## The mornings (0.207.0)
 
-`placeholder/morning_green.png`, `morning_yellow.png`, `morning_red.png`, `morning_unplugged.png` and `caught.png` are
+`placeholder/morning_green.png`, `morning_yellow.png`, `morning_red.png`, `morning_unplugged.png` are
 **AI placeholders** too, 640 x 360, drawn 1:1. Unlike the opener's two, each has a code-drawn **fallback** (`fallback` in
 `config/placeholders.ts`): the release build does not ask for their `own/` files; without one it shows the morning CGs of
-`tools/morning2d/` and the baked caught faces. `AI_PLACEHOLDERS` lists them, so the release is still refused if any one's
+`tools/morning2d/`. `AI_PLACEHOLDERS` lists them, so the release is still refused if any one's
 bytes are in the bundle. Which ending shows which picture, and on which side the morning's summary sits: `src/data/sceneArt.ts`.
 
 ## The week-one map (0.222.0)
@@ -67,6 +67,12 @@ for the picture to show (no mixing of placeholder and own faces). Which face sho
 ## Batch 3 (0.254.0, 0.255.0)
 
 `placeholder/evening_neutral.png`, `_laugh`, `_sleepy`, `_teasing`, `_tired`, `_upset` (410 x 242, the opener's picture with only her head
-redrawn, its 15 colours) and `placeholder/caught_2.png`, `caught_3.png` (640 x 360, framed as `caught.png`, its 14 colours) are **AI
-placeholders** with fallbacks (the opener's pictures; the first caught picture or the baked faces). Which slot or rung shows which:
-`src/data/sceneArt.ts` (`EVENING_ART`, `CAUGHT_RUNGS`).
+redrawn, its 15 colours) are **AI placeholders** with a fallback (the opener's pictures). Which slot shows which:
+`src/data/sceneArt.ts` (`EVENING_ART`).
+
+## Her caught pictures (0.417.0, #592)
+
+`placeholder/caught_letdown.png`, `caught_smirk`, `caught_worried`, `caught_tank`, `caught_towel`, `caught_glare`, `caught_click` and
+`unplugged_cord` (640 x 360, at most 48 colours, `tools/art/caught_pass.py`) are **AI placeholders** with a fallback: a release shows the
+baked portraits (`caught_img.js`) and is refused if one's bytes are in the bundle. `own/<id>.png` wins. Which shows when:
+`src/systems/caughtShot.ts`, `docs/design/her.md`.

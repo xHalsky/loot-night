@@ -75,7 +75,10 @@ async def main():
             await ev("n.interrupts=[]; n.preMenu=null; 0"); await click('dbgHerNote', '3'); await P.wait(200); check(await ev("n.note && n.note.state==='stuck'"), f'{name}: a note'); await tile('note')
             check(await ev("JSON.stringify([g.fakes||[], g.photosSent||[]])") == spent, f'{name}: nothing spent for the save')
             for m in ('green', 'yellow', 'red', 'unplugged'):
-                await click('dbgHerMorning', m); await P.wait(900); check(await ev("g.screen") != 'night', f'{name} morning {m}: {await ev("g.screen")}'); await tile('morning ' + m)
+                await click('dbgHerMorning', m); await P.wait(900)
+                if m == 'unplugged':   # the real one: her picture, a click, the blackout, then the night's end
+                    check((await pg.evaluate('()=>__lnCaught()'))['pic'] == 'unplugged_cord', f'{name} unplugged: her picture first'); await P.wait(400); await tile('plug'); await pg.mouse.click(gx + 640, gy + 360); await P.wait(1500); await tile('plug, the dark'); await P.wait(3000)
+                check(await ev("g.screen") != 'night', f'{name} morning {m}: {await ev("g.screen")}'); await tile('morning ' + m)
                 await ev("0"); await P.go('dbgDay', str(day)); await P.wait(500); await P.go('dbgSkipLaunch'); await P.wait(700); await ev(QUIET); await ev("g.realLifeOff=false; 0")
             check(not P.errs, f'{name}: no page errors {P.errs[:2]}')
             W = 5; H = -(-len(tiles) // W); sh = Image.new('RGB', (W * 648, H * 384), (30, 28, 36)); d = ImageDraw.Draw(sh)

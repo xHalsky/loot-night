@@ -20,7 +20,7 @@ const CAUGHT_READY = Promise.all(CAUGHT_SRC.map((src, k) => new Promise((res) =>
 const CAUGHT_COST = ['Caught 1 of 3 tonight · Flow reset', 'Caught 2 of 3 · Guilt: the party deals 10% less for 30 s', 'Caught 3 · she turns your monitor off for 8 s · Flow reset'];
 const CAUGHT_SCARE = 0.8;
 let CAUGHT_CANVAS = null, CAUGHT_RAW = null;
-// n: 1, 2, 3 (the rung); T: seconds since the catch; cost: the line under WE NEED TO TALK. (the game passes its own)
+// n: 1, 2, 3 (the rung); T: seconds since the catch; cost: the line under what she says (the game passes its own)
 function drawCaught(n, T, cost = CAUGHT_COST[n - 1], picImg = null, head = 'We need to talk.') {   // head: what she says (caughtShot.ts)
   const pic = picImg && sfRGB(picImg);   // a picture from the game (0.207.0: an own/ file, or the playtests' AI placeholder): every rung, as it is
   if (!CAUGHT_CANVAS) { CAUGHT_CANVAS = document.createElement('canvas'); CAUGHT_CANVAS.width = 640; CAUGHT_CANVAS.height = 360; }

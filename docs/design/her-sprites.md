@@ -70,7 +70,7 @@ come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt, `leaving
 | Bedtime routine (mirror) | built 0.259.0: `mirror_brush`, `mirror_creme`, `mirror_bun`, `mirror_tell`, `mirror_spotted`; the reflection `mirror_her` |
 | Bath | `bath_1` (every stage), `bath_tell`, `bath_spotted`; Paweł's three for the flat bathroom since 0.408.0 (#580) |
 
-**Batch 3 (built):** her questions (5), the evening faces (6), caught_2 and caught_3, the lap sit (4 faces + the back of her head),
+**Batch 3 (built):** her questions (5), the evening faces (6), caught_2 and caught_3 (replaced in 0.417.0), the lap sit (4 faces + the back of her head),
 `leaving`.
 
 **The lap screen light (after batch 3):** `lap_<face>_L0` to `L3` for smile, blush, pout, wink (`GF_lap_screenlight.zip`).
@@ -83,8 +83,8 @@ come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt, `leaving
 
 Green key (#00FF00) with despill; the grey frame bar stripped; couch remnants removed; area downscale; sprites snapped to the
 shared 24 (`her-sprites-palette.json`, the same for every batch) with `fit_polaroids.py`'s rule; 1-bit alpha. Full pictures keep
-their picture's own colours: the daydream its own 24; the evening faces `intro_scene_default`'s 15; the caught rungs `caught`'s
-14; `still_wine` its own 32 with a 4 x 4 ordered dither. A source whose skin came out another tone is matched to batch 1's skin first.
+their picture's own colours: the daydream its own 24; the evening faces `intro_scene_default`'s 15; the caught pictures (0.417.0) 24 of
+hers and 24 of the doorway's each; `still_wine` its own 32 with a 4 x 4 ordered dither. A source whose skin came out another tone is matched to batch 1's skin first.
 
 - **Doorway:** 148 px tall (verified against the repo); one 106 x 159 canvas and one feet line for every pose.
 - **Hallway (verified against `drawHallway`):** 79 and 141 px.
@@ -99,7 +99,6 @@ their picture's own colours: the daydream its own 24; the evening faces `intro_s
   left of x 148: the same left third of the battle the code's covers.
 - **Evening faces:** only an ellipse round her head is new; the room is the opener's own pixels, so the dissolve changes only her
   face.
-- **Caught rungs:** the same framing as `caught.png`.
 - **Mirror set (batch 4):** standing at the mirror, three-quarter, facing right; `mirror_tell` and `mirror_spotted` share one body
   (hair down, a brush in her lowered hand) so they work for every stage; they differ in the face only. `mirror_her` is a front view
   for a reflection. `lean_cut/` holds them at source size for `her_lean_pass.py`.
@@ -211,7 +210,11 @@ head bob (1 door px) moves only his silhouette's dither under her arm; her pictu
 164..261 x 1..123, in its 15 colours. Fallback: the opener's two. On the way: the scene frame's cache keyed on whether a picture was
 there, not which (#361, fixed here).
 
-**0.255.0, caught's rungs and leaving (#359).** `caught_2` (glaring) for the second catch of a night, `caught_3` (pointing mid-shout) for
+**0.417.0, the caught pictures (#592, `tools/art/caught_pass.py`).** Eight green cutouts of Paweł's on his one empty doorway (`caught_*`, `unplugged_cord`, 640 x 360): every
+one sized by eyes to chin (58 px), her own 24 colours a picture, the doorway 24 with a light ordered dither; `caught_click` is close to the camera, the doorway far behind. They replace
+`caught`, `caught_2` and `caught_3` below. Which shows when: [her.md](her.md), the caught screen. Missing: a doorway sprite in the tank top (#594).
+
+**0.255.0, caught's rungs and leaving (#359; the rungs replaced in 0.417.0).** `caught_2` (glaring) for the second catch of a night, `caught_3` (pointing mid-shout) for
 the third and later, framed as `caught.png` in its 14 colours (`CAUGHT_RUNGS`, `caughtArtFor` in `data/sceneArt.ts`); a rung without
 its picture shows `caught`, else the baked faces (so an own/ `caught.png` alone still covers every rung). `her_leaving.png` (her back, a
 wave; the doorway canvas and feet line): when a visit ends from the doorway, the doorway stays open with her in it for

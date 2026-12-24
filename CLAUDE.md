@@ -144,7 +144,11 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/morningline.ts      # her morning line (J6): the eight cases, first match wins, every line fits her window
     npx tsx test/herpose.ts          # her doorway sprites' pose table, the placeholders (0.238.0)
     python3 test/doorsprites.py      # her doorway and hallway sprites and the shower daydream in Chrome: each 1:1 raw in its colours, at x2 and x3, the cut edges, the fog; `release` checks the code-drawn art (0.238.0, hallway 0.241.0, daydream 0.243.0)
-    python3 test/herbatch3.py        # her sprites batch 3 in Chrome at x2 and x3: the lean-in's faces, the lap sit (webcam faces, the back of her head), the evening faces, caught's rungs, leaving; `release` checks the code-drawn art (0.252.0 on)
+    python3 test/herbatch3.py        # her sprites batch 3 in Chrome at x2 and x3: the lean-in's faces, the lap sit (webcam faces, the back of her head), the evening faces, her eight caught pictures, leaving; `release` checks the code-drawn art (0.252.0 on)
+    python3 test/caught.py [2 3]     # the caught visits (#592) in Chrome at x2 and x3: three catches and a 4th, the night held, the eye landing, a click in the switch to Excel and away from the desk, the 3rd catch's dark with the phone lit, the plug's blackout deaf to keys; stills test/shots/caught_*
+    python3 test/scripts/caught_stills.py [2 3]  # every case of the dev panel's "Caught, each picture" row with its line, LET OFF, SAFE, the dark and the plug; sheets test/shots/caughtvisits/
+    python3 tools/art/caught_pass.py <folder> [out]  # her eight caught pictures from the green cutouts and the empty doorway
+    python3 tools/sfx/caught_sfx.py  # the eye, the monitor off and on, the plug
     npx tsx test/lapLight.ts         # the lap sit's monitor light (0.256.0): idle L0/L1, the flash and its restart, the hooks, reduced motion, never Math.random
     python3 test/laplight.py         # the lap sit's light in Chrome at x2 and x3: every face at all four levels 1:1 in place, the flicker, the flashes, the fallback
     python3 test/scripts/leave_stills.py  # the leave beat (V2, #524) in Chrome: her line, her walking away, the door shut at x2 and x3, a GIF at x2 and the sound log (test/shots/leave/)

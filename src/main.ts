@@ -75,7 +75,7 @@ import { resultsView } from './render/resultsView';
 import { cuddleView, winToCuddle, CUD_WIN, cuddleFace, cuddleFaceWant, faceLog } from './render/herWinView';
 import { demandActive } from './systems/reallife';
 import { PLAN, PLAN_MIRROR } from './ui/plan';
-import { caughtTick, caughtT, caughtEnd, caughtShot, caughtReset, eyeView, darkView, plugDark, caughtLit } from './render/caughtView';
+import { caughtTick, caughtT, caughtEnd, caughtShot, caughtReset, eyeView, darkView, plugDark, caughtLit, afterCaught } from './render/caughtView';
 import { dogStroked, DOG_SPOTS } from './render/dogView';
 import { GRID_W, GRID_H, STAGE_K, gridScale } from './render/grid';
 import { atlasize } from './ui/domtext';
@@ -1198,10 +1198,14 @@ monCanvas.addEventListener('pointermove', ev => {
 });
 monCanvas.addEventListener('pointerleave', () => q4Hover(null));
 
+// Her caught picture holds the night, so its click must get through the two guards below (a switch that is held never ends); in the plug's dark the PC is
+// dead and nothing answers: no click, no key.
+const caughtUp = () => caughtT(performance.now()) >= 0;
+window.addEventListener('pointerdown', ev => { if (plugDark() && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
 // Away from the desk (a pre-emptive action): nothing on the desk reacts, only the away card.
 window.addEventListener('pointerdown', ev => {
   const t = ev.target as HTMLElement;
-  if (S.g.night?.pre?.away && !S.g.paused && !t.closest('#preUi') && !t.closest('#rsSmall') && !t.closest('#debug') && !t.closest('#modalArea')) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+  if (S.g.night?.pre?.away && !S.g.paused && !caughtUp() && !t.closest('#preUi') && !t.closest('#rsSmall') && !t.closest('#debug') && !t.closest('#modalArea')) { ev.preventDefault(); ev.stopImmediatePropagation(); }
 }, true);
 // The launch (0.220.0): a click anywhere on the screen skips a logo or the title (a seen launch: all before the login). Not the
 // dev panel or the testers' Skip intro; nothing while paused (launchPress checks the stage, the guard and the settings).
@@ -1211,7 +1215,7 @@ window.addEventListener('pointerdown', ev => {
 }, true);
 // Alt-tab blackout: no input reaches anything until the switch finishes (window capture runs before every other listener).
 window.addEventListener('pointerdown', ev => {
-  if (S.g.night?.switching && !tutHolds() && !coachHitAt(ev) && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); }   // P4 (#283): not over a Heads-up: it holds the night, so the switch would never end and the click on Got it would never land
+  if (S.g.night?.switching && !tutHolds() && !caughtUp() && !coachHitAt(ev) && !(ev.target as HTMLElement).closest('#debug')) { ev.preventDefault(); ev.stopImmediatePropagation(); }   // P4 (#283): not over a Heads-up: it holds the night, so the switch would never end and the click on Got it would never land
 }, true);
 
 /** T5 (#284): a callout takes input above every app layer: a pointer down on one of its controls reaches it even in the alt-tab blackout. */
@@ -1241,6 +1245,7 @@ window.addEventListener('keydown', ev => {
   if (g.screen === 'results' && (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) {   // her pink button (#205); not in the first moment, so a key held as the night ended doesn't skip it
     ev.preventDefault(); if (resultsAt >= 0 && performance.now() / 1000 - resultsAt >= T.RESULTS_KEY_GUARD_SEC) { sfx.click(); actions.morning(''); } return; }
   if (g.screen !== 'night' || !g.night) return;
+  if (plugDark()) { ev.preventDefault(); return; }   // the PC is dead: no pause, no alt-tab, nothing
   const n = g.night;
   if (ev.key === ' ' && launchHolds()) { ev.preventDefault(); if (!ev.repeat) launchPress(); return; }   // the launch (0.220.0): Space skips a logo or the title (a seen launch: all before the login); a held key once
   if (ev.key === 'Escape') { ev.preventDefault(); if (!ev.repeat) escKey(n); return; }   // T6 (#285): the one Esc handler (ui/layers.ts); a held key closes one window, not three and the pause
@@ -1548,11 +1553,15 @@ function drawAfterCaught(now: number) {
   if (!on) return;
   cfxCtx.clearRect(0, 0, 640, 360);
   if (d) cfxCtx.drawImage(PK.dark(d, herCanvas, rsCanvas), 0, 0);
-  if (d?.kind === 'off' && phoneShown()) cfxCtx.clearRect(148, 0, 492, 360);
+  if (d?.kind === 'off') for (const c of [ebCanvas, phCanvas]) {   // what is in his hands stays lit, alone: a window (Goblin Fuel, a photo) and the phone, cut out of the dark by their own pixels
+    if (c.style.display !== 'block') continue;
+    const r = c.getBoundingClientRect(), f = cfxCanvas.getBoundingClientRect(), q = 640 / f.width;
+    cfxCtx.save(); cfxCtx.imageSmoothingEnabled = false; cfxCtx.globalCompositeOperation = 'destination-out';
+    cfxCtx.drawImage(c, Math.round((r.left - f.left) * q), Math.round((r.top - f.top) * q), Math.round(r.width * q), Math.round(r.height * q)); cfxCtx.restore();
+  }
   if (d?.kind === 'off' && S.g.night?.lean) cfxCtx.clearRect(148, 0, 492, 360);
   if (e) cfxCtx.drawImage(PK.eye(e), 0, 0);
 }
-/** The rung's picture (0.255.0): its own, else the first catch's, else none (the baked faces). */
 window.addEventListener('pointerdown', ev => {
   const now = performance.now();
   if (caughtT(now) < 0 || (ev.target as HTMLElement).closest('#debug')) return;
@@ -2257,7 +2266,7 @@ setTutHand(() => !!inv?.moved);   // P1 (#525): an item lifted in his hand (a ba
 // A1 (0.247.0): what only the page knows owns the screen (her caught picture, the cuddle's last look), and whether a
 // callout's target is on screen when its turn comes (else it is skipped, not banked)
 setWaitSound(kind => { if (kind === 'her') play('dlg_blip', { bus: 'loud' }); else sfx.uiSelect(); });   // A2 (0.248.0): her soft blip for her windows, the RPG's select tick for its own
-setTutScene(() => (caughtT(performance.now()) >= 0 ? 'caught' : cudOutro && performance.now() < cudOutro.until ? 'the cuddle ending' : null));
+setTutScene(() => (caughtT(performance.now()) >= 0 ? 'caught' : afterCaught(performance.now()) ? 'the eye or the dark' : cudOutro && performance.now() < cudOutro.until ? 'the cuddle ending' : null));
 setTutTargetOn((id, arg) => tutTargetOn(id, arg));
 /** Is a callout's target on screen now (A1)? Measured through the coach canvas, which has no size while hidden: shown for the measure, unseen. */
 function tutTargetOn(id: string, arg: string): boolean {

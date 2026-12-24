@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.417.0 (2026-12-24)
+
+- **The caught visits** (Fixes #592; spec `claude/loot-night-caught-visits.md` §7). Why she came decides her picture and what she says; the price is the same ladder as before.
+  Paweł's eight pictures replace the three old ones; WE NEED TO TALK. is gone, and no line says "again" on a first catch.
+- **After the click an eye says what the visit cost:** CAUGHT flies to her panel, which counts it when it lands; LET OFF shuts, with the reason; SAFE is a small one on the Caught row.
+- **The 3rd catch** turns the monitor off and nearly everything else with it, with "HDMI 2 / No signal". **The plug** is a scene now: her picture, a blackout, then the results.
+- **The night is held while her picture is up** (a click, a key, or 20 s), so the monitor stays off for its full 8 s; about half of it used to pass under the picture.
+- **Fixed on top of the patch:** a click did not put her picture away when she caught him in the middle of the switch to Excel, or away from the desk (she stayed the full 20 s); keys
+  and clicks reached the game in the plug's blackout; the phone lit the whole desk in the dark, and Goblin Fuel was hidden by it; a tutorial step could open under the dark; SAFE showed after a chat in
+  the Eclipse, when she never looks.
+- The dev panel's Real life tab has a "Caught, each picture" row; its Unplugged morning plays the real plug.
+- Seeded sims: the good bot byte for byte the same; the idle one differs, because she stands there for less time after a catch. 24 idle nights before and after: caught 2.08 and 2.08, Mood 58.2 and 58.1, depth 2.04 and 2.00, visits 2.96 and 2.75, unplugged 3 and 2.
+
 ## 0.416.0 (2026-12-23)
 
 - **No snack bowl stands on the couch by itself any more** (Fixes #591; Paweł, 22:06: it looks bad in the game). Neither his picture (0.414.0) nor the older code-drawn one, in a release too.

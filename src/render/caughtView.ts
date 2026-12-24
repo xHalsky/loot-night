@@ -65,6 +65,8 @@ export function eyeView(now: number) {
   if (!eye || S.g.screen !== 'night' || now < eye.at || at > -1e8) return null;
   return { kind: eye.kind, t: (now - eye.at) / 1000, note: eye.note, n: eye.n, to: [51 + Math.max(0, eye.slot) * 8, herCardTop() + 6 + 10 * herStatRows().indexOf('caught')] as [number, number], k: T.EYE };
 }
+/** The eye (a catch, let off) or the dark is over the frame: a step waits under it. The small SAFE covers nothing. */
+export const afterCaught = (now: number) => (!!eye && eye.kind !== 'safe') || !!darkView(now);
 /** The PC is dead (the plug): its sound goes too. */
 export const plugDark = () => plug === 'dark' || plug === 'done';
 /** The dark over the frame: the monitor off (the dog's pulled cable keeps its own NO SIGNAL), or the plug. */
