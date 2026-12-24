@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.426.0 (2026-12-24)
+
+- **The zip, further back** (#608; `claude/loot-night-big-teases.md` §6f): three pictures in Paweł's wider room. It catches at her waist ("Careful.") and stays there; on the next pull her strap slips off and the zip runs on to its end.
+  `T.ZIP_LAST` 0 ends it at her waist.
+- **Not built:** the handoff's last picture, with the dress open over her bare bottom. In its place Paweł's own open picture of 12:27 set into the wide room, the dress closed over her hips.
+- **The step's CLACK** (#606): three new ones to pick from, all from real CC0 recordings, hard and short: A latch (the default), B block, C bolt. Dev panel buttons. The click cut from his zipper and its built ring are gone, his file too.
+- 24 steps on the shorter way. Seeded sims byte for byte the same.
+
 ## 0.425.1 (2026-12-24)
 
 - The desk teases' closer framings cut instead of dissolving: the dissolve showed two of her faces at once.

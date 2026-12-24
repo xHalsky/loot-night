@@ -98,7 +98,7 @@ async function loadCue(c: AudioContext, cue: string, e: { urls: string[]; own: b
 
 /** One-shots that must land on a beat (the Vault's drop, #246): the encoder's silence in front of the sound, in seconds,
  *  so a start can skip it. */
-const ONSET = new Set(['aoj_vault_drop', 'zip_clack', 'zip_snag', 'zip_end']);
+const ONSET = new Set(['aoj_vault_drop', 'zip_a', 'zip_b', 'zip_c', 'zip_snag', 'zip_end']);
 const onsetAt: Record<string, number> = {};
 function findOnset(b: AudioBuffer): number {
   const d = b.getChannelData(0); let i = 0;
@@ -952,7 +952,8 @@ export const sfx = {
   monitorOn() { play('cg_monon', { bus: 'loud' }); },
   plugPull() { play('cg_plug', { bus: 'loud' }); },        // the plug out of the wall, the speakers' pop, the PC's fans running down
   /** Her dress zip (big teases §4): one clack a step, `at` 0..1 of the way down, `sec` into this frame (so a fast pull stays even); its pitch climbs with the way. */
-  zipClack(at: number, sec = 0) { play('zip_clack', { bus: 'loud', when: sec, rate: zipRate(at), vol: 0.8 + 0.2 * at, offset: onsetAt.zip_clack }); },
+zipClack(at: number, sec = 0) { const cue = ['zip_a', 'zip_b', 'zip_c'][T.ZIP_CLACK] ?? 'zip_a'; play(cue, { bus: 'loud', when: sec, rate: zipRate(at), vol: 0.85 + 0.15 * at, offset: onsetAt[cue] }); },
+  zipSlip() { play('stepsoft', { bus: 'loud', vol: 0.8, rate: 1.5 }); },   // her strap, the cloth
   zipSnag() { play('zip_snag', { bus: 'loud', offset: onsetAt.zip_snag }); },
   zipEnd() { play('zip_end', { bus: 'loud', rate: zipRate(1) / 2 ** (Math.abs(T.ZIP_PITCH) / 2), offset: onsetAt.zip_end }); },
   /** A desk tease (#602): she is suddenly there, two soft steps right beside him; his mouse tugged by its cable; his hand on her knee. */

@@ -1,38 +1,55 @@
 // ===========================================================================
 // The big teases (claude/loot-night-big-teases.md): one picture of her, through his eyes, over the whole screen in the couch scene's frame (sceneframe.js: the
 // dotted plum, the stitched border, the heart crest, the place's plate; no cards); her words in a small paper window on the picture.
-// Monday's zip is two pictures, a pull and an edge: the open one shows inside the opening, the closed one outside it, and along the opening run the open
-// picture's own teeth and fold (a strip, 5 px out from her back, mirrored on the left). Nothing is scaled and no colour is mixed.
-//   v = { img, imgFrom (606 x 330), k (0..1, the 8 x 8 Bayer from imgFrom to img), zip: { open, pull, teeth, y (the pull's row), row0, track, left, right,
-//         at: {x, y}, end, glow (0 none, 1 gold) } | null, zipFrom (the same, on imgFrom), say: { who, line, n, done, t, more (a ▶ when done) } | null,
+// Monday's zip is three pictures and a pull. To her waist: the closed one, and inside the opening the waist one, whose own teeth and fold run along the
+// opening (row by row, moved in towards the track). From the waist on her strap has slipped: the last picture, its V drawn up to where the pull is, and
+// the closed dress under the pull. No colour is mixed; the last stretch of the V leaves rows out to fit.
+//   v = { img, imgFrom (606 x 330), k (0..1, the 8 x 8 Bayer from imgFrom to img), zip: { slip (past the waist), closed, waist, low, pull, y (the pull's row), row0, track, left, right, lowRight, lowFlap,
+//         at: {x, y}, end (at her waist), last (all the way), glow (0 none, 1 gold) } | null, zipFrom (the same, on imgFrom), say: { who, line, n, done, t, more (a ▶ when done) } | null,
 //         box: { x, y }, plate, fade, dark (0..1: the picture alone goes dark, her words stay), spot: { x, y, rx, ry, k (0..1 held), on, glow } | null }
 //   (zip, spot: in the picture's pixels; box: on the 640 x 360)
 // ===========================================================================
-const TZ_LINE = 2, TZ_HANG = 8;   // the strip's dark line; the pull hangs from this row of it (main.ts zipHitAt knows it too)
+const TZ_EDGE = 3, TZ_HANG = 5, TZ_FROM = 34, TZ_SIDE = 6;   // the teeth's width; the pull hangs from this row of it (main.ts zipHitAt knows it too); the last V moves from this far over the waist, with this much of the dress beside it
 let TZ_CV = null, TZ_KEY = '', TZ_BOX = null;
 const TZ_W = 192, TZ_WIN = { x: 12, y: 10, w: 616, h: 340 }, TZ_ART = { x: 17, y: 15, w: 606, h: 330 };
-/** The opening at the pull's row y: per grid row its first and last column. A V that fills out as the pull goes down, never past the open picture's back. */
+const tzAt = (z, a, r) => a[Math.max(0, Math.min(a.length - 1, r - z.row0))];
+/** The opening at the pull's row y, down to her waist: per grid row the first and last column of the waist picture, and which of its rows gives the edge. */
 function tzOpening(z) {
-  const tip = z.y + 2, top = z.at.y + 2, p = Math.max(0, Math.min(1, (tip - top) / (z.end + 2 - top))), out = [];
+  const tip = z.y + 2, top = z.at.y + 2, full = z.end + 2, p = Math.max(0, Math.min(1, (tip - top) / (full - top))), out = [];
   if (p <= 0) return out;
-  const at = (a, r) => a[Math.max(0, Math.min(a.length - 1, r - z.row0))], g = p ** 0.6, e = 1.15 + p * 1.1, L = (at(z.track, top) - at(z.left, top)) * g, R = (at(z.right, top) - at(z.track, top)) * g;
-  for (let y = z.row0; y < tip; y++) { const m = at(z.track, y), w = 1 - Math.max(0, (y - top) / (tip - top)) ** e; out.push({ y, lo: Math.round(Math.max(m - L * w, at(z.left, y))), hi: Math.round(Math.min(m + R * w, at(z.right, y))) }); }
+  const wide = (a, k) => { let w = 0; for (let r = top; r < full; r++) w = Math.max(w, (tzAt(z, a, r) - tzAt(z, z.track, r)) * k); return w; };
+  const g = p ** 0.6, e = 1.15 + p * 1.6, L = wide(z.left, -1) * g, R = wide(z.right, 1) * g, first = z.row0 + 14, last = z.end - 2;
+  for (let y = z.row0 - 4; y < tip; y++) {   // a V that fills out as the pull goes down, never past the waist picture's own
+    const q = y < z.at.y + 5 ? first : Math.round(Math.max(first, Math.min(last, top + (y - top) / p))), m = tzAt(z, z.track, y), w = 1 - Math.max(0, (y - top) / (tip - top)) ** e;   // q: the row its teeth come from
+    out.push({ y, q, lo: Math.round(Math.max(m - L * w, tzAt(z, z.left, y))), hi: Math.round(Math.min(m + R * w, tzAt(z, z.right, y))), ql: Math.round(tzAt(z, z.left, q)), qr: Math.round(tzAt(z, z.right, q)) });
+  }
   return out;
 }
 const tzPullX = (z) => Math.round(z.track[Math.max(0, Math.min(z.track.length - 1, z.y + TZ_HANG - z.row0))] - z.track[0]) + z.at.x;
 function tzZip(D, z) {
-  const O = sfRGB(z.open), P = sfRGB(z.pull), E = sfRGB(z.teeth), px = (S, sx, sy, x, y) => { const s = (sy * S.w + sx) * 4, d = (y * TZ_ART.w + x) * 4; if (S.D[s + 3] < 128) return; D[d] = S.D[s]; D[d + 1] = S.D[s + 1]; D[d + 2] = S.D[s + 2]; };
-  const rows = tzOpening(z);
-  rows.forEach((r, i) => {
-    const a = rows[i + 1] || r, e = r.y % E.h, navy = (x) => D[(r.y * TZ_ART.w + x) * 4 + 2] > D[(r.y * TZ_ART.w + x) * 4];   // a slanted edge: a row's edge runs on to where the next one starts
-    for (let x = r.lo; x <= r.hi; x++) px(O, x, r.y, x, r.y);
-    if (r.y < z.at.y + 5) { for (const x of [r.lo - 1, r.hi + 1]) if (navy(x)) px(E, TZ_LINE, e, x, r.y); return; }   // the neckline: the fold's dark line on the dress, no teeth
-    for (let k = 0; k < E.w; k++) { px(E, k, e, r.lo - 1 - k, r.y); px(E, k, e, r.hi + 1 + k, r.y); }
-    for (let x = r.lo; x < a.lo - 1; x++) px(E, 0, e, x, r.y);
-    for (let x = r.hi; x > a.hi + 1; x--) px(E, 0, e, x, r.y);
-  });
+  let own = false; const P = sfRGB(z.pull), px = (S, sx, sy, x, y) => { const s = (sy * S.w + sx) * 4, d = (y * TZ_ART.w + x) * 4; if (S.D[s + 3] < 128) return; D[d] = S.D[s]; D[d + 1] = S.D[s + 1]; D[d + 2] = S.D[s + 2]; };
+  if (z.slip) {   // the last picture is under it: its V from TZ_FROM over the waist down is taken off (the closed dress), then set back so that it ends at the pull
+    const C = sfRGB(z.closed), O = sfRGB(z.low), top = z.end - TZ_FROM, tip = z.y + 1, k = (z.last + 1 - top) / (tip - top), foot = z.last + z.pull.height + 2;
+    const L = (y) => Math.round(tzAt(z, z.lowFlap, y)) - 2, R = (y) => Math.round(tzAt(z, z.lowRight, y)) + TZ_SIDE;   // from the flap's teeth to a little of the dress on the right
+    if (z.y >= z.last) own = true; else {
+      for (let y = top; y < foot; y++) for (let x = L(y) - (y < z.last - 2 ? 3 : 9); x <= R(y); x++) px(C, x, y, x, y);   // (its own pull hangs a little to the left)
+      for (let y = top; y < tip; y++) { const q = Math.min(z.last, Math.round(top + (y - top) * k)), dx = Math.round(tzAt(z, z.track, y) - tzAt(z, z.track, q)); for (let x = L(q); x <= R(q); x++) px(O, x, q, x + dx, y); }
+    }
+  } else if (z.y >= z.end) { D.set(sfRGB(z.waist).D.subarray(0, D.length)); own = true; }   // at her waist: the waist picture, whole, with its own pull
+  else {
+    const O = sfRGB(z.waist), rows = tzOpening(z);
+    rows.forEach((r, i) => {
+      const a = rows[i + 1] || r;   // a slanted edge: a row's edge runs on to where the next one starts
+      const navy = (x) => D[(r.y * TZ_ART.w + x) * 4 + 2] > D[(r.y * TZ_ART.w + x) * 4];
+      for (let x = r.lo; x <= r.hi; x++) if (r.y >= z.at.y + 5 || navy(x) || x > r.lo && x < r.hi) px(O, x, r.y, x, r.y);
+      if (r.y < z.at.y + 5) { for (const [sx, x] of [[r.ql - 1, r.lo - 1], [r.qr + 1, r.hi + 1]]) if (navy(x)) px(O, sx, r.q, x, r.y); return; }   // the neckline: the fold's dark line on the dress, no teeth
+      for (let e = 1; e <= TZ_EDGE; e++) { px(O, r.ql - e, r.q, r.lo - e, r.y); px(O, r.qr + e, r.q, r.hi + e, r.y); }
+      for (let x = r.lo; x < a.lo - 1; x++) px(O, r.ql - 1, r.q, x, r.y);
+      for (let x = r.hi; x > a.hi + 1; x--) px(O, r.qr + 1, r.q, x, r.y);
+    });
+  }
   const X = tzPullX(z), Y = z.y;
-  for (let j = 0; j < P.h; j++) for (let i = 0; i < P.w; i++) px(P, i, j, X + i, Y + j);
+  if (!own) for (let j = 0; j < P.h; j++) for (let i = 0; i < P.w; i++) px(P, i, j, X + i, Y + j);
   if (z.glow) {   // it blinks gold: a line round it, one pixel off
     const on = (i, j) => i >= 0 && j >= 0 && i < P.w && j < P.h && P.D[(j * P.w + i) * 4 + 3] >= 128, q = PC98_RGB[C9.gold];
     for (let j = -2; j < P.h + 2; j++) for (let i = -2; i < P.w + 2; i++) {
@@ -63,7 +80,7 @@ function tzSpot(D, s) {
   }
 }
 function drawTease(v) {
-  const z = v.zip, key = JSON.stringify([sfId(v.img), sfId(v.imgFrom), Math.round((v.k ?? 1) * 32), z && [sfId(z.open), z.y, z.glow], v.say && { ...v.say, t: 0, b: v.say.done ? Math.floor(v.say.t * 2) & 1 : 2 }, v.box, v.plate, Math.round((v.fade || 0) * 64), Math.round((v.dark || 0) * 64), v.spot && [v.spot.on, v.spot.glow, Math.floor(v.spot.k * 96)]]);
+  const z = v.zip, key = JSON.stringify([sfId(v.img), sfId(v.imgFrom), Math.round((v.k ?? 1) * 32), z && [sfId(z.waist), z.slip, z.y, z.glow], v.say && { ...v.say, t: 0, b: v.say.done ? Math.floor(v.say.t * 2) & 1 : 2 }, v.box, v.plate, Math.round((v.fade || 0) * 64), Math.round((v.dark || 0) * 64), v.spot && [v.spot.on, v.spot.glow, Math.floor(v.spot.k * 96)]]);
   if (key === TZ_KEY && TZ_CV) return { canvas: TZ_CV, box: TZ_BOX };
   TZ_KEY = key; if (!TZ_CV) { TZ_CV = document.createElement('canvas'); TZ_CV.width = 640; TZ_CV.height = 360; }
   // the picture, put together in its own pixels

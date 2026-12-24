@@ -888,14 +888,17 @@ export const T = {
   HER_READ_PER_CHAR_SEC: 0.04,
   VISIT_STAY_MAX_SEC: 5.5,        // a pass or caught visit stays at least readSec(her opening line + her verdict), VISIT_IN_SEC to this
   // Monday's zip, before the couch (claude/loot-night-big-teases.md §4): start values, the feel is Paweł's to judge
-  ZIP_PX_SEC: 170,                // the pull follows the hand at most this fast (grid px a second; all the way is 162)
-  ZIP_CATCH_AT: 0.5, ZIP_CATCH_SEC: 0.7,   // it catches here (0 to 1 of the way) and holds this long, then it follows the hand again
+  ZIP_PX_SEC: 170,                // the pull follows the hand at most this fast (grid px a second; all the way is 116)
+  ZIP_LAST: 1,                    // how far she lets him: 1 past her waist, to the end of the zip; 0 her waist is the end (if it is too much)
+  ZIP_CATCH_SEC: 0.7,             // it catches at her waist and holds this long
+  ZIP_SLIP_SEC: 0.28,             // the next pull: her strap slips off first, this long, then it follows the hand again
   ZIP_NOTCH: 0.125,               // a click on the pull, Space or Enter: this much of the way
   ZIP_CLICK_PX: 3, ZIP_CLICK_SEC: 0.35,   // a press that moved less than this and was shorter than this is a click
   ZIP_HIT_PX: 9,                  // the pull can be grabbed this far around it
   ZIP_CUT_SEC: 0.9,               // from the open zip to the tee: out to the dark and in again (she changes)
-  ZIP_STEPS: 32,                  // steps of the pull, each one a clack (a notch is four; at full speed about 34 a second)
-  ZIP_PITCH: 1,                   // octaves the clack climbs from the first step to the stop (below 0: it falls)
+  ZIP_STEPS: 24,                  // steps of the pull, each one a clack (a notch is three; at full speed about 35 a second)
+  ZIP_CLACK: 0,                   // which clack, for Paweł's ear (tools/sfx/zip.py): 0 latch, 1 block, 2 bolt
+  ZIP_PITCH: 0.8,                   // octaves the clack climbs from the first step to the stop (below 0: it falls)
   // the desk teases, Tuesday to Thursday (systems/desktease.ts, #602; start values)
   TEASE_DESK_FROM: 20 * 60 + 20,  // from 20:20 the first moment that fits (meant to land by 21:30)
   TEASE_DESK_HP: 0.35,            // the middle of a fight: at least this much of the pack's HP is left

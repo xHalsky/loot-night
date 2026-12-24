@@ -5,8 +5,8 @@ export * from './zipPath.gen';
 /** Monday's goodnight text, with the photo (`goodnight`, sceneArt.ts SELFIE_ART), whatever her Mood: the second when it is red. */
 export const GOODNIGHT_LINE = "Your side's cold.";
 export const GOODNIGHT_LINE_RED = "Still mad. Your side's cold anyway.";
-/** Monday's opener, before the couch: the zip's two pictures, its pull and its teeth, then the tee. Without all five (a release build) the opener starts on the couch. */
-export const ZIP_ART = { closed: 'tease_zip_closed', open: 'tease_zip_open', pull: 'tease_zip_pull', teeth: 'tease_zip_teeth', tee: 'tease_tee' } as const;
+/** Monday's opener, before the couch: the zip's three pictures and its pull, then the tee. Without all five (a release build) the opener starts on the couch. */
+export const ZIP_ART = { closed: 'tease_zip_closed', waist: 'tease_zip_waist', low: 'tease_zip_low', pull: 'tease_zip_pull', tee: 'tease_tee' } as const;
 /** Where the picture sits on the 640 x 360, inside the scene frame (tease.js). */
 export const TEASE_ART = { x: 17, y: 15 };
 export const ZIP_PLATE = 'Bedroom 19:58';

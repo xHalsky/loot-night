@@ -152,9 +152,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/bedpic.py [2 3]     # come to bed's big picture (#603) in Chrome with the real mouse: after 1.5 s of looking, 1:1, the built answer on it, put away, the visit's prices as built
     npx tsx test/desktease.ts        # the desk teases as rules (#602): when she comes and when never, the three hands, all the way, broken off, left alone, what holds under her
     python3 test/desktease.py [2 3]  # the same in Chrome with the real mouse and keys: every framing 1:1, no pointer on Tuesday, her knee, Esc, Tab; stills test/shots/desktease/ (NOTEASE=1 test/sim.ts: the sims without them)
-    python3 test/scripts/zip_clip.py [1|-1]  # a clip of it with the game's own sound (the pitch climbs or falls) and a GIF (test/shots/zip/)
-    python3 tools/art/tease_pass.py zip <closed.jpg> <open.jpg>  # the big teases' pictures: the zip's pair, its pull and its path; `desk <folder>` Tuesday to Friday's, every framing; `one <picture.jpg> <id>` any other
-    python3 tools/sfx/zip.py         # her dress zip: a clack a step, cut from the zipper Paweł sent (tools/sfx/pawel/)
+    python3 test/scripts/zip_clip.py [0|1|2]  # a clip of it with the game's own sound (which clack) and a GIF (test/shots/zip/)
+    python3 tools/art/tease_pass.py zip <closed> <waist> <low>  # the big teases' pictures: the zip's three, its pull and its path; `low` sets a closer open one into the wide closed one; `desk <folder>` Tuesday to Friday's, every framing; `one <picture.jpg> <id>` any other
+    python3 tools/sfx/zip.py         # her dress zip: three clacks to pick from, a clack a step (Kenney and VCSL recordings)
     python3 test/caught.py [2 3]     # the caught visits (#592) in Chrome at x2 and x3: three catches and a 4th, the night held, the eye landing, a click in the switch to Excel and away from the desk, the 3rd catch's dark with the phone lit, the plug's blackout deaf to keys; stills test/shots/caught_*
     python3 test/scripts/caught_stills.py [2 3]  # every case of the dev panel's "Caught, each picture" row with its line, LET OFF, SAFE, the dark and the plug; sheets test/shots/caughtvisits/
     python3 test/scripts/caught_clip.py  # a clip with the game's own sound: a first catch, the 3rd catch's dark, the plug; each new cue's level over the fight (test/shots/caughtvisits/caught_visits.mp4)
