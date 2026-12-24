@@ -177,7 +177,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   // the door seal: she gets up less often; the week's visits (#56): she gets through her things faster (not the shower)
   a.t -= dt * (noiseSoon() && !wet(a.activity) && !(a.calm > 0) ? 2 : 1) * sealPace() * (wet(a.activity) ? 1 : rules().visits / easeVisitTimer());
   // from the bathroom: "Babe, bring my wine?" partway into her bath, "Babe, towel!" as she gets out (#88, #93)
-  if (a.activity === 'bath' && a.rubWine) { if (rubWantsWine() && n.clock < bedAt()) { if (a.t <= a.wineAt! && rubWineDue()) { a.rubWine = false; a.wineAt = -1; return null; } a.t = Math.max(a.t, T.RUB_BATH_HOLD_SEC); } else a.rubWine = false; return null; }   // Saturday (#623): her wine, and his hands
+  if (a.activity === 'bath' && a.rubWine) { if (rubWantsWine() && n.clock < bedAt()) { if (a.t <= a.wineAt! && rubWineDue()) { a.rubWine = false; a.wineAt = -1; return null; } a.t = Math.max(a.t, T.RUB_BATH_HOLD_SEC); return null; } a.rubWine = false; }   // Saturday (#623): her wine, and his hands
   if (a.activity === 'bath' && (a.wineAt ?? -1) >= 0 && a.t <= a.wineAt! && askFree()) { a.wineAt = -1; startAsk('wine'); return null; }
   if (wet(a.activity) && a.towelAsk && a.t <= T.END_CUE_SEC) { a.towelAsk = false; if (askFree()) { startAsk('towel'); return null; } }
   if (!a.cued && a.t <= T.END_CUE_SEC && act.end) {      // the tell: this activity is ending, she is about to move
