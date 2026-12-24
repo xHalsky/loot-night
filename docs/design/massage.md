@@ -32,6 +32,7 @@ Spec: `claude/loot-night-massage.md` in the claude.ai Project. The approved refe
 - **Saturday, the wine and the bath**, once a save. She asks 8 s (`RUB_WINE_SEC`) into her first bath of the night. The bath doesn't run out while she waits for a moment that fits, or while he is with her. The towel comes at the end of that bath as before.
 - **When it fits** (`rubFits`): the raid on the screen, no boss, no rare drop held, no card choice, no step, no visit, phone, dog or Goblin Fuel. A missed moment comes at the next one that fits.
 - **It pays, once finished:** Mood 10 (`RUB_MOOD`) and 60 game minutes without a visit (`RUB_QUIET_MIN`). After the bedroom she sleeps through that hour and nothing wakes her; then she gets up. The glass pays the wine's Goodwill.
+- **Why 60 minutes** (Paweł, 2026-12-25): the massage is meant to buy the player quiet time. It takes a quarter of Tuesday's visits (5.8 to 4.3) and 15% of Saturday's. 30 minutes on Tuesday (-19%) was proposed and turned down until the playtests; 45 was no better than 60.
 - **It costs nothing:** not answered on Tuesday, she says "Never mind." Left early, let go, or the party down: no Mood, no quiet hour, nothing taken. The wine not brought is as in [her.md](her.md).
 - The phone and the dog still come in the quiet hour. A towel he ignores still brings her to the door: that is his doing.
 - The wine is in week one for this bath only. The odd wine of a later bath stays in week two.

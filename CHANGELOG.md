@@ -3,6 +3,19 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.438.0 (2026-12-25)
+
+**The massages come in the week** (#623). Tuesday the bedroom, Saturday the wine and the bath.
+
+- Tuesday, 21:45 to 23:00, in a normal fight, at least 20 game minutes after the stolen mouse: "Babe? My feet are dying. Those heels." One answer: "Coming."
+- Saturday, near the start of her first bath: "Babe, bring my wine?", then his hands. The bath waits for him. The towel comes at its end as before. This brings the wine back to week one.
+- Never in a boss fight, a held rare drop, a step, a visit, the phone, Excel or Goblin Fuel: it comes at the next moment that fits.
+- Finished, it pays Mood 10 and 60 minutes of the game's clock without a visit (about 2 real minutes). After the bedroom she sleeps through them. The glass pays the wine's Goodwill.
+- Ignored on Tuesday, left early or the party down: nothing lost. Each is once a save.
+- **Paweł decided (2026-12-25):** 60 quiet minutes on both nights, over the build's proposal of 30 on Tuesday. Playtests will tell.
+- Whole seeded weeks, before and after. Good bot, 24 weeks: Tuesday visits 5.79 -> 4.33 (-25.2%), wipes 0.38 -> 0.29, depth 5.4 -> 5.6; Saturday visits 10.21 -> 8.67 (-15%), wipes 0.08 -> 0, depth 12.0 -> 10.9. Distracted bot, 12 weeks: Tuesday 5.67 -> 4.17 (-26%), Saturday 9.75 -> 9.75. No catches in any.
+- The standard sims (good and idle, seeds 1 to 3): the single nights byte for byte the same. In the 3-night runs only Tuesday on moves. With `NORUB=1` all of them are the same.
+
 ## 0.437.0 (2026-12-24)
 
 **The wine and the bath** (#622), on the massage's code, from the dev panel's Real life tab. Not in the week yet (#623).
