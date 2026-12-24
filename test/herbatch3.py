@@ -94,21 +94,21 @@ async def lapsit(pg, ev, k, sheet):
     sheet.append(('lap_shiny', (await grid_of(pg))[3]))
     await ev("g.timeScale = 1; 0")
 SC = 'src/assets/scenes/placeholder/'
-EVE = {'neutral': 'evening_neutral', 'laughing': 'evening_laugh', 'sleepy': 'evening_sleepy', 'teasing': 'evening_teasing', 'tired': 'evening_tired', 'upset': 'evening_upset', 'smile': 'intro_scene_default', 'smirk': 'intro_scene_liar'}
+EVE = {'neutral': 'couch_default', 'laughing': 'couch_laugh', 'sleepy': 'couch_sleepy', 'teasing': 'couch_teasing', 'tired': 'couch_tired', 'upset': 'couch_upset', 'smile': 'couch_default', 'smirk': 'couch_smirk'}
 FRAME = """(id) => { const L = window.__lootnight, P = L.prologue, img = P.pic(id);
   return P.frame({ img, imgFrom: null, k: 1, plate: '', when: null, her: null, say: null, menu: null, fade: 0 }).toDataURL(); }"""
 async def evening(pg, ev, k, sheet):
-    base = np.asarray(Image.open(SC + 'intro_scene_default.png').convert('RGB'))
+    base = np.asarray(Image.open(SC + 'couch_default.png').convert('RGB'))
     for face, want in EVE.items():
         got = await ev(f"L.prologue.faceStill('{face}')")
         if REL:
-            check(got == ('intro_scene_liar' if face in ('teasing', 'smirk') else 'intro_scene_default'), f'x{k} evening {face}: the release falls back to the opener\'s picture ({got})'); continue
+            check(got == ('couch_smirk' if face in ('teasing', 'smirk') else 'couch_default'), f'x{k} evening {face}: the release falls back to the default or the smirk ({got})'); continue
         check(got == want, f'x{k} evening {face}: its slot shows {want} ({got})')
         if k != 2: continue
         art = png(await pg.evaluate(FRAME, got))[15:15 + 242, 17:17 + 410, :3]; src = np.asarray(Image.open(SC + want + '.png').convert('RGB'))
         check((art == src).all(), f'evening {face}: {want}.png 1:1 in the scene frame, its own colours ({int((art != src).any(-1).sum())} px differ)')
         d = (src != base).any(-1); ys, xs = np.nonzero(d)
-        if face != 'smirk': check(not d.any() or (xs.min() >= 164 and xs.max() <= 261 and ys.max() <= 123), f'evening {face}: only her head differs from the opener (the dissolve changes only her face)')
+        check(not d.any() or (xs.min() >= 160 and xs.max() < 290 and ys.min() >= 8 and ys.max() < 146), f'evening {face}: only her head differs from the default (the dissolve changes only her face)')
         sheet.append((f'evening_{face}', None, Image.fromarray(art)))
     if REL: return
     await ev("window.__lnEvenings = 1; 0"); await pg.evaluate(GO, ['dbgEvening', '-1']); await pg.wait_for_timeout(1500)

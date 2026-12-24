@@ -2,8 +2,8 @@
 # screen's 8, 150 over the picture of the two of them (four faces), or over the dimmed battle without it (a release build).
 #   python3 test/cuddlewin.py          checks dist/index.html (the playtest build: the picture shows)
 #   python3 test/cuddlewin.py release  builds a release into a temp folder and checks the fallback (no picture, the dimmed battle)
-# Checks: the window's pixels are her 16 colours only; outside the window the right screen is the picture 1:1; her face (the
-# pixels that differ between the four faces) is never under the window; a whole cuddle with the real mouse shows all four faces
+# Checks: the window's pixels are her 16 colours only; outside the window the right screen is the picture 1:1; her face (FACE,
+# hairline to chin in all four pictures) is never under the window; a whole cuddle with the real mouse shows all four faces
 # in order, each held 0.3 s or more; a hand wiggling at the ring's edge never flickers a face; the close box pulls away and the
 # end holds her annoyed face. Stills test/shots/cuddlewin_*.png (x3) and test/shots/cuddlewin_whole.gif (1x).
 import asyncio, base64, io, math, os, subprocess, sys, tempfile, re
@@ -18,6 +18,7 @@ FACES = ['smile', 'eyes_closed', 'annoyed', 'sleepy']
 PIC = {f: np.array(Image.open(f'src/assets/scenes/placeholder/cuddle_{f}.png').convert('RGB')) for f in FACES}
 WIN = (8, 139, 8 + 268 + 4, 150 + 204 + 4)   # the window's box on the right screen: name tab (11 above), frame, shadow (x0, y0, x1, y1)
 SOLID = [(8, 150, 276, 354), (12, 158, 280, 358), (22, 139, 86, 155)]   # what the window covers: frame, shadow, name tab
+FACE = (205, 50, 280, 140)
 def solid_mask(shape):
     m = np.zeros(shape, bool)
     for x0, y0, x1, y1 in SOLID: m[y0:y1, x0:x1] = True
@@ -43,16 +44,9 @@ async def main():
         built = open(os.path.join(tmp, 'out', 'index.html')).read()
         check(not any(base64.b64encode(open(f'src/assets/scenes/placeholder/cuddle_{f}.png', 'rb').read()).decode()[400:480] in built for f in FACES), 'the release carries none of the four pictures')
         url = 'file://' + os.path.join(tmp, 'out', 'index.html')
-    # her face: where the four pictures differ densely (4 x 4 blocks over 60% changed; the AI renders also differ by a scatter of
-    # dither pixels elsewhere, which is not her face)
-    diff = np.zeros(PIC['smile'].shape[:2], bool)
-    for f in FACES[1:]: diff |= (PIC[f] != PIC['smile']).any(-1)
-    face = np.zeros_like(diff)
-    for by in range(0, 360, 4):
-        for bx in range(0, 492, 4):
-            if diff[by:by + 4, bx:bx + 4].mean() > 0.6: face[by:by + 4, bx:bx + 4] = True
-    ys, xs = np.nonzero(face)
-    check(face.any() and not (face & solid_mask(face.shape)).any(), f'her face (x {xs.min()}..{xs.max() + 1}, y {ys.min()}..{ys.max() + 1}) is never under the window')
+    # her face in all four pictures, hairline to chin (measured by eye: her head moves a little between them, so they differ all over, 0.431.0)
+    x0, y0, x1, y1 = FACE; skin = lambda a: ((a[..., 0].astype(int) - a[..., 2] > 60) & (a[..., 0] > 180))[y0:y1, x0:x1].mean()
+    check(not solid_mask(PIC['smile'].shape[:2])[y0:y1, x0:x1].any() and all(skin(PIC[f]) > 0.4 for f in FACES), f'her face (x {x0}..{x1}, y {y0}..{y1}) is never under the window')
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         pg = await b.new_page(viewport={'width': 1280, 'height': 720})

@@ -6,9 +6,9 @@ from playwright.async_api import async_playwright
 from PIL import Image
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'test/shots/hercard'
 VIEW = """([hearts, gw, hide]) => {
-  const L = window.__lootnight, P = L.prologue, img = P.pic('intro_scene_default');
+  const L = window.__lootnight, P = L.prologue, img = P.pic('couch_default');
   const when = { week: 'WEEK 1', day: 'Tuesday', time: '23:40', today: 1, stars: [3, 0, 0, 0, 0, 0, 0], hide: {} };
-  const her = { portrait: { img, sx: 188, sy: 66 }, mood: 'annoyed', activity: 'her show', hearts, goodwill: gw, gwMarks: [0.4, 0.6], where: 'Her TV, living room', hide: hide || {} };
+  const her = { portrait: { img: P.pic('couch_portrait'), sx: 0, sy: 0 }, mood: 'annoyed', activity: 'her show', hearts, goodwill: gw, gwMarks: [0.4, 0.6], where: 'Her TV, living room', hide: hide || {} };
   return P.frame({ img, imgFrom: null, k: 1, plate: 'Living room', when, her, say: { who: 'Jessie', line: 'Come to bed soon.', n: 99, done: true, t: 0, sub: '' }, menu: null, fade: 0 }).toDataURL();
 }"""
 CASES = [(5, 0), (5, 0.5), (3, 0.5), (3, 1), (1, 0), (1, 1)]

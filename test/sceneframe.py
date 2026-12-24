@@ -14,9 +14,9 @@ def check(ok, what):
     if not ok: fails.append(what)
 
 VIEW = """(hide) => {
-  const P = L.prologue, img = P.pic('intro_scene_default');
+  const P = L.prologue, img = P.pic('couch_default');
   const when = { week: 'WEEK 1', day: 'Tuesday', time: '23:40', today: 1, stars: [3, 0, 0, 0, 0, 0, 0], hide: hide.when };
-  const her = { portrait: { img, sx: 188, sy: 66 }, mood: 'annoyed', activity: 'her tea', hearts: 3, goodwill: 0.5, gwMarks: [0.4, 0.6], where: 'Kitchen', hide: hide.her };
+  const her = { portrait: { img: P.pic('couch_portrait'), sx: 0, sy: 0 }, mood: 'annoyed', activity: 'her tea', hearts: 3, goodwill: 0.5, gwMarks: [0.4, 0.6], where: 'Kitchen', hide: hide.her };
   const c = P.frame({ img, imgFrom: null, k: 1, plate: 'Kitchen', when, her, say: { who: 'Jessie', line: 'Come to bed soon.', n: 99, done: true, t: 0, sub: '' }, menu: null, fade: 0 });
   return c.toDataURL();
 }"""
@@ -42,7 +42,7 @@ async def main():
         full.save('test/shots/scene_reuse_full.png'); part.save('test/shots/scene_reuse_two_hidden.png')
         check(full.size == (640, 360), 'the frame is one 640 x 360 grid')
         # the picture: 1:1, the source's own pixels
-        src = Image.open('src/assets/scenes/placeholder/intro_scene_default.png').convert('RGB')
+        src = Image.open('src/assets/scenes/placeholder/couch_default.png').convert('RGB')
         art = full.crop((17, 15, 17 + 410, 15 + 242))
         diff = sum(1 for a, c in zip(art.getdata(), src.getdata()) if a != c)
         # her plate covers a corner of the picture; everything else is the picture itself

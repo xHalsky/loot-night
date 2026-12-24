@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+**Her couch and cuddle pictures redone** (#613; `docs/design/couch-v2.md`).
+
+- **She read as too young on the old couch, so those pictures are out** (Paweł's decision). His new ones are in exactly as sent: seven faces for Monday's opener and every evening, and the cuddle break's four. `couch_default` also plays neutral.
+- **Her card's portrait** is its own 40 x 40 picture now, cut from the new default and scaled down.
+- **In the cuddle he is a black shape up to his chin,** as in his dark room, and she never looks into the camera.
+- One set of 48 colours for the couch and one for the cuddle: her blush, the lamp and his fingers on her tee hold, so no picture needs its own. Outside her head all the couch faces are the same pixels, so the 0.3 s dissolve changes only her face (my call: the faces' files differ there by JPEG noise only).
+- `couch_eyes_closed` has no line yet: its source is in `tools/art/couch_src/`, not in the game.
+- The eight old couch pictures are removed. A release build carries none of the new ones.
+- New: `tools/art/couch_pass.py`. Seeded sims byte for byte the same.
+
 ## 0.430.0 (2026-12-24)
 
 **The flat's new plan, the lean's minimap, the hallway across from his door** (#611; the design chat's patch, `docs/design/flat-plan.md`).

@@ -73,7 +73,7 @@ On the choice, her card's hearts or Goodwill bar tick to the new value (the effe
 - Her name on the card and the dialogue tab is JESSIE / Jessie.
 - **Pictures:** 8 expression slots (neutral, smile, smirk, tired, upset, laughing, teasing, sleepy) on one couch picture,
   swapped with the existing 0.3 s dissolve. Six have their own AI placeholder since batch 3 (0.254.0; Paweł decided, 2026-12-10): the
-  opener's picture with only her head redrawn, so the dissolve changes only her face; smile and smirk are the opener's own two.
+  opener's picture with only her head redrawn, so the dissolve changes only her face (the pictures since 0.431.0: [couch-v2.md](couch-v2.md)).
 - The location plate stays LIVING ROOM. The week strip's stars stay as built (TBD, Paweł).
 
 ## 3. Her sticky note
@@ -184,11 +184,9 @@ Filled in as J1 to J6 land.
   the phone's windows, Friday and the weekend's bedtimes, the mask, the Witching Hour, earliest sleep, dawn), so they come
   32 s sooner after Let's go; what runs on real seconds (her visits, the phone's first 45 s, the dog, the boys, her asides)
   does not move. The courier's earliest slot (20:30) waits for the phone's first 45 s, as every scripted event already does.
-- **Pictures:** 8 face slots (`EVENING_ART`, `data/sceneArt.ts`): neutral `evening_neutral`, laughing `evening_laugh`, sleepy
-  `evening_sleepy`, teasing `evening_teasing`, tired `evening_tired`, upset `evening_upset` (0.254.0, #358; 410 x 242, the opener's 15
-  colours, only a box round her head, 164..261 x 1..123, differs from `intro_scene_default`); smile `intro_scene_default`, smirk
-  `intro_scene_liar`. `src/assets/scenes/own/<id>.png` wins. Without a slot's picture (a release) teasing shows the smirk, the rest the
-  default (`render/eveningView.ts` `faceStill`). Her card's portrait stays the default picture's face.
+- **Pictures:** 8 face slots (`COUCH_ART`, `data/sceneArt.ts`): her on the couch, 410 x 242, the same pixels in all of them outside her head
+  ([couch-v2.md](couch-v2.md), 0.431.0). `src/assets/scenes/own/<id>.png` wins. Without a slot's picture (a release) teasing shows the smirk, the rest the
+  default (`render/eveningView.ts` `faceStill`). Her card's face is `couch_portrait`.
 - **Dev panel**, Night tab, Evening (J3): Evening now (tonight's own), and every scene by name (tue, thu, sat first, sat Mia,
   the eight pool scenes, sunday); the night after it starts fresh.
 - **Bots:** they skip it (the seeded sims byte for byte the same). `EVE=warm|quick|rude npx tsx test/sim.ts` plays it with that

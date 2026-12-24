@@ -45,9 +45,11 @@ export const STAR_ART: Record<'sweet' | 'unseen' | 'deep', string> = { sweet: 's
  *  at 1x in its own colours. Without all four (a release build) the window shows over the dimmed battle. */
 export type CuddleFace = 'smile' | 'eyes_closed' | 'annoyed' | 'sleepy';
 export const CUDDLE_ART: Record<CuddleFace, string> = { smile: 'cuddle_smile', eyes_closed: 'cuddle_eyes_closed', annoyed: 'cuddle_annoyed', sleepy: 'cuddle_sleepy' };
-/** Her evening's faces (batch 3, 0.254.0, #358): the still each expression slot shows. Each is the opener's picture with only her head
- *  redrawn (a box round it, 164..261 x 1..123), in the opener's 15 colours, so the 0.3 s dissolve changes only her face. smile and smirk
- *  keep the opener's own two. Without its picture (a release build) a slot falls back to the opener's (render/eveningView.ts). */
-export const EVENING_ART: Record<string, string> = {
-  neutral: 'evening_neutral', laughing: 'evening_laugh', sleepy: 'evening_sleepy', teasing: 'evening_teasing', tired: 'evening_tired', upset: 'evening_upset',
+/** Her on the couch (0.431.0, #613): the still each expression slot shows, in Monday's opener (smile, and the smirk for line 4b) and every evening. Outside her head all of
+ *  them are couch_default's own pixels, so the 0.3 s dissolve changes only her face. couch_eyes_closed has no line yet: its source is tools/art/couch_src/. Without its
+ *  picture (a release build) a slot falls back (render/eveningView.ts). */
+export const COUCH_ART: Record<string, string> = {
+  smile: 'couch_default', neutral: 'couch_default', smirk: 'couch_smirk', laughing: 'couch_laugh', sleepy: 'couch_sleepy', teasing: 'couch_teasing', tired: 'couch_tired', upset: 'couch_upset',
 };
+/** Her card's face in the scene frame, 40 x 40, cut from couch_default. */
+export const COUCH_FACE = 'couch_portrait';

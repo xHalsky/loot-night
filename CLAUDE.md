@@ -159,7 +159,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/caught_stills.py [2 3]  # every case of the dev panel's "Caught, each picture" row with its line, LET OFF, SAFE, the dark and the plug; sheets test/shots/caughtvisits/
     python3 test/scripts/caught_clip.py  # a clip with the game's own sound: a first catch, the 3rd catch's dark, the plug; each new cue's level over the fight (test/shots/caughtvisits/caught_visits.mp4)
     python3 tools/art/caught_pass.py <folder> [out]  # her eight caught pictures from the green cutouts and the empty doorway; `doorway <picture>` puts a new doorway behind her cutouts (tools/art/caught_cut/)
+    python3 tools/art/couch_pass.py <folder>  # her couch faces (opener, evenings), her card's face and the cuddle's four, from Paweł's couch/ and cuddle/ (#613)
     npx tsx test/plan.ts             # the flat's plan (#611): the sheet, the webcam's corner and the lean agree, every activity can be seen from his door, his eyes flick to the lean's side
+    python3 test/scripts/flatplan_stills.py  # the plan on his wall and the lean in each room with its minimap at x2 (test/shots/flatplan/)
     python3 tools/sfx/caught_sfx.py  # the door as she bursts in, the eye, the monitor off and on, the plug
     python3 test/pausemenu.py        # a pause can always be left (#597, #598): RESUME by a real click and Esc, in the switch to Excel, her caught picture, the dark, the plug
     npx tsx test/mix.ts              # the sound mix (#595): no level sits in a comment, the kettle gets louder with every boil

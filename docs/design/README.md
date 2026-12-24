@@ -28,6 +28,7 @@ section in place; never append "round N" notes.
 | [desk.md](desk.md) | The phone and interrupts, Excel and alt-tab, Goblin Fuel, the dog and cables, the status row |
 | [lean-rooms.md](lean-rooms.md) | The lean as a search: a flat apartment at one close size, he scrolls to find her (#579) |
 | [flat-plan.md](flat-plan.md) | The flat's plan, the lean's minimap, the hallway across from his door (#611) |
+| [couch-v2.md](couch-v2.md) | Her on the couch (opener, evenings) and the cuddle: which picture where (#613) |
 | [lean-bedroom.md](lean-bedroom.md) | The bedroom in the lean: the call, reading, asleep (#581) |
 | [lean-closer.md](lean-closer.md) | The kitchen in the lean, and the lean's view closing in on her (#576, #577) |
 | [lean-sight.md](lean-sight.md) | The lean's red bar rises only while he really sees her; the drift ends on her (#566) |

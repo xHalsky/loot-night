@@ -18,8 +18,8 @@ async def main():
         go = lambda a, arg=None: pg.evaluate(GO, [a, arg]); ev = lambda js: pg.evaluate(EV, js)
         await pg.add_init_script('window.__lnDay = 5'); await pg.goto('file:///home/claude/loot-night/dist/index.html'); await pg.wait_for_timeout(900)
         # the scene frame: card and dialogue tab
-        u = await ev("""(()=>{const P=L.prologue, img=P.pic('intro_scene_default'); const when={week:'WEEK 1',day:'Tuesday',time:'19:55',today:1,stars:[3,0,0,0,0,0,0]};
-          const her={portrait:{img,sx:188,sy:66},mood:'happy',activity:'her show',hearts:4,goodwill:0.5,gwMarks:[0.4,0.6],where:'Living room'};
+        u = await ev("""(()=>{const P=L.prologue, img=P.pic('couch_default'); const when={week:'WEEK 1',day:'Tuesday',time:'19:55',today:1,stars:[3,0,0,0,0,0,0]};
+          const her={portrait:{img:P.pic('couch_portrait'),sx:0,sy:0},mood:'happy',activity:'her show',hearts:4,goodwill:0.5,gwMarks:[0.4,0.6],where:'Living room'};
           return P.frame({img,imgFrom:null,k:1,plate:'Living room',when,her,say:{who:'Jessie',line:'Hey, you. Long day?',n:99,done:true,t:0,sub:''},menu:null,fade:0}).toDataURL()})()""")
         f = img(u); save(f, 'sceneframe'); save(f, 'sceneframe_card', (440, 114, 628, 170)); save(f, 'sceneframe_tab', (20, 250, 200, 290))
         # caught and the cuddle tab

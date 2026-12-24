@@ -32,8 +32,8 @@ async def enter(pg):
 
 # a pixel where the two pictures differ (so the page's canvas shows which one is up)
 from PIL import Image as _I
-_a = _I.open('src/assets/scenes/placeholder/intro_scene_default.png').convert('RGB'); _b = _I.open('src/assets/scenes/placeholder/intro_scene_liar.png').convert('RGB')
-DIFF = next((x, y, ','.join(map(str, _a.getpixel((x, y)))), ','.join(map(str, _b.getpixel((x, y))))) for y in range(100, 242) for x in range(150, 300) if _a.getpixel((x, y)) != _b.getpixel((x, y)))
+_a = _I.open('src/assets/scenes/placeholder/couch_default.png').convert('RGB'); _b = _I.open('src/assets/scenes/placeholder/couch_smirk.png').convert('RGB')
+DIFF = next((x, y, ','.join(map(str, _a.getpixel((x, y)))), ','.join(map(str, _b.getpixel((x, y))))) for y in range(8, 146) for x in range(160, 290) if _a.getpixel((x, y)) != _b.getpixel((x, y)))
 
 async def main():
     os.makedirs('test/shots', exist_ok=True)

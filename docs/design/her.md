@@ -324,7 +324,7 @@ is off her breath, eyes closed while on it, annoyed while too fast and on pullin
 fail. Hard cuts, each face held at least `CUDDLE_FACE_HOLD_SEC` (0.3 s) so a hand at the ring's edge does not flicker. After
 the end the window stays frozen with her last face for `CUDDLE_OUTRO_SEC` (her visit's own 1.6 s), then the game is back.
 The four pictures are AI placeholders for the playtests (`cuddle_smile`, `cuddle_eyes_closed`, `cuddle_annoyed`,
-`cuddle_sleepy`, 492 x 360, `CUDDLE_ART` in `src/data/sceneArt.ts`); a release build carries none and shows the same window
+`cuddle_sleepy`, 492 x 360, `CUDDLE_ART` in `src/data/sceneArt.ts`; redone in 0.431.0: [couch-v2.md](couch-v2.md)); a release build carries none and shows the same window
 over the battle dimmed to 42%. Rejected: the old code-drawn close-up in the window's corner (#87, removed; the picture is
 her now). Warmth builds near the dot, drains when far, and drops fast when
 the mouse moves faster than `CUDDLE_JERK` ("too fast!"). Warmth ≥ `CUDDLE_PASS` at the end: Mood

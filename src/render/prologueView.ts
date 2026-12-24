@@ -5,16 +5,15 @@ import { proLine, proTyped, proLineDone, proChoosing, proFade, proT, proPic, pro
 import { zipOn, zipStage, zipY, zipGlow, zipDissolve, zipFade, zipT, zipCutting, zipSlip } from '../systems/zip';
 import { ZIP_ART, ZIP_ROW0, ZIP_TRACK, ZIP_LEFT, ZIP_RIGHT, ZIP_LOW_RIGHT, ZIP_LOW_LEFT, ZIP_PULL, ZIP_WAIST, ZIP_LOW, ZIP_PLATE } from '../data/teases';
 import { stillImage } from './stillArt';
+import { COUCH_ART, COUCH_FACE } from '../data/sceneArt';
 import { whenCard, herCard } from './sceneFrameView';
 
-const ID = { default: 'intro_scene_default', liar: 'intro_scene_liar' } as const;
+const ID = { default: COUCH_ART.smile, liar: COUCH_ART.smirk } as const;
 // the pictures start loading at boot, so the first frame of the opener has them
-stillImage(ID.default); stillImage(ID.liar);
+stillImage(ID.default); stillImage(ID.liar); stillImage(COUCH_FACE);
 const ZIP_IDS = Object.values(ZIP_ART); ZIP_IDS.forEach(id => stillImage(id));
 /** Monday's first scene has its pictures (a release build doesn't: the opener starts on the couch). */
 export const zipReady = () => ZIP_IDS.every(id => !!stillImage(id));
-/** Her portrait on the card: the default picture's face, cut 1:1 (40 x 40 at 188, 66). */
-const FACE = { sx: 188, sy: 66 };
 
 /** v for PK.sceneFrame; sel: the answer the heart is on (the pointer moves it, the arrow keys move it). */
 export function prologueView() {
@@ -22,7 +21,7 @@ export function prologueView() {
   return {
     img: stillImage(ID[proPic() as ProPic]), imgFrom: from ? stillImage(ID[from as ProPic]) : null, k: proDissolve(), plate: 'Living room',
     when: whenCard({ time: PRO_TIME }),
-    her: herCard({ portrait: { img: stillImage(ID.default), ...FACE } }),
+    her: herCard({ portrait: { img: stillImage(COUCH_FACE), sx: 0, sy: 0 } }),
     say: { who: L.who, line: L.line, n: proTyped(), done: proLineDone(), t: proT(), sub: choosing ? PRO_ASK : '' },
     menu: choosing ? { title: 'YOU', rows: PRO_CHOICES, sel: proSel() } : null,
     fade: proFade(),

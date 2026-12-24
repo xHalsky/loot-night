@@ -83,7 +83,7 @@ come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt, `leaving
 
 Green key (#00FF00) with despill; the grey frame bar stripped; couch remnants removed; area downscale; sprites snapped to the
 shared 24 (`her-sprites-palette.json`, the same for every batch) with `fit_polaroids.py`'s rule; 1-bit alpha. Full pictures keep
-their picture's own colours: the daydream its own 24; the evening faces `intro_scene_default`'s 15; the caught pictures (0.417.0) 24 of
+their picture's own colours: the daydream its own 24; the couch faces one set of 48 and the cuddle one ([couch-v2.md](couch-v2.md)); the caught pictures (0.417.0) 24 of
 hers and 24 of the doorway's each; `still_wine` its own 32 with a 4 x 4 ordered dither. A source whose skin came out another tone is matched to batch 1's skin first.
 
 - **Doorway:** 148 px tall (verified against the repo); one 106 x 159 canvas and one feet line for every pose.
@@ -204,11 +204,7 @@ she has the mouse, wink; the last answer sweet, blush; rude, pout; else smile. H
 head bob (1 door px) moves only his silhouette's dither under her arm; her picture stays still (checked frame by frame,
 `docs/review/b3/lap_bob_x4.gif`). The code's 1 px sway of her head is gone with the picture.
 
-**0.254.0, the evening faces (#358).** `evening_neutral`, `_laugh`, `_sleepy`, `_teasing`, `_tired`, `_upset` in
-`src/assets/scenes/placeholder/` (pictures, so with the scenes, not her sprites), the batch's files as they are, mapped to the slots in
-`EVENING_ART` (`data/sceneArt.ts`; laughing's file is `evening_laugh`). Checked: each differs from `intro_scene_default` only inside
-164..261 x 1..123, in its 15 colours. Fallback: the opener's two. On the way: the scene frame's cache keyed on whether a picture was
-there, not which (#361, fixed here).
+**The evening faces** of 0.254.0 (#358) went out with the opener's old pictures in 0.431.0 (#613): [couch-v2.md](couch-v2.md).
 
 **0.417.0, the caught pictures (#592, `tools/art/caught_pass.py`).** Eight green cutouts of Paweł's on his one empty doorway (`caught_*`, `unplugged_cord`, 640 x 360): every
 one sized by eyes to chin (58 px), her own 24 colours a picture, the doorway 24 with a light ordered dither; `caught_click` is close to the camera, the doorway far behind. They replace

@@ -8,18 +8,17 @@ Full-picture stills, drawn 1:1 on the battle area (334 x 232 on the grid), alrea
   while a listed asset has no `own/` file, and playtest builds say "placeholder art" on the title's version line.
 - The fake pass is not run on final art.
 
-## The opener's two pictures (0.200.0)
+## Her on the couch (0.431.0, #613)
 
-`placeholder/intro_scene_default.png` and `placeholder/intro_scene_liar.png` are **AI placeholders** (AI direction tests processed to a
-16-colour look; Paweł replaces them with his own art). They are 410 x 242, the scene frame's art area, drawn 1:1 in their own colours
-(never recoloured, re-dithered or scaled). Default is every line; liar is line 4b only. They are listed in `config/placeholders.ts`
-and `AI_PLACEHOLDERS` there: the release build is refused while either has no `own/` file, and again if either one's bytes are in
-the finished bundle. Playtest builds carry them.
+`placeholder/couch_default.png`, `couch_smirk`, `couch_laugh`, `couch_sleepy`, `couch_teasing`, `couch_tired`, `couch_upset` (410 x 242, the scene frame's art area) and `couch_portrait` (40 x 40, her card's face)
+are **AI placeholders** (`tools/art/couch_pass.py`; Paweł replaces them with his own art), drawn 1:1 in their own 48 colours, never recoloured, re-dithered or scaled: Monday's opener and every evening. Which slot
+shows which: `src/data/sceneArt.ts` (`COUCH_ART`). `couch_default` and `couch_smirk` have no fallback: the release build is refused while either has no `own/` file. The others fall back to those two. The release is
+refused again if any one's bytes are in the finished bundle. Playtest builds carry them.
 
 ## The mornings (0.207.0)
 
 `placeholder/morning_green.png`, `morning_yellow.png`, `morning_red.png`, `morning_unplugged.png` are
-**AI placeholders** too, 640 x 360, drawn 1:1. Unlike the opener's two, each has a code-drawn **fallback** (`fallback` in
+**AI placeholders** too, 640 x 360, drawn 1:1. Unlike the couch's two, each has a code-drawn **fallback** (`fallback` in
 `config/placeholders.ts`): the release build does not ask for their `own/` files; without one it shows the morning CGs of
 `tools/morning2d/`. `AI_PLACEHOLDERS` lists them, so the release is still refused if any one's
 bytes are in the bundle. Which ending shows which picture, and on which side the morning's summary sits: `src/data/sceneArt.ts`.
@@ -59,16 +58,9 @@ for their `own/` files and is refused if their bytes are in the bundle. Which st
 ## The cuddle picture (0.225.0)
 
 `placeholder/cuddle_smile.png`, `cuddle_eyes_closed.png`, `cuddle_annoyed.png` and `cuddle_sleepy.png` (492 x 360, the right screen)
-are **AI placeholders**, the two of them on the couch with four faces, snapped to her 16 colours before they came in (plus the
-pictures' two greys, as the opener's). Drawn 1:1, never recoloured. Each has a **fallback**: the release does not wait for their
+are **AI placeholders**, the two of them on the couch (0.431.0, `tools/art/couch_pass.py`, one set of 48 colours for the four). Drawn 1:1, never recoloured. Each has a **fallback**: the release does not wait for their
 `own/` files and shows the cuddle window over the dimmed battle; it is refused if their bytes are in the bundle. All four must be in
 for the picture to show (no mixing of placeholder and own faces). Which face shows when: `docs/design/her.md`, the cuddle minigame.
-
-## Batch 3 (0.254.0, 0.255.0)
-
-`placeholder/evening_neutral.png`, `_laugh`, `_sleepy`, `_teasing`, `_tired`, `_upset` (410 x 242, the opener's picture with only her head
-redrawn, its 15 colours) are **AI placeholders** with a fallback (the opener's pictures). Which slot shows which:
-`src/data/sceneArt.ts` (`EVENING_ART`).
 
 ## The big teases (0.420.0, #600)
 
