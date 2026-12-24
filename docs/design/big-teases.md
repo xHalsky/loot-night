@@ -1,6 +1,6 @@
 # The big teases
 
-One big first-person picture of her a night, from Monday. Spec: `claude/loot-night-big-teases.md` (design chat, 2026-12-24). Built so far: Monday's opener (#600) and Monday's goodnight photo (#601).
+One big first-person picture of her a night, from Monday. Spec: `claude/loot-night-big-teases.md` (design chat, 2026-12-24). Built: Monday's opener (#600), Monday's goodnight photo (#601), the desk teases from Tuesday to Thursday (#602).
 
 ## Paweł decided (2026-12-24)
 
@@ -46,3 +46,24 @@ two dull ones. The stop is the same clack, heavy, and it rings out where the cli
 - The bubble's crop is 1:1 from the photo: her face, one shoulder and its strap, so it never reads as undressed. `SELFIE_ART.goodnight` in `src/data/sceneArt.ts`; the picture `goodnight_bed` (180 x 240, 48 colours).
 - Without the picture (a release build): the code-drawn duvet selfie with the same words.
 - **The other nights she goes to bed (Friday to Sunday in week one):** "night night" and the duvet selfie (Paweł's new one, on her side in the grey tee, 0.423.1), or "night" alone when her Mood is red.
+
+## Tuesday to Thursday: the desk teases (0.424.0)
+
+In the middle of a normal fight she is suddenly at his desk, over the whole screen, in the couch scene's frame. One shared system, three hands:
+
+| Night | She says | He does | Breaks | All the way |
+|---|---|---|---|---|
+| Tue | "Looking for this?", "Come and get it." | His pointer is gone. He pulls the mouse down three times, each pull a closer framing | 8 s without a pull: "Fine. Raid, then." | "You only had to ask." The pointer is back |
+| Wed | "Hold still." | Holds the mouse still for 5 s while she comes closer, three framings | Moving it: "Missed your chance." | The picture goes dark, a kiss. "Now you can't focus. Good." |
+| Thu | "They're cold. Fix it." | Holds the button on her knee for 5 s (a ring there blinks gold, then fills pink) | Letting go, or 8 s without a hand: "Still cold." | "Higher and you're logging off." |
+
+- **When:** once a save each, from 20:20, at the first moment that fits (`teaseFits`): a pack with a good part of its HP left, the game in front, nothing asking for him. Never in a boss fight, on a wind-up, while a rare drop is held, over a step, a window,
+  a visit, the phone, Excel or Goblin Fuel, never while she sleeps. If nothing fits by 21:30 it comes later that night.
+- **All the way** her Mood is 10 better. **Broken off or left alone** he is back in the raid at once and nothing is lost. Never a catch, no Noise.
+- **Under her** the raid runs on, lower (`TEASE_AOJ_VOL`). The skill keys and Space work. Esc breaks it off; Tab does too and goes to Excel. The rest of the flat holds: no visit, no phone, no dog. The drops wait on the floor.
+- "Closer" is a new cut of the full-size picture (`tease_pass.py desk`), never a zoom of the small one.
+- Rules `src/systems/desktease.ts`, view `render/deskTeaseView.ts`, drawing `render/page/tease.js`, lines `src/data/teases.ts`, numbers `TEASE_*`. No picture (a release): that night has none.
+
+My calls, for Paweł's review: a click is a pull too on Tuesday (a hand at the desk's edge can't pull further); a small nudge is still on Wednesday; the drops wait; if the party falls or a boss fight starts under her she lets him go without a word.
+
+**Measured** (10 seeds, 5 nights each, with and without): the good bot (plays them) keeps its depth (8.9), wipes (0.2 a night) and catches (0), her Mood ends 1.3 better. The idle bot (ignores her): depth and catches the same.

@@ -955,6 +955,10 @@ export const sfx = {
   zipClack(at: number, sec = 0) { play('zip_clack', { bus: 'loud', when: sec, rate: zipRate(at), vol: 0.8 + 0.2 * at, offset: onsetAt.zip_clack }); },
   zipSnag() { play('zip_snag', { bus: 'loud', offset: onsetAt.zip_snag }); },
   zipEnd() { play('zip_end', { bus: 'loud', rate: zipRate(1) / 2 ** (Math.abs(T.ZIP_PITCH) / 2), offset: onsetAt.zip_end }); },
+  /** A desk tease (#602): she is suddenly there, two soft steps right beside him; his mouse tugged by its cable; his hand on her knee. */
+  teaseIn() { play('stepsoft', { bus: 'loud', vol: 0.9 }); play('stepsoft', { bus: 'loud', vol: 0.7, when: 0.26 }); },
+  teaseTug() { play('mouse', { bus: 'loud', rate: 0.8 }); play('stepsoft', { bus: 'loud', vol: 0.5, when: 0.03 }); },
+  teaseTouch() { play('tap', { bus: 'loud', vol: 0.6, rate: 0.7 }); },
   /** She bursts in and he is caught: the door hits the wall. */
   burst() { if (!play('cg_burst', { bus: 'loud' })) sfx.sting(); },
   /** Her picture with no door in it: he turned back to the game while she stood there, or she holds the cables. */

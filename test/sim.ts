@@ -1,5 +1,7 @@
 import { relicPick, relicWaits } from '../src/systems/reliquary';
 import { relicHold, beatClose } from '../src/systems/beat';
+import { teaseNow, teaseBreak, teasePull, teaseHold, setTeaseReady } from '../src/systems/desktease';
+if (process.env.NOTEASE) setTeaseReady(() => false);   // #602: the desk teases off (the measure's before)
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { plogText, LOG } from '../src/systems/plog';
 import { queueAbility, abilityUnlocked, betweenFights, BATTLE_STATS } from '../src/systems/battle';
@@ -370,6 +372,8 @@ while (S.g.screen === 'night' && t < 2000) {
   const n = N();
   if (n.turn?.stage === 'ask') turnAnswer(0);   // the first Monday's turn (#272): both answers are the lie; the bot gives the first
   if (mode === 'idle' && n.monitor === 'excel' && !n.switching && !n.visit.fake) altTab();   // the idle bot never stays in Excel, the turn's cover included
+  { const z = teaseNow();   // a desk tease (#602): the good bot plays it (a pull every 0.8 s, his hand still, his hand on her knee); the idle bot ignores her (on Wednesday it moves the mouse)
+    if (z && z.s === 'do') { if (mode !== 'good') { if (z.id === 'kiss') teaseBreak(); } else if (z.id === 'mouse') { if (Math.floor(z.lineT / 0.8) > z.k) teasePull(); } else if (z.id === 'legs' && !z.held) teaseHold(true); } }
   if (mode === 'good' && !(probeSpec && pKind === 'alone')) {
     // Visits: go to Excel during the telegraph, back after she leaves.
     const v = n.visit.stage;
@@ -394,7 +398,7 @@ while (S.g.screen === 'night' && t < 2000) {
     lastTease = k === 'tease' ? n.visit.result ?? '' : '';
     if (n.game?.kind === 'cuddle') { const [x, y] = cuddleDot(1 - n.game.t / n.game.max); cuddlePointer(x, y); }
     if (n.monitor === 'excel' && !n.switching) { q4Acc += dt; if (q4Acc >= 1 / Q4_RATE) { q4Acc = 0; q4Bot(); } }   // Q4 (#186): looks busy, one action a second
-    if (wantExcel && n.monitor === 'rpg' && !n.visit.fake) altTab();
+    if (wantExcel && n.monitor === 'rpg' && !n.visit.fake) { teaseBreak(); altTab(); }
     if (!wantExcel && n.monitor === 'excel' && v !== 'in') altTab();
     if (!n.game && n.interrupts.length && (v === 'idle')) openPhone();
     // the Goblin Fuel (F2): FUELBOT=tired (default) drinks at Tired 50+ with no rush or crash running; boss also drinks as a boss floor's

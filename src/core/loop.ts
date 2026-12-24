@@ -38,6 +38,7 @@ import { updateTexts } from '../systems/texts';
 import { updateLaunch } from '../systems/launch';
 import { updateTurn, turnScale } from '../systems/turn';
 import { updateBeat, beatScale } from '../systems/beat';
+import { updateDeskTease, teaseOn } from '../systems/desktease';
 import { updateAutosave } from '../systems/save';
 import { caughtHolds } from '../systems/caughtShot';
 import { updateFlee, fleeHold } from '../systems/flee';
@@ -49,7 +50,8 @@ export function step(dt: number) {
   const g = S.g;
   if (g.screen === 'cliff') { updateCliff(dt); return; }   // the week-one cliffhanger (#312), on its own clock
   if (g.screen !== 'night' || g.paused || g.howto || !g.night || tutHolds() || caughtHolds()) return;   // a stopping thought holds the night (#194, T7), and so do her caught picture and the plug's scene
-  const life = !g.realLifeOff;   // debug (#52, 1.1): real life off, nobody is home
+  if (!g.realLifeOff) updateDeskTease(dt);   // she is at his desk (#602)
+  const home = !g.realLifeOff, life = home && !teaseOn();   // debug (#52, 1.1): real life off, nobody is home; while she is at his desk the rest of the flat holds
   updateMeters(dt);      // clocks, flow, mood, noise, busy, buffs
   updatePre(dt);
   updateFlee(dt);   // Flee (#454): its window's clock, the run-off
@@ -65,7 +67,7 @@ export function step(dt: number) {
   updateTips(dt);
   if (life) { updateLap(dt); updateDog(dt); }
   const busyWithHer = !!g.night.lap || g.night.game?.kind === 'cuddle';
-  if (life) updateRealLife();   // one demand at a time (#54, 3.2): the gap restarts while anything asks for you
+  if (home) updateRealLife();   // one demand at a time (#54, 3.2): the gap restarts while anything asks for you
   if (life && !busyWithHer) updateInterrupts(dt);   // her time (or nobody home): the phone waits
   if (life) updateHome(dt);   // the battery, the devices, the bubble tea doorbell (#57)
   updateCuddle(dt);
@@ -80,7 +82,7 @@ export function step(dt: number) {
   if (rpg) updateStills(dt);     // a still (#256, 6.6), the Gaoler's last words
   updateTurn(dt);       // the first Monday's allowance and turn (#272)
   if (rpg) updateDownFx(dt);     // a hero's death and return on the skill bar, his cry (#235)
-  if (rpg) updateDrops(dt);
+  if (rpg && !teaseOn()) updateDrops(dt);   // under a desk tease the drops wait on the floor: he can't see them (#602)
   if (rpg) updateGold(dt);   // #219
   updatePacing(dt);
   updateLogWatch(dt);   // the playtest log (#275)

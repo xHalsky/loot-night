@@ -896,6 +896,19 @@ export const T = {
   ZIP_CUT_SEC: 0.9,               // from the open zip to the tee: out to the dark and in again (she changes)
   ZIP_STEPS: 32,                  // steps of the pull, each one a clack (a notch is four; at full speed about 34 a second)
   ZIP_PITCH: 1,                   // octaves the clack climbs from the first step to the stop (below 0: it falls)
+  // the desk teases, Tuesday to Thursday (systems/desktease.ts, #602; start values)
+  TEASE_DESK_FROM: 20 * 60 + 20,  // from 20:20 the first moment that fits (meant to land by 21:30)
+  TEASE_DESK_HP: 0.35,            // the middle of a fight: at least this much of the pack's HP is left
+  TEASE_DESK_MOOD: 10,            // all the way: her Mood, this much better
+  TEASE_PULLS: 3, TEASE_PULL_PX: 45,       // Tuesday: this many pulls, each this far down (grid px)
+  TEASE_PULL_BACK_PX: 10, TEASE_PULL_REST_SEC: 0.18,   // the next pull counts once the hand went back up this far, or rested this long
+  TEASE_LEAVE_SEC: 8,             // Tuesday and Thursday: his hand does nothing this long and she goes
+  TEASE_HOLD_SEC: 5,              // Wednesday: hold still this long; Thursday: hold her knee this long
+  TEASE_STILL_PX: 14, TEASE_STILL_GRACE_SEC: 1.2,   // Wednesday: a nudge up to this far is still (it wears off in a second); time to stop after her words are there
+  TEASE_NEXT_LINE_SEC: 0.7,       // between her two lines on Tuesday
+  TEASE_WON_SEC: 1.6,             // her last word stays this long, then the raid
+  TEASE_STEP_SEC: 0.35, TEASE_KISS_DARK_SEC: 0.5,   // from one framing to the closer one; into the dark for the kiss
+  TEASE_AOJ_VOL: 0.4,             // the raid under her: heard, lower
   PROLOGUE_PAD_IN_SEC: 2.5, PROLOGUE_PAD_OUT_SEC: 1.2,   // the FM pad under it fades in at the start and out into the launch
   // --- The prologue: the allowance and the turn (#272; claude/loot-night-prologue.md) ---
   TURN_AT: 21 * 60,               // the first Monday: until this she lets you play (her TV, no visits, requests or Mood changes); then the turn

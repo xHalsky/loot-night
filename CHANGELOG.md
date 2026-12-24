@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.424.0 (2026-12-24)
+
+- **She comes to his desk, Tuesday to Thursday** (Fixes #602; `claude/loot-night-big-teases.md` §6e). Once a save each, from 20:20, in the middle of a normal fight, over the whole screen while the raid runs on under her, lower. Tuesday she has his
+  mouse and he pulls it back three times; Wednesday he holds still while she leans in; Thursday he holds his hand on her knee. All the way: her last word and her Mood 10 better. Broken off or left alone: the raid at once, nothing lost.
+- While she is there: no visit, no Noise, no phone, no dog, and drops wait on the floor. The skill keys and Space work, Esc and Tab break it off.
+- Dev panel, Real life tab: a button for each.
+- Sims, seeds 1 to 3: single nights (Mondays) byte for byte the same. 10 seeds of 5 nights, off and on: good depth 8.93 and 8.95, wipes 0.23 and 0.20 a night, no catches, her Mood at the end 4.8 and 3.5 (lower is better), visits 6.7 and 6.8;
+  idle depth 2.75 and 2.73, catches 3.95 and 3.95.
+
 ## 0.423.1 (2026-12-24)
 
 - **A new duvet photo** (Fixes #609): Paweł's picture, on her side in the grey tee, for her goodnights from Friday to Sunday and her late "its cold" texts. The bubble shows her face.

@@ -5,7 +5,8 @@
 // picture's own teeth and fold (a strip, 5 px out from her back, mirrored on the left). Nothing is scaled and no colour is mixed.
 //   v = { img, imgFrom (606 x 330), k (0..1, the 8 x 8 Bayer from imgFrom to img), zip: { open, pull, teeth, y (the pull's row), row0, track, left, right,
 //         at: {x, y}, end, glow (0 none, 1 gold) } | null, zipFrom (the same, on imgFrom), say: { who, line, n, done, t, more (a ▶ when done) } | null,
-//         box: { x, y }, plate, fade }   (zip: in the picture's pixels; box: on the 640 x 360)
+//         box: { x, y }, plate, fade, dark (0..1: the picture alone goes dark, her words stay), spot: { x, y, rx, ry, k (0..1 held), on, glow } | null }
+//   (zip, spot: in the picture's pixels; box: on the 640 x 360)
 // ===========================================================================
 const TZ_LINE = 2, TZ_HANG = 8;   // the strip's dark line; the pull hangs from this row of it (main.ts zipHitAt knows it too)
 let TZ_CV = null, TZ_KEY = '', TZ_BOX = null;
@@ -51,8 +52,18 @@ function tzSay(v) {
   if (s.done && s.more && (Math.floor(s.t * 2) & 1) === 0) spr(x + TZ_W - 19, y + h - 17, SF_PLAY, { x: C9.rose });
   TZ_BOX = { x, y: y - 11, w: TZ_W, h: h + 11 };
 }
+/** Where his hand goes (her knee): a ring of short strokes, blinking gold; held, it fills pink from the top. */
+function tzSpot(D, s) {
+  if (!s.glow && !s.on) return;
+  const n = 96, gold = PC98_RGB[C9.gold], rose = PC98_RGB[C9.rose], seen = new Set(), put = (x, y, q) => { const i = (y * TZ_ART.w + x) * 4; D[i] = q[0]; D[i + 1] = q[1]; D[i + 2] = q[2]; };
+  for (let i = 0; i < n; i++) {
+    const full = i / n < s.k; if (!full && (i >> 1) % 3 === 2) continue;
+    const a = i / n * Math.PI * 2 - Math.PI / 2, x = Math.round(s.x + Math.cos(a) * s.rx), y = Math.round(s.y + Math.sin(a) * s.ry), q = s.on && full ? rose : gold;
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = (y + dy) * 1000 + x + dx; if (seen.has(c)) continue; seen.add(c); put(x + dx, y + dy, q); }
+  }
+}
 function drawTease(v) {
-  const z = v.zip, key = JSON.stringify([sfId(v.img), sfId(v.imgFrom), Math.round((v.k ?? 1) * 32), z && [sfId(z.open), z.y, z.glow], v.say && { ...v.say, t: 0, b: v.say.done ? Math.floor(v.say.t * 2) & 1 : 2 }, v.box, v.plate, Math.round((v.fade || 0) * 64)]);
+  const z = v.zip, key = JSON.stringify([sfId(v.img), sfId(v.imgFrom), Math.round((v.k ?? 1) * 32), z && [sfId(z.open), z.y, z.glow], v.say && { ...v.say, t: 0, b: v.say.done ? Math.floor(v.say.t * 2) & 1 : 2 }, v.box, v.plate, Math.round((v.fade || 0) * 64), Math.round((v.dark || 0) * 64), v.spot && [v.spot.on, v.spot.glow, Math.floor(v.spot.k * 96)]]);
   if (key === TZ_KEY && TZ_CV) return { canvas: TZ_CV, box: TZ_BOX };
   TZ_KEY = key; if (!TZ_CV) { TZ_CV = document.createElement('canvas'); TZ_CV.width = 640; TZ_CV.height = 360; }
   // the picture, put together in its own pixels
@@ -61,6 +72,8 @@ function drawTease(v) {
   let from = v.imgFrom && (v.k ?? 1) < 1 ? sfRGB(v.imgFrom) : null; const k = (v.k ?? 1) * 64;
   if (from && v.zipFrom) { const c = new Uint8ClampedArray(from.D); tzZip(c, v.zipFrom); from = { D: c }; }   // the zip as the hand left it, into the open picture whole
   if (from) for (let i = 0; i < N; i++) { const x = i % TZ_ART.w, y = (i / TZ_ART.w) | 0; if (SF_BAYER[(y & 7) * 8 + (x & 7)] >= k) { const p = i * 4; D[p] = from.D[p]; D[p + 1] = from.D[p + 1]; D[p + 2] = from.D[p + 2]; } }
+  if (v.spot) tzSpot(D, v.spot);
+  if (v.dark) { const f = v.dark * 64, q = PC98_RGB[C9.void]; for (let i = 0; i < N; i++) if (SF_BAYER[(((i / TZ_ART.w) | 0) & 7) * 8 + ((i % TZ_ART.w) & 7)] < f) { D[i * 4] = q[0]; D[i * 4 + 1] = q[1]; D[i * 4 + 2] = q[2]; } }
   // the couch scene's frame round it, and her words on it
   setRes(640, 360); CLIP = null; const F = buf('tease', 640, 360); F.I.fill(0); bind(F); TZ_BOX = null;
   sfBackdrop(); sfFrame(TZ_WIN.x, TZ_WIN.y, TZ_WIN.w, TZ_WIN.h, C9.plum); sfCrest(TZ_WIN); rectI(TZ_ART.x, TZ_ART.y, TZ_ART.w, TZ_ART.h, SF_ART_PIX);

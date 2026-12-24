@@ -149,8 +149,10 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/herbatch3.py        # her sprites batch 3 in Chrome at x2 and x3: the lean-in's faces, the lap sit (webcam faces, the back of her head), the evening faces, her eight caught pictures, leaving; `release` checks the code-drawn art (0.252.0 on)
     npx tsx test/zip.ts              # Monday's zip as rules (#600): the hand, the catch, the stop, the notch, no timer, the tee, the couch
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
+    npx tsx test/desktease.ts        # the desk teases as rules (#602): when she comes and when never, the three hands, all the way, broken off, left alone, what holds under her
+    python3 test/desktease.py [2 3]  # the same in Chrome with the real mouse and keys: every framing 1:1, no pointer on Tuesday, her knee, Esc, Tab; stills test/shots/desktease/ (NOTEASE=1 test/sim.ts: the sims without them)
     python3 test/scripts/zip_clip.py [1|-1]  # a clip of it with the game's own sound (the pitch climbs or falls) and a GIF (test/shots/zip/)
-    python3 tools/art/tease_pass.py zip <closed.jpg> <open.jpg>  # the big teases' pictures: the zip's pair, its pull and its path; `one <picture.jpg> <id>` any other
+    python3 tools/art/tease_pass.py zip <closed.jpg> <open.jpg>  # the big teases' pictures: the zip's pair, its pull and its path; `desk <folder>` Tuesday to Friday's, every framing; `one <picture.jpg> <id>` any other
     python3 tools/sfx/zip.py         # her dress zip: a clack a step, cut from the zipper Paweł sent (tools/sfx/pawel/)
     python3 test/caught.py [2 3]     # the caught visits (#592) in Chrome at x2 and x3: three catches and a 4th, the night held, the eye landing, a click in the switch to Excel and away from the desk, the 3rd catch's dark with the phone lit, the plug's blackout deaf to keys; stills test/shots/caught_*
     python3 test/scripts/caught_stills.py [2 3]  # every case of the dev panel's "Caught, each picture" row with its line, LET OFF, SAFE, the dark and the plug; sheets test/shots/caughtvisits/

@@ -55,7 +55,7 @@ async def main():
             e = report[bucket].setdefault(key, {'count': 0, 'first_at': cur['where']}); e['count'] += 1
         pg.on('pageerror', lambda e: bump('page_errors', f'{e}\n'))
         pg.on('console', lambda m: m.type == 'error' and bump('console_errors', m.text))
-        await pg.add_init_script('window.__lnTutorials = true')   # tutorials on, as players get them
+        await pg.add_init_script('window.__lnTutorials = true; window.__lnTeases = true')   # tutorials and the desk teases (#602) on, as players get them
         await pg.goto('file://' + DIST); await pg.wait_for_timeout(1500)
         go = lambda a, g='': pg.evaluate(GO, [a, g])
         ev = lambda js: pg.evaluate(EV, js)

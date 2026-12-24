@@ -77,7 +77,7 @@ export function earLevel(): number {
 /** A Noise event: `v` before her hearing. Returns what she heard. */
 export function noiseAdd(v: number, src: NoiseSrc = 'steady'): number {
   const n = N();
-  if (!n || v <= 0 || !on('noise')) return 0;   // Noise is Tuesday's (O4): before it nothing is heard, nothing wakes her, no chip, no shout
+  if (!n || v <= 0 || !on('noise') || n.deskTease) return 0;   // she is at his desk (#602): no Noise. Noise is Tuesday's (O4): before it nothing is heard, nothing wakes her, no chip, no shout
   const { m, asleep } = hearNow();
   const heard = v * m;
   if (asleep) n.apt.wake = Math.min(T.WAKE_UP, n.apt.wake + heard);

@@ -7,7 +7,8 @@ it, pixel by pixel. Outside her dress the open file is the closed one, byte for 
   tease_zip_teeth    an open edge: 5 px out from her back (teeth, then the dress's fold), cut from the open one's right side; the game mirrors it for the left
   tease_zip_pull     the pull alone, 1-bit alpha; it goes back at ZIP_PULL (src/data/zipPath.gen.ts) to give the closed picture as Paweł sent it
    python3 tools/art/tease_pass.py zip <tease_zip_closed.jpg> <tease_zip_open.jpg> [x0,y0,x1,y1: the pull's box in the closed file]
-   python3 tools/art/tease_pass.py one <picture.jpg> <id>
+   python3 tools/art/tease_pass.py one <picture.jpg> <id> [x,y,w: a closer framing, in parts of the picture's width and height, cut from the full-size file]
+   python3 tools/art/tease_pass.py desk <folder>   (Tuesday to Thursday's desk teases and Friday's bed, every framing: DESK below)
    python3 tools/art/tease_pass.py photo <goodnight_bed.jpg> goodnight_bed"""
 import sys, os, numpy as np, cv2
 from PIL import Image
@@ -56,6 +57,12 @@ def path(C, O, px, py, pw, ph, x0, x1):
       + f'/** Where the pull sits in the closed picture (its top left), and its size. */\nexport const ZIP_PULL = {{ x: {px}, y: {py}, w: {pw}, h: {ph} }};\n/** Its top row when the zip is all the way down. */\nexport const ZIP_END = {end};\n')
     print('pull', px, py, pw, ph, 'end', end, 'of', len(O)); return row0, R, end
 
+def one(f, n, box=None):
+    im = load(f)
+    if box: x, y, w = box; x, y, w = round(x * im.width), round(y * im.height), round(w * im.width); h = round(w * H / W); assert x + w <= im.width and y + h <= im.height and w >= W, (x, y, w, h); im = im.crop((x, y, x + w, y + h))
+    a = small(im); p = palette(a); save(snap(a, p), p, n)
+# the framings: "closer" is a new cut of the full-size file, never a zoom of the small picture
+DESK = [('tease_mouse', [None, (.12, 0, .76), (.22, .02, .54)]), ('tease_kiss', [None, (.13, .02, .78), (.23, .06, .58)]), ('tease_legs', [None]), ('tease_bed', [None])]
 def zip_pair(fc, fo, box='1134,668,1190,776'):
     top = Image.open(fc).height - load(fc).height; top = round(top * ZIP_TOP)
     c, o = np.asarray(load(fc, ZIP_TOP)).copy(), np.asarray(load(fo, ZIP_TOP)).copy()
@@ -93,4 +100,7 @@ if __name__ == '__main__':
     elif sys.argv[1] == 'photo':   # a phone photo: 180 x 240, 3:4
         im = Image.open(sys.argv[2]).convert('RGB'); assert abs(im.width / im.height - 0.75) < 0.01, im.size
         a = np.asarray(im.resize((180, 240), Image.LANCZOS)); p = palette(a); save(snap(a, p), p, sys.argv[3])
-    else: a = small(load(sys.argv[2])); p = palette(a); save(snap(a, p), p, sys.argv[3])
+    elif sys.argv[1] == 'desk':
+        for n, fr in DESK:
+            for i, b in enumerate(fr): one(f'{sys.argv[2]}/{n}.jpg', n + (f'_{i + 1}' if len(fr) > 1 else ''), b)
+    else: one(sys.argv[2], sys.argv[3], tuple(float(v) for v in sys.argv[4].split(',')) if len(sys.argv) > 4 else None)
