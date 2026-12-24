@@ -149,6 +149,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/herbatch3.py        # her sprites batch 3 in Chrome at x2 and x3: the lean-in's faces, the lap sit (webcam faces, the back of her head), the evening faces, her eight caught pictures, leaving; `release` checks the code-drawn art (0.252.0 on)
     npx tsx test/zip.ts              # Monday's zip as rules (#600): the hand, the catch, the stop, the notch, no timer, the tee, the couch
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
+    python3 test/bedpic.py [2 3]     # come to bed's big picture (#603) in Chrome with the real mouse: after 1.5 s of looking, 1:1, the built answer on it, put away, the visit's prices as built
     npx tsx test/desktease.ts        # the desk teases as rules (#602): when she comes and when never, the three hands, all the way, broken off, left alone, what holds under her
     python3 test/desktease.py [2 3]  # the same in Chrome with the real mouse and keys: every framing 1:1, no pointer on Tuesday, her knee, Esc, Tab; stills test/shots/desktease/ (NOTEASE=1 test/sim.ts: the sims without them)
     python3 test/scripts/zip_clip.py [1|-1]  # a clip of it with the game's own sound (the pitch climbs or falls) and a GIF (test/shots/zip/)

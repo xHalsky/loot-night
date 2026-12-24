@@ -142,6 +142,7 @@ export interface VisitState {
   letoff?: boolean; // she saw the game and bought his excuse (the eye has said so already)
   woke?: boolean;   // she got up because you woke her (her wake-up keeps its own opening, N4)
   cause?: 'soon' | 'full' | 'own' | 'spotted';   // why she came (the Noise rework, #445): past the mark, full, or her own visit (a peek's first line names it, N4); spotted: she saw you peeking (H4)
+  pic?: number; picOff?: boolean;   // come to bed's big picture (#603): seconds it has been up; he put it away
   bed?: boolean; looked?: number; gw?: number; esc?: boolean; fakeout?: 'peek' | 'jump'; beat?: 'call' | 'smile' | 'warm';   // the tease (#85): come to bed (#89), seconds you looked, Goodwill it paid, escalated; fakeout: the fakeout D's pose (#527)
   ask?: 'towel' | 'wine';   // she came to get it herself (#93, #88)
   feet?: string;            // what's on her feet on this walk (#90): her footsteps

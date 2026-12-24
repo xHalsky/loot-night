@@ -1,6 +1,6 @@
 # The big teases
 
-One big first-person picture of her a night, from Monday. Spec: `claude/loot-night-big-teases.md` (design chat, 2026-12-24). Built: Monday's opener (#600), Monday's goodnight photo (#601), the desk teases from Tuesday to Thursday (#602).
+One big first-person picture of her a night, from Monday. Spec: `claude/loot-night-big-teases.md` (design chat, 2026-12-24). Built: Monday's opener (#600), Monday's goodnight photo (#601), the desk teases from Tuesday to Thursday (#602), Friday's come to bed (#603).
 
 ## Paweł decided (2026-12-24)
 
@@ -67,3 +67,12 @@ In the middle of a normal fight she is suddenly at his desk, over the whole scre
 My calls, for Paweł's review: a click is a pull too on Tuesday (a hand at the desk's edge can't pull further); a small nudge is still on Wednesday; the drops wait; if the party falls or a boss fight starts under her she lets him go without a word.
 
 **Measured** (10 seeds, 5 nights each, with and without): the good bot (plays them) keeps its depth (8.9), wipes (0.2 a night) and catches (0), her Mood ends 1.3 better. The idle bot (ignores her): depth and catches the same.
+
+## Friday: come to bed (0.425.0)
+
+- At her come to bed visit, once he has looked at her for 1.5 s, her picture fills the screen: she holds the duvet open on his side. Her built question and "Coming, babe" sit on it, in the desk's own dialogue window.
+- The visit's rules don't change: the Goodwill for looking, her asking again, the pout and its price, and what "Coming, babe" does are as built. Seeded sims byte for byte the same.
+- While it is up he is looking at her, wherever his pointer is. **My call:** the look waits 5 s under it (`BED_PIC_SEC`), so there is time to see her and to choose. It pays nothing extra.
+- A press beside the answer, or Esc, puts it away: back to the raid, and she still stands in the doorway. Looked to the end she smiles: "Don't be long."
+- It counts as the `tease` and `comebed` steps' moment, so no step is drawn over it. It comes at every come to bed visit, not only on Friday.
+- Without the picture (a release) the visit is the built one. `bedPicUp` in `src/systems/visits.ts`, the view in `render/deskTeaseView.ts`.

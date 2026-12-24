@@ -908,6 +908,7 @@ export const T = {
   TEASE_NEXT_LINE_SEC: 0.7,       // between her two lines on Tuesday
   TEASE_WON_SEC: 1.6,             // her last word stays this long, then the raid
   TEASE_STEP_SEC: 0.35, TEASE_KISS_DARK_SEC: 0.5,   // from one framing to the closer one; into the dark for the kiss
+  BED_PIC_AT: 1.5, BED_PIC_SEC: 5,         // Friday's come to bed (#603): her big picture after this long of looking; the look waits under it this long
   TEASE_AOJ_VOL: 0.4,             // the raid under her: heard, lower
   PROLOGUE_PAD_IN_SEC: 2.5, PROLOGUE_PAD_OUT_SEC: 1.2,   // the FM pad under it fades in at the start and out into the launch
   // --- The prologue: the allowance and the turn (#272; claude/loot-night-prologue.md) ---

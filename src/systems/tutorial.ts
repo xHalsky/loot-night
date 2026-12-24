@@ -127,6 +127,7 @@ export function tutorialBlocked(): string | null {
   if (n.scare > 0) return 'caught';
   if (n.beat && n.beat.s !== 'done') return 'the drop beat';   // E4 (#537)
   if (n.deskTease) return 'her at the desk';   // #602
+  if (n.visit.bed && n.visit.pic != null && !n.visit.picOff && n.visit.stage === 'in') return 'come to bed';   // #603
   if (stillOn()) return 'a still';   // the Gaoler's, the Judgment, the bosses': a read panel (its card waits for a click)
   if (n.fallen) return n.fallen.kind === 'thrown' ? 'thrown out' : 'the respawn';   // thrown out's card is a read panel too
   if (n.phase === 'fallen') return 'the wipe';

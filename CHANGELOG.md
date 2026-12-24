@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.425.0 (2026-12-24)
+
+- **Come to bed fills the screen** (Fixes #603; `claude/loot-night-big-teases.md` §6e): once he has looked at her for 1.5 s, she is there in bed, the duvet held open, with her question and "Coming, babe" on the picture. A press beside it or Esc goes back to
+  the raid. The visit's rules are as they were; the look only waits 5 s under the picture, and pays nothing extra for it.
+- Dev panel: "Friday: come to bed".
+- Seeded sims byte for byte the same.
+- Found: the `comebed` step stops the game until he ends the night (#610, not fixed here).
+
 ## 0.424.0 (2026-12-24)
 
 - **She comes to his desk, Tuesday to Thursday** (Fixes #602; `claude/loot-night-big-teases.md` §6e). Once a save each, from 20:20, in the middle of a normal fight, over the whole screen while the raid runs on under her, lower. Tuesday she has his

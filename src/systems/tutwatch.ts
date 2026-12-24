@@ -14,7 +14,7 @@ import { sendHerSoon } from './apartment';
 import { moodZone } from './meters';
 import { preBlocked } from './preemptive';
 import { deviceBlocked, battOn } from './home';
-import { cansInSight } from './visits';
+import { cansInSight, bedPicUp } from './visits';
 import { onLap } from './lapsit';
 import { DEVICES } from '../data/home';
 import { NEW_TONIGHT, TARGET_AFTER, MOOD_CAUSE, GOODWILL_CAUSE, FLOW_CAUSE } from '../data/tutorial';
@@ -87,11 +87,12 @@ tutTests({
   dog: { done: () => N().dog.pet > 0.001, valid: () => N().dog.stage === 'up' },
   cans: { done: () => N().cansHidden, valid: () => ['hall', 'handle'].includes(N().visit.stage) && cansInSight() },
   call: { done: () => { const g = N().game; return !(g?.kind === 'phone' && g.app === 'friends') || (g.beat ?? 0) > 0; } },
-  tease: { done: () => !!N().visit.result, valid: () => N().visit.kind === 'tease' && N().visit.stage === 'in' },
+  tease: { done: () => !!N().visit.result || bedPicUp(), valid: () => N().visit.kind === 'tease' && N().visit.stage === 'in' },
   // O2: were Pointers, done steps now
   zone: { mark: () => zoneMove.seq, done: c => zoneMove.seq > c.mark },
   shop: { done: () => (N().preMenu === 'phone' && N().phApp === 'shop') || (N().game?.kind === 'phone' && (N().game as { app?: string }).app === 'shop') },   // O6: the idle phone up on its Shop app (the ring covers the phone in hand, so the tap on the icon is on target)
-  comebed: { done: () => !!N().visit.result, valid: () => { const v = N().visit; return v.kind === 'tease' && !!v.bed && v.stage === 'in' && !v.result; } },
+  comebed: { done: () => !!N().visit.result || bedPicUp(),   // her big picture (#603) carries the answer itself
+    valid: () => { const v = N().visit; return v.kind === 'tease' && !!v.bed && v.stage === 'in' && !v.result; } },
   lap: { done: () => (N().visit.chat?.asked ?? 0) > 0, valid: () => onLap() },
   towel: { done: () => N().pre?.id === 'towel', valid: () => N().herAsk?.kind === 'towel' || N().pre?.id === 'towel' },
 });

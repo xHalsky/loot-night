@@ -25,3 +25,5 @@ export const DESK_TEASES: Record<DeskTease, { day: number; pics: string[]; ask: 
 };
 /** Her knee, in the picture's own pixels: where his hand goes on Thursday. */
 export const TEASE_KNEE = { x: 236, y: 148, rx: 34, ry: 22 };
+/** Friday's come to bed (#603): over the whole screen with the built answer on it. */
+export const BED_PIC = 'tease_bed';
