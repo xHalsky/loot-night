@@ -5,7 +5,7 @@ One big first-person picture of her a night, from Monday. Spec: `claude/loot-nig
 ## Paweł decided (2026-12-24)
 
 - The game needs far more suggestive moments, and the player sees it on day one. Small sprites in the doorway don't count.
-- She asks for his hands, and she is the one who stops it. Always clothed.
+- She asks for his hands, and she is the one who stops it. How far it goes: `eye-candy.md`.
 - The eight pictures are his picks. Monday's goodnight photo is always sent.
 
 Her lines, the numbers and the rules by night are the design chat's calls, for his review.

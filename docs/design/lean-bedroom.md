@@ -15,7 +15,7 @@ The design chat's spec `claude/loot-night-lean-bedroom.md` (2026-12-23), in shor
 - **Asleep** is a whole picture that replaces the room. She can't notice him.
 - The shut door stays only while a picture is missing, and in a release build.
 
-**Flag (the design chat's):** the reading set shows her shorts straight on while she doesn't know she's watched. Clothed, so inside the hard rule, but the most suggestive picture in the lean
+**Flag (the design chat's):** the reading set shows her shorts straight on while she doesn't know she's watched. Inside the rule (`eye-candy.md`), but the most suggestive picture in the lean
 and the likeliest to bring a rating question on Steam. Trousers in his redraw fix it with no change of pose.
 
 ## As built (0.409.0, #581)

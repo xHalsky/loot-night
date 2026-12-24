@@ -644,8 +644,8 @@ visits and when she leans in. A small reaction bubble (?, !, heart, ...) over he
   the sound-first rule (the last sound, never her position) and frees the blueprint for the layout.
 - **FNAF mechanics, not the horror look.** Her world is warm and sweet; danger shows through her face,
   the note colour and the sounds.
-- **Tone:** tasteful pin-up. Clothed adults, flattering poses, bare-feet moments.
-  Nothing explicit.
+- **Tone:** openly sexy pin-up, never explicit: flattering poses, bare-feet moments. The rule: `eye-candy.md`,
+  "How far it goes".
 - The visit type is labelled only on the first Monday; afterwards the sound is the only tell.
 
 ## Planned

@@ -305,5 +305,9 @@ Tag pushes are refused by the proxy (#11): create version tags/releases from a l
 - Characters are code-drawn placeholders for hand-made pixel sprites: the renderer's (`src/render/page/`) and the
   webcam's her and him (`src/ui/her.ts`, `him.ts`, through `src/ui/pixel.ts`). Draw order follows depth in every pose;
   she reads as an adult woman in every picture (#209).
+- **Fan service is openly sexy, but never explicit** (Paweł, 2026-12-24; `docs/design/eye-candy.md`). Allowed: lingerie and underwear, cleavage, bare back,
+  stomach and legs, slipped straps, undressing down to underwear, teasing poses and touch. Not allowed: bare nipples, genitals or bottom, see-through
+  clothes over them, sex acts. Target: no Adult Only label on Steam. Inside this line Paweł decides what is sexy enough: say a concern once, in one
+  line, then build it. His playtesters decide what is too much.
 - Every minigame window has its close box (the grey disc with the red cross, `PK.closeBox`); every interrupt must be
   escapable.

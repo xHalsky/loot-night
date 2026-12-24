@@ -3,9 +3,8 @@
 A cross-cutting theme: her, the reward the player trades loot for. The core joke is loot vs. her, so the
 best moments make her attention the temptation rather than decoration.
 
-**Tone rules.** Jessie is a fictional character, not anyone real. Cheeky pin-up, clothed adults, flattering
-poses, bare feet. Suggestive only: fades, fog and silhouettes do the work. Nothing
-explicit. A Steam game gets streamed and shown around.
+**Tone rules.** Jessie is a fictional character, not anyone real. Openly sexy, never explicit: the rule is below
+("How far it goes"). Flattering poses, bare feet, and she is the one who sets the pace. A Steam game gets streamed and shown around.
 
 ## Now (built)
 
@@ -33,31 +32,38 @@ explicit. A Steam game gets streamed and shown around.
 | The morning's star polaroids (0.86, #94; one per earned star since 0.224.0): Breakfast (Sweet), her at the stove in an oversized tee; Trust (Unseen), her at the bedroom door with a mug in pyjamas and a cardigan; Chest (Deep), no one. AI placeholders in their own colours; without one Sweet shows the code-drawn photo of her at the stove from behind in your shirt | Morning screen | `polaroidFrame9`, `breakfast9` in the page's morning.js |
 | Her in the cuddle break (0.86, #87; a picture since 0.225.0): the two of them on the couch, her head leaning into him, the right screen behind her window; four faces (a smile, eyes closed on her breath, annoyed, sleepy on a pass). AI placeholders for the playtests; the release shows the window over the dimmed battle | Cuddle window | `cuddleFace9` in the page's cuddle.js |
 
-## The content survey (#59)
+## How far it goes, and the content survey (#59)
 
-The bar (Paweł, 2026-11-19): the appeal of Steam's adult-tagged games with no 18+ requirement, so Steam's content
-survey stays at **General Mature Content** (suggestive themes) with no nudity and no sexual content; the RPG adds
-fantasy violence. Every moment above was checked against it:
+**The rule (Paweł, 2026-12-24, 14:22; it replaces the older "General Mature" bar of 2026-11-19).** Fan service is openly sexy, but never explicit.
+- **Allowed:** lingerie and underwear, cleavage, bare back, stomach and legs, slipped straps, undressing down to underwear, teasing poses and touch.
+- **Not allowed:** bare nipples, genitals or bottom, see-through clothes over them, sex acts.
+- She always reads as an adult woman. **Target: no Adult Only label on Steam.**
+- Inside this line, Paweł decides what is sexy enough. A chat says a concern once, in one line, then builds it. His playtesters decide what is too much.
 
-| Moment | What is shown | Outfit, pose | Survey answer |
+Steam's content survey is answered for what is really in the game, probably "Some Nudity or Sexual Content" (the design chat, 2026-12-24); the RPG adds fantasy violence. Check the
+answer against this table before the store page goes up:
+
+| Moment | What is shown | Outfit, pose | How far |
 |---|---|---|---|
-| Her at your door, the lean visit, the tease, come to bed | Her head to toe in the doorway | The set by activity (blouse, knit sweater, your hoodie, the cream tee, pajama shorts, the towel wrap), her gifts; standing, leaning on the frame, blowing a kiss | General Mature (suggestive) |
-| Bare feet, socks, the light gap | Her feet, painted toenails | Barefoot or socks | General |
-| The towel (the shower, "Babe, towel!") | Wrapped from chest to thigh, the hair turban, droplets | Standing in the doorway | General Mature: covered, nothing below the towel |
-| The shower daydream, the hall mirror fogged | A blurred silhouette behind frosted glass, steam | No detail by design | General Mature: suggestion only |
-| The bath (lean in, door ajar) | The tub's foot end: her leg over the rim out of the foam, the wine, the candles; her head and shoulders | Foam to her shoulders | General Mature: the foam covers, never thins below the shoulders |
-| Lean in (yoga, the couch, the kitchen, the sheet mask) | Her through a slit, at the camera's size | Yoga set, knit sweater, your hoodie (the tee riding up when she reaches), pyjamas | General Mature (suggestive) |
-| "Enjoying the view?" | Her looking back, blushing | As above | General Mature |
-| The lap sit | The back of her head and her shoulder over the battle; her on his lap in the webcam | The cream tee | General Mature (suggestive, no contact beyond sitting) |
-| The cuddle break | Her head leaning into him on the couch, in a T-shirt | Medium shot | General |
-| Selfies | A mirror selfie in your jersey (or her gift), under the duvet | Your jersey to mid-thigh; the duvet to her nose | General Mature (suggestive) |
-| The mornings | Asleep under a thick duvet, her feet out; on the couch wrapped; the empty bed | Covered | General |
-| Breakfast | Her at the stove from behind | Your shirt to mid-thigh | General Mature (suggestive) |
-| Caught | Her portrait, head and shoulders | The cream tee | General |
+| Her at your door, the lean visit, the tease, come to bed | Her head to toe in the doorway | The set by activity (blouse, knit sweater, your hoodie, the cream tee, pajama shorts, the towel wrap), her gifts; standing, leaning on the frame, blowing a kiss | Suggestive |
+| Bare feet, socks, the light gap | Her feet, painted toenails | Barefoot or socks | Nothing |
+| The towel (the shower, "Babe, towel!") | Wrapped from chest to thigh, the hair turban, droplets | Standing in the doorway | Covered, nothing below the towel |
+| The shower daydream, the hall mirror fogged | A blurred silhouette behind frosted glass, steam | No detail by design | Suggestion only |
+| The bath (lean in, door ajar) | The tub's foot end: her leg over the rim out of the foam, the wine, the candles; her head and shoulders | Foam to her shoulders | The foam covers, never thins below the shoulders |
+| Lean in (yoga, the couch, the kitchen, the sheet mask) | Her through a slit, at the camera's size | Yoga set, knit sweater, your hoodie (the tee riding up when she reaches), pyjamas | Suggestive |
+| "Enjoying the view?" | Her looking back, blushing | As above | Suggestive |
+| The lap sit | The back of her head and her shoulder over the battle; her on his lap in the webcam | The cream tee | Suggestive, no contact beyond sitting |
+| The cuddle break | Her head leaning into him on the couch, in a T-shirt | Medium shot | Nothing |
+| Selfies | A mirror selfie in your jersey (or her gift), under the duvet | Your jersey to mid-thigh; the duvet to her nose | Suggestive |
+| The mornings | Asleep under a thick duvet, her feet out; on the couch wrapped; the empty bed | Covered | Nothing |
+| Breakfast | Her at the stove from behind | Your shirt to mid-thigh | Suggestive |
+| Caught | Her portrait, head and shoulders | The cream tee | Nothing |
+| The big teases: Monday's zip | Her back, the dress opening under his hand to below her hips, one strap slipped | A navy dress, black briefs with a lace waistband that cover her | The most open picture in the game: bare back, underwear |
+| The big teases: the desk, come to bed | Her over his desk, close; her in the bedroom doorway | Her home clothes, pyjamas | Suggestive, teasing touch |
+| Her photos (the eight, 0.427.0) | Her in bed, on the couch, at the mirror | A camisole, his shirt, shorts, bare legs | Suggestive |
 | The RPG | Heroes and enemies in fantasy armour, combat | Fantasy | Violence (fantasy, not realistic), no gore |
 
-**Holds everywhere:** fictional adults who read as adults; clothed or covered; suggestive only (poses, outfits,
-fades, fog, silhouettes); no nudity, no sexual acts, no exposed underwear; nothing in the RPG plays on real life
+**Holds everywhere:** fictional adults who read as adults; the rule above; nothing in the RPG plays on real life
 (#44). New cloth sits on her panel's sixteen colours so nothing reads see-through after the dither (0.84).
 
 **She is an adult woman in every picture, and it must show** (Paweł, 2026-11-30: a strict Steam requirement and a line
