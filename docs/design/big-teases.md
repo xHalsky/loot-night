@@ -1,6 +1,6 @@
 # The big teases
 
-One big first-person picture of her a night, from Monday. Spec: `claude/loot-night-big-teases.md` (design chat, 2026-12-24). Built so far: Monday's opener (#600).
+One big first-person picture of her a night, from Monday. Spec: `claude/loot-night-big-teases.md` (design chat, 2026-12-24). Built so far: Monday's opener (#600) and Monday's goodnight photo (#601).
 
 ## Paweł decided (2026-12-24)
 
@@ -33,3 +33,12 @@ The bedroom has to be one room across the zip, come to bed and the lean.
 **The sound.** One real zipper, CC0 (`tools/sfx/freesound/`), cut into single teeth and short pieces of the run. A slow hand plays the teeth, a quick one the run, a still hand nothing.
 
 **Rejected.** A dissolve from the zip to the tee: two of her in one picture, and she changes clothes there. Her words in the big window at the bottom: it covers the zip's last third.
+
+## Monday: the goodnight photo (0.421.0)
+
+- As she goes to bed on a Monday she always sends it, whatever her Mood: "Your side's cold." With her Mood red: "Still mad. Your side's cold anyway." A replayed Monday, and week two's, sends it again.
+- It never unsends, not after 60 s and not with the night. The first look pays Goodwill, as any photo of hers.
+- The `phone` step and his `selfie` thought don't look at her Mood. Like every step they come once a player: if Monday's earlier photo taught the phone, her goodnight text only buzzes.
+- The bubble's crop is 1:1 from the photo: her face, one shoulder and its strap, so it never reads as undressed. `SELFIE_ART.goodnight` in `src/data/sceneArt.ts`; the picture `goodnight_bed` (180 x 240, 48 colours).
+- Without the picture (a release build): the code-drawn duvet selfie with the same words.
+- **The other nights she goes to bed (Friday to Sunday in week one) are as built:** "night night" and the duvet selfie, or "night" alone when her Mood is red.

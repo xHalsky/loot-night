@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.421.0 (2026-12-24)
+
+- **Monday's goodnight photo always comes** (Fixes #601; `claude/loot-night-big-teases.md` §4). Every Monday she goes to bed she sends the new photo, whatever her Mood: "Your side's cold.", or with her Mood red
+  "Still mad. Your side's cold anyway." It never unsends. A replayed Monday sends it again. The bubble's crop is her face, one shoulder and its strap.
+- The other nights she goes to bed keep "night night" and the duvet selfie: the spec speaks of Mondays only.
+- `test/bedtime.py` runs with her Mood green at x2 and red at x3. Seeded sims byte for byte the same (the bots don't open photos).
+
 ## 0.420.0 (2026-12-24)
 
 - **The game opens on the zip** (Fixes #600; `claude/loot-night-big-teases.md` §4). After New game, before the couch: "Unzip me? I've been in this thing since eight." The pull blinks gold, he drags it down, it

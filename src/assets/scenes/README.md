@@ -73,7 +73,8 @@ redrawn, its 15 colours) are **AI placeholders** with a fallback (the opener's p
 ## The big teases (0.420.0, #600)
 
 `placeholder/tease_zip_closed.png`, `tease_zip_open`, `tease_zip_pull` and `tease_tee` (`tools/art/tease_pass.py`) are **AI placeholders** with a fallback: a release skips the scene and is refused if
-one's bytes are in the bundle. `own/<id>.png` wins. See `docs/design/big-teases.md`.
+one's bytes are in the bundle. `own/<id>.png` wins. `placeholder/goodnight_bed.png` (180 x 240) is Monday's goodnight photo; a release shows the
+code-drawn duvet selfie. See `docs/design/big-teases.md`.
 
 ## Her caught pictures (0.417.0, #592)
 

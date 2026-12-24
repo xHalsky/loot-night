@@ -123,9 +123,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/o8shop.py           # the Extras in Chrome on Saturday: the gold dot, the tab, two pages, a real buy (stills test/shots/o8shop_*)
     npx tsx test/route6.ts           # Tuesday to Sunday's steps and set-ups (O6, #462): every id and kind of the spec's table, the rewritten 20:00 stories, no dash, set-ups only in the browser game (sims untouched)
     python3 test/tutweek.py [tue wed wedcans thu fri sat sun]  # each night's steps in Chrome (O6): the 20:00 story, every step at its moment, real clicks and keys end them (run one night at a time, in the background: each takes 1 to 3 min); stills test/shots/week_*
-    python3 test/bedtime.py          # Monday's bedtime steps in Chrome (O5): `bed` (story), `phone` (a real click), `selfie` over her photo; stills test/shots/bed_*
+    python3 test/bedtime.py          # Monday's bedtime steps in Chrome (O5): `bed` (story), `phone` (a real click), `selfie` over her photo; her Mood green at x2, red at x3; stills test/shots/bed_*
     python3 test/tutmonday.py        # a whole Monday with the steps on, doing what each asks (real clicks, keys and the mouse's lean): the order, no trap, every target on screen
-    npx tsx test/goodnight.ts        # Monday's bedtime and goodnight (O4, #460): bed at 00:00, "night night" and the duvet selfie when Mood is not red, "night" alone when it is, once, the selfie kept past 60 s, asleep is quiet before Noise, the phone shows her chat only
+    npx tsx test/goodnight.ts        # her goodnight (O4, #460, #601): bed at 00:00; Monday's text and photo whatever her Mood, on every Monday, never unsent; the other nights "night night" and the duvet selfie, red "night" alone; asleep is quiet before Noise, the phone shows her chat only
     npx tsx test/phone.ts            # the phone: night script, one demand at a time, speaker, Do Not Disturb, payouts
     npx tsx test/readtime.ts         # her lines get time to be read (V1, #520): readSec, a pass or caught visit stays for her opening and verdict even with Excel busy, her reactions
     EXCELSEC=1 npx tsx test/sim.ts good  # the sim's JSON also has excelSec, the seconds with Excel up (V1)
