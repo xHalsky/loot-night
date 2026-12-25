@@ -89,6 +89,7 @@ declare module 'virtual:pagekit' {
     photoRect(key: string): [number, number, number, number];
     den(v: unknown): HTMLCanvasElement | null;
     massage(v: unknown): HTMLCanvasElement;
+    bed(v: unknown): HTMLCanvasElement;
     tease(v: unknown): { canvas: HTMLCanvasElement; box: { x: number; y: number; w: number; h: number } | null };
     cliff(view: unknown, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     morning(scene: string, data: unknown, hover: boolean, pic?: { img: HTMLImageElement; side: 'left' | 'right' } | null, polas?: Partial<Record<'sweet' | 'unseen' | 'deep', HTMLImageElement | null>>): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

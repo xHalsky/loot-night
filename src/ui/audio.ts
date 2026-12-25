@@ -972,6 +972,8 @@ export const sfx = {
   /** The foot massage (#621): what she and his hand sound like. 'mm' is her own murmur; a stroke a time while he rubs, `v` 0..1 how fast. */
   rub(k: string) { const L = { bus: 'loud' as const }; if (k === 'mm') play('her_ask', { ...L, rate: 0.9 }); else if (k === 'buzz') sfx.vibCall(); else if (k === 'thump') play('rub_cushion', L); else if (k === 'splash') play('rub_foam', L); else if (k === 'clink') play('rub_glass', L); else play('rub_' + k, L); },
   rubStroke(v: number) { play('rub_stroke', { bus: 'loud', vol: 0.45 + 0.55 * v, rate: 0.85 + 0.35 * v }); },
+  /** The bed ladder (#625): her and the sheets. 'hm' and 'mm' are her own murmur. */
+  bed(k: string) { const L = { bus: 'loud' as const }; if (k === 'hm' || k === 'mm') play('her_ask', { ...L, rate: k === 'mm' ? 0.88 : 0.95 }); else play('bed_' + k, L); },
   /** She bursts in and he is caught: the door hits the wall. */
   burst() { if (!play('cg_burst', { bus: 'loud' })) sfx.sting(); },
   /** Her picture with no door in it: he turned back to the game while she stood there, or she holds the cables. */

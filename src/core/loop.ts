@@ -1,3 +1,4 @@
+import { bedOn } from '../systems/bedLadder';
 import { updateLifeTexts } from '../systems/lifetexts';
 import { updateDownFx } from '../systems/downfx';
 import { updateStills } from '../systems/stills';
@@ -103,6 +104,7 @@ export function startLoop(render: () => void) {
     updateAutosave(real); plogTick(real);   // the town's changes, saved as they happen (#244)
     acc += real * S.g.timeScale * Math.min(tutScale(), turnScale(), beatScale());   // a Lesson makes the game crawl (#194)
     last = now;
+    if (bedOn()) acc = 0;   // in bed with her (#625): whatever is under it waits
     while (acc >= STEP) { step(STEP); acc -= STEP; }
     render();
     requestAnimationFrame(frame);

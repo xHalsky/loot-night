@@ -905,6 +905,14 @@ export const T = {
   DEN_OUT_SEC: 0.6, DEN_HUSH_SEC: 0.3,   // on a press: into the dark over the first, the harp and the choir out over the second
   DEN_TV: 1,                      // her TV through the wall, as at the desk
   DEN_FAN_OUT_SEC: 2,             // the PC's fan goes on at the desk, and fades out over this once the game's own sound starts
+  // The bed ladder (claude/loot-night-bed-ladder.md §3, #625): the approved page's numbers, in the grid's pixels
+  BED_BRUSH_PX: 105,                      // brushing until her hair is off her face
+  BED_CORNER_PX: 31, BED_TUG_PX: 60, BED_TUG_SEC: 2.4,   // the corner follows this far, then she fights back; her cloth follows at most this; pulling this long in all wins
+  BED_LETS: 3,                            // letting go this often: she gives up
+  BED_IDLE_SEC: 12, BED_CLICK_SEC: 2,     // doing nothing this long: she goes on by herself; a click that does nothing counts as this much of it
+  BED_BLOW_SEC: 0.5,                      // she blows the lock away
+  BED_HINT_SEC: 1.6, BED_HINT_AGAIN_SEC: 4,   // the gold label: the first time in a save; later
+  BED_SLEEP_SEC: 4.2, BED_MORNING_SEC: 6, BED_OUT_SEC: 0.45,   // her asleep; the morning's picture alone; the dark at the end
   // The foot massage (claude/loot-night-massage.md §2, #621): the approved prototype's numbers, in the grid's pixels
   RUB_SPOT_PX: 16, RUB_WARM_PX: 55,       // a sore spot's reach; how far off she starts to feel it
   RUB_SEC: 3.1,                           // rubbing until one lets go

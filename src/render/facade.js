@@ -117,6 +117,8 @@ export const PK = {
   den: (v) => drawDen(v),
   /** The foot massage and the wine (massage.js): the whole 640 x 360. */
   massage: (v) => drawMassage(v),
+  /** The bed ladder (bed.js): the whole 640 x 360. */
+  bed: (v) => drawBed(v),
   /** The night's results (#205), her plum window over a night sky; t: seconds since it came up (the medallions land). */
   results: (data, t, hover) => drawResultsLive(data, t, hover),
   /** Her questions when she leans in (#207): her PC-98 window over the frame, see-through elsewhere. */

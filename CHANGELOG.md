@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.440.0 (2026-12-25)
+
+**The bed ladder's scenes** (#625), from the dev panel's Real life tab ("Going to bed"). The night doesn't end in them yet (#626).
+
+- With her: he brushes the hair off her face, "Hi.", the lamp, a kiss. Late: he fights her for the duvet. Very late: she mumbles. The morning after: asleep on his chest, two lines.
+- The cloth bends per pixel in the picture's own 48 colours, about 3 ms a frame; no baked frames needed.
+- Nobody gets stuck: left alone, she goes on by herself. A click moves her on, Esc ends it.
+- 9 AI placeholder pictures, placeholder sounds. A release without them shows no scene.
+- Seeded sims byte for byte the same.
+
 ## 0.439.0 (2026-12-25)
 
 **The massages come back** (#624). **Paweł decided:** an ignored or missed foot massage comes again a night or two later, and her first line says why.

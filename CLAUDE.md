@@ -156,6 +156,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/desktop.py [2 3]    # the first Monday's desktop (#619) in Chrome (and Firefox) with the real mouse and keys: it waits, the gold after 4 s, each joke opened and closed, the game started with one open, a seen launch; stills test/shots/desktop/
     python3 test/scripts/start_clip.py [nofilm]  # the whole start, New game to the first fight, with the real mouse and keys: clicked through and at reading pace, the seconds to each stage, a film with the game's own sound (test/shots/start/)
     python3 tools/art/den_pass.py    # the den's plate, mask, colours, dust and sparkles from tools/art/den_src/; python3 tools/sfx/den.py: its sounds
+    npx tsx test/bedladder.ts        # the bed ladder's scenes (#625) as rules: her hair, the lamp, the duvet, three times let go, never touched, only clicks, only Space, Esc, no line two nights running
+    python3 test/bedladder.py [2 3]  # the same in Chrome (and Firefox) with the real mouse: 1:1, the bent cloth in the picture's own colours, the frame rate; stills test/shots/bed/
+    python3 tools/art/bed_ladder_pass.py <ready_2x>  # its pictures from Paweł's bed-ladder.zip; python3 tools/sfx/bed.py: its sounds
     npx tsx test/massage.ts          # the foot massage (#621) and the wine (#622) as rules: the approved prototype's recorded hands give the same poses, faces and lines at the same moments; where the spots may be, the stretch once, leaving, what holds
     python3 test/massage.py [2 3] [bed bath]  # the same in Chrome (and Firefox) with the real mouse: the way in, three spots freed, the ring pink only on a spot, the picture gives none away, the skin gives only on that sole, the frame rate; stills test/shots/massage/
     python3 tools/art/massage_pass.py <ready_2x>  # its pictures from Paweł's massage.zip; python3 tools/sfx/massage.py: its sounds
