@@ -38,7 +38,7 @@ const askNow = (s: RubScene) => { N().rubAsked = true; const l = again(s)?.ask; 
 const eclHour = (more = 0) => { const c = N().clock; return c >= T.RUB_ECL_FROM && c < T.RUB_ECL_TO + more; };
 /** Nothing it must not break into: a boss, a rare drop held, a step, a visit, the phone, Excel, Goblin Fuel. */
 export function rubFits(): boolean {
-  const n = N(); return n.monitor === 'rpg' && !n.switching && n.monitorOff <= 0 && !n.interrupts.length && !n.game && !n.pre && n.dog.stage === 'away' && n.visit.stage === 'idle' && !n.herAsk && !n.deskTease && !n.rub && !(n.phase === 'battle' && isBossBattle()) && !n.curioFight && !n.ecl?.fight && !lootHolding()
+  const n = N(); return n.monitor === 'rpg' && !n.switching && n.monitorOff <= 0 && !n.interrupts.length && !n.game && !n.pre && n.dog.stage === 'away' && n.visit.stage === 'idle' && !n.herAsk && !n.deskTease && !n.rub && !n.towel && !(n.phase === 'battle' && isBossBattle()) && !n.curioFight && !n.ecl?.fight && !lootHolding()
     && !n.unplugged && !n.peeking && !n.tp && !n.still && !n.fallen && !n.lap && !n.flee && !n.photo && !n.dropPopup && !n.discardAsk && !n.preMenu && !n.svc && !picksHold() && !tutCur() && !eclipseNow() && n.note?.state !== 'open' && !(n.beat && n.beat.s !== 'done');
 }
 /** The bedroom's hour. A desk tease of that night comes first, and she leaves it 20 minutes. */

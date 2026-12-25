@@ -13,7 +13,7 @@ const toast = toastAs('PARTY');   // feed tag (#49)
 export function isAway(): boolean {
   const n = N();
   if (n.location !== 'dungeon' || n.lap || n.monitorOff > 0 || n.game?.kind === 'cuddle') return false;
-  return n.monitor === 'excel' || !!n.switching || n.action !== 'none' || !!n.unplugged || !!n.rub;   // with her (#621)
+  return n.monitor === 'excel' || !!n.switching || n.action !== 'none' || !!n.unplugged || !!n.rub || !!n.towel;   // with her (#621)
 }
 
 const PR = heroLabel('healer'), M = heroLabel('mage');

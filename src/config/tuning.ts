@@ -918,6 +918,11 @@ export const T = {
   BED_HOURS: { week: 24 * 60, weekend: 25 * 60, late: 27 * 60 }, BED_WITH_HER_MIN: 30,   // her bedtime; this much later still counts as with her; late till 03:00
   BED_LATE_DEBT: 0.5,                     // late: this much of the night's sleep debt stays, rounded up (at 0 a bot in bed at 02:00 every night had none all week: nobody paid for 01:00 to 03:00)
   BED_QUIET_TO: 21 * 60,                  // with her: the next night no visit before this
+  // The towel (claude/loot-night-towel.md §2, #629): the approved page's numbers, in the grid's pixels
+  TOWEL_GIVE_PX: 75, TOWEL_AWAY_PX: 67.5, TOWEL_SWING_PX: 47.5,   // its corner this far toward her hand: she has it; this far away: pulled away; its end swings out at most this far
+  TOWEL_GRAB_SEC: 0.5, TOWEL_GUARD_SEC: 0.8, TOWEL_NAG_SEC: 9, TOWEL_IDLE_SEC: 20, TOWEL_CLICK_SEC: 2,   // after a cut: he can take hold; it counts; left alone she says so, then has it herself; a click counts as this much of that wait
+  TOWEL_FIST_SEC: 1.5, TOWEL_UNDER_SEC: 1.05, TOWEL_WET_SEC: 7,   // in her fist until she yanks; under water; the water runs off his eyes
+  TOWEL_TILT_SEC: 2.7, TOWEL_LAST_SEC: 2.2,   // the camera, from her legs to her face; her last line stays
   // The foot massage (claude/loot-night-massage.md §2, #621): the approved prototype's numbers, in the grid's pixels
   RUB_SPOT_PX: 16, RUB_WARM_PX: 55,       // a sore spot's reach; how far off she starts to feel it
   RUB_SEC: 3.1,                           // rubbing until one lets go

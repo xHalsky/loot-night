@@ -119,6 +119,8 @@ export const PK = {
   massage: (v) => drawMassage(v),
   /** The bed ladder (bed.js): the whole 640 x 360. */
   bed: (v) => drawBed(v),
+  /** The towel (towel.js): the whole 640 x 360. */
+  towel: (v) => drawTowel(v),
   /** The night's results (#205), her plum window over a night sky; t: seconds since it came up (the medallions land). */
   results: (data, t, hover) => drawResultsLive(data, t, hover),
   /** Her questions when she leans in (#207): her PC-98 window over the frame, see-through elsewhere. */

@@ -166,6 +166,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/massage.ts          # the foot massage (#621) and the wine (#622) as rules: the approved prototype's recorded hands give the same poses, faces and lines at the same moments; where the spots may be, the stretch once, leaving, what holds
     python3 test/massage.py [2 3] [bed bath]  # the same in Chrome (and Firefox) with the real mouse: the way in, three spots freed, the ring pink only on a spot, the picture gives none away, the skin gives only on that sole, the frame rate; stills test/shots/massage/
     python3 tools/art/massage_pass.py <ready_2x>  # its pictures from Paweł's massage.zip; python3 tools/sfx/massage.py: its sounds
+    npx tsx test/towel.ts            # the towel (#629) as rules: given, given after one tease, teased twice, each with its own lines on the right face; left alone, only clicks, held still, Space, Esc; the party down
+    python3 test/towel.py [2 3] [release]  # the same in Chrome (and Firefox) with the real mouse: 1:1 in its own colours, the swing, the yank, the water, the frame rate, the panel's buttons; stills test/shots/towel/
+    python3 tools/art/towel_pass.py <ready_2x>  # its pictures from Paweł's towel.zip; python3 tools/sfx/towel.py: its sounds
     npx tsx test/massageweek.ts      # when she asks for his hands (#623): Tuesday's hour, 20 min after the mouse, what stops her, ignored for nothing; she asks again and says why (#624), before the Eclipse on Sunday; Saturday's wine near the start of the bath, the bath held, the towel after; the quiet hour, the nap, Mood once
     python3 test/massageweek.py [2 3] [again]  # her two asks in Chrome with the real mouse, into the scene and out by Esc; stills test/shots/massage/week_*
     python3 test/scripts/rubagain.py [seeds] [skips]  # the bot ignores each massage's first n asks (RUBSKIP=n test/sim.ts): the night each got finished (#624)

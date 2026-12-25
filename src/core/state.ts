@@ -313,6 +313,7 @@ export interface Night {
   ecl?: { fight?: boolean; killed?: boolean; lost?: boolean; tries?: number; at?: number };   // totality tonight (E3, #536): his fight is on, he fell, the Reliquary lost to a wipe
   relic?: { on: 'floor' | 'carried'; x: number; fl: number; t: number; hold?: number; held?: boolean };         // the Ascendant Reliquary tonight, not banked yet (t: seconds as it is)
   rub?: import('../systems/massage').Rub | null;   // he is with her, rubbing her feet (#621)
+  towel?: import('../systems/towel').Towel | null;   // he brings her the towel, or doesn't (#629)
   rubEnd?: number; rubAsked?: true; bedQuiet?: 'due' | 'told'; teaseEnd?: number;   // the clock when tonight's massage, and tonight's desk tease, ended; she has asked for a massage tonight
   deskTease?: import('../systems/desktease').TeaseNow | null;   // a desk tease is on (#602)
   beat?: { s: 'due' | 'on' | 'cg' | 'done'; t: number; look: number; asleep?: boolean; took?: boolean; stamp?: number; out?: string };   // the drop beat (E4, #537): its stage, its clock, seconds looked at her (real)

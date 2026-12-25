@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.444.0 (2026-12-25)
+
+**The towel: she comes up out of the foam for it** (#629). The scene with both its endings, from the dev panel. No rule of the night changes: seeded sims byte for byte the same.
+
+- Hold the towel and give it to her, or pull it away. Once, and she is half out of the foam: "Seriously?" Twice, and she has it in one fist and pulls him in, foam, water and all.
+- Both ways end on her, from her legs up to her face. Dry: "Eyes up here." Wet: "Nice try."
+- Left alone, only clicking, or by Esc: everyone gets out.
+- Seven AI placeholders. A release has none of them and keeps the towel as it was.
+- Dev panel, Real life: "The towel", from the start or straight to either ending.
+
 ## 0.443.0 (2026-12-25)
 
 **The hallway in the crack is the flat one, and so is a release's doorway** (#612; the design chat's patch).
