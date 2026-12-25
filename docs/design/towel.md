@@ -28,6 +28,7 @@ Spec: `claude/loot-night-towel.md` in the Project (it wins). Approved by Paweł 
 | Never got to ask | Sunday's bath, if he doesn't finish the massage in it |
 
 - **The Eclipse's Sunday:** 20:15 to 21:05 as the massage, at most 21:13 if she has to wait for him. She wraps up what she is doing, and that bath is 30 s (`TOWEL_BATH_SEC`). With the bedroom massage still owed, the towel comes first, then the bedroom.
+- **Then she gets ready for their night** (0.447.0, #633): with that bath out of the way nothing kept her from his door in the Eclipse, and Sunday's visits went up by a third. So the first thing she does once the Eclipse runs is the routine at the mirror, for a bath's length (`readyNow`, `herDressing`). Like the bath: no tease, no look at his door for a loud card. A full Noise bar still brings her.
 - **When it fits:** as the massage (`rubFits`). Until then she stays in the water; past her bedtime she lets it go and asks another night. On another weekend night, no bath by 23:00: her next thing is the bath.
 - **She asks through the door as built,** "Babe, towel!", with one answer. His answer starts the scene at once. The `towel` step is on this request; its box names no seconds.
 - **It pays the towel's Goodwill** (15), given or teased, when he is back. No quiet hour.

@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.447.0 (2026-12-25)
+
+**Sunday: she gets ready for their night** (#633). On the Eclipse's Sunday with the towel her bath is short and early, so in the Eclipse she had nothing that kept her from his door.
+
+- Once the Eclipse runs, the next thing she does is the mirror: brushing her hair, the cream, the bun. It lasts as long as her bath used to (120 to 150 s), on its own pictures and sounds. He can see it in the lean.
+- Like the bath: no tease meanwhile, and a loud card doesn't bring her to check. A full Noise bar still does. No bedtime text about it.
+- Her sheet mask or mirror before bed on Sunday stays as it was.
+- Good bot, 16 seeded weeks. Sunday without the towel scene -> with it: visits 11.4 -> 11.4 (15.2 in 0.445.0), stars 2.50 -> 2.56, depth 11.1 -> 11.2, no catches. Monday to Saturday: the same.
+- The standard sims are byte for byte the same.
+
 ## 0.446.0 (2026-12-25)
 
 **"Unhook me?"** (#631). Friday has a desk tease of its own, by the rules of the other three: from 20:20, once a save, her Mood 10 better, nothing lost by leaving.
