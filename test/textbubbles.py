@@ -159,8 +159,11 @@ async def main():
             await pp.evaluate(GO, 'newGame'); await pp.wait_for_timeout(200); await pp.evaluate(GO, 'howtoClose')
             await evv("g.realLifeOff = false; n.phoneDown = 0; n.interrupts = []; n.noise = 0; 0")
             if kind == 'desk':
-                await evv(f"L.texts.in('Jessie','babe','{TXT}'); 0"); await pp.wait_for_timeout(1600)   # the buzz's Noise chip (NOISE_CHIP_SEC 1.2) sits over the bubble's first letters until then (filed on its own)
+                await evv(f"L.texts.in('Jessie','babe','{TXT}'); 0"); await pp.wait_for_timeout(400)   # the buzz's Noise chip is still up: on the header row, over no letter (#533, #511)
                 blk = (await evv("L.pk.deskGeom().stack"))['blocks'][-1]
+                chip = [c for c in (await evv("L.noiseFx()"))['chips'] if c['at'] == 'phone']; check(len(chip) == 1, 'the buzz\'s chip is up while the bubble is read')
+                r = await pp.evaluate("()=>{const c=document.getElementById('noiseFx'),d=c.getContext('2d').getImageData(0,0,640,360).data;let a=[999,999,-1,-1];for(let y=0;y<360;y++)for(let x=0;x<640;x++)if(d[(y*640+x)*4+3]){a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)}return a}")
+                check(blk[1] < r[1] and r[3] <= blk[1] + 9 and 148 + blk[0] < r[0] and r[2] < 148 + blk[0] + blk[2], f'...on the header row, above the text (rows {r[1] - blk[1]} to {r[3] - blk[1]} of the bubble)')
             else:
                 await evv(f"g.herThread = [{{s: 'l', text: '{TXT}', night: g.nightsPlayed, day: g.day ?? g.nightsPlayed, clock: Math.floor(n.clock)}}]; n.preMenu = 'phone'; n.phApp = 'babe'; 0"); await pp.wait_for_timeout(600)
                 blk = None
