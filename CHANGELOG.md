@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.450.2 (2026-12-25)
+
+**The week strip shows the stars he got** (#539). In her evening scenes the calendar's three stars under each day were always empty, because the save kept only the best grade ever.
+
+- Each cell shows that night's own stars, for the week he is in. It is written when a night passes and saved.
+- An unplugged night writes nothing, its passed replay does. Week two starts empty, and so does a save from before this version.
+- How stars are earned is unchanged: the sims are byte for byte the same. New `test/weekstars.ts`.
+
 ## 0.450.1 (2026-12-25)
 
 **The item tooltip says "Power 42"** (#599). The old tooltip box asked the pixel font for a diamond it doesn't have, so a placeholder box was drawn before the number.

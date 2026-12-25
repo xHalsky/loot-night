@@ -74,7 +74,7 @@ On the choice, her card's hearts or Goodwill bar tick to the new value (the effe
 - **Pictures:** 8 expression slots (neutral, smile, smirk, tired, upset, laughing, teasing, sleepy) on one couch picture,
   swapped with the existing 0.3 s dissolve. Six have their own AI placeholder since batch 3 (0.254.0; Paweł decided, 2026-12-10): the
   opener's picture with only her head redrawn, so the dissolve changes only her face (the pictures since 0.431.0: [couch-v2.md](couch-v2.md)).
-- The location plate stays LIVING ROOM. The week strip's stars stay as built (TBD, Paweł).
+- The location plate stays LIVING ROOM. The week strip shows the stars each night of this week got (#539).
 
 ## 3. Her sticky note
 

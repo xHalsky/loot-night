@@ -490,7 +490,7 @@ happening.
   on a plum backdrop with a sparse purple dot lattice. Four windows, each in the same frame (ink, tan, cream, brown, ink; a
   stitched pink rail along the top and bottom; a 6 x 6 pink stud in each corner): **the picture** (12, 10, 420 x 252, the art
   inside is 410 x 242, drawn 1:1; a heart crest on its top edge, a location plate at the art's top left); **the when card**
-  (440, 10: WEEK, the day, the time large, the week strip M to S with three stars under each letter, empty until graded);
+  (440, 10: WEEK, the day, the time large, the week strip M to S with three stars under each letter: the stars each night of this week got, #539, saved as `weekStars`; empty until passed);
   **her card** (440, 114: the portrait, JESSIE, her mood word, Activity, Mood as five hearts and Goodwill with its marks
   on a 22 px pitch, and a map pin with where she is); **the dialogue window** (12, 270, with the name on a pink tab; lined paper, two dotted
   rules); and over the picture, when a scene asks, **the menu** (300 x 82, a hard drop shadow, rows 284 x 28). A scene gives

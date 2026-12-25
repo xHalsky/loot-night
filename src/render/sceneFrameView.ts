@@ -4,20 +4,16 @@
 import { herStageSet } from '../systems/apartment';
 import { S, N } from '../core/state';
 import { T } from '../config/tuning';
-import { dayName } from '../systems/week';
+import { dayName, weekStars } from '../systems/week';
 import { moodZone } from '../systems/meters';
 import { ACT_BY_ID, ROOM_NAME } from '../data/apartment';
 
 export type WhenField = 'week' | 'day' | 'time' | 'stars';
 export type HerField = 'portrait' | 'mood' | 'activity' | 'hearts' | 'goodwill' | 'where';
 
-/** The week strip's stars, a grade of 0 to 3 per night. The save keeps only the best grade so far (S.g.bestStars), not one per
- *  night, so every cell is empty until a per-night record exists (the frame already draws filled ones). */
-const weekStars = (): number[] => [0, 0, 0, 0, 0, 0, 0];
-
 export function whenCard(o: { time: string; hide?: Partial<Record<WhenField, boolean>> }) {
   const day = S.g.day ?? 0;
-  return { week: `WEEK ${Math.floor(day / 7) + 1}`, day: dayName(day), time: o.time, today: day % 7, stars: weekStars(), hide: o.hide ?? {} };
+  return { week: `WEEK ${Math.floor(day / 7) + 1}`, day: dayName(day), time: o.time, today: day % 7, stars: weekStars(day), hide: o.hide ?? {} };
 }
 
 /** Her card: the numbers her panel shows (herView.ts), or a night that has not started (full Mood, her show on the

@@ -15,7 +15,7 @@ const KEY = 'lootnight.save.v3';
 const OLD_KEYS = ['lootnight.save.v1', 'lootnight.save.v2'];
 try { OLD_KEYS.forEach(k => localStorage.removeItem(k)); } catch { /* no storage: nothing to clear */ }
 export const PERSIST: (keyof GameState)[] = ['failedNights', 'heroes', 'bag', 'bagSize', 'gold', 'mats', 'cash', 'furniture', 'sleepDebt', 'monsters', 'q4', 'owned', 'bestStars', 'record', 'nightsPlayed', 'day', 'mapPath', 'tipsSeen', 'pendingListings', 'pity', 'uid', 'autoSalvage', 'seen', 'curiosSeen', 'goodwill', 'floorCans', 'checkpoints', 'gaolerDown', 'bossTries', 'thrownLast', 'startFloor', 'drops', 'legendaryFound', 'orderSet', 'trees', 'autocast', 'carry', 'herThread', 'boysThread', 'herSeen', 'boysSeen', 'giftNew', 'giftWorn', 'weekOne', 'relic', 'herWeek', 'evening',
-  'relics', 'relicWait', 'photosSent', 'teased', 'fakes', 'rubs', 'bedMem', 'bedEvening', 'towelDone'];   // #628: forgotten until 0.441.0
+  'relics', 'relicWait', 'photosSent', 'teased', 'fakes', 'rubs', 'bedMem', 'bedEvening', 'towelDone', 'weekStars'];   // #628: forgotten until 0.441.0
 /** What a save leaves out on purpose: the night in progress and the screens. test/savekeys.ts fails on a field that is in neither list. */
 export const NOT_SAVED: (keyof GameState)[] = ['howto', 'voice', 'night', 'screen', 'paused', 'debug', 'timeScale', 'realLifeOff', 'results', 'morning', 'cliff'];
 

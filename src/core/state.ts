@@ -506,6 +506,7 @@ export interface GameState {
   owned: string[];      // the Shop's lasting things you bought (#55, 4.6)
   giftNew?: string[]; giftWorn?: string[];   // her gifts (#91): bought and not worn yet (she wears the newest next); worn at least once (the Goodwill)
   bestStars: number; record: number; nightsPlayed: number;
+  weekStars?: { week: number; stars: number[] };   // the scene frame's week strip (#539): the stars each night of this week got, Monday first; a new week starts it again
   day: number;          // the week (#56): the night being played, 0 = the first Monday; an unplugged night is played again
   mapPath: (string | null)[];    // the dungeon map (#48): what each floor was the last time you entered it, by floor number
   tipsSeen: string[];   // first-time tips already shown (#28)

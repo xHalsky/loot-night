@@ -52,6 +52,10 @@ export const on = (what: string) => rules().on.includes(what);
 export const isNewTonight = (what: string) => rules().isNew.includes(what);
 /** The day's name: tonight's, or another day's. */
 export const dayName = (day = S.g.day ?? 0) => WEEK()[((day % WEEK().length) + WEEK().length) % WEEK().length].day;
+/** The scene frame's week strip (#539): the stars each night of this day's week got, Monday first; a night not passed yet has none. */
+export const weekStars = (day = S.g.day ?? 0): number[] => { const w = S.g.weekStars; return Array.from({ length: 7 }, (_, i) => (w?.week === Math.floor(day / 7) ? w.stars[i] ?? 0 : 0)); };
+/** A night passed (night.ts; an unplugged one writes nothing, its passed replay does). */
+export function noteWeekStars(day: number, stars: number) { const s = weekStars(day); s[day % 7] = stars; S.g.weekStars = { week: Math.floor(day / 7), stars: s }; }
 /** When she goes to bed tonight (Infinity: she stays up). */
 export const bedAt = () => { const b = rules().bed; return b ? b - (S.g.night?.wear?.top === 'pjset' ? T.GIFT_PJ_BED_MIN : 0) : Infinity; };   // the pajama set (#91): 30 min earlier
 

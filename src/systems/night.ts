@@ -24,7 +24,7 @@ import { toastAs, fmtClock } from '../core/fx';
 const toast = toastAs('GAME');   // feed tag (#49)
 import { sfx, setHeadset, stopAmbience } from '../ui/audio';
 import { cityOutlook } from './town';
-import { rules, on, dayName, voiceNote } from './week';
+import { rules, on, dayName, voiceNote, noteWeekStars } from './week';
 import { tpFinish } from './townportal';
 import { noiseNight } from './noise';
 import { eclipseNow } from './eclipse';
@@ -172,6 +172,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   S.g.nightsPlayed++;
   const day = S.g.day ?? 0;
   easeNightEnded(ending, day);   // F2 (#281): failures in a row on this night, for the quiet easing
+  if (ending !== 'unplugged') noteWeekStars(day, stars);
   if (ending !== 'unplugged') S.g.day = day + 1;   // the week (#56): unplugged, you play the same night again
   if (ending !== 'unplugged' && day % 7 === 6 && !S.g.weekOne) S.g.weekOne = 'due';   // the first Sunday passed, whatever the stars or the floor (#312): the cliffhanger waits behind this morning; an unplugged Sunday does not count, its passed replay does
   S.g.results = { ...(bed ? { bed } : {}), ending, bedtime: bedtime || undefined, coming: coming || undefined, day, endClock, stars, depth, prevRecord, debtBefore, debtAfter: S.g.sleepDebt, mood: Math.round(n.mood), caught: n.everCaught, catches: n.catches, cans: n.fuel?.cans || undefined, unidentified, nearMisses: near, goals, q4: Math.round(n.q4.tonight) };
