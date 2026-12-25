@@ -923,6 +923,7 @@ export const T = {
   TOWEL_GRAB_SEC: 0.5, TOWEL_GUARD_SEC: 0.8, TOWEL_NAG_SEC: 9, TOWEL_IDLE_SEC: 20, TOWEL_CLICK_SEC: 2,   // after a cut: he can take hold; it counts; left alone she says so, then has it herself; a click counts as this much of that wait
   TOWEL_FIST_SEC: 1.5, TOWEL_UNDER_SEC: 1.05, TOWEL_WET_SEC: 7,   // in her fist until she yanks; under water; the water runs off his eyes
   TOWEL_TILT_SEC: 2.7, TOWEL_LAST_SEC: 2.2,   // the camera, from her legs to her face; her last line stays
+  TOWEL_BATH_SEC: 30, TOWEL_BACK_SEC: 40, TOWEL_DRIP_SEC: 45,   // the week (#630): her bath before the Eclipse; back in the bath after she had to get out; he drips in the webcam after the splash
   // The foot massage (claude/loot-night-massage.md §2, #621): the approved prototype's numbers, in the grid's pixels
   RUB_SPOT_PX: 16, RUB_WARM_PX: 55,       // a sore spot's reach; how far off she starts to feel it
   RUB_SEC: 3.1,                           // rubbing until one lets go

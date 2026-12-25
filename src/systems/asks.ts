@@ -11,6 +11,7 @@ import { addMood, moodTxt } from './meters';
 import { addGoodwill } from './goodwill';
 import { startVisit } from './visits';
 import { demandActive } from './reallife';
+import { towelGo } from './towelweek';
 import { rubGo, rubFailed } from './massageweek';
 import { herAskBegin, herTyping, askLine } from './herType';
 
@@ -24,10 +25,10 @@ export function askFree(): boolean {
   return !demandActive() && !n.lap && !n.unplugged && !S.g.realLifeOff;
 }
 
-/** `rub`: Saturday's wine, with his hands after it (#623). */
-export function startAsk(kind: AskKind, rub = false, line?: string) {
+/** `rub`: Saturday's wine, with his hands after it (#623). `scene`: the towel she comes up out of the foam for (#630). */
+export function startAsk(kind: AskKind, rub = false, line?: string, scene = false) {
   const n = N();
-  n.herAsk = { kind, t: T.ASK_SEC, max: T.ASK_SEC, ...(rub ? { rub } : {}), ...(line ? { line } : {}) };
+  n.herAsk = { kind, t: T.ASK_SEC, max: T.ASK_SEC, ...(rub ? { rub } : {}), ...(line ? { line } : {}), ...(scene ? { scene } : {}) };
   herAskBegin(line ?? askLine(kind));   // it types into her window, she murmurs (0.264.0); the seconds start at the last letter
   const room = kind === 'feet' ? 'bedroom' : 'bathroom'; sfx.babe(kind === 'feet' ? 0 : kind === 'towel' ? 2 : 3, room);
   n.apt.heard = room; n.apt.heardWhat = kind === 'feet' ? 'BABE?' : kind === 'towel' ? 'TOWEL!' : 'WINE?'; n.apt.heardAt = n.threat;
@@ -39,6 +40,7 @@ export function takeAsk() {
   if (!k || n.pre || n.game || n.switching) return;
   n.herAsk = null;
   if (k.kind === 'feet' || k.rub) { sfx.click(); rubGo(k.kind === 'feet' ? 'bed' : 'bath'); return; }   // to her, now (#623)
+  if (k.scene) { sfx.click(); towelGo(); return; }   // #630
   const sec = AWAY[k.kind];
   n.pre = { id: k.kind, stage: 'doing', t: sec, max: sec, away: true, withHer: true, mult: 1, outcome: 'ok' };
   n.action = 'pre';
@@ -62,7 +64,7 @@ export function askIgnored(kind: AskKind) {
   if (kind === 'feet') { toast('"Never mind."', '#ffb07a'); return; }   // it costs nothing (#623)
   addMood(T.ASK_IGNORE_MOOD, 'ignored');
   toast(`"Fine. I'll get it myself." ${moodTxt(T.ASK_IGNORE_MOOD)}.`, '#ffb07a');
-  a.t = 0; a.cued = true; a.wineAt = -1; a.towelAsk = false;   // she's out of the water
+  a.t = 0; a.cued = true; a.wineAt = -1; if (kind === 'towel' || !a.towelScene) a.towelAsk = false;   // she's out of the water
   startVisit(false, 'peek');
   n.visit.ask = kind as 'towel' | 'wine';
 }

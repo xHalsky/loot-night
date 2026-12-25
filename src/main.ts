@@ -157,6 +157,7 @@ import { rubOn, rubNow, rubDid, rubStart, rubMove, rubDown, rubUp, rubKey, rubLe
 import { setRubReady } from './systems/massageweek';
 import { rubView, rubReady } from './render/massageView';
 import { towelOn, towelNow, towelDid, towelStart, towelMove, towelDown, towelUp, towelKey, towelEsc, towelTeasing, withHer } from './systems/towel';
+import { setTowelReady } from './systems/towelweek';
 import { towelView, towelPics } from './render/towelView';
 import { bedStart, bedNow as bedScene, bedOn, bedTick, bedMove, bedDown, bedUp, bedKey, bedEnd, bedDid, bedOnLamp } from './systems/bedLadder';
 import { bedView, bedReady } from './render/bedLadderView';
@@ -1744,6 +1745,7 @@ const teasesLive = () => !navigator.webdriver || !!(window as unknown as { __lnT
 setBedPic(() => teasesLive() && bedPicReady());
 setRubReady(s => teasesLive() && rubReady(s) && !phWas && !planOpen && !inspectOpen && !tutHolds());
 setTeaseReady(id => teasesLive() && teasePics(id) && !phWas && !planOpen && !inspectOpen && !tutHolds());
+setTowelReady(() => teasesLive() && towelPics(), () => !phWas && !planOpen && !inspectOpen && !tutHolds());
 // The foot massage (#621; systems/massage.ts): on the same layer, over everything on the desk. His pointer is the ring in the picture.
 let rubWas = false, rubLine = '', rubStrokeAt = 0;
 const rubXY = (ev: PointerEvent): [number, number] => { const p = canvasXY(teaseCanvas, ev); return [p[0] - 17, p[1] - 15]; };

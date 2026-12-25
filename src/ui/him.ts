@@ -244,3 +244,9 @@ export function drawChairWrap(c: CanvasRenderingContext2D, x: number, y: number)
   chairCanvases();
   c.drawImage(wrapCv!, x - CH_W * GP, y - CH_TOP * GP);
 }
+
+/** Fresh out of her bath (#630): drops run off his hair, fewer and fewer. `k` 1..0. In the webcam's 2 px blocks, the sweat's own blue. */
+export function drawDrips(c: CanvasRenderingContext2D, x: number, y: number, t: number, k: number) {
+  const AT = [[-33, 30], [-19, 20], [-2, 16], [15, 20], [31, 32], [-38, 44], [38, 46]], n = Math.ceil(AT.length * k); c.fillStyle = C.sweat; const p = (a: number, b: number, h: number) => c.fillRect(2 * Math.round((x + a) / 2), 2 * Math.round((y + b) / 2), 2, h);
+  for (let i = 0; i < n; i++) { const [a, b] = AT[(i * 3) % AT.length], u = (t * (0.55 + (i % 3) * 0.12) + i * 0.37) % 1.6; if (u < 0.7) p(a, b, u < 0.35 ? 2 : 4); else { const f = (u - 0.7) / 0.9; p(a, b + 4 + 96 * f * f, 4); } }   // it gathers at the tip of his hair, then falls
+}

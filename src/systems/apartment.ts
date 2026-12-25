@@ -23,6 +23,7 @@ import { ROOM_ACTIVITY } from '../data/home';
 import { addGoodwill } from './goodwill';
 import { noiseSoon, noiseFull } from './noise';
 import { noVisits } from './bedNight';
+import { towelBack, towelBathNow, towelDue, towelPlan } from './towelweek';
 import { rubQuiet, rubWantsBedroom, rubWantsWine, rubBathNow, rubWineDue } from './massageweek';
 
 // Where she is between visits (docs/design/her.md, FNAF layer).
@@ -81,8 +82,9 @@ function pickActivity() {
   const a = n.apt;
   let id: ActivityId;
   if (rubWantsBedroom()) { a.activity = 'phone'; a.room = 'bedroom'; a.t = a.dur = rand(...ACT_BY_ID.phone.dur); a.moving = T.APT_MOVE_SEC; a.soundT = 0.5; a.cued = false; a.ajar = false; a.towelAsk = false; a.wineAt = -1; return; }   // Tuesday (#623): she goes and lies down
+  if (towelBack()) { a.activity = 'bath'; a.room = 'bathroom'; a.t = a.dur = T.TOWEL_BACK_SEC; a.moving = T.APT_MOVE_SEC; a.soundT = 0.5; a.cued = false; a.ajar = false; a.rubWine = false; a.wineAt = -1; return; }   // back into the water (#630)
   const bath = on('bath');   // the weekend: her shower is a bath (#88)
-  if (!a.showerUsed && n.clock >= T.SHOWER_FROM && n.clock < bedAt() && chance(bath ? T.BATH_CHANCE : T.SHOWER_CHANCE) || !a.showerUsed && rubBathNow()) {
+  if (!a.showerUsed && n.clock >= T.SHOWER_FROM && n.clock < bedAt() && chance(bath ? T.BATH_CHANCE : T.SHOWER_CHANCE) || !a.showerUsed && (rubBathNow() || towelBathNow())) {
     id = bath ? 'bath' : 'shower'; a.showerUsed = true;
   }
   else if (on('mask') && !a.maskUsed && n.clock >= bedAt() - T.MASK_BEFORE_BED_MIN && n.clock < bedAt()) { id = 'mask'; a.maskUsed = true; }   // getting ready for bed (#77)
@@ -95,7 +97,7 @@ function pickActivity() {
   a.moving = T.APT_MOVE_SEC; a.soundT = 0.5; a.cued = false;
   // her requests from the bathroom (#93, #88), decided as she goes in; the door ajar for her bath music
   a.ajar = id === 'bath' && chance(T.BATH_DOOR_AJAR);
-  a.towelAsk = wet(id) && on('towelReq') && chance(T.TOWEL_CHANCE);
+  a.towelAsk = wet(id) && on('towelReq') && chance(T.TOWEL_CHANCE); towelPlan(id);   // the save's first one is the scene (#630)
   a.wineAt = id === 'bath' && on('wine') && chance(T.WINE_CHANCE) ? a.t - rand(...T.WINE_AT_SEC) : -1;
   a.rubWine = id === 'bath' && rubWantsWine(); if (a.rubWine) a.wineAt = a.t - T.RUB_WINE_SEC;
 }
@@ -180,6 +182,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   // from the bathroom: "Babe, bring my wine?" partway into her bath, "Babe, towel!" as she gets out (#88, #93)
   if (a.activity === 'bath' && a.rubWine) { if (rubWantsWine(true) && n.clock < bedAt()) { if (a.t <= a.wineAt! && rubWineDue()) { a.rubWine = false; a.wineAt = -1; return null; } a.t = Math.max(a.t, T.RUB_BATH_HOLD_SEC); return null; } a.rubWine = false; a.wineAt = -1; }   // Saturday (#623): her wine, and his hands
   if (a.activity === 'bath' && (a.wineAt ?? -1) >= 0 && a.t <= a.wineAt! && askFree()) { a.wineAt = -1; startAsk('wine'); return null; }
+  if (a.towelScene && a.towelAsk && a.t <= T.END_CUE_SEC && a.activity === 'bath') { const r = towelDue(); if (r === 'wait') { a.t = T.END_CUE_SEC; return null; } a.towelAsk = false; if (r === 'asked') return null; }   // #630
   if (wet(a.activity) && a.towelAsk && a.t <= T.END_CUE_SEC) { a.towelAsk = false; if (askFree()) { startAsk('towel'); return null; } }
   if (!a.cued && a.t <= T.END_CUE_SEC && act.end) {      // the tell: this activity is ending, she is about to move
     const read = herStageSet() === 'read';

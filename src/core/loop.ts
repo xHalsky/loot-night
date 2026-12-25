@@ -43,6 +43,7 @@ import { updateDeskTease, teaseOn } from '../systems/desktease';
 import { updateRub } from '../systems/massage';
 import { updateTowel, withHer } from '../systems/towel';
 import { updateRubWeek } from '../systems/massageweek';
+import { updateTowelWeek } from '../systems/towelweek';
 import { updateBedNight } from '../systems/bedNight';
 import { updateAutosave } from '../systems/save';
 import { caughtHolds } from '../systems/caughtShot';
@@ -68,6 +69,7 @@ export function step(dt: number) {
   updateTexts(dt);     // the texts over the lying phone (#250)
   updateBeat(dt);   // the Eclipse's drop beat (E4, #537)
   if (life) updateBedNight();   // her text after a night in time (#626)
+  if (life) updateTowelWeek();   // the towel's bath before the Eclipse (#630)
   if (life) updateRubWeek();   // Tuesday, she calls him to the bedroom (#623)
   if (life) { updateVisits(dt); updatePeek(dt); updateLean(dt); }   // lean in (#77)
   if (life) updateLifeTexts();   // her life texts (J5)

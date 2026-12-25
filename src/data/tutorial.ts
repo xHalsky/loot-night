@@ -138,7 +138,7 @@ export const TUT: Record<string, TutDef> = {
   lap: { form: 'lesson', rev: 1, group: 'hiding', title: 'On your lap', thought: "(She's on my lap. I can't stop looting.)", body: 'Keep playing and answer her, or she takes your mouse.', target: 'herChat', side: 'right', visit: true },
   cuddle: { form: 'lesson', rev: 1, group: 'hiding', title: 'A cuddle', thought: "(She wants a cuddle. The raid can wait a minute.)", body: 'Click Come here to go to her. The party fights alone.', target: 'herChat', side: 'right', visit: true, record: 'When she asks for a cuddle, say yes: you leave the desk and the party fights alone.' },   // O6 (§7): Saturday, the first cuddle visit
   auction: { form: 'lesson', rev: 1, group: 'party', title: 'Auction House', thought: "(Somebody out there will pay real money for this.)", body: 'List it for dollars. Click the Auction House.', target: 'auction', side: 'below', record: 'The Auction House lists an item for dollars. Dollars buy real things.' },   // O6 (§7): Wednesday, town, an identified item in the bag
-  towel: { form: 'lesson', rev: 1, group: 'hiding', title: 'Bring it', thought: "(She's in the bath. She'd love her towel.)", body: `You leave the desk for ${T.TOWEL_AWAY_SEC} s. The party fights alone.`, target: 'ask', side: 'right', excel: true },
+  towel: { form: 'lesson', rev: 1, group: 'hiding', title: 'Bring it', thought: "(She's in the bath. She'd love her towel.)", body: `You leave the desk for ${T.TOWEL_AWAY_SEC} s. The party fights alone.`, variants: [{ when: 'towelScene', body: 'You leave the desk. The party fights alone.' }], target: 'ask', side: 'right', excel: true },
 };
 
 /** {cause} for `mood` (T5, #270): what just annoyed her, in the player's words, by the key its system passes to addMood.

@@ -144,7 +144,7 @@ function askWin() {
   return { win: {
     label: feet ? 'BABE?' : towel ? 'TOWEL!' : 'WINE?', pink: true, right: `${Math.max(0, Math.ceil(k.t))} s`, ask: true,
     line: full, typed: herTyped(full),
-    pills: herTyped(full) < full.length ? undefined : [feet || k.rub ? { name: feet ? 'Coming.' : 'Bring it to her', cost: 'away', act: 'herAsk', arg: '1', tip: feet ? 'askfeet' : 'askwine' } : { name: towel ? 'Bring her a towel' : 'Bring it to her', cost: `${askAwaySec(k.kind)} s away`, act: 'herAsk', arg: '1', tip: 'ask' }] as Pill[],
+    pills: herTyped(full) < full.length ? undefined : [feet || k.rub || k.scene ? { name: feet ? 'Coming.' : towel ? 'Bring her a towel' : 'Bring it to her', cost: 'away', act: 'herAsk', arg: '1', tip: feet ? 'askfeet' : 'askwine' } : { name: towel ? 'Bring her a towel' : 'Bring it to her', cost: `${askAwaySec(k.kind)} s away`, act: 'herAsk', arg: '1', tip: 'ask' }] as Pill[],
   } };
 }
 /** The turn's question (#272), in her window like her other asks: both answers are the lie, neither costs anything. */

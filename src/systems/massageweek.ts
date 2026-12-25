@@ -9,6 +9,7 @@ import { rubStart, setRubPaid } from './massage';
 import { teaseFits, teaseTonight } from './desktease';
 import { startAsk } from './asks';
 import { bedShift } from './bedNight';
+import { towelBathNow, towelNotNow } from './towelweek';
 import { addMood, moodTxt } from './meters';
 import { isBossBattle } from './dungeon';
 import { lootHolding } from './loot';
@@ -35,7 +36,7 @@ export function rubNightEnd() { const s = rubTonight(); if (s && !S.g.rubs?.[s]?
 const again = (s: RubScene) => { const w = S.g.rubs?.[s]?.why; return w ? RUB_AGAIN[s][w] : null; };
 const askNow = (s: RubScene) => { N().rubAsked = true; const l = again(s)?.ask; startAsk(s === 'bed' ? 'feet' : 'wine', s === 'bath', l && `"${l}"`); };
 /** The Eclipse's Sunday: she asks before it, or not that night. */
-const eclHour = (more = 0) => { const c = N().clock; return c >= T.RUB_ECL_FROM && c < T.RUB_ECL_TO + more; };
+export const eclHour = (more = 0) => { const c = N().clock; return c >= T.RUB_ECL_FROM && c < T.RUB_ECL_TO + more; };
 /** Nothing it must not break into: a boss, a rare drop held, a step, a visit, the phone, Excel, Goblin Fuel. */
 export function rubFits(): boolean {
   const n = N(); return n.monitor === 'rpg' && !n.switching && n.monitorOff <= 0 && !n.interrupts.length && !n.game && !n.pre && n.dog.stage === 'away' && n.visit.stage === 'idle' && !n.herAsk && !n.deskTease && !n.rub && !n.towel && !(n.phase === 'battle' && isBossBattle()) && !n.curioFight && !n.ecl?.fight && !lootHolding()
@@ -44,7 +45,7 @@ export function rubFits(): boolean {
 /** The bedroom's hour. A desk tease of that night comes first, and she leaves it 20 minutes. */
 const bedHour = () => { const n = N(); return rubTonight() === 'bed' && (eclipseNight() ? eclHour() : n.clock >= T.RUB_BED_FROM && n.clock < (S.g.rubs?.bed?.why ? T.RUB_BED_LATE : T.RUB_BED_TO + bedShift()) && !(n.clock < T.RUB_BED_TO + bedShift() - T.RUB_AFTER_MOUSE_MIN && teaseTonight()) && n.clock >= (n.teaseEnd ?? -1e9) + T.RUB_AFTER_MOUSE_MIN); };
 /** What she does next is go to the bedroom (systems/apartment.ts asks as she picks). */
-export const rubWantsBedroom = () => bedHour();
+export const rubWantsBedroom = () => bedHour() && !towelBathNow();   // the towel first (#630)
 /** Is a bath now the one with the wine and his hands; `held`: she is in it, waiting for him. */
 export const rubWantsWine = (held = false) => rubTonight() === 'bath' && (!eclipseNight() || eclHour(held ? T.RUB_ECL_HOLD_MIN : 0));
 /** She goes and has that bath now, whatever the dice: late on her night, or before the Eclipse. */
@@ -52,8 +53,8 @@ export const rubBathNow = () => rubWantsWine() && (eclipseNight() || N().clock >
 /** Every step while the flat runs. */
 export function updateRubWeek() {
   const n = N(), a = n.apt;
-  if (eclipseNight() && (bedHour() && a.room !== 'bedroom' || rubBathNow() && !a.showerUsed) && a.moving <= 0 && !a.asleep) a.t = Math.min(a.t, T.RUB_ECL_WRAP_SEC);   // little time before the event: she wraps up
-  if (bedHour() && a.room === 'bedroom' && a.moving <= 0 && !a.asleep && teaseFits()) askNow('bed');
+  if (eclipseNight() && (bedHour() && a.room !== 'bedroom' && !(a.activity === 'bath' && a.towelScene) || rubBathNow() && !a.showerUsed) && a.moving <= 0 && !a.asleep) a.t = Math.min(a.t, T.RUB_ECL_WRAP_SEC);   // little time before the event: she wraps up
+  if (bedHour() && a.room === 'bedroom' && a.moving <= 0 && !a.asleep && !towelBathNow() && teaseFits()) askNow('bed');
 }
 /** The wine is due (systems/apartment.ts): true when she has asked. */
 export function rubWineDue(): boolean { if (!rubFits()) return false; askNow('bath'); return true; }
@@ -66,5 +67,6 @@ setRubPaid((s, how) => {
   if (how !== 'won') { rubFailed(s, how); return; }
   const n = N(), a = n.apt; (S.g.rubs ??= {})[s] = { done: true, day: S.g.day ?? 0 }; addMood(-T.RUB_MOOD); n.rubEnd = n.clock; a.quietTo = n.clock + T.RUB_QUIET_MIN; a.forceDoor = false; a.forceKind = null; n.noise = 0;
   if (s === 'bed') { a.activity = 'sleep'; a.room = 'bedroom'; a.asleep = true; a.nap = true; a.wake = 0; a.textSent = true; a.t = 99999; a.moving = 0; a.soundT = 1; a.cued = false; }
+  if (s === 'bath') towelNotNow();   // #630
   toast(`${s === 'bed' ? "She's asleep" : 'She sinks back into the foam'}. ${moodTxt(-T.RUB_MOOD)}. No visits for an hour.`, '#6fcf7f');
 });

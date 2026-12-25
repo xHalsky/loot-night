@@ -94,7 +94,7 @@ tutTests({
   comebed: { done: () => !!N().visit.result || bedPicUp(),   // her big picture (#603) carries the answer itself
     valid: () => { const v = N().visit; return v.kind === 'tease' && !!v.bed && v.stage === 'in' && !v.result; } },
   lap: { done: () => (N().visit.chat?.asked ?? 0) > 0, valid: () => onLap() },
-  towel: { done: () => N().pre?.id === 'towel', valid: () => N().herAsk?.kind === 'towel' || N().pre?.id === 'towel' },
+  towel: { done: () => N().pre?.id === 'towel' || !!N().towel, valid: () => N().herAsk?.kind === 'towel' || N().pre?.id === 'towel' },
 });
 /** T5 (3.2): a card on the floor map has skulls (a condition). */
 const skullsOnMap = () => (N().paths ?? []).some(c => !!c.cond);
@@ -114,6 +114,7 @@ setTutResolve({
     if (name === 'skulls') return skullsOnMap();
     if (name === 'near' || name === 'far') { const h = N().apt.heard; return !!h && (ROOM_DISTANCE[h] === 'next') === (name === 'near'); }   // watching her §6: the room's reach
     if (name === 'yoga') return N().apt.activity === 'yoga';   // lean1's thought (#551)
+    if (name === 'towelScene') return !!N().herAsk?.scene;   // no seconds: it lasts as long as he plays (#630)
     if (name === 'monPhoto') return arg === 'photo';   // the phone step on Monday's photo (weekday-selfies §6)
     if (name === 'selWears') { const e = S.g.bag.find(x => x.id === arg), sel = S.g.heroes[N().heroTab]; return !!sel && !!e && e.kind === 'item' && canWear(sel, e.item); }
     return false;
