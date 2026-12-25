@@ -4,6 +4,8 @@ import { teaseNow, teaseBreak, teasePull, teaseHold, setTeaseReady } from '../sr
 import { rubNow, rubKey, rubMove, rubDown, rubUp, setRubFoot } from '../src/systems/massage';
 import { setRubReady } from '../src/systems/massageweek';
 setRubFoot(() => true); if (process.env.NORUB) setRubReady(() => false);   // #623: the massages off (the measure's before)
+import { claspNow, claspMove, claspDown, claspUp } from '../src/systems/clasp';
+let claspA = 0, claspN = 0;
 import { setTowelReady } from '../src/systems/towelweek';
 import { towelNow, towelMove, towelDown, towelUp } from '../src/systems/towel';
 if (process.env.NOTOWEL) setTowelReady(() => false);   // #630: the towel scene off (the measure's before)
@@ -11,7 +13,8 @@ let awaySec = 0, towels = 0, towelClock = 0; const towelSeen = new Set<object>()
 // RUBSKIP=n: the bot lets each massage's first n asks run out (#624)
 const rubSkips: Record<string, Set<object>> = { feet: new Set(), wineRub: new Set() }; const rubSkip = (k: string, ask: object) => { const st = rubSkips[k]; if (!st || !process.env.RUBSKIP) return false; if (st.size < Number(process.env.RUBSKIP)) st.add(ask); return st.has(ask); };
 let rubSeek = 0, rubN = -1, rubA = 0, rubs = 0; const rubSeen = new Set<object>();
-if (process.env.NOTEASE) setTeaseReady(() => false);   // #602: the desk teases off (the measure's before)
+if (process.env.NOTEASE) setTeaseReady(() => false); else if (process.env.NOCLASP) setTeaseReady(id => id !== 'clasp');   // #631: Friday's off (the measure's before)
+if (process.env.NOTEASE) void 0;   // #602: the desk teases off (the measure's before)
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { plogText, LOG } from '../src/systems/plog';
 import { queueAbility, abilityUnlocked, betweenFights, BATTLE_STATS } from '../src/systems/battle';
@@ -393,6 +396,9 @@ while (S.g.screen === 'night' && t < 2000) {
   if (n.rub || n.towel || n.pre?.away || n.game?.kind === 'cuddle') awaySec += dt;
   { const w = towelNow();   // the towel (#630): a hand that takes hold a second after each picture and pulls
     if (w && mode === 'good') { if (!towelSeen.has(w)) { towelSeen.add(w); towels++; towelClock = n.clock; } if (w.mode === 'ask' || w.mode === 'rise') { if (w.t > 1.5) { if (!w.grab) { towelMove(w.gx - 15, w.gy + 70); towelDown(); } else towelMove(w.x + (process.env.TOWELBOT === 'give' ? -4 : 4), w.y); } } else towelUp(); } }
+  { const c = claspNow();   // Friday's clasp (#631): the good bot is a little clumsy: every third try it lets go too early; the idle bot leaves her to it
+    if (c && mode === 'good') { claspA += dt; if (c.mode === 'play' && c.fake <= 0) { if (!c.grab) { if (claspA > 0.8) { claspA = 0; claspN++; claspMove(290, 165); claspDown(); } } else if (claspN % 3 === 1 && claspA > 0.4) { claspA = 0; claspUp(); } else claspMove(Math.min(316, c.x + 1.5), c.armed ? c.y - 1.5 : 165); if (!claspNow()?.grab && c.down) claspUp(); }
+      else if (c.mode === 'lace' && c.t > 1.5) { if (!c.grab) { claspMove(200, 120); claspDown(); } else claspMove(c.x + 4, c.y + 1); } else if (c.down) claspUp(); } }
   { const z = teaseNow();   // a desk tease (#602): the good bot plays it (a pull every 0.8 s, his hand still, his hand on her knee); the idle bot ignores her (on Wednesday it moves the mouse)
     if (z && z.s === 'do') { if (mode !== 'good') { if (z.id === 'kiss') teaseBreak(); } else if (z.id === 'mouse') { if (Math.floor(z.lineT / 0.8) > z.k) teasePull(); } else if (z.id === 'legs' && !z.held) teaseHold(true); } }
   if (mode === 'good' && !(probeSpec && pKind === 'alone')) {
