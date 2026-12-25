@@ -180,6 +180,10 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/zip.ts              # Monday's zip as rules (#600): the hand, the catch, the stop, the notch, no timer, the tee, the couch
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
     python3 test/bedpic.py [2 3]     # come to bed's big picture (#603) in Chrome with the real mouse: after 1.5 s of looking, 1:1, the built answer on it, put away, the visit's prices as built
+    npx tsx test/clasp.ts            # Friday's desk tease (#631) as rules: undone cleanly, with five slips, by her; letting go early; the first hook; the hidden help; Esc, the party down, a boss; when; come to bed after it
+    python3 test/clasp.py [2 3]      # the same in Chrome (and Firefox) with the real mouse: 1:1 in its own colours, the band, the camera, the lace, the frame rate; stills test/shots/clasp/
+    python3 test/scripts/claspweek.py [seeds] [bots]  # whole weeks with and without it (NOCLASP=1 test/sim.ts), Friday by itself
+    python3 tools/art/clasp_pass.py <ready_2x> [0]  # its pictures from Paweł's clasp.zip (0: the lace without its net); python3 tools/sfx/clasp.py: its sounds
     npx tsx test/desktease.ts        # the desk teases as rules (#602): when she comes and when never, the three hands, all the way, broken off, left alone, what holds under her
     python3 test/desktease.py [2 3]  # the same in Chrome with the real mouse and keys: every framing 1:1, no pointer on Tuesday, her knee, Esc, Tab; stills test/shots/desktease/ (NOTEASE=1 test/sim.ts: the sims without them)
     python3 test/scripts/zip_clip.py  # a clip of it with the game's own sound and a GIF (test/shots/zip/)

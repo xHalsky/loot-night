@@ -34,7 +34,7 @@ never('in Excel', m => { m.monitor = 'excel'; }); never('in the switch', m => { 
 never('on the phone', m => { m.interrupts.push({} as never); }); never('in Goblin Fuel', m => { m.game = { kind: 'monster' } as never; }); never('with a wind-up', m => { m.enemies[0].wind = 1; }); never('while a drop is held', m => { m.floorLoot.push({ hold: { left: 5, max: 5, tick: 1 }, entry: { kind: 'item' } } as never); });
 never('while she sleeps', m => { m.apt.asleep = true; }); never('while he leans or holds the door', m => { m.peeking = true; }); never('over the Flee window', m => { m.flee = {} as never; }); never('at the end of a fight', m => { m.enemies.forEach(e => (e.hp = 1)); });
 never('within seconds of the last demand', m => { m.lastDemand = m.threat; });
-for (const [d, id] of [[0, null], [2, 'kiss'], [3, 'legs'], [4, null], [5, null], [6, null], [8, 'mouse']] as const) { S.g.day = d; S.g.teased = []; ok(teaseTonight() === id, `day ${d}: ${id ?? 'none'}`); }
+for (const [d, id] of [[0, null], [2, 'kiss'], [3, 'legs'], [4, 'clasp'], [5, null], [6, null], [8, 'mouse']] as const) { S.g.day = d; S.g.teased = []; ok(teaseTonight() === id, `day ${d}: ${id ?? 'none'}`); }
 n = fight(1); S.g.teased = ['mouse']; n.clock = 1300; run(0.5); ok(!teaseNow(), 'a replayed Tuesday: not again');
 setTeaseReady(() => false); n = fight(1); n.clock = 1300; run(0.5); ok(!teaseNow() && !(S.g.teased ?? []).length, 'without its pictures she never comes, nothing spent'); setTeaseReady(() => true);
 

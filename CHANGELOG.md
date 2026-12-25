@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.446.0 (2026-12-25)
+
+**"Unhook me?"** (#631). Friday has a desk tease of its own, by the rules of the other three: from 20:20, once a save, her Mood 10 better, nothing lost by leaving.
+
+- She sits down between him and the raid. Two hooks: hold the clasp, push it in, then lift. Letting go early snaps it back. The first hook always catches again, once.
+- It lands on his face. By the time he has pulled it off she is in his T-shirt. "Too slow."
+- Nobody gets stuck: she offers a tutorial, then does it herself.
+- Thirteen AI placeholders. A release has none of them, and no desk tease on Friday.
+- Dev panel, Real life, "The big teases": Friday, the clasp.
+- Good bot, 8 seeded weeks before and after. Monday to Thursday byte for byte the same. Friday: visits 5.9 -> 6.0, depth 9.5 -> 9.5, wipes 0.1 -> 0.1, Mood 8.1 -> 7.0 (lower is better), no catches.
+- Idle bot, 12 seeded Fridays: visits 4.3 -> 4.7, caught 0.9 -> 1.3, depth 2.2 -> 2.2, wipes 8.2 -> 8.1, Mood 92 -> 79. She undoes it herself and it pays the same, so her Mood lasts longer, and so does the night.
+
 ## 0.445.0 (2026-12-25)
 
 **The towel comes in the weekend** (#630). It takes the place of the save's first towel request, once a save.

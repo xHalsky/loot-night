@@ -46,5 +46,7 @@ for (const [what, f] of [['the party falls', () => { N().fallen = { kind: 'throw
 // when
 ok(DESK_TEASES.clasp.day === 4 && S.g.teased?.includes('clasp') && teaseTonight() === null, 'once a save, spent when she comes'); S.g.day = 11; ok(teaseTonight() === null, 'not the next Friday either'); for (const d of [1, 2, 3]) { S.g.day = d; ok(teaseTonight() !== 'clasp', `not on day ${d}`); }
 let n = fight(4, 20 * 60 + 30); n.bedQuiet = 'told'; till(() => !!claspNow(), 1); ok(!claspNow(), 'after a night in bed on time: not at 20:30'); n.clock = T.BED_QUIET_TO; till(() => !!claspNow(), 2); ok(!!claspNow(), '...at 21:00');
+// the rest of Friday: come to bed still comes
+n = fight(4, 20 * 60 + 20); till(() => !!claspNow(), 2); till(() => !claspNow(), 90); ok(lines.at(-1) === CLASP_LINES.back[0], 'Friday, left to her: the whole of it'); n.clock = Math.max(n.tease.bedAt, T.BEDTIME) - 1; Object.assign(n.apt, { asleep: true, activity: 'sleep', room: 'bedroom', t: 9e9, moving: 0, wake: 0 }); n.lastDemand = -99; for (let t = 0; t < 60 && !n.visit.bed; t += DT) tick(); ok(!!n.visit.bed && n.visit.kind === 'tease', 'come to bed, later that night');
 ok(CLASP_PICS.join() === CLASP_IDS.map(q => q[0]).join(), 'its pictures are the listed placeholders');
 console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0);

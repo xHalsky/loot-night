@@ -36,7 +36,7 @@ section in place; never append "round N" notes.
 | [lean-bedroom.md](lean-bedroom.md) | The bedroom in the lean: the call, reading, asleep (#581) |
 | [lean-closer.md](lean-closer.md) | The kitchen in the lean, and the lean's view closing in on her (#576, #577) |
 | [lean-sight.md](lean-sight.md) | The lean's red bar rises only while he really sees her; the drift ends on her (#566) |
-| [big-teases.md](big-teases.md) | One big picture of her a night: Monday's zip and goodnight (#600, #601), the desk teases Tuesday to Thursday (#602), Friday's come to bed (#603) |
+| [big-teases.md](big-teases.md) | One big picture of her a night: Monday's zip and goodnight (#600, #601), the desk teases Tuesday to Thursday (#602), Friday's clasp (#631) and come to bed (#603) |
 | [leave-outfits.md](leave-outfits.md) | She leaves in what she wore at the door; the towel, the tank top, the pink tube top (#569 to #571) |
 | [watch-her.md](watch-her.md) | Watching her: near and far, the fixed lag, her activities in stages (sound and picture), the lean's cost |
 | [status-row.md](status-row.md) | The status row: every state that changes the game, shown and explained (spec, as built) |

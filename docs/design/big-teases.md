@@ -1,6 +1,6 @@
 # The big teases
 
-One big first-person picture of her a night, from Monday. Spec: `claude/loot-night-big-teases.md` (design chat, 2026-12-24). Built: Monday's opener (#600), Monday's goodnight photo (#601), the desk teases from Tuesday to Thursday (#602), Friday's come to bed (#603).
+One big first-person picture of her a night, from Monday. Spec: `claude/loot-night-big-teases.md` (design chat, 2026-12-24). Built: Monday's opener (#600), Monday's goodnight photo (#601), the desk teases from Tuesday to Thursday (#602), Friday's clasp (#631) and come to bed (#603).
 
 ## Paweł decided (2026-12-24)
 
@@ -69,6 +69,23 @@ In the middle of a normal fight she is suddenly at his desk, over the whole scre
 My calls, for Paweł's review: a click is a pull too on Tuesday (a hand at the desk's edge can't pull further); a small nudge is still on Wednesday; the drops wait; if the party falls or a boss fight starts under her she lets him go without a word.
 
 **Measured** (10 seeds, 5 nights each, with and without): the good bot (plays them) keeps its depth (8.9), wipes (0.2 a night) and catches (0), her Mood ends 1.3 better. The idle bot (ignores her): depth and catches the same.
+
+## Friday: the clasp, "Unhook me?" (0.446.0, #631)
+
+Spec: `claude/loot-night-clasp.md` in the Project (it wins). Approved by Paweł on 2026-12-25 as a playable page. The fourth desk tease, under the same rules as the three above: from 20:20, once a save, Mood 10, nothing lost by leaving, 21:00 at the earliest after a night in bed on time.
+
+**ALLURE:** she sits down between him and the raid and asks for his hands. He is all thumbs, she laughs at him over her shoulder, and when it opens it lands on his face.
+
+- **"I was trying things on. Now I'm stuck." "Unhook me? It's caught."** The camera goes in on her back, her face in the massage's box.
+- **Two hooks.** Hold the clasp, push it in (23 px, a tick: it is slack), then lift (26 px). A gold ghost ring shows the move after a moment of nothing.
+- **Letting go early** never opens one and always snaps it back: her "ow" and one of four lines.
+- **The first hook always catches again,** 0.75 s later, once. "Babe. You just closed it." Then it stays out: "Ooh. One."
+- **The second:** the band springs apart, the camera goes back. "Only took you a year." It lands on his face, black lace over a blur. He holds it and pulls it off (115 px). She is in his T-shirt, the same camera: "Too slow." "Can I have that back?"
+- **Nobody gets stuck.** After three slips the way is 0.55 as long (never shown). After 11 s of nothing "Need a tutorial?", after 24 s "Watch and learn." and she does it. The lace falls off after 9 s. A click that does nothing counts as 2 s; a click or Enter moves her lines on. With nobody at the mouse it takes about 50 s.
+- **It pays** as she says her last line, whoever undid it. Esc before that: "Fine. I'll sleep in it." The party down or a boss fight: she lets him go without a word.
+- Rules `src/systems/clasp.ts` (ticked by `desktease.ts`), words and places `src/data/clasp.ts`, drawing `render/page/clasp.js`, numbers `T.CLASP_*`. Pictures by `tools/art/clasp_pass.py`, sounds by `tools/sfx/clasp.py`.
+- **How the band moves:** its two ends are cut out at twice the grid. Every grid pixel asks where on the band it lies, so the lean has no steps and nothing tears; no baked frames were needed. The lace is 1:1 and only whole rows of it move, so its net stands still.
+- Without the pictures (a release) Friday has no desk tease.
 
 ## Friday: come to bed (0.425.0)
 
