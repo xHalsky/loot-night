@@ -56,7 +56,7 @@ export const DEV_ACTS: { id: string; label: string; act: ActivityId; bed?: 'mask
 export const DEV_PHOTOS: Btn[] = [['jersey', 'Your hoodie'], ['duvet', 'Duvet'], ['goodnight', 'Monday: goodnight'], ['pillow', 'Friday on: goodnight'], ...WEEKDAY_PHOTOS.map(p => [p.key, p.fake ? 'Fakeout: saved you a spot' : p.key.replace(/_/g, ' ')] as Btn)];
 export const DEV_TEXTS: Btn[] = [['night', 'Night night'], ['nightRed', 'Night (upset)'], ['bedtime', 'Coming to bed?'], ['life', 'Life text, next']];
 export const DEV_NOTES: string[] = [...EVE_NOTES.day.filter(Boolean), EVE_NOTES.thursday, EVE_NOTES.eclipseEve, EVE_NOTES.saturdayMia, EVE_NOTES.saturdayFirst, EVE_NOTES.caughtLast, EVE_NOTES.brokePromise];
-export const DEV_MORNINGS: Btn[] = [['green', 'Happy'], ['yellow', 'Grumpy'], ['red', 'Upset'], ['unplugged', 'Unplugged']];
+export const DEV_MORNINGS: Btn[] = [['green', 'Happy'], ['yellow', 'Grumpy'], ['red', 'Upset'], ['unplugged', 'Unplugged'], ['bed1', 'To bed 00:20: with her'], ['bed2', 'To bed 02:00: the duvet'], ['bed3', 'To bed 04:00: very late']];
 
 /** The panel's switches (until a reload). skip: her walk to the door is skipped; arm: what she does in the next lean; held: she stays at this. */
 export const devHer: { skip: boolean; arm: '' | 'tell' | 'spot'; held: { id: string; stage: number; t: number } | null; life: number } = { skip: true, arm: '', held: null, life: 0 };
@@ -191,5 +191,7 @@ export const devGoodwill = (g: number) => { S.g.goodwill = g; };
 export function devMorning(id: string) {
   const n = N(); clear();
   if (id === 'unplugged') { n.mood = T.MOOD_MAX; return; }   // the real one: her picture, the blackout, then the night's end
+  if (id.startsWith('bed')) { n.mood = 0; n.clock = [24 * 60 + 20, 26 * 60, 28 * 60][Number(id[3]) - 1]; endNight('sleep', true); return; }   // the real end (#626): the scene, the pay, the morning
+  if (id !== 'red') n.clock = Math.max(n.clock, 28 * 60);   // the mornings as they were: he came too late for the bed's own
   n.mood = id === 'green' ? 0 : id === 'yellow' ? (T.MOOD_GREEN + T.MOOD_RED) / 2 : T.MOOD_RED + 5; endNight('sleep', true);
 }

@@ -1,5 +1,6 @@
 // Her panel's view (V4, #69; grid doc 7b): what the renderer's her.js drawHerLive needs, read from the game. No rules
 // here, only reading; the texts are the ones her DOM panel had (docs/design/her.md, screen.md).
+import { noVisits } from '../systems/bedNight';
 import { herLeavingDoor } from '../ui/door';
 import { turnHolds, turnReply, turnReplyDone } from '../systems/turn';
 import { caughtLit } from './caughtView';
@@ -86,7 +87,7 @@ function middle(hover: string) {
   if (v.stage === 'idle' && n.herAsk) return askWin();       // "Babe, towel!", "Babe, bring my wine?" (#93, #88)
   if (v.stage === 'idle' && n.herThanks && !n.pre) return thanksWin();
   if (v.stage === 'idle' && !n.headset && noiseSoon()) {   // the Noise rework (N2, #446, spec §3): what she heard, in words
-    if (n.apt.calm > 0) { label = 'she heard you'; body = "She heard you. She's busy for now."; tone = 'warn'; }
+    if (n.apt.calm > 0 || noVisits()) { label = 'she heard you'; body = "She heard you. She's busy for now."; tone = 'warn'; }
     else { label = 'she heard you'; body = "She'll come to check when she's done."; tone = 'warn'; }
   }
   if (v.stage === 'far' && !n.headset) { label = 'footsteps'; body = 'Footsteps... is she coming?'; tone = 'warn'; }

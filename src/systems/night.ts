@@ -29,6 +29,7 @@ import { tpFinish } from './townportal';
 import { noiseNight } from './noise';
 import { eclipseNow } from './eclipse';
 import { rubNightEnd } from './massageweek';
+import { bedEarned, bedSettle, bedNoDebt, bedTalk, bedLive } from './bedNight';
 import { relicBank } from './reliquary';
 
 export function newNight(): Night {
@@ -66,6 +67,7 @@ export function startNight(lateMin = 0) {
   initVisits();
   chooseWear(); if (wearing('cathoodie')) S.g.night.tease.left += T.GIFT_CAT_TEASES;   // her gifts tonight (#91)
   giftFirstNote();
+  if (S.g.bedEvening) S.g.night.bedQuiet = 'due';   // he came to bed in time last night (#626)
   noteStart();   // her sticky note on the bezel (J4)
   // last morning's rewards (#54, 3.1): Trust's Goodwill on top of what carried over; a chest that found the bag full
   if (S.g.carry) { addGoodwill(S.g.carry.goodwill, 'Trust: she never caught you last night'); S.g.night.dropQueue.push(...S.g.carry.drops); S.g.carry = undefined; }
@@ -131,10 +133,11 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
     const sorted = [...S.g.bag].sort((a, b) => entryValue(b) - entryValue(a));
     sorted.slice(Math.ceil(sorted.length / 2)).forEach(e => removeEntry(e.id));
   }
+  const bed = bedEarned(ending, coming);   // #626
   const debtBefore = S.g.sleepDebt;
   const endClock = ending === 'dawn' ? T.DAWN : Math.floor(n.clock);
   if (ending === 'dawn' || n.fainted) S.g.sleepDebt = Math.min(T.SLEEP_DEBT_MAX, S.g.sleepDebt + T.SLEEP_DEBT_MAX);   // fainted at the desk (F2): as staying up to dawn
-  else if (endClock > T.BEDTIME) S.g.sleepDebt = Math.min(T.SLEEP_DEBT_MAX, S.g.sleepDebt + Math.ceil((endClock - T.BEDTIME) / T.SLEEP_DEBT_STEP_MIN));
+  else if (endClock > T.BEDTIME) S.g.sleepDebt = Math.min(T.SLEEP_DEBT_MAX, S.g.sleepDebt + (bedNoDebt(bed) ? 0 : Math.ceil((endClock - T.BEDTIME) / T.SLEEP_DEBT_STEP_MIN)));
   else S.g.sleepDebt = Math.max(0, S.g.sleepDebt - Math.floor((T.BEDTIME - endClock) / T.SLEEP_DEBT_STEP_MIN));
 
   // Three goals, each a star (#54, 3.1): Deep (any run reached tonight's floor), Unseen (never caught; a forgiven
@@ -164,18 +167,19 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   S.g.record = Math.max(S.g.record, depth);
   S.g.bestStars = Math.max(S.g.bestStars, stars);
   if (ending !== 'unplugged') rubNightEnd();   // her massage never came tonight (#624)
+  bedSettle(bed, ending);
   noteNightEnd(ending);   // her memory (J3, evenings.md §5), before the day moves on
   S.g.nightsPlayed++;
   const day = S.g.day ?? 0;
   easeNightEnded(ending, day);   // F2 (#281): failures in a row on this night, for the quiet easing
   if (ending !== 'unplugged') S.g.day = day + 1;   // the week (#56): unplugged, you play the same night again
   if (ending !== 'unplugged' && day % 7 === 6 && !S.g.weekOne) S.g.weekOne = 'due';   // the first Sunday passed, whatever the stars or the floor (#312): the cliffhanger waits behind this morning; an unplugged Sunday does not count, its passed replay does
-  S.g.results = { ending, bedtime: bedtime || undefined, coming: coming || undefined, day, endClock, stars, depth, prevRecord, debtBefore, debtAfter: S.g.sleepDebt, mood: Math.round(n.mood), caught: n.everCaught, catches: n.catches, cans: n.fuel?.cans || undefined, unidentified, nearMisses: near, goals, q4: Math.round(n.q4.tonight) };
+  S.g.results = { ...(bed ? { bed } : {}), ending, bedtime: bedtime || undefined, coming: coming || undefined, day, endClock, stars, depth, prevRecord, debtBefore, debtAfter: S.g.sleepDebt, mood: Math.round(n.mood), caught: n.everCaught, catches: n.catches, cans: n.fuel?.cans || undefined, unidentified, nearMisses: near, goals, q4: Math.round(n.q4.tonight) };
   plog('bal', { n: day, souls: Math.round(S.g.mats), gold: Math.round(S.g.gold), cash: Math.round(S.g.cash), gw: Math.round(S.g.goodwill) });
   plog('night_end', { n: day, secs: Math.round(plogSecs()), ending, stars, depth, deep: goals.deep, unseen: goals.unseen, sweet: goals.sweet, mood: Math.round(n.mood), catches: n.catches, debt: S.g.sleepDebt, fullSec: Math.round(bagLog.sec), leftFull: bagLog.left, refused: bagLog.refused });
   if (ending === 'unplugged') plog('unplug', { n: day, mood: Math.round(n.mood) });
   S.g.screen = 'results';
-  sfx.level();
+  if (!bed || !bedLive()) sfx.level();   // in bed with her first (#626): main.ts plays it after
   save();
 }
 
@@ -198,7 +202,7 @@ export function toMorning() {
   if (goals?.unseen) carry.goodwill = T.STAR_UNSEEN_GOODWILL;
   if (goals?.sweet) S.g.sleepDebt = Math.max(0, S.g.sleepDebt - T.STAR_SWEET_DEBT);
   if (carry.goodwill || carry.drops.length) S.g.carry = carry;
-  S.g.morning = { paid, listings, chest, chestWaits, trust: !!goals?.unseen, breakfast: !!goals?.sweet };
+  S.g.morning = { paid, listings, chest, chestWaits, trust: !!goals?.unseen, breakfast: !!goals?.sweet, ...(S.g.results?.bed === 1 || S.g.results?.bed === 2 ? { talk: bedTalk(S.g.results.bed) } : {}) };
   S.g.screen = 'morning';
   save();
 }

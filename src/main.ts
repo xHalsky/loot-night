@@ -138,7 +138,7 @@ import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId, bedRoutine, LAP_BACK
 import { setFakeArt } from './systems/fakeouts';
 import { MORNING_ART, CAUGHT_PICS, SELFIE_ART, TOWEL_ART, WINE_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
-const morningPic = (scene: string) => { const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
+const morningPic = (scene: string) => { if (scene === 'chest') { const img = stillImage('night_chest'); return img ? { img, side: 'right' as const } : null; } const a = MORNING_ART[scene], img = a ? stillImage(a.id) : null; return img && a ? { img, side: a.summary } : null; };
 // the night's end pictures start loading at boot
 for (const a of Object.values(MORNING_ART)) stillImage(a.id); CAUGHT_PICS.forEach(id => stillImage(id));
 const starPics = () => ({ sweet: stillImage(STAR_ART.sweet), unseen: stillImage(STAR_ART.unseen), deep: stillImage(STAR_ART.deep) });   // the star reward polaroids (0.224.0)
@@ -158,6 +158,7 @@ import { setRubReady } from './systems/massageweek';
 import { rubView, rubReady } from './render/massageView';
 import { bedStart, bedNow as bedScene, bedOn, bedTick, bedMove, bedDown, bedUp, bedKey, bedEnd, bedDid, bedOnLamp } from './systems/bedLadder';
 import { bedView, bedReady } from './render/bedLadderView';
+import { setBedLive, herBedtime } from './systems/bedNight';
 import type { RubScene } from './data/massage';
 import { introOn, introStop, introDid, introBeat, introTake, introT, introFade, introLineDone } from './systems/intro';
 import { zipSlip, zipOn, zipStop, zipStage, zipY, zipHeld, zipGrab, zipMove, zipRelease, zipDid, zipCatchY, zipCaught, zipGlow } from './systems/zip';
@@ -1752,6 +1753,8 @@ function drawRub(): boolean {
   }
   teaseCanvas.style.cursor = r.mode === 'play' ? 'none' : 'default'; teaseCtx.drawImage(PK.massage(v), 0, 0); return true;
 }
+const bedLiveNow = () => bedReady() && (!navigator.webdriver || !!(window as unknown as { __lnBed?: boolean }).__lnBed);   // under automation only when a test asks
+setBedLive(bedLiveNow);
 // The bed ladder (#625; systems/bedLadder.ts): on the same layer, over whatever the night ended on.
 let bedWas = false, bedLine = '', bedClock = 0;
 function drawBed(): boolean {
@@ -1805,15 +1808,20 @@ stage.addEventListener('pointermove', ev => { const h = askHitAt(ev); askHover =
 const morningCanvas = el('morningArea') as HTMLCanvasElement, morningCtx = morningCanvas.getContext('2d')!;
 let morningHits: { x: number; y: number; w: number; h: number; act: string; arg?: string }[] = [], morningHover = false;
 let resultsAt = -1, resultsLanded = 0;   // the night's results (#205): when they came up; how many medallions have landed
+let bedShown = false, bedMorning = false;   // tonight's bed scene, and this morning's picture alone, have been
 let morningAt = -1, morningFor = '';   // when her morning line began typing, and for which morning
 function drawMorningScreen() {
   const res = S.g.screen === 'results' && !!S.g.results;
   const cl = S.g.screen === 'cliff' && !!S.g.cliff;
   const on = (res || cl || (S.g.screen === 'morning' && !!S.g.morning)) && PK.ready();
   morningCanvas.style.display = on ? 'block' : 'none';
-  if (!res) { resultsAt = -1; resultsLanded = 0; }
-  if (S.g.screen !== 'morning') morningAt = -1;
+  if (!res) { resultsAt = -1; resultsLanded = 0; bedShown = false; }
+  if (S.g.screen !== 'morning') { morningAt = -1; bedMorning = false; }
   if (!on) return;
+  if (bedOn() && !bedScene()!.dev) return;   // in bed with her (#626), over this
+  if (res && S.g.results!.bed && !bedShown && bedLiveNow()) {   // the night ends in bed: the scene first, then the results
+    bedShown = true; const r = S.g.results!; bedStart(r.bed!, { clock: r.endClock, late: r.endClock >= herBedtime(r.day), mem: (S.g.bedMem ??= {}), done: () => { sfx.level(); resultsAt = -1; } }); return;
+  }
   if (res) {   // her plum window over the night sky; each earned star chimes as its medallion lands
     const now = performance.now() / 1000; if (resultsAt < 0) resultsAt = now;
     const v = resultsView(), r = PK.results(v, now - resultsAt, morningHover);
@@ -1824,9 +1832,10 @@ function drawMorningScreen() {
   if (relicWaits()) {   // the Reliquary first (E3, #536): one of its four, then her morning
     const r = PK.reliquary(reliquaryView(true), performance.now() / 1000); morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits; return;
   }
+  if (morningScene() === 'chest' && !bedMorning) { bedMorning = true; if (bedLiveNow()) { bedStart('morning', { talk: S.g.morning!.talk!, mem: {}, done: () => {} }); return; } }   // her two lines, the picture alone
   const mv = morningView(), nowS2 = performance.now() / 1000;   // her morning line types in (J6), with the blip
   if (morningAt < 0 || morningFor !== mv.her.line + mv.when) { morningAt = nowS2; morningFor = mv.her.line + mv.when; talkReset(); }
-  mv.her.n = Math.floor((nowS2 - morningAt) * T.PROLOGUE_CPS); talkTick(mv.her.line, mv.her.n);
+  mv.her.n = Math.floor((nowS2 - morningAt) * T.PROLOGUE_CPS); if (mv.her.line) talkTick(mv.her.line, mv.her.n);
   const r = PK.morning(morningScene(), mv, morningHover, morningPic(morningScene()), starPics());
   morningCtx.drawImage(r.canvas, 0, 0); morningHits = r.hits;
 }

@@ -8,6 +8,7 @@ import { RUB_AGAIN, type RubScene, type RubWhy } from '../data/massage';
 import { rubStart, setRubPaid } from './massage';
 import { teaseFits, teaseTonight } from './desktease';
 import { startAsk } from './asks';
+import { bedShift } from './bedNight';
 import { addMood, moodTxt } from './meters';
 import { isBossBattle } from './dungeon';
 import { lootHolding } from './loot';
@@ -41,7 +42,7 @@ export function rubFits(): boolean {
     && !n.unplugged && !n.peeking && !n.tp && !n.still && !n.fallen && !n.lap && !n.flee && !n.photo && !n.dropPopup && !n.discardAsk && !n.preMenu && !n.svc && !picksHold() && !tutCur() && !eclipseNow() && n.note?.state !== 'open' && !(n.beat && n.beat.s !== 'done');
 }
 /** The bedroom's hour. A desk tease of that night comes first, and she leaves it 20 minutes. */
-const bedHour = () => { const n = N(); return rubTonight() === 'bed' && (eclipseNight() ? eclHour() : n.clock >= T.RUB_BED_FROM && n.clock < (S.g.rubs?.bed?.why ? T.RUB_BED_LATE : T.RUB_BED_TO) && !(n.clock < T.RUB_BED_TO - T.RUB_AFTER_MOUSE_MIN && teaseTonight()) && n.clock >= (n.teaseEnd ?? -1e9) + T.RUB_AFTER_MOUSE_MIN); };
+const bedHour = () => { const n = N(); return rubTonight() === 'bed' && (eclipseNight() ? eclHour() : n.clock >= T.RUB_BED_FROM && n.clock < (S.g.rubs?.bed?.why ? T.RUB_BED_LATE : T.RUB_BED_TO + bedShift()) && !(n.clock < T.RUB_BED_TO + bedShift() - T.RUB_AFTER_MOUSE_MIN && teaseTonight()) && n.clock >= (n.teaseEnd ?? -1e9) + T.RUB_AFTER_MOUSE_MIN); };
 /** What she does next is go to the bedroom (systems/apartment.ts asks as she picks). */
 export const rubWantsBedroom = () => bedHour();
 /** Is a bath now the one with the wine and his hands; `held`: she is in it, waiting for him. */

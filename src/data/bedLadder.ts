@@ -29,3 +29,6 @@ export const BED_AT = {
 } as const;
 /** Every picture of it (src/assets/scenes/placeholder/night_*.png, tools/art/bed_ladder_pass.py). */
 export const BED_PICS = ['hair', 'awake', 'lift', 'dark', 'asleep', 'duvet', 'mine', 'dark_2x', 'chest'].map(k => `night_${k}`);
+/** The next evening, once he came to bed in time: her text at 20:00, and the status row's words. */
+export const BED_TEXT = "Slept so well. You won't hear from me till nine.";
+export const BED_QUIET_TIP = ['Quiet evening', "You came to bed on time. She won't come to your door.", 'Until 21:00.'] as const;

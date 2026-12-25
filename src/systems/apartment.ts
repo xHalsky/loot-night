@@ -22,6 +22,7 @@ import { sealNoise, sealPace, sealSteps } from './home';
 import { ROOM_ACTIVITY } from '../data/home';
 import { addGoodwill } from './goodwill';
 import { noiseSoon, noiseFull } from './noise';
+import { noVisits } from './bedNight';
 import { rubQuiet, rubWantsBedroom, rubWantsWine, rubBathNow, rubWineDue } from './massageweek';
 
 // Where she is between visits (docs/design/her.md, FNAF layer).
@@ -153,7 +154,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   const a = n.apt;
   a.calm = Math.max(0, a.calm - dt);
   if (a.calm <= 0) a.calmHard = false;
-  const quiet = rubQuiet(); if (quiet) { a.forceDoor = false; a.forceKind = null; }   // after his hands (#623): no visit for an hour
+  const quiet = noVisits(); if (rubQuiet()) { a.forceDoor = false; a.forceKind = null; }   // after his hands (#623), or he came to bed in time last night (#626: what she was coming for waits till 21:00): no visit for an hour
   if (n.pre?.withHer || n.herAsk) return null;   // you're bringing her something, or she waits for it: her routine waits (#93, #88)
   // the Noise rework (#445): full, she drops what she is doing and comes now (a hard calm, the Raid night's, holds; a soft one breaks)
   if (!a.asleep && noiseFull() && !a.calmHard && !quiet) { a.calm = 0; a.forceDoor = false; a.doorFrom = a.moving > 0 ? 'hallway' : a.room; a.moving = 0; a.room = 'hallway'; a.doorCause = 'full'; return 'door'; }

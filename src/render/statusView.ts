@@ -11,6 +11,8 @@ import { rule } from '../systems/tree';
 import { legendOn, setOn } from '../systems/gear';
 import { on } from '../systems/week';
 import { isWitching } from '../systems/affixes';
+import { bedQuiet } from '../systems/bedNight';
+import { BED_QUIET_TIP } from '../data/bedLadder';
 import { fuel, rushOnBosses } from '../systems/fuel';
 import { moodTxt } from '../systems/meters';
 import { wearing } from '../systems/wardrobe';
@@ -83,6 +85,7 @@ export function statusList(): StatusEntry[] {
     if (f.rush > 0) rl.push({ icon: 'can', label: String(f.rush), group: 'rl', tip: tip('Goblin Fuel', 'The party attacks faster. Skills come back sooner.',
       ...(f.billTired || f.billCrash ? [`Then the crash: Tiredness +${f.billTired} and ${f.billCrash} rooms slower.`] : []), ...pause, rooms(f.rush)) });
     if (f.crash > 0) rl.push({ icon: 'crash', label: String(f.crash), bad: true, group: 'rl', tip: tip('Sugar crash', 'The party attacks slower.', ...pause, rooms(f.crash)) }); }
+  if (bedQuiet()) rl.push({ icon: 'moon', label: '21h', group: 'rl', tip: tip(...BED_QUIET_TIP) });   // #626
   if (n.goodDog > 0) timed(rl, 'judge', n.goodDog, T.GOOD_BOY_SEC, ['Good Boy', `He found you a lucky sock: loot goblins show up ${T.GOOD_BOY_GOBLIN} times as often.`]);
   if (n.guilt > 0) timed(rl, 'crash', n.guilt, T.GUILT_SEC, ['Guilt', `She caught you: the party deals ${pc(T.GUILT_DMG)} less damage.`], true);
   if (n.catches > 0) rl.push({ icon: 'caught', label: `${n.catches}x`, bad: true, group: 'rl', tip: tip(...(catchLines(n.catches) as [string, ...string[]]), 'All night.') });   // #498

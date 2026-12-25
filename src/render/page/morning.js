@@ -82,14 +82,14 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   const F = buf('morning', 640, 360); F.I.fill(-1); bind(F);
   // a picture from the game (0.207.0: an own/ file, or the playtests' AI placeholder) is drawn as it is, 1:1 in its own colours
   // (sentinel 100, replaced at the compose); without one, the code-drawn CG (tools/morning2d)
-  const pic = o.pic && sfRGB(o.pic.img), left = !!pic && o.pic.side === 'left';
+  const pic = scene === 'chest' ? bedPlate(o.pic.img) : o.pic && sfRGB(o.pic.img), left = !!pic && o.pic.side === 'left';
   const src = MORNING_IDX[scene] || MORNING_IDX.green;
   if (pic) F.I.fill(100); else if (src) F.I.set(src);
   // the caption: narration in the caught window's night plum
   const cx = 8, cy = 322, cw = 424, ch = 30;
-  win9(cx, cy, cw, ch, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac });
-  heart9(cx + 7, cy + 12, true);
+  if (scene !== 'chest') { win9(cx, cy, cw, ch, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac }); heart9(cx + 7, cy + 12, true); }   // on his chest (#626): the picture and her words say it
   wrap9(MORNING_CAPTION[scene] || '', cw - 30).slice(0, 2).forEach((l, k, a) => text(l, cx + 19, cy + (a.length > 1 ? 8 : 12) + k * 9, 'tiny', C9.beige));
+  if (data.say) fmBubble(data.say.line, TZ_ART.x + data.say.at[0], TZ_ART.y + data.say.at[1], 210, false);
   // her morning line (J6, 0.236.0; evenings.md §6): her beige paper with her name on the pink tab, over the caption's left end
   // (free in every scene: the summary and the photos keep to the right or above), her words in the dialogue face, typed in
   // (data.her.n characters). No lined rules: at this pitch they would cross the descenders
@@ -118,7 +118,7 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   win9(sx, sy, sw, sh);
   tab9(sx + 8, sy - 9, data.replay ? data.night + ', again' : data.night + ' morning');
   let y = sy + 8;
-  text(data.replay ? 'Unplugged' : ({ green: 'Good morning', yellow: 'Morning', red: 'Rough morning' }[scene] || 'Morning'), sx + pad, y, 'head', data.replay ? C9.crimson : C9.plum);   // the head line follows how the night ended
+  text(data.replay ? 'Unplugged' : ({ chest: 'Good morning', green: 'Good morning', yellow: 'Morning', red: 'Rough morning' }[scene] || 'Morning'), sx + pad, y, 'head', data.replay ? C9.crimson : C9.plum);   // the head line follows how the night ended
   text((data.when || 'Tue 07:40').replace(/^\w+ /, ''), sx + sw - pad, y + 3, 'tiny', C9.brown, { align: 'r' });
   y += 18; rule9(sx + 6, y, sw - 12); y += 6;
   if (repL.length) { sect9(sx + pad, y, 'SHE PULLED THE PLUG', C9.crimson); y += 11; repL.forEach((l) => { text(l, sx + pad, y, 'tiny', C9.plum); y += 9; }); y += 4; }

@@ -313,7 +313,7 @@ export interface Night {
   ecl?: { fight?: boolean; killed?: boolean; lost?: boolean; tries?: number; at?: number };   // totality tonight (E3, #536): his fight is on, he fell, the Reliquary lost to a wipe
   relic?: { on: 'floor' | 'carried'; x: number; fl: number; t: number; hold?: number; held?: boolean };         // the Ascendant Reliquary tonight, not banked yet (t: seconds as it is)
   rub?: import('../systems/massage').Rub | null;   // he is with her, rubbing her feet (#621)
-  rubEnd?: number; rubAsked?: true; teaseEnd?: number;   // the clock when tonight's massage, and tonight's desk tease, ended; she has asked for a massage tonight
+  rubEnd?: number; rubAsked?: true; bedQuiet?: 'due' | 'told'; teaseEnd?: number;   // the clock when tonight's massage, and tonight's desk tease, ended; she has asked for a massage tonight
   deskTease?: import('../systems/desktease').TeaseNow | null;   // a desk tease is on (#602)
   beat?: { s: 'due' | 'on' | 'cg' | 'done'; t: number; look: number; asleep?: boolean; took?: boolean; stamp?: number; out?: string };   // the drop beat (E4, #537): its stage, its clock, seconds looked at her (real)
   holding?: boolean;                                                             // Space is down on the Reliquary
@@ -478,6 +478,7 @@ export interface Results {
   bedtime?: boolean;               // the night ended at its set time (Monday, 01:00), as a Sleep
   day: number;                     // the day just played (#56); unplugged: it is played again
   endClock: number; stars: number; depth: number; prevRecord: number;
+  bed?: import('../data/bedLadder').BedRung;   // he came to bed (#626): with her, late, very late
   debtBefore: number; debtAfter: number; mood: number; caught: boolean; catches?: number;   // catches: how many times she caught you (J6, her morning line)
   cans?: number;                   // the cans he drank that night (#551, her dawn line)
   q4?: number;                     // $ Q4 paid that night (#55)
@@ -529,7 +530,7 @@ export interface GameState {
   screen: Screen; paused: boolean; debug: boolean; timeScale: number;
   realLifeOff: boolean;   // debug (#52, 1.1): nobody is home; the RPG runs alone (not saved)
   results: Results | null;
-  morning: { paid: number; listings: number; chest: Item | null; chestWaits: boolean; trust: boolean; breakfast: boolean } | null;   // a reward per star (#54)
+  morning: { paid: number; listings: number; chest: Item | null; chestWaits: boolean; trust: boolean; breakfast: boolean; talk?: [string, string] } | null;   // a reward per star (#54)
   herWeek?: { week: number; rude: number; bedKept: number; bedBroken: number; work?: number; catches?: number; dawns?: number; dawnRun?: number; unplugs?: number;
     last?: { day: number; end: string; caught: number; kept: boolean; broken: boolean } | null };   // her memory of this week (0.229.0, her-asides §4 and §4b): rude answers, bed promises kept and broken (saved; a new week starts it again). Her evening lines read it (next batch)
   evening?: { used: string[]; arc: Partial<Record<'tue' | 'thu' | 'sat', 'warm' | 'quick' | 'rude'>>; seed: number; n: number };   // her evenings (J3, 0.233.0; evenings.md §2): the scenes shown (never again in this save), the arc's answers, the save's own dice, evenings played (saved)
@@ -539,6 +540,8 @@ export interface GameState {
   carry?: { goodwill: number; drops: BagEntry[] };
   herThread?: ChatLine[]; boysThread?: ChatLine[]; herSeen?: number; boysSeen?: number;
   photosSent?: string[];   // her weekday selfies sent this save (0.368.0): each once a save
+  bedMem?: import('../systems/bedLadder').BedMem;   // what she remembers of their nights (#625): lines, labels, the mornings' pairs
+  bedEvening?: boolean;   // he came to bed in time last night (#626): tonight starts quiet
   rubs?: Partial<Record<import('../data/massage').RubScene, { done?: true; day: number; why?: import('../data/massage').RubWhy; n?: number }>>;   // the foot massages (#623, #624): finished, or the night he last failed her and why
   teased?: import('../data/teases').DeskTease[];   // the desk teases (#602) spent this save: each once a save
   fakes?: ('A' | 'B' | 'D')[];   // the fakeouts (#527) spent this save: each once a save
