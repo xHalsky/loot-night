@@ -76,6 +76,7 @@ fixed by kind (as listed), never by when it started, so icons don't shuffle.
 | **Tired** (new) | Tired 30+ (`TIRED_YAWN`) | the number, "72" | crimson |
 | **Sharp ears** (new) | `n.sharpEars > 0` | seconds | green |
 | **Wired** (new) | `n.wired` | "night" | green |
+| **Quiet evening** (#626) | `bedQuiet()`: he came to bed in time last night, until 21:00 | "21:00" | green |
 | **Witching Hour** (new) | `isWitching()` (from Friday, 01:00 on) | "dawn" | green |
 
 New icons are 11 × 11 in `kit.js`'s ICON set, in the manner of `can` and `crash`: a headset (Zone), a drooping eye (Tired), an ear (Sharp
@@ -120,6 +121,7 @@ Drafts (the builder fixes the numbers and the facts):
 | Tired | Title "Tired 72". Then only what applies now, then the next step: 30+ "You yawn now and then." 50+ "Your eyes start to close: click or press any key to snap awake." 70+ "The party misses more often. Flow builds slower. You get less time to answer her and the phone." 90+ "Your eyes close more often." Next: "At 90: your eyes close more often." Last: "A Goblin Fuel sets it to 0. The crash brings some back." (F2, F3: Tiredness never calls her) |
 | Sharp ears | "You hear her footsteps sooner and louder." |
 | Wired | "No microsleeps for the rest of the night." |
+| Quiet evening | "You came to bed on time. She won't come to your door." "Until 21:00." |
 | Witching Hour | The desk's own witching tooltip, plus "Until dawn." |
 | She heard you | "You cheered at the screen." "She's coming to check." "Until she comes to the door." |
 | Caught Nx | What the next catch costs, from the rules (visits.ts `caught`): "The next catch: Mood -10." after one; from two on "The next catch: she turns the monitor off." "Flow resets. Mood -25."; then "Guilt again: the party deals 10% less damage for 30 s." "All night." (the Goblin Fury tee halves the Mood) |

@@ -182,6 +182,8 @@ view, and her threats keep full speed either way.
 
 **How a night ends.**
 
+A night that ends in bed plays a scene with her first, and before 03:00 leaves no sleep debt: [bed-ladder.md](bed-ladder.md) (#626).
+
 | Ending | Trigger | A run still going | Bag | Sleep debt |
 |---|---|---|---|---|
 | Sleep | Power button "Sleep" on the taskbar; allowed from `EARLIEST_SLEEP` (23:00), not mid-battle | Banked, floor loot included | Kept | +1 per 15 min past bedtime (01:00), −1 per 15 min before it |
