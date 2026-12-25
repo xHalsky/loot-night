@@ -3,6 +3,22 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.445.0 (2026-12-25)
+
+**The towel comes in the weekend** (#630). It takes the place of the save's first towel request, once a save.
+
+- At the end of the first weekend bath in which he hasn't finished the massage: Sunday's if he did it on Saturday, else Saturday's. A bath with a finished massage has no towel request at all.
+- On Sunday she has that bath before the Eclipse, never in it.
+- She asks through the door as before, one answer, and his answer starts the scene. No 10 s away card.
+- It pays the towel's Goodwill, given or teased. Ignored it costs what it did, and she asks again at the next such bath. The same if the party falls first, and that costs nothing.
+- If he ignored the wine on Saturday she gets it herself, as before, and goes back into the water. So the towel still comes that night, and Sunday stays free for the massage's second try.
+- Done, it is in the save at once: a reload doesn't bring it back.
+- After the splash he drips in the webcam for a while.
+- Before the Eclipse the bedroom massage she still wants comes before a look at his door.
+- Good bot, 16 seeded weeks before and after, the massage done on Saturday (12 for the seconds away). Saturday: the same. Sunday: visits 11.3 -> 15.2, depth 10.9 -> 10.4, stars 2.6 -> 2.3, 29 -> 52 s away from the raid, no catches. The visits are not the scene's: her bath used to fall in the Eclipse and keep her from his door for two minutes.
+- 8 weeks with the wine ignored: the scene on Saturday in all 8. Saturday's visits 12.5 -> 11.8, Sunday's 10.6 -> 10.5.
+- The standard sims are byte for byte the same.
+
 ## 0.444.0 (2026-12-25)
 
 **The towel: she comes up out of the foam for it** (#629). The scene with both its endings, from the dev panel. No rule of the night changes: seeded sims byte for byte the same.
