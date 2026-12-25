@@ -15,11 +15,12 @@ const begin = (k: Kind) => { heard = []; lines = []; lk = 0; handStart(k); retur
 S.g = initialState(); S.g.day = 2; startNight(); S.g.howto = false; S.g.voice = null; for (let i = 0; i < 60; i++) step(DT);
 O.setLotionSkin((x, y) => x >= 230 && x < 490 && y >= 130 && y < 250);
 /** Everything her side of the night and the save hold, that a scene must leave alone. */
-const mine = () => { const n = N(); return JSON.stringify([S.g.goodwill, S.g.cash, S.g.teased, S.g.rubs, n.visit.stage, Math.round(n.apt.t), n.apt.activity, S.g.night!.herAsk]); };
+const mine = () => { const n = N(); return JSON.stringify([S.g.goodwill, S.g.cash, S.g.teased, S.g.rubs, n.visit.stage, n.apt.activity, S.g.night!.herAsk]); };
 const KINDS: Kind[] = ['photo', 'tights', 'lotion'], LONG: Record<Kind, number> = { photo: 80, tights: 40, lotion: 85 };
 for (const k of KINDS) {
-  const was = mine(), saved = store.get('lootnight.save.v3'); begin(k); const a = N().threat; let t = 0, loud = 0; while (handNow() && t < 200) { tick(); t += DT; if (handNow()) loud = Math.max(loud, N().noise); } ok(!handNow() && t < LONG[k], `${k}: left alone it ends by itself after ${t.toFixed(0)} s`);
-  ok(mine() === was && store.get('lootnight.save.v3') === saved, `${k}: the Goodwill, the money, the flat and the save are as they were`); ok(N().threat > a, `${k}: the night ran on`); ok(loud === 0, `${k}: no Noise meanwhile`);
+  const was = mine(), left = N().apt.t, saved = store.get('lootnight.save.v3'); begin(k); const a = N().threat; let t = 0, loud = 0; while (handNow() && t < 200) { tick(); t += DT; if (handNow()) loud = Math.max(loud, N().noise); } ok(!handNow() && t < LONG[k], `${k}: left alone it ends by itself after ${t.toFixed(0)} s`);
+  const ran = Math.abs(left - N().apt.t); if (process.env.RAN) console.log('RAN', k, (ran * 60).toFixed(2), 'frames');
+  ok(mine() === was && ran <= 2.01 * DT && store.get('lootnight.save.v3') === saved, `${k}: the Goodwill, the money, the flat and the save are as they were`); ok(N().threat > a, `${k}: the night ran on`); ok(loud === 0, `${k}: no Noise meanwhile`);
   const h = begin(k); till(() => h.t > 0.4, 2); handEsc(); ok(till(() => !handNow(), 1), `${k}: Esc ends it`);
 }
 // the photos: what is really in the frame
