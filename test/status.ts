@@ -21,7 +21,7 @@ const T_ = T as any;
 
 function clear() {
   Object.assign(n, { fuel: { rush: 0, crash: 0, cans: 0, billTired: 0, billCrash: 0 }, lastStand: 0, taunt: 0, ward: 0, smoke: 0, heist: 0, sanctuary: 0, frenzy: [], goodDog: 0,
-    guilt: 0, sulk: 0, headset: false, zone: 0, tired: 0, sharpEars: 0, partyBuffs: [], clock: 20 * 60, rpChecks: [], catches: 0 });
+    guilt: 0, sulk: 0, headset: false, zone: 0, tired: 0, sharpEars: 0, partyBuffs: [], clock: 20 * 60, bedQuiet: undefined, rpChecks: [], catches: 0 });
   if (n.run) n.run.blessings = [];
 }
 const titles = () => statusList().map(e => e.tip.split('\n')[0]);
@@ -47,6 +47,7 @@ const ENTRIES: [string, 'aoj' | 'rl', () => void][] = [
   ['Zone', 'rl', () => { n.headset = true; n.zone = 0.3; }],
   ['Tired', 'rl', () => { n.tired = 72; }],
   ['Sharp ears', 'rl', () => { n.sharpEars = 100; }],
+  ['Quiet evening', 'rl', () => { n.bedQuiet = 'told'; }],   // #626
   ['Witching Hour', 'rl', () => { n.clock = T.WITCHING_FROM + 10; }],
 ];
 for (const [name, group, set] of ENTRIES) {
@@ -88,11 +89,12 @@ ok(statusList()[0].tip.includes('40%'), 'Smoke Bomb reads SMOKE_MISS at draw tim
 
 // the cap: everything on at once folds into "+N", naming each hidden entry
 clear(); for (const [, , set] of ENTRIES) set();
-const all = ENTRIES.length, list = statusList();   // every entry on (RP10: Afterglow went with its card)
+const ALL = ENTRIES.filter(([name]) => name !== 'Quiet evening');   // it ends at 21:00, the Witching Hour starts after it
+const all = ALL.length, list = statusList();   // every entry on (RP10: Afterglow went with its card)
 ok(list.length === STATUS_CAP, `with ${all} on: ${STATUS_CAP} slots`);
 const more = list[list.length - 1];
 ok(more.more === all - (STATUS_CAP - 1), `the 12th is "+${all - (STATUS_CAP - 1)}"`);
-const hidden = ENTRIES.slice(STATUS_CAP - 1).map(([name]) => name);
+const hidden = ALL.slice(STATUS_CAP - 1).map(([name]) => name);
 ok(hidden.every(name => more.tip.includes(name)), `"+N" names every hidden entry (${hidden.join(', ')})`);
 ok(more.tip.split('\n').slice(1).every(l => l.includes(': ')), '"+N": each hidden entry with its one line');
 ok(capStatus(list.slice(0, 5)).length === 5, 'under the cap nothing folds');

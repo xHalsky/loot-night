@@ -14,6 +14,27 @@ Spec: `claude/loot-night-bed-ladder.md` (design chat, 2026-12-25). The page and 
 - Gold labels after 1.6 s the first time in a save, later only after 4 s of doing nothing. No line the same two nights in a row.
 - Everything under it waits. Its dice are its own.
 
+## Coming to bed, and what it pays (#626; `src/systems/bedNight.ts`)
+
+He comes to bed with Sleep, with "Coming, babe", or when Monday ends by itself at 01:00.
+
+| Rung | When | Scene | It pays |
+|---|---|---|---|
+| 1, with her | until 30 minutes after her bedtime: 00:30, on Saturday and Sunday 01:30 | hair, lamp, kiss | the next night no visit from 20:00 to 21:00, and no sleep debt from this night |
+| 2, late | after that, until 03:00 | the duvet | no sleep debt from this night |
+| 3, very late | after 03:00 | she mumbles | as before |
+
+- The run is settled and the pay booked first. Then the scene, the night's results, the morning.
+- It pays for coming to bed, not for the scene: Esc pays the same.
+- Her Mood red: she is on the couch, no scene and no pay. "Coming, babe" is always good.
+- Unplugged, dawn, and out cold after the 4th can: none, as before.
+- **Rung 1 leaves no sleep debt either** (the build's call): on the weekend it reaches to 01:30, and coming at 01:15 must not cost more than coming at 01:45.
+- **The quiet hour** is about her visits only. Her text at 20:00: "Slept so well. You won't hear from me till nine." The status row shows "Quiet evening" until 21:00. The visit a night's step is waiting for keeps its turn and comes after 21:00. The phone, the dog, her texts and Excel go on.
+- The big desk tease waits until 21:00. The massage behind it waits 40 minutes longer too.
+- A night unplugged is played again and keeps its quiet hour. A reload keeps it.
+- **The morning after 1 and 2** is `chest` in place of the green and the yellow one: the picture alone with her two lines, then the summary over it. The first pair always comes first, the duvet's pair only after the duvet, each once before any comes again.
+- A release without the pictures shows no scene and the old mornings. The pay stays.
+
 ## How it is drawn (`src/render/page/bed.js`, `src/render/bedLadderView.ts`)
 
 - In the zip's frame, 1:1. Three sets of 48 colours: the lamp, the moonlight, the morning.
@@ -22,4 +43,4 @@ Spec: `claude/loot-night-bed-ladder.md` (design chat, 2026-12-25). The page and 
 - `tools/art/bed_ladder_pass.py` bakes the pictures, `tools/sfx/bed.py` the sounds (synthesised stand-ins).
 - Every picture is an AI placeholder. A release without them shows no scene.
 
-`test/bedladder.ts` holds the rules, `test/bedladder.py` the picture in Chrome and Firefox.
+`test/bedladder.ts` and `test/bednight.ts` hold the rules, `test/bednight.py` a real night's end in Chrome, `test/bedladder.py` the picture in Chrome and Firefox.
