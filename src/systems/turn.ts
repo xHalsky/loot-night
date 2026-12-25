@@ -95,6 +95,7 @@ export function updateTurn(dt: number) {
     if (t.t <= 0) {   // Excel opens by itself: he said he was working
       if ((t.re ?? 0) < (t.shut ?? 0)) { t.shut = t.re; logStep('window closed'); }   // (a reply cut short by the clock: it has closed)
       t.stage = 'excel'; t.t = 0; t.excelOn = true; logStep('excel opening');
+      if (n.preMenu === 'phone') n.preMenu = null;   // #363: the phone goes down: no thought opens over it, so `lie` was dropped, and `cover` and `back` with it
       if (n.monitor === 'rpg') altTab();
     }
     return;
@@ -102,6 +103,7 @@ export function updateTurn(dt: number) {
   // `lie` (his stopping thought, T7) comes only once Excel is up and nothing else is modal: it holds the night, and a switch
   // started under one never finished (the alt-tab blackout swallowed the click: #283)
   if (!t.lie && n.monitor === 'excel' && !n.switching) { t.lie = true; logStep('excel up'); tut('lie'); logStep('lie asked'); }
+  else if (n.monitor === 'excel' && !n.switching && !banked('lie')) tut('lie');   // #363: let go once (her photo open over it): asked again while he is here
   // excel: her routine stays held until he is back at the game (after his time in Excel), or this long in it
   if (n.monitor === 'excel') { t.seenExcel = true; t.t += dt; }
   if ((t.seenExcel && n.monitor === 'rpg' && !n.switching) || t.t >= T.TURN_EXCEL_MAX_SEC) {

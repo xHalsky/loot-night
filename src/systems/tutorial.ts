@@ -245,8 +245,9 @@ export function tutCur() { return cur ? { id: cur.id, def: TUT[cur.id], kind: st
 /** The step that has just been done, for the keycap's TUT_FLASH_SEC flash. */
 export function tutGhost() { return ghost ? { id: ghost.c.id, def: TUT[ghost.c.id], kind: stepKind(ghost.c.id)!, arg: ghost.c.arg, t: ghost.c.t, first: false, title: ghost.c.title ?? TUT[ghost.c.id].title, body: ghost.c.body ?? TUT[ghost.c.id].body } : null; }
 const up = () => !!cur && !sceneNow;
-/** The game under a do step: paused (0); her first footsteps at STEP_SLOW; dog, tease and lap at full speed. */
-export const tutScale = () => (!up() || stepKind(cur!.id) !== 'do' || RUNS.has(cur!.id) ? 1 : cur!.id === 'steps' ? T.STEP_SLOW : 0);
+/** The game under a do step: paused (0); her first footsteps at STEP_SLOW; dog, tease and lap at full speed. Never while the screen
+ *  switches (#363): the switch runs in game time and takes every key and click, so a step pausing it froze the night for good. */
+export const tutScale = () => (!up() || S.g.night?.switching || stepKind(cur!.id) !== 'do' || RUNS.has(cur!.id) ? 1 : cur!.id === 'steps' ? T.STEP_SLOW : 0);
 /** A see step or a story page holds the night (the game waits; a click, Space or Enter goes on). */
 export const tutHolds = () => up() && stepKind(cur!.id) !== 'do';
 /** No close any more (§2): kept for the callers; a do step ignores it, a see or story step ends as its last click would. */

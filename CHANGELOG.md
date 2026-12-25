@@ -3,6 +3,18 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.453.5 (2026-12-26)
+
+**Monday's hiding steps always come, and the 21:00 freeze is gone** (Fixes #363).
+
+- Leaving Excel within 0.5 s of closing his thought about the lie: `cover` never opened, and with it `clear`, `listen` and the lean's steps were lost for the night.
+- Leaving 0.5 to 2 s after it, or pressing Tab while `cover` was up: the step paused the game in the middle of the screen's switch, which runs in game time and takes every key and click. The night was frozen; the only ways out were a reload or Tutorials off in the pause menu.
+- Now a step never pauses a switch (`tutScale`), `cover` never opens or stays in one, and if he left Excel before it, it comes on her guided first visit, once he has hidden, with `clear` after it. `back` is banked unshown: he did it himself.
+- The phone still in his hand at 21:00 (Monday's photo teaches picking it up, nothing teaches putting it down): no thought opens over it, so `lie` was dropped, and `cover` and `back` with it. Excel opening puts the phone down now, and `lie` is asked again while he is in Excel.
+- `steps` itself could be lost: a wipe's scene over her first visit hid the lesson, and the one safe visit was spent. The next one caught him untaught. Now she sets out only when the lesson can show (`TUT_GUIDED_HOLD_SEC`, 90 s at most), and if it still didn't, she comes again, just as safe.
+- Nothing changes for a player who waits: lie, cover, back, steps, clear.
+- New `test/turnsteps.ts` (the rules: five moments of leaving, a wipe's scene before and during her visit) and `test/turnsteps.py` (Chrome, the real Tab). Seeded sims byte for byte the same.
+
 ## 0.453.4 (2026-12-26)
 
 **The PC is silent in the cuddle on the couch too** (#650, Paweł). It is out of the room like the massage and the bath, but was not on that list.

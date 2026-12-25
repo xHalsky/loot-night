@@ -1,6 +1,6 @@
 import { T } from '../config/tuning';
 import { S, N, type Night } from '../core/state';
-import { tut, tutPending, tutSetup, banked, tutTests, tutRan, setTutWatch, setTutResolve, tutCur, tutOn, tutNote, tutNow } from './tutorial';
+import { tut, tutDid, tutorialBlocked, tutPending, tutSetup, banked, tutTests, tutRan, setTutWatch, setTutResolve, tutCur, tutOn, tutNote, tutNow } from './tutorial';
 import { rules, on } from './week';
 import { canWear } from './gear';
 import { bagFree } from './loot';
@@ -35,7 +35,7 @@ import type { NodeId } from '../data/trees';
 // it changes), so a dropped one waits for the next time its trigger happens (rule 3).
 
 let night: Night | null = null;
-let W = { shout: false, noise: 0, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, goodnight: false, monPhoto: false, photo: false, sawItem: false, dropId: '', dropAt: 0, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false, rlStatus: false };
+let W = { shout: false, noise: 0, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', first: true, withHer: false, visitEnd: -1e9, yawn: 0, goodwill: 0, batt: 100, asleep: false, raidOk: false, goodnight: false, monPhoto: false, photo: false, sawItem: false, dropId: '', dropAt: 0, bedAsk: false, phase: '', loc: '', clock: 0, hearts: 5, flowStep: 0, heardAt: 0, activity: '', bagFull: false, floor: 1, zoneSeq: zoneMove.seq, wallet: 0, visit: 'idle', battleAt: -1, dungeonSec: 0, guided: false, guideAt: -1e9, guideWait: 0, hold: false, souls: 0, clearAt: -1e9, rt: 0, thrown: false, rlStatus: false };
 const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
 
 /** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
@@ -70,7 +70,7 @@ tutTests({
   home: { done: () => !!N().tp || N().location === 'town', valid: () => N().phase === 'mapChoice' },   // O5: done at the click, the portal's scene starts
   merchant: { done: () => N().svc === 'merchant', valid: () => N().location === 'town' },
   phone: { done: () => N().preMenu === 'phone' || N().game?.kind === 'phone', valid: () => !N().game && N().preMenu !== 'phone' },   // picked up: the idle phone comes up into his hand (preMenu), a call or text opens a game
-  cover: { mark: () => q4YouCells(), done: c => { const k = q4YouCells(); return k >= c.mark + 3 || k < c.mark; }, valid: () => N().monitor === 'excel' },
+  cover: { mark: () => q4YouCells(), done: c => { const k = q4YouCells(); return k >= c.mark + 3 || k < c.mark; }, valid: () => N().monitor === 'excel' && !N().switching },   // #363: he left Excel (or is leaving): it goes unbanked and comes back on her visit
   // T5 (#284): done when the switch back STARTS, like `steps` and `chatTab` (not when it ends): the blackout runs in game time, and under the
   // Lesson's crawl it lasted four times as long (about 8 s with the callout still up and every input swallowed): the other cause of "only Tab works"
   clear: { done: () => (N().monitor === 'rpg' && !N().switching) || N().switching?.to === 'rpg', valid: () => true },
@@ -162,7 +162,7 @@ export function tutWatch(dt: number) {
   const n = N(), g = S.g, r = rules();
   if (night !== n) {   // a new night: fresh edges
     night = n;
-    W = { shout: false, noise: n.noise, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, goodnight: false, monPhoto: !!n.monPhoto, photo: false, sawItem: false, dropId: '', dropAt: 0, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, hold: false, souls: g.mats, clearAt: -1e9, rt: 0, rlStatus: false };
+    W = { shout: false, noise: n.noise, chatForce: false, snackForce: false, cansForce: false, cuddleForce: false, kind: '', thrown: false, first: true, withHer: false, visitEnd: -1e9, yawn: n.yawn, goodwill: g.goodwill, batt: n.home?.batt ?? 100, asleep: n.apt.asleep, raidOk: false, goodnight: false, monPhoto: !!n.monPhoto, photo: false, sawItem: false, dropId: '', dropAt: 0, bedAsk: false, phase: n.phase, loc: n.location, clock: n.clock, hearts: hearts(n), flowStep: Math.floor(n.flow / T.FLOW_GLOW_STEP), heardAt: n.apt.heardAt, activity: n.apt.activity, bagFull: bagFree() <= 0, floor: n.floor, zoneSeq: zoneMove.seq, wallet: g.cash, visit: n.visit.stage, battleAt: -1, dungeonSec: 0, guided: false, guideAt: -1e9, guideWait: 0, hold: false, souls: g.mats, clearAt: -1e9, rt: 0, rlStatus: false };
   }
   if (g.voice || g.howto) return;   // the night hasn't started: Let's go first
   W.rt += dt;
@@ -177,6 +177,7 @@ export function tutWatch(dt: number) {
     if (banked('lie')) tut('cover');   // after `lie` (A1, 0.247.0: with the clear window both come due together; the order was the 20 s spacing's luck)
     if (banked('cover') || n.turn.t >= 25) tut('back');
   }
+  if (n.turn?.stage === 'done' && n.turn.seenExcel && n.monitor === 'rpg' && !banked('back')) tutDid('back');   // #363: he went back to the game by himself: he knows; `clear` names Tab
 
   // ---- the party
   if (n.location === 'dungeon') W.dungeonSec += dt;
@@ -230,18 +231,25 @@ export function tutWatch(dt: number) {
   W.bagFull = full;
 
   // ---- her: the guided first visit (steps, cover, clear): scripted within 2 minutes, it can't catch him
-  if (tutPending('steps') && on('her') && !n.visit.safe) {
-    const a = n.apt, tn = n.turn;
+  if (tutPending('steps') && on('her')) {
+    const a = n.apt, tn = n.turn, idle = n.visit.stage === 'idle';
+    if (idle && W.guided && W.visit !== 'idle') {   // #363: her visit ended and `steps` never showed (a wipe's scene owned the screen, a phone was up)
+      if (n.monitor === 'excel') tutDid('steps');   // ...but he hid by himself: he knows
+      else { W.guided = false; W.guideAt = n.threat; W.guideWait = 0; }   // she comes again, as safe as the first time
+    }
     // the first Monday (#272): she comes TURN_FIRST_VISIT_SEC after the turn is done; otherwise once the party has been down a while
-    const ready = tn ? tn.stage === 'done' && n.threat - (tn.doneAt ?? n.threat) >= T.TURN_FIRST_VISIT_SEC : n.location === 'dungeon' && W.dungeonSec >= T.TUT_GUIDED_AFTER_SEC;
-    if (n.visit.stage === 'idle' && !W.guided) {
-      if (!ready && (tn || W.rt < T.TUT_GUIDED_MAX_SEC)) a.lastVisitEnd = n.threat;   // she waits: the party is just getting going
+    const ready = (tn ? tn.stage === 'done' && n.threat - (tn.doneAt ?? n.threat) >= T.TURN_FIRST_VISIT_SEC : n.location === 'dungeon' && W.dungeonSec >= T.TUT_GUIDED_AFTER_SEC) && n.threat - W.guideAt >= T.TURN_FIRST_VISIT_SEC;
+    if (idle && !W.guided) {
+      if (!ready && (tn || W.guideAt > -1e8 || W.rt < T.TUT_GUIDED_MAX_SEC)) a.lastVisitEnd = n.threat;   // she waits: the party is just getting going
       else { W.guided = true; a.forceKind = 'peek'; n.firstSafe = 'peek'; sendHerSoon(); }
+    } else if (idle && !a.asleep && n.firstSafe === 'peek' && W.guideWait < T.TUT_GUIDED_HOLD_SEC) {   // #363: she sets out only when the lesson can show: no scene, no step, the game in front of him
+      const free = !tutorialBlocked() && !tutCur() && n.monitor === 'rpg' && !n.switching && !n.game && !n.lean;
+      a.forceDoor = free; if (!free) { W.guideWait += dt; a.t = Math.max(a.t, 0.5); }
     }
   }
   const inVisit = ['hall', 'handle', 'in'].includes(n.visit.stage);
-  if (inVisit && n.monitor === 'excel' && !n.turn) tut('cover');
-  if (n.visit.stage === 'idle' && W.visit === 'in' && n.monitor === 'excel' && (banked('cover') || tutRan('cover'))) { tut('clear'); W.clearAt = W.rt; }
+  if (inVisit && n.monitor === 'excel' && !n.switching && (!n.turn || n.turn.stage === 'done')) tut('cover');   // #363: the first Monday too, if he left Excel before the turn's own `cover`
+  if (n.visit.stage === 'idle' && W.visit === 'in' && n.monitor === 'excel' && (banked('cover') || tutRan('cover') || banked('steps'))) { tut('clear'); W.clearAt = W.rt; }
   if (n.apt.heardAt !== W.heardAt && banked('clear') && W.rt - W.clearAt >= 2) tut('listen');   // O5 (§6): her next sound once the screen is back
   if (n.visit.kind === 'snack' && n.visit.stage === 'in' && n.visit.result === 'offer') tut('snack');
   if (hearts(n) < W.hearts) tut('mood');

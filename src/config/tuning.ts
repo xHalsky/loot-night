@@ -865,6 +865,7 @@ export const T = {
   TUT_POINTER_FILL_CHARS: 45,     // a {placeholder} counts as this many characters (filled in when it shows)
   TUT_SHOWS_MAX: 2,               // closed without doing it: shown once more, then banked
   TUT_GUIDED_AFTER_SEC: 40,       // the guided first visit (#195): she comes once the party has been down this long...
+  TUT_GUIDED_HOLD_SEC: 90,        // ...and she waits this long at most for a clear screen (a wipe's scene, a step, Excel in front), so `steps` can show (#363)
   TUT_GUIDED_MAX_SEC: 120,        // ...or this long after Let's go, whichever is first (within 2 minutes, safe). The first Monday has the turn instead: TURN_FIRST_VISIT_SEC after it (#272)
   // --- T5 (#284: no dead controls on tutorial windows) and T6 (#285: Esc closes the top window first) ---
   TUT_STEPS_WAIT_SEC: 12,         // the guided visit never waits forever (T5 5.1, *start*): `steps` is up this many real seconds, then it closes unbanked, her visit runs at full speed, and it shows once more next visit

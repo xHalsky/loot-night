@@ -426,6 +426,7 @@ happening.
       first enemy is in reach; Dutch's slot 1) · `loot` (do, `FIRST_DROP_BEAT_SEC` (1 s) after the first drop lands, and 2 s after `skills` at the soonest) · `gear` (do, `GEAR_STEP_DELAY_SEC` (5 s) of game time after the pickup, at the first calm moment: no enemy, no scene, no step, no item in his hand; if he wears the item first, or it leaves the bag any other way, it is banked silently and never shows) · `path` (do, the first floor map) ·
       `home` (do, the first map after a floor that dropped loot, the town portal) · `merchant` (do, back in town with an item in the bag).
     - *The lie* (the first calm moment after 21:00): `lie` (story, rev 2) · `cover` (do, three cells) · `back` (do, Tab).
+      He left Excel before `cover` (#363): it comes on the guided first visit, after `steps`, and `clear` after it; `back` is banked unshown.
     - *Her:* `steps` (do, the guided first visit 30 s after `back`, `TURN_FIRST_VISIT_SEC`; the safe first chance, it can't catch him; no give-up
       timer) · `clear` (do, she has left: "Working hard? Cute.") · `listen` (see, her next sound, ringing the last-heard line) · `lean1`
       (do, her TV on the couch, or her yoga video: his thought says which, #551; the first stretch scripted at a yoga's length with no visit while it lasts) · `lean2` (do, leaning) ·
