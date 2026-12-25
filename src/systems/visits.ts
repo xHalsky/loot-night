@@ -30,7 +30,7 @@ import { updatePromises } from './promises';
 import { maybeLap } from './lap';
 import { maxHp } from './stats';
 import { turnHolds } from './turn';
-import { updateApartment, afterVisit, sendHerSoon, hearsApartment, hearsHallway, initApartment, aptAmbience, herStageCues } from './apartment';
+import { updateApartment, afterVisit, herDressing, sendHerSoon, hearsApartment, hearsHallway, initApartment, aptAmbience, herStageCues } from './apartment';
 import { hasLife } from './affixes';
 import { startCuddle } from './cuddle';
 import { sealSteps } from './home';
@@ -276,7 +276,7 @@ function teaseDue(dt: number): 'tease' | 'bed' | null {
   const n = N(), tz = n.tease, a = n.apt;
   if (!realLifeFree(true) || S.g.realLifeOff || n.herAsk) return null;   // one demand at a time, but a boss wind-up is fair game
   if (on('comeToBed') && !tz.bedDone && a.asleep && n.clock >= Math.max(tz.bedAt, T.BEDTIME)) { tz.bedDone = true; return 'bed'; }
-  if (!(on('tease') || wearing('cathoodie')) || tz.left <= 0 || a.asleep || wet(a.activity) || a.moving > 0 || n.clock >= bedAt()) return null;
+  if (!(on('tease') || wearing('cathoodie')) || tz.left <= 0 || a.asleep || wet(a.activity) || herDressing() || a.moving > 0 || n.clock >= bedAt()) return null;
   const hot = n.enemies.some(e => (e.wind ?? 0) > 0 && e.hp > 0) || n.floorLoot.some(l => l.entry.kind === 'item' && l.entry.item.rarity === 'legendary');
   if (noVisits()) return null;   // after his hands (#623)
   if (n.threat < tz.next - (hot ? T.TEASE_HOT_EARLY_SEC : 0)) return null;   // due, or early for the worst moment

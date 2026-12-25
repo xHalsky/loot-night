@@ -7,7 +7,7 @@ import { towelStart, setTowelPaid } from './towel';
 import { rubFits, rubWantsWine, eclHour } from './massageweek';
 import { startAsk } from './asks';
 import { addGoodwill } from './goodwill';
-import { eclipseNight } from './eclipse';
+import { eclipseNight, eclipseNow } from './eclipse';
 import { bedAt, on } from './week';
 import { bankNow } from './save';
 
@@ -21,7 +21,9 @@ const towelTime = (held = false) => (eclipseNight() ? eclHour(held ? T.RUB_ECL_H
 /** She picks what to do next: the bath, whatever the dice? Before the Eclipse, and late on another night. */
 export const towelBathNow = () => { const n = N(); return on('bath') && towelOwed() && !n.apt.showerUsed && towelTime() && (eclipseNight() || n.clock >= T.RUB_BATH_SURE); };
 /** She goes into the water: does it end with the scene? While it is owed, no other towel request comes. */
-export function towelPlan(id: string) { const a = N().apt; a.towelScene = false; if (towelOwed()) a.towelScene = a.towelAsk = id === 'bath' && on('bath') && towelTime(); }
+export function towelPlan(id: string) { const a = N().apt; a.towelScene = false; if (towelOwed()) a.towelScene = a.towelAsk = id === 'bath' && on('bath') && towelTime(); if (a.towelScene && eclipseNight()) a.readyDue = true; }
+/** The Eclipse is on and she had that short bath before it (#633): her next thing is the mirror, for as long as a bath in the Eclipse used to keep her. */
+export const readyNow = () => !!N().apt.readyDue && eclipseNow() && N().clock < bedAt();
 /** Something took her out of that bath (his ignoring the wine, too much Noise): after it she gets back in, and asks at its end. */
 export const towelBack = () => { const a = N().apt; return !!a.towelScene && !!a.towelAsk && towelOwed() && towelTime(); };
 /** The bath is at its end and she wants the towel. 'asked', 'wait' (it doesn't fit now: she stays in), or 'no' (too late tonight). */

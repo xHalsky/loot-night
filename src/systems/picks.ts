@@ -1,4 +1,5 @@
 import { T } from '../config/tuning';
+import { herDressing } from './apartment';
 import { S, N, type Enemy, type RunPicks } from '../core/state';
 import { CARDS, CARD_BY_ID, RELICS, RELIC_BOSS_NAME, type CardDef, type RelicBoss } from '../data/cards';
 import { HERO_NAME } from '../data/heroes';
@@ -143,7 +144,7 @@ export function updateLoudChecks() {
   const n = N(), q = n.rpChecks;
   if (!q?.length || picksHold() || n.lap || turnHolds() || noVisits()) return;
   if (n.visit.stage !== 'idle') return;
-  if (n.apt.activity === 'shower' || n.apt.activity === 'bath') return;
+  if (n.apt.activity === 'shower' || n.apt.activity === 'bath' || herDressing()) return;
   const kind = q.shift()!;
   const asleep = !!n.apt.asleep;
   startVisit(asleep, kind);

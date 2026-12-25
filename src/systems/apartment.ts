@@ -23,7 +23,7 @@ import { ROOM_ACTIVITY } from '../data/home';
 import { addGoodwill } from './goodwill';
 import { noiseSoon, noiseFull } from './noise';
 import { noVisits } from './bedNight';
-import { towelBack, towelBathNow, towelDue, towelPlan } from './towelweek';
+import { readyNow, towelBack, towelBathNow, towelDue, towelPlan } from './towelweek';
 import { rubQuiet, rubWantsBedroom, rubWantsWine, rubBathNow, rubWineDue } from './massageweek';
 import { eclipseNight } from './eclipse';
 
@@ -69,7 +69,7 @@ function hear(room: Room, what: string, force = false) {
 
 function goToBed(wake = 0) {
   const n = N();
-  const a = n.apt;
+  const a = n.apt; a.dressing = false;
   const first = !a.asleep && a.activity !== 'sleep';
   a.activity = 'sleep'; a.room = 'bedroom'; a.asleep = true; a.wake = wake; a.textSent = false;
   n.noise = 0;   // asleep, what she hears fills her waking bar instead (#445): the row is blank
@@ -84,6 +84,7 @@ function pickActivity() {
   let id: ActivityId;
   if (rubWantsBedroom()) { a.activity = 'phone'; a.room = 'bedroom'; a.t = a.dur = rand(...ACT_BY_ID.phone.dur); a.moving = T.APT_MOVE_SEC; a.soundT = 0.5; a.cued = false; a.ajar = false; a.towelAsk = false; a.wineAt = -1; return; }   // Tuesday (#623): she goes and lies down
   if (towelBack()) { a.activity = 'bath'; a.room = 'bathroom'; a.t = a.dur = T.TOWEL_BACK_SEC; a.moving = T.APT_MOVE_SEC; a.soundT = 0.5; a.cued = false; a.ajar = false; a.rubWine = false; a.wineAt = -1; return; }   // back into the water (#630)
+  a.dressing = readyNow(); if (a.dressing) { a.readyDue = false; a.activity = 'mask'; a.room = 'bathroom'; a.t = a.dur = rand(...ACT_BY_ID.bath.dur); a.moving = T.APT_MOVE_SEC; a.soundT = 0.5; a.cued = false; a.ajar = false; a.towelAsk = false; a.wineAt = -1; return; }   // the Eclipse (#633): she gets ready for their night, as long as a bath
   const bath = on('bath');   // the weekend: her shower is a bath (#88)
   if (!a.showerUsed && n.clock >= T.SHOWER_FROM && n.clock < bedAt() && chance(bath ? T.BATH_CHANCE : T.SHOWER_CHANCE) || !a.showerUsed && (rubBathNow() || towelBathNow())) {
     id = bath ? 'bath' : 'shower'; a.showerUsed = true;
@@ -111,10 +112,14 @@ export function hearing(): number {
   return T.HEAR_DISTANCE[ROOM_DISTANCE[room]] * (a.moving > 0 ? 1 : T.HEAR_MASK[a.activity] ?? 1) * ajar * sealNoise();
 }
 
+/** The Eclipse's Sunday (#633): she is getting ready for their night at the mirror. Like the bath: no tease and no look at his door for a loud card meanwhile. */
+export const herDressing = () => { const a = N().apt; return !!a.dressing && a.activity === 'mask'; };
+/** What her `mask` slot is now: the routine at the mirror while she gets ready (#633), else the night's pick (0.259.0). __lnBed: the browser tests pick it. */
+export const routineNow = (): 'mask' | 'mirror' => (N()?.apt.dressing ? 'mirror' : (globalThis as { __lnBed?: 'mask' | 'mirror' }).__lnBed ?? bedRoutine(S.g.day ?? 0, S.g.evening?.seed ?? 0));
 /** Her activity's stage table (watching her H3): the activity, or the routine at the mirror on its nights (the `mask` slot). */
 export function herStageSet(): string {
   const a = N().apt;
-  if (a.activity === 'mask') return ((globalThis as { __lnBed?: string }).__lnBed ?? bedRoutine(S.g.day ?? 0, S.g.evening?.seed ?? 0)) === 'mirror' ? 'mirror' : 'mask';
+  if (a.activity === 'mask') return routineNow();
   if (a.activity === 'phone' && bedReads()) return 'read';
   return a.activity;
 }
@@ -177,9 +182,10 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
 
   if (a.asleep) return updateSleep(dt);
 
+  const steady = wet(a.activity) || herDressing();   // getting ready takes as long as the bath would (#633)
   // past the mark she wraps up twice as fast (not in the shower or the bath: their length is what his thoughts promise)
   // the door seal: she gets up less often; the week's visits (#56): she gets through her things faster (not the shower)
-  a.t -= dt * (noiseSoon() && !wet(a.activity) && !(a.calm > 0) ? 2 : 1) * sealPace() * (wet(a.activity) ? 1 : rules().visits / easeVisitTimer());
+  a.t -= dt * (noiseSoon() && !steady && !(a.calm > 0) ? 2 : 1) * sealPace() * (steady ? 1 : rules().visits / easeVisitTimer());
   // from the bathroom: "Babe, bring my wine?" partway into her bath, "Babe, towel!" as she gets out (#88, #93)
   if (a.activity === 'bath' && a.rubWine) { if (rubWantsWine(true) && n.clock < bedAt()) { if (a.t <= a.wineAt! && rubWineDue()) { a.rubWine = false; a.wineAt = -1; return null; } a.t = Math.max(a.t, T.RUB_BATH_HOLD_SEC); return null; } a.rubWine = false; a.wineAt = -1; }   // Saturday (#623): her wine, and his hands
   if (a.activity === 'bath' && (a.wineAt ?? -1) >= 0 && a.t <= a.wineAt! && askFree()) { a.wineAt = -1; startAsk('wine'); return null; }

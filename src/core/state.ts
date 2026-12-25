@@ -173,7 +173,7 @@ export interface Apartment {
   promise?: 'later' | 'tea' | null;   // a promise waiting for her next visit (0.229.0): a chat, or a tea run; a new one replaces it   // pre-emptive: seconds with no visit roll; the next visit's type
   quietTo?: number; nap?: boolean; rubWine?: boolean;   // after a massage (#623): no visit till this clock; she sleeps through it; this bath's wine comes with his hands
   calmHard?: boolean;   // the Raid pass: she knows you are raiding, Noise does not end this calm
-  ajar?: boolean; wineAt?: number; towelAsk?: boolean; towelScene?: boolean; dur?: number; maskUsed?: boolean;   // dur: how long this activity was set to run (her timers' stages, #77)   // the bath (#88): the door ajar for her music; when (her a.t) she asks for her wine; she asks for a towel at the end (#93)
+  ajar?: boolean; wineAt?: number; towelAsk?: boolean; towelScene?: boolean; readyDue?: boolean; dressing?: boolean; dur?: number; maskUsed?: boolean;   // dur: how long this activity was set to run (her timers' stages, #77)   // the bath (#88): the door ajar for her music; when (her a.t) she asks for her wine; she asks for a towel at the end (#93)   // readyDue, dressing (#633): on the Eclipse's Sunday she will get ready at the mirror, and is there now
 }
 
 // Everything that reaches you through the phone (one device on the desk).

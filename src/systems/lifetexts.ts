@@ -31,7 +31,7 @@ export function fits(x: LifeText): boolean {
   const n = N(), act = n.apt.activity;
   if (x.dog && !on('dog')) return false;
   if (x.act === 'any') return act !== 'shower' && act !== 'sleep';
-  if (x.act === 'bed') return act === 'mask' || (act === 'phone' && n.clock >= T.BED_CLOTHES_FROM);
+  if (x.act === 'bed') return act === 'mask' && !n.apt.dressing || (act === 'phone' && n.clock >= T.BED_CLOTHES_FROM);
   return act === x.act;
 }
 /** Can she text now (not counting the line)? */

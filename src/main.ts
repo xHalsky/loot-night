@@ -25,7 +25,7 @@ import { drawMonitor, MON_W, MON_H } from './ui/monitor';
 import { drawDoor, doorHit, doorRect, doorSpriteNow, daydreamNow, setDoorSpriteArt, DOOR_W, DOOR_H } from './ui/door';
 import { hover, tooltipHtml, entryIcon, debugParts, dbg, type DbgTab } from './ui/panels';
 import { itemTipLines, popView } from './render/itemCard';
-import { toggleHeadset } from './systems/apartment';
+import { toggleHeadset, routineNow } from './systems/apartment';
 import { openPicks, closePicks, takeCard, skipPick, rerollPick, picksHold, takeRelic, relicDue } from './systems/picks';
 import { fuelMusicNow, ahhNow, fuelMusicHolds, titleMusicLevel, audioTime, soundLogT, bufferInfo, loopSeamStep, initAudio, ambience, titleMusic, titleMusicNow, audioState, cueReady, play, loopSeam, audioTap, sfx, stopAmbience, audition, soundStatus, ambienceNow, loopPoints, soundLog, doorSound, musicNow, outputLevel, deskMusicNow, aojSoundNow, startAt, cueVariants, titleDuckUnder, titleDuckRelease, titleDuckNow, type TimedSrc } from './ui/audio';
 import { blinkLit, blinkAge, blinkOnceAge } from './ui/attention';
@@ -134,7 +134,7 @@ import { eyesBusy } from './systems/eyes';
 import { setEquipFx } from './systems/bag';
 import { equipFxNote, equipFxs, setEquipFxClock } from './render/equipFx';
 import { HER_SPRITE_IDS } from './config/placeholders';
-import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId, bedRoutine, LAP_BACK, YOGA_EXTRA, KITCHEN_EXTRA, BEAT_CG, FAKE_A, FAKE_A_FILES, FAKE_DOOR, type LeanSet } from './data/herSprites';
+import { LEAN_SETS, LEAN_FRAMES, LEAN_ANCHOR, leanSpriteId, LAP_BACK, YOGA_EXTRA, KITCHEN_EXTRA, BEAT_CG, FAKE_A, FAKE_A_FILES, FAKE_DOOR, type LeanSet } from './data/herSprites';
 import { setFakeArt } from './systems/fakeouts';
 import { MORNING_ART, CAUGHT_PICS, SELFIE_ART, TOWEL_ART, WINE_ART, STAR_ART, CUDDLE_ART, type CuddleFace } from './data/sceneArt';
 /** A morning's picture, if it has one loaded (own/ or the playtests' placeholder); null: the code-drawn CG. */
@@ -1100,7 +1100,7 @@ function herHitAt(ev: PointerEvent) {
 }
 /** Her lean sprites for an activity (0.239.0): the whole set of five or null (the rig: a release build, or an activity not done yet).
  *  Her bedtime bathroom slot (`mask`) shows tonight's pick (0.259.0): the routine at the mirror, else (or without its files) the sheet mask. */
-const bedNow = () => (window as unknown as { __lnBed?: 'mask' | 'mirror' }).__lnBed ?? bedRoutine(S.g.day ?? 0, S.g.evening?.seed ?? 0);   // __lnBed: the browser tests pick the night's routine
+const bedNow = routineNow;   // while she gets ready on the Eclipse's Sunday, the mirror (#633)
 setLeanBed(() => bedNow() === 'mirror');
 setLeanBedroom(() => !!leanRooms() && !!stillImage('lean_bed_shadow') && !!leanSet('call') && !!leanSet('read'));
 function leanArt(act: string): ReturnType<typeof leanSet> {
