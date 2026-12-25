@@ -28,12 +28,13 @@ He comes to bed with Sleep, with "Coming, babe", or when Monday ends by itself a
 - It pays for coming to bed, not for the scene: Esc pays the same.
 - Her Mood red: she is on the couch, no scene and no pay. "Coming, babe" is always good.
 - Unplugged, dawn, and out cold after the 4th can: none, as before.
-- **Why half:** with none, a bot in bed at 02:00 every night had no sleep debt all week (12.4 on average before), so nobody paid for 01:00 to 03:00 any more. That was the spec's own condition for halving it.
-- **Why the whole hour:** with a bot in bed in time every night, visits fell by 10% over the week; the spec's limit was 25%. Tuesday alone fell by 37%.
+- **Why half:** with none, a bot in bed at 02:00 every night had no sleep debt all week (12.4 on average before; halved, 7.3), so nobody paid for 01:00 to 03:00 any more. That was the spec's own condition for halving it.
+- **Why the whole hour:** with a bot in bed in time every night, visits fell by 9% over the week; the spec's limit was 25%. Tuesday alone fell from 3.8 to 2.4.
 - **The quiet hour** is about her visits only. Her text at 20:00: "Slept so well. You won't hear from me till nine." The status row shows "Quiet evening" until 21:00. The visit a night's step is waiting for keeps its turn and comes after 21:00. The phone, the dog, her texts and Excel go on.
 - The big desk tease waits until 21:00. The massage behind it waits 40 minutes longer too.
 - A night unplugged is played again and keeps its quiet hour. A reload keeps it.
 - **The morning after 1 and 2** is `chest` in place of the green and the yellow one: the picture alone with her two lines, then the summary over it. The first pair always comes first, the duvet's pair only after the duvet, each once before any comes again.
+- **Her Noise panel** says "She's busy for now" while nobody comes, after a massage too (#627).
 - A release without the pictures shows no scene and the old mornings. The pay stays.
 
 ## How it is drawn (`src/render/page/bed.js`, `src/render/bedLadderView.ts`)

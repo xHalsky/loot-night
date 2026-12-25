@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.442.0 (2026-12-25)
+
+**The night ends in bed with her** (#626). Which scene plays depends on when he comes, and coming to bed pays.
+
+- **With her** (until 00:30, at the weekend 01:30): the next night she doesn't come to his door before 21:00. Her text at 20:00 and a "Quiet evening" icon say so.
+- **Late** (until 03:00): half the sleep debt of the night, rounded up. The spec's start value was none, but then a bot in bed at 02:00 every night had no debt all week, so this is the spec's own fallback.
+- **Very late:** the scene, no pay. Red Mood, unplugged, dawn and out cold at the desk: as before. "Coming, babe" counts whatever her Mood.
+- **The morning after** the first two: asleep on his chest, two lines of hers, then the summary.
+- The visit a night's step waits for keeps its turn and comes after 21:00. The big desk tease waits till 21:00, and the massage behind it 40 minutes longer.
+- Her panel no longer says she is on her way while nobody comes (#627).
+- Dev panel, "End the night on her morning": to bed at 00:20, 02:00 and 04:00 for real.
+- Good bot, 12 seeded weeks, a night on average, before and after. In bed in time every night: visits 6.98 -> 6.33 (-9%; Tuesday 3.8 -> 2.4), depth 8.6 -> 8.4, stars 2.88 -> 2.83. In bed at 02:00: sleep debt 12.4 -> 7.3, visits 7.98 -> 8.07, depth 9.6 -> 9.1, stars 2.81 -> 2.73. At 04:00: nothing moves. No catches in any.
+- The standard sims: single nights byte for byte the same; in the 3-night good run only the debt (3 -> 2) and what follows from it. `NOBED=1`: all the same.
+
 ## 0.441.0 (2026-12-25)
 
 **A save keeps what it should** (#628). Closing the game and pressing Continue forgot these; now they are saved.
