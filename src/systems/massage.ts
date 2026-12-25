@@ -27,7 +27,7 @@ export const rubDef = (r: Rub): RubDef => RUB[r.scene]!;
 let onFoot: (s: RubScene, x: number, y: number) => boolean = () => false;
 export const setRubFoot = (f: typeof onFoot) => { onFoot = f; };
 
-let paid: (s: RubScene) => void = () => {};
+let paid: (s: RubScene, how: 'won' | 'left' | 'fell') => void = () => {};
 /** What finishing one pays (systems/massageweek.ts). */
 export const setRubPaid = (f: typeof paid) => { paid = f; };
 
@@ -46,12 +46,12 @@ function pickSpots(r: Rub): Spot[] {
     return all.map(s => ({ ...s, p: 0, done: false }));
   }
 }
-export function rubStart(scene: RubScene, dev = false) {
+export function rubStart(scene: RubScene, dev = false, ask?: string) {
   if (!RUB[scene]) return;
   const r: Rub = { scene, mode: 'ask', t: 0, T: 0, spots: [], n: 0, x: 350, y: 260, px: 350, py: 260, down: false, v: 0, press: 0, hard: 0, ax: 350, ay: 260, tick: 0, kicks: 0, react: null, rt: 0, face: 'watch', pf: 'watch', ft: 9,
     feet: 'base', pfe: 'base', fet: 9, cam: 0, line: '', lt: 0, lk: '', ls: 0, cold: 0, taught: 0, glow: 0, warm: 0, cushIn: 0, cush: -1, splat: -1, wave: 0, sole: 0, ring: 0, ra: 0, pop: 9, cx: 0, cy: 0, z: false, buzz: false,
     rub: 0, idle: 0, out: -1, how: '', rng: (0x51ab37c9 ^ Math.imul(++plays, 0x9e3779b1) ^ Math.imul((S.g.day ?? 0) + 1, 0x85ebca6b)) >>> 0, snd: [], dev, from: 'ask' };
-  r.spots = pickSpots(r); N().rub = r; if (rubDef(r).first === 'wine') { r.mode = 'wine'; say(r, RUB_WINE.ask, 'ask', 99); } else say(r, rubDef(r).ask, 'ask', 99); snd(r, 'mm'); plog('rub', { s: scene, how: 'on' });
+  r.spots = pickSpots(r); N().rub = r; if (rubDef(r).first === 'wine') { r.mode = 'wine'; say(r, ask ?? RUB_WINE.ask, 'ask', 99); } else say(r, ask ?? rubDef(r).ask, 'ask', 99); snd(r, 'mm'); plog('rub', { s: scene, how: 'on' });
 }
 const snd = (r: Rub, k: RubSound) => { r.snd.push(k); };
 /** What it made of sounds since the last look. */
@@ -94,7 +94,7 @@ function letGo(r: Rub, how: 'fell' | 'bored') { if (r.mode === 'let' || r.out >=
 /** Every step of the night. */
 export function updateRub(dt: number) {
   const n = N(), r = n.rub; if (!r) return;
-  if (r.out >= 0) { r.out += dt; if (r.out >= T.RUB_OUT_SEC) { n.rub = null; n.lastDemand = n.threat; plog('rub', { s: r.scene, how: r.how, sec: Math.round(r.T), n: r.n }); if (r.how === 'won' && !r.dev) paid(r.scene); } return; }
+  if (r.out >= 0) { r.out += dt; if (r.out >= T.RUB_OUT_SEC) { n.rub = null; n.lastDemand = n.threat; plog('rub', { s: r.scene, how: r.how, sec: Math.round(r.T), n: r.n }); if (!r.dev) paid(r.scene, r.how === 'won' || r.how === 'fell' ? r.how : 'left'); } return; }
   r.t += dt; r.T += dt; r.ft += dt; r.fet += dt; r.lt -= dt; r.pop += dt; r.ls += dt;
   if (r.react || r.mode !== 'play') r.ra *= Math.exp(-dt * 14);
   r.glow *= Math.exp(-dt * 1.3); r.rub = 0;

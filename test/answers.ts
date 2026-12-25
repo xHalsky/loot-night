@@ -15,6 +15,7 @@ import { quipAnswer, startQuip } from '../src/systems/asides';
 import { HER_ASKS, PEEK_PASS, CHAT_QS } from '../src/data/content';
 import { LAP_QS } from '../src/systems/lap';
 import { LAP_SIT_QS } from '../src/systems/lapsit';
+import { RUB_AGAIN } from '../src/data/massage';
 import { CUDDLE_LINE, TURN_LINE, askLine } from '../src/systems/herType';
 import { layout } from '../src/text/atlas';
 import { readFileSync } from 'node:fs';
@@ -124,7 +125,7 @@ const hv2 = hvw() as unknown as Pills; ok(hv2.win?.pills?.length === 3 && noHint
   const pools = [...HER_ASKS, ...CHAT_QS, ...LAP_SIT_QS, ...LAP_QS], ans = pools.flatMap(q => q.a as string[]), two = ans.filter(a => wrapH(a, PILL).length > 1);
   ok(ans.every(a => fits(a, PILL) && wrapH(a, PILL).length <= 2), `every answer fits its pill in at most two lines (${ans.length}; two lines: ${two.map(a => `"${a}"`).join(', ')})`);
   const turn = turnAnswers(); ok(turn.length === 2 && turn.every(a => fits(a, PILL) && wrapH(a, PILL).length <= 3), `the first Monday's two long answers fit whole (${turn.map(a => wrapH(a, PILL).length).join(' and ')} lines)`);
-  const hers = [...pools.map(q => `"${q.q}"`), CUDDLE_LINE, TURN_LINE, askLine('towel'), askLine('wine'), ...Object.values(REACTIONS).flat().map(l => `"${l}"`)], long = Math.max(...hers.map(l => wrapH(l, LINE).length));
+  const hers = [...pools.map(q => `"${q.q}"`), CUDDLE_LINE, TURN_LINE, askLine('towel'), askLine('wine'), askLine('feet'), ...Object.values(RUB_AGAIN).flatMap(o => Object.values(o).map(l => `"${l.ask}"`)), ...Object.values(REACTIONS).flat().map(l => `"${l}"`)], long = Math.max(...hers.map(l => wrapH(l, LINE).length));
   ok(hers.every(l => fits(l, LINE)) && long <= 2, `every question and reaction of hers fits in at most two lines (${hers.length}, the longest ${long})`);
   ok(T.QUIP_SEC === 8 && T.CHAT_ASK_SEC === 8 && T.LAP_ASK_SEC === 8 && T.CUDDLE_ASK_SEC === 8 && T.LAP_SIT_ASK_SEC === 10, 'time to choose: 8 s, the lap sit 10'); }
 // the caps

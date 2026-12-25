@@ -40,6 +40,23 @@ export const RUB: Partial<Record<RubScene, RubDef>> = {
     end: { x: 1331, y: 352, w: 1450 }, y0: 0, pan: 32, askAt: [415, 30],
   },
 };
+/** Why he owes her one: he let her ask in vain, he left before the end, his party fell, or her moment never came. */
+export type RubWhy = 'ignored' | 'left' | 'fell' | 'missed';
+/** The next time she asks (#624): what she calls to the desk, and what she says once he is there. */
+export const RUB_AGAIN: Record<RubScene, Record<RubWhy, { ask: string; there: string }>> = {
+  bed: {
+    ignored: { ask: 'Oh, come on. Today they really need your touch.', there: "See? That wasn't so hard." },
+    left: { ask: 'You stopped halfway last time. My feet noticed.', there: 'Now finish what you started.' },
+    fell: { ask: 'Last time they needed you. Tonight my feet do.', there: "They can wait. I can't." },
+    missed: { ask: 'You looked so busy. Any hands free for my feet?', there: "Finally. Come here." },
+  },
+  bath: {
+    ignored: { ask: "My wine? And don't you dare ignore me again.", there: 'Oh, so you can hear me.' },
+    left: { ask: 'My wine? And this time you stay.', there: 'You still owe me a foot.' },
+    fell: { ask: 'My wine? Before they need you again.', there: "There's my hero. Wine, please." },
+    missed: { ask: 'I had to get my own wine last time. Babe?', there: "Look who's not busy tonight." },
+  },
+};
 /** What she says while he rubs; each beat picks one. */
 export const RUB_LINES = {
   up: ['Higher.', 'Up a bit.'], down: ['Lower.', 'Down a bit.'], other: ['Other foot.', 'Now the other one.'], left: ['Left a bit.'], right: ['Right a bit.'],

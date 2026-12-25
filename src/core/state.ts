@@ -313,7 +313,7 @@ export interface Night {
   ecl?: { fight?: boolean; killed?: boolean; lost?: boolean; tries?: number; at?: number };   // totality tonight (E3, #536): his fight is on, he fell, the Reliquary lost to a wipe
   relic?: { on: 'floor' | 'carried'; x: number; fl: number; t: number; hold?: number; held?: boolean };         // the Ascendant Reliquary tonight, not banked yet (t: seconds as it is)
   rub?: import('../systems/massage').Rub | null;   // he is with her, rubbing her feet (#621)
-  rubEnd?: number; teaseEnd?: number;   // the clock when tonight's massage, and tonight's desk tease, ended
+  rubEnd?: number; rubAsked?: true; teaseEnd?: number;   // the clock when tonight's massage, and tonight's desk tease, ended; she has asked for a massage tonight
   deskTease?: import('../systems/desktease').TeaseNow | null;   // a desk tease is on (#602)
   beat?: { s: 'due' | 'on' | 'cg' | 'done'; t: number; look: number; asleep?: boolean; took?: boolean; stamp?: number; out?: string };   // the drop beat (E4, #537): its stage, its clock, seconds looked at her (real)
   holding?: boolean;                                                             // Space is down on the Reliquary
@@ -390,7 +390,7 @@ export interface Night {
   q4: Q4Night;
   shopTonight: string[]; dogChew?: boolean;   // the Shop's one-use things bought tonight; a chew waiting for the dog's next visit (#55)
   pre: PreState | null; preUses: Record<string, number>; preMenu: 'door' | 'phone' | null;
-  herAsk: { kind: 'towel' | 'wine' | 'feet'; t: number; max: number; rub?: boolean } | null;   // "Babe, towel!" (#93), "Babe, bring my wine?" (#88): her window, waiting for you
+  herAsk: { kind: 'towel' | 'wine' | 'feet'; t: number; max: number; rub?: boolean; line?: string } | null;   // "Babe, towel!" (#93), "Babe, bring my wine?" (#88): her window, waiting for you
   herThanks: { kind: 'towel' | 'wine'; t: number } | null;
   lapMouse: number; lapSay: { text: string; t: number } | null;
   rudeDelay?: number;
@@ -539,7 +539,7 @@ export interface GameState {
   carry?: { goodwill: number; drops: BagEntry[] };
   herThread?: ChatLine[]; boysThread?: ChatLine[]; herSeen?: number; boysSeen?: number;
   photosSent?: string[];   // her weekday selfies sent this save (0.368.0): each once a save
-  rubbed?: import('../data/massage').RubScene[];   // the foot massages (#623) spent this save: each once
+  rubs?: Partial<Record<import('../data/massage').RubScene, { done?: true; day: number; why?: import('../data/massage').RubWhy }>>;   // the foot massages (#623, #624): finished, or the night he last failed her and why
   teased?: import('../data/teases').DeskTease[];   // the desk teases (#602) spent this save: each once a save
   fakes?: ('A' | 'B' | 'D')[];   // the fakeouts (#527) spent this save: each once a save
    // the phone's chats (V8, #73): hers kept for good, The Boys' last exchange   // the morning's rewards for the next night: Trust's Goodwill, a chest that found the bag full

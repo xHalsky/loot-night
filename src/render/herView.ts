@@ -139,7 +139,7 @@ function middle(hover: string) {
 /** Her tease in her window (grid doc 7m): the pink line, HER, three hearts for the looking she wants, her line, her
  *  time; come to bed with Coming, babe. */
 function askWin() {
-  const k = N().herAsk!, towel = k.kind === 'towel', feet = k.kind === 'feet', full = askLine(k.kind);
+  const k = N().herAsk!, towel = k.kind === 'towel', feet = k.kind === 'feet', full = k.line ?? askLine(k.kind);
   return { win: {
     label: feet ? 'BABE?' : towel ? 'TOWEL!' : 'WINE?', pink: true, right: `${Math.max(0, Math.ceil(k.t))} s`, ask: true,
     line: full, typed: herTyped(full),

@@ -22,7 +22,7 @@ import { sealNoise, sealPace, sealSteps } from './home';
 import { ROOM_ACTIVITY } from '../data/home';
 import { addGoodwill } from './goodwill';
 import { noiseSoon, noiseFull } from './noise';
-import { rubQuiet, rubWantsBedroom, rubWantsWine, rubWineDue } from './massageweek';
+import { rubQuiet, rubWantsBedroom, rubWantsWine, rubBathNow, rubWineDue } from './massageweek';
 
 // Where she is between visits (docs/design/her.md, FNAF layer).
 // You track her by sound; the headset muffles it (and costs your Zone to take off); after midnight she sleeps.
@@ -81,7 +81,7 @@ function pickActivity() {
   let id: ActivityId;
   if (rubWantsBedroom()) { a.activity = 'phone'; a.room = 'bedroom'; a.t = a.dur = rand(...ACT_BY_ID.phone.dur); a.moving = T.APT_MOVE_SEC; a.soundT = 0.5; a.cued = false; a.ajar = false; a.towelAsk = false; a.wineAt = -1; return; }   // Tuesday (#623): she goes and lies down
   const bath = on('bath');   // the weekend: her shower is a bath (#88)
-  if (!a.showerUsed && n.clock >= T.SHOWER_FROM && n.clock < bedAt() && chance(bath ? T.BATH_CHANCE : T.SHOWER_CHANCE)) {
+  if (!a.showerUsed && n.clock >= T.SHOWER_FROM && n.clock < bedAt() && chance(bath ? T.BATH_CHANCE : T.SHOWER_CHANCE) || !a.showerUsed && rubBathNow()) {
     id = bath ? 'bath' : 'shower'; a.showerUsed = true;
   }
   else if (on('mask') && !a.maskUsed && n.clock >= bedAt() - T.MASK_BEFORE_BED_MIN && n.clock < bedAt()) { id = 'mask'; a.maskUsed = true; }   // getting ready for bed (#77)
@@ -177,7 +177,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
   // the door seal: she gets up less often; the week's visits (#56): she gets through her things faster (not the shower)
   a.t -= dt * (noiseSoon() && !wet(a.activity) && !(a.calm > 0) ? 2 : 1) * sealPace() * (wet(a.activity) ? 1 : rules().visits / easeVisitTimer());
   // from the bathroom: "Babe, bring my wine?" partway into her bath, "Babe, towel!" as she gets out (#88, #93)
-  if (a.activity === 'bath' && a.rubWine) { if (rubWantsWine() && n.clock < bedAt()) { if (a.t <= a.wineAt! && rubWineDue()) { a.rubWine = false; a.wineAt = -1; return null; } a.t = Math.max(a.t, T.RUB_BATH_HOLD_SEC); return null; } a.rubWine = false; }   // Saturday (#623): her wine, and his hands
+  if (a.activity === 'bath' && a.rubWine) { if (rubWantsWine(true) && n.clock < bedAt()) { if (a.t <= a.wineAt! && rubWineDue()) { a.rubWine = false; a.wineAt = -1; return null; } a.t = Math.max(a.t, T.RUB_BATH_HOLD_SEC); return null; } a.rubWine = false; a.wineAt = -1; }   // Saturday (#623): her wine, and his hands
   if (a.activity === 'bath' && (a.wineAt ?? -1) >= 0 && a.t <= a.wineAt! && askFree()) { a.wineAt = -1; startAsk('wine'); return null; }
   if (wet(a.activity) && a.towelAsk && a.t <= T.END_CUE_SEC) { a.towelAsk = false; if (askFree()) { startAsk('towel'); return null; } }
   if (!a.cued && a.t <= T.END_CUE_SEC && act.end) {      // the tell: this activity is ending, she is about to move

@@ -28,6 +28,7 @@ import { rules, on, dayName, voiceNote } from './week';
 import { tpFinish } from './townportal';
 import { noiseNight } from './noise';
 import { eclipseNow } from './eclipse';
+import { rubNightEnd } from './massageweek';
 import { relicBank } from './reliquary';
 
 export function newNight(): Night {
@@ -162,6 +163,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
 
   S.g.record = Math.max(S.g.record, depth);
   S.g.bestStars = Math.max(S.g.bestStars, stars);
+  if (ending !== 'unplugged') rubNightEnd();   // her massage never came tonight (#624)
   noteNightEnd(ending);   // her memory (J3, evenings.md §5), before the day moves on
   S.g.nightsPlayed++;
   const day = S.g.day ?? 0;

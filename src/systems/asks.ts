@@ -11,7 +11,7 @@ import { addMood, moodTxt } from './meters';
 import { addGoodwill } from './goodwill';
 import { startVisit } from './visits';
 import { demandActive } from './reallife';
-import { rubGo } from './massageweek';
+import { rubGo, rubFailed } from './massageweek';
 import { herAskBegin, herTyping, askLine } from './herType';
 
 export type AskKind = 'towel' | 'wine' | 'feet';   // feet: Tuesday's foot massage (#623)
@@ -25,10 +25,10 @@ export function askFree(): boolean {
 }
 
 /** `rub`: Saturday's wine, with his hands after it (#623). */
-export function startAsk(kind: AskKind, rub = false) {
+export function startAsk(kind: AskKind, rub = false, line?: string) {
   const n = N();
-  n.herAsk = { kind, t: T.ASK_SEC, max: T.ASK_SEC, ...(rub ? { rub } : {}) };
-  herAskBegin(askLine(kind));   // it types into her window, she murmurs (0.264.0); the seconds start at the last letter
+  n.herAsk = { kind, t: T.ASK_SEC, max: T.ASK_SEC, ...(rub ? { rub } : {}), ...(line ? { line } : {}) };
+  herAskBegin(line ?? askLine(kind));   // it types into her window, she murmurs (0.264.0); the seconds start at the last letter
   const room = kind === 'feet' ? 'bedroom' : 'bathroom'; sfx.babe(kind === 'feet' ? 0 : kind === 'towel' ? 2 : 3, room);
   n.apt.heard = room; n.apt.heardWhat = kind === 'feet' ? 'BABE?' : kind === 'towel' ? 'TOWEL!' : 'WINE?'; n.apt.heardAt = n.threat;
 }
@@ -57,7 +57,7 @@ export function askLanded(kind: 'towel' | 'wine') {
 
 /** Ignored (or you came back without it): she gets it herself, by way of your door. */
 export function askIgnored(kind: AskKind) {
-  const n = N(), a = n.apt;
+  const n = N(), a = n.apt; if (kind === 'feet' || n.herAsk?.rub) rubFailed(kind === 'feet' ? 'bed' : 'bath', 'ignored');   // she asks again another night (#624)
   n.herAsk = null;
   if (kind === 'feet') { toast('"Never mind."', '#ffb07a'); return; }   // it costs nothing (#623)
   addMood(T.ASK_IGNORE_MOOD, 'ignored');
