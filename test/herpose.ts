@@ -1,5 +1,6 @@
 // Her doorway sprites' pose table (0.238.0, #338; docs/design/her-sprites.md §3): which pose a visit shows. View only: no rule reads it.
-import { lapFace, LAP_FACES, lapSpriteId, LAP_BACK, leaninFace, LEANIN_FACES, leaninSpriteId, doorPose, DOOR_POSES, HER_SPRITE_PAL, LEAN_SETS, LEAN_FRAMES, LEAN_FILES, bedRoutine, LEAN_ANCHOR, leanSpriteId } from '../src/data/herSprites';
+import { lapFace, LAP_FACES, lapSpriteId, LAP_BACK, leaninFace, LEANIN_FACES, leaninSpriteId, doorPose, DOOR_POSES, HER_SPRITE_PAL, LEAN_SETS, LEAN_FRAMES, LEAN_FILES, bedRoutine, LEAN_ANCHOR, leanSpriteId, inTank, LEAVE_WEAR } from '../src/data/herSprites';
+import { caughtCase } from '../src/systems/caughtShot';
 import { PLACEHOLDER_ART, AI_PLACEHOLDERS, HER_SPRITE_IDS } from '../src/config/placeholders';
 import { existsSync, readFileSync } from 'node:fs';
 let fails = 0;
@@ -22,12 +23,16 @@ const CASES: [string, Record<string, unknown>, number, string][] = [
   ['back from that cuddle', { kind: 'cuddle', result: 'cuddleGood', outfit: 'towel' }, 0, 'stand_smile'], ['out of the bath, caught', { result: 'caught', outfit: 'towel' }, 0, 'towel'],
   ['the couch fakeout\'s night, she checks', { result: 'pass', pink: true }, 0, 'pink_door'], ['caught that night', { result: 'caught', pink: true }, 0, 'pink_door'], ['a chat that night', { kind: 'chat', result: 'chat', pink: true }, 0, 'pink_door'],
   ['a snack that night', { kind: 'snack', result: 'offer', pink: true }, 0, 'plate'], ['a cuddle ask that night', { kind: 'cuddle', result: 'ask', pink: true }, 0, 'ask'],
+  ['after yoga, she checks', { result: '', tank: true }, 0.5, 'tank_door'], ['after yoga, caught', { result: 'caught', tank: true }, 0, 'tank_door'], ['after the mask, a chat', { kind: 'chat', result: 'chat', tank: true }, 0, 'tank_door'], ['after yoga, a sweet answer', { ...q('peek', 0), tank: true }, 0, 'tank_door'],
+  ['after yoga, a snack', { kind: 'snack', result: 'offer', tank: true }, 0, 'plate'], ['after yoga, a cuddle ask', { kind: 'cuddle', result: 'ask', tank: true }, 0, 'ask'], ['after yoga, the tease', { kind: 'tease', result: '', tank: true }, 0, 'tease_lean'], ['woken, come to bed', { kind: 'tease', bed: true, result: '', tank: true }, 0, 'come_to_bed'],
   ['a snack after the shower', { kind: 'snack', result: 'offer', outfit: 'towel' }, 0, 'plate'],
   ['towel ignored', { ask: 'towel' }, 0, 'towel'], ['wine ignored', { ask: 'wine' }, 0, 'towel'],
   ['anything not listed (a cuddle ask)', { kind: 'cuddle', result: 'ask' }, 0, 'ask'], ['anything not listed', { kind: 'peek', result: 'none' }, 2, 'stand_neutral'],
 ];
 for (const [what, o, t, want] of CASES) { const got = doorPose(V(o), t, 1); ok(got === want, `${what}: ${want} (${got})`); }
-ok(DOOR_POSES.length === 16 && !DOOR_POSES.includes('leaving' as never) && !DOOR_POSES.includes('leaving_2' as never), '16 poses in the table; batch 1\'s leaving and leaving_2 (failed, front views) are not; batch 3\'s leaving is drawn apart (0.255.0)');
+ok(DOOR_POSES.length === 17 && !DOOR_POSES.includes('leaving' as never) && !DOOR_POSES.includes('leaving_2' as never), '17 poses in the table; batch 1\'s leaving and leaving_2 (failed, front views) are not; batch 3\'s leaving is drawn apart (0.255.0)');
+ok((['yoga', 'mask', 'sleep'] as const).every(from => inTank({ from })) && inTank({ from: 'tv', woke: true }) && !['tv', 'tea', 'phone', 'toilet', 'shower', 'bath', 'night'].some(from => inTank({ from })) && LEAVE_WEAR.tank_door === 'her_leaving_tank', 'the tank top: from yoga, the mask, out of bed or woken, nothing else; she leaves in it');
+for (const from of ['yoga', 'mask', 'sleep', 'tv', 'tea', 'phone', 'shower', 'bath']) for (const rung of [1, 2, 3]) { const v = { kind: 'peek', result: 'caught', from }, d = doorPose({ ...v, outfit: from === 'shower' || from === 'bath' ? 'towel' : 'lounge', tank: inTank(v) } as never, 9, 1), c = caughtCase(v, 'missed', rung).pic; if ((d === 'tank_door') !== (c === 'caught_tank') || (d === 'towel') !== (c === 'caught_towel')) ok(false, `${from}, catch ${rung}: ${d} at the door, ${c} full screen`); }
 ok(AI_PLACEHOLDERS.includes('her_leaving'), 'leaving (batch 3): an AI placeholder');
 ok(HER_SPRITE_PAL.length === 24 && JSON.stringify(HER_SPRITE_PAL) === JSON.stringify(JSON.parse(readFileSync('docs/design/her-sprites-palette.json', 'utf8'))), 'her 24 colours: the same set as the pass wrote');
 ok(DOOR_POSES.every(p => HER_SPRITE_IDS.includes(`her_${p}`) && AI_PLACEHOLDERS.includes(`her_${p}`)), 'every doorway sprite is an AI placeholder');

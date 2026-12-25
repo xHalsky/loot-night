@@ -1,6 +1,7 @@
 import { T } from '../config/tuning';
 import { N } from '../core/state';
 import { on } from './week';
+import { inTank } from '../data/herSprites';
 
 // What a catch looks and sounds like (claude/loot-night-caught-visits.md). The price is visits.ts's ladder, the same whatever
 // brought her; the reason picks her picture and her line. What she wears always wins: the towel and the tank top keep their
@@ -32,7 +33,7 @@ export type CaughtCase = keyof typeof CAUGHT_LINES;
 
 /** The picture and the lines' pool for this catch. rung: 1, 2, 3 (3 is every later one too). */
 export function caughtCase(v: { kind: string; from?: string; cause?: string; woke?: boolean; ask?: string }, why: CaughtWhy, rung: number): { pic: CaughtPic; pool: CaughtCase } {
-  const wet = !!v.ask || v.from === 'shower' || v.from === 'bath', tank = !!v.woke || v.from === 'yoga' || v.from === 'mask' || v.from === 'sleep';
+  const wet = !!v.ask || v.from === 'shower' || v.from === 'bath', tank = inTank(v);
   const pic: CaughtPic | null = wet ? 'caught_towel' : tank ? 'caught_tank' : null;
   if (rung >= 3) return { pic: pic ?? 'caught_click', pool: 'click' };
   if (why === 'back') return { pic: pic ?? 'caught_glare', pool: 'back' };

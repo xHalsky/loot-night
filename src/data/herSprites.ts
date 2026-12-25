@@ -9,7 +9,7 @@ export const HER_SPRITE_PAL = ['#101012', '#18171c', '#1f1f23', '#26272a', '#403
 
 /** The doorway poses (batch 1). `leaving` and `leaving_2` failed (front views); batch 3's `leaving` (her back, a wave) is drawn apart
  *  from this table, for a moment after a visit ends (ui/door.ts, 0.255.0). */
-export const DOOR_POSES = ['pink_door', 'towel_happy', 'stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed',
+export const DOOR_POSES = ['pink_door', 'tank_door', 'towel_happy', 'stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed',
   'towel', 'peek_around', 'ask', 'suspicious', 'tea', 'hurt'] as const;
 export type DoorPose = typeof DOOR_POSES[number];
 export const doorSpriteId = (p: DoorPose) => `her_${p}`;
@@ -26,12 +26,13 @@ export const DOOR_POSE_UP: Partial<Record<DoorPose, number>> = { tease_stretch: 
 /** After D2 she walks away in the same tube top (ui/door.ts); without the picture, or ignored (she only peeked), the door shuts at once. */
 export const FAKE_LEAVE = 'her_fake_leaving';
 /** She walks away in what she wore at the door; every other pose is the tee (her_leaving, her_leaving_smile). No picture: the door shuts at once. */
-export const LEAVE_WEAR: Partial<Record<DoorPose, string>> = { come_to_bed: 'her_leaving_tank', towel: 'her_leaving_towel', towel_happy: 'her_leaving_towel', pink_door: FAKE_LEAVE };
+export const LEAVE_WEAR: Partial<Record<DoorPose, string>> = { come_to_bed: 'her_leaving_tank', tank_door: 'her_leaving_tank', towel: 'her_leaving_towel', towel_happy: 'her_leaving_towel', pink_door: FAKE_LEAVE };
 
 /** What a doorway visit shows (view only: no rule reads it). The visit's own fields, and how long she has stood in the doorway. */
 export interface PoseVisit {
   kind: string; result: string; bed?: boolean; esc?: boolean; tea?: boolean; ask?: string; outfit?: string; lapSit?: boolean;
   pink?: boolean;   // the couch fakeout's night (A), and she comes straight from the couch: the tube top she wears there
+  tank?: boolean;   // she comes from yoga or the bedtime bathroom, or he woke her (inTank): the black tank top (#594)
   quip?: { ctx: string; react: { k: number } | null } | null;
   chat?: { react?: unknown; last: number } | null;
 }
@@ -40,9 +41,12 @@ const BY_ANSWER: DoorPose[] = ['stand_smile', 'stand_neutral', 'hurt', 'stand_po
  *  hurt or suspicious. Not with a snack (she has been in the kitchen) and not back from a cuddle: the cuddle's picture is in the tee. */
 const TOWEL_CROSS: DoorPose[] = ['stand_pout', 'hurt', 'suspicious'];
 const DRESSED = ['cuddling', 'cuddleGood', 'cuddleMeh'];
+/** She wears the black tank top on this visit: straight from yoga or the bedtime bathroom, or out of bed. The door (#594) and the caught picture ask the same. */
+export const inTank = (v: { woke?: boolean; from?: string }) => !!v.woke || v.from === 'yoga' || v.from === 'mask' || v.from === 'sleep';
 export function doorPose(v: PoseVisit, inFor: number, peekSec: number): DoorPose {
   if (v.ask) return 'towel';   // she asked for a towel or her wine and he ignored it: annoyed
   if (v.pink && !v.lapSit && (v.kind === 'peek' || v.kind === 'chat')) return 'pink_door';   // she checks on him or asks about work, arms crossed; the rest (a snack, a cuddle, the tease, bed) as built
+  if (v.tank && !v.lapSit && (v.kind === 'peek' || v.kind === 'chat')) return 'tank_door';   // the same for the tank top (#594), as her caught picture (systems/caughtShot.ts)
   const pose = teePose(v, inFor, peekSec);
   if (v.outfit !== 'towel' || pose === 'come_to_bed' || v.kind === 'snack' || DRESSED.includes(v.result)) return pose;
   return TOWEL_CROSS.includes(pose) ? 'towel' : 'towel_happy';

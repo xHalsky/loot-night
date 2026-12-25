@@ -108,7 +108,7 @@ id: `couch_${f}`, what: `AI PLACEHOLDER: her on the couch, ${f} (0.431.0, #613; 
   { id: 'bellringer_dead', what: "AI PLACEHOLDER: the Bellringer's first-kill still (D; 0.237.0, #336; a Gemini picture through tools/art/fakepass.py, 334 x 195 and 37 rows of void under it)", placeholder: 'src/assets/scenes/placeholder/bellringer_dead.png', own: 'src/assets/scenes/own/bellringer_dead.png' },
   { id: 'inquisitor_dead', what: "AI PLACEHOLDER: the Inquisitor's first-kill still (E; 0.237.0, #336; a Gemini picture through tools/art/fakepass.py, 334 x 232)", placeholder: 'src/assets/scenes/placeholder/inquisitor_dead.png', own: 'src/assets/scenes/own/inquisitor_dead.png' },
   // her doorway sprites (0.238.0, #338): AI direction tests from one character sheet, 106 x 159 each, drawn raw in their shared 24 colours
-  ...(['pink_door', 'towel_happy', 'stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed', 'towel', 'peek_around', 'ask', 'suspicious', 'tea', 'hurt'] as const).map(p => ({
+  ...(['pink_door', 'tank_door', 'towel_happy', 'stand_neutral', 'stand_smile', 'stand_pout', 'plate', 'tease_lean', 'tease_stretch', 'blown_kiss', 'come_to_bed', 'towel', 'peek_around', 'ask', 'suspicious', 'tea', 'hurt'] as const).map(p => ({
     id: `her_${p}`, what: `AI PLACEHOLDER: her doorway sprite, ${p.replace(/_/g, ' ')} (0.238.0; 106 x 159, her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
     placeholder: `src/assets/her/placeholder/her_${p}.png`, own: `src/assets/her/own/her_${p}.png` })),
   // her lean view (0.239.0, #339; the kitchen, the sheet mask and every tell 0.240.0, #341): 3 stages, her tell and spotted each,

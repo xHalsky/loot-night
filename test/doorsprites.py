@@ -25,6 +25,7 @@ CASES = [   # name, the visit, the pose the table gives
     ('come_to_bed', "n.visit.kind='tease'; n.visit.bed=true; n.visit.result=''; n.visit.from='night'; ", 'come_to_bed'),
     ('towel_ignored', "n.visit.ask='towel'; ", 'towel'), ('wine_ignored', "n.visit.ask='wine'; ", 'towel'),
     ('lean_look', "n.visit.result='look'; ", 'tease_lean'),
+    ('tank_yoga', "n.visit.from='yoga'; ", 'tank_door'), ('tank_mask_caught', "n.visit.from='mask'; n.visit.result='caught'; ", 'tank_door'), ('tank_woken', "n.visit.from='sleep'; n.visit.woke=true; ", 'tank_door'),   # #594
 ]
 # the hallway through the peek's gap (0.241.0, #342): far (off the right wall, 0.244.0), near (at your door), caught ("What are you doing?!")
 HALL = "Object.assign(n.visit, {kind:'peek', result:'', quip:null, chat:null, ask:undefined, from:'tv', lean:false}); n.peek=1; n.peeking=true; n.peekSus=0; n.monitor='game'; "

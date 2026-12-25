@@ -33,7 +33,11 @@ No new poses, no change to visit rules or timing, no text about her clothes.
   were counted in her height; it is enlarged from the sprite (x1.115, a little softer than the others) on a canvas 16 rows taller
   (`DOOR_POSE_UP`). Her bubble covers her hands while it is up. "Made you look." clears her old bubble (`visits.ts`, view only).
 
+- **0.451.0 (#594):** the black tank top at the door, `tank_door`, Paweł's picture (2026-12-25). After yoga, after the sheet mask or the mirror, and when he
+  woke her, for the whole of a check or a chat, as the pink tube top's rule. So she is in it at the door, in the caught picture and walking away
+  (`her_leaving_tank`). A snack, a cuddle, the lap sit, the tease and bed stay as built. `tools/art/tank_door_pass.py`.
+
 ## Known gaps
 
-- The full-screen caught pictures and the hallway pictures always show the tee (#573 for the caught ones).
+- The hallway pictures always show the tee. The full-screen caught pictures follow the door since 0.417.0, but for the pink tube top (#573).
 - Art flags for the redraw: her head runs about 1/6 of her height in these pictures, against the rule's 1/7. She reads as an adult in all of them.

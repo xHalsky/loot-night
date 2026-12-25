@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.451.0 (2026-12-25)
+
+**The tank top at the door** (#594). After yoga or the sheet mask, and when he woke her, she stood at the door in the white tee, then was in the black tank top in the caught picture.
+
+- Paweł's picture: arms crossed, not buying it. On a check or a chat after those three she wears it at the door, in the caught picture and walking away.
+- Every other reason to come keeps its own outfit. A snack, a cuddle and the tease stay as they were, as with the pink top.
+- An AI placeholder like the others: a release build has none of it and shows the code-drawn her.
+- View only: no rule, line, sound or price changed, and the sims are byte for byte the same.
+
 ## 0.450.4 (2026-12-25)
 
 **Her pink glow is on the grid** (#360). When she leans into his face, the warm pink round her was a smooth browser gradient, finer than the game's pixels.

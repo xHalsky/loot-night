@@ -10,7 +10,7 @@ src = open('test/doorsprites.py').read(); exec(src[src.index('GO = '):src.index(
 def check(ok, what):
     print(('ok   ' if ok else 'FAIL ') + what)
     if not ok: fails.append(what)
-WEAR = {'come_to_bed': 'tank', 'leaving_tank': 'tank', 'towel': 'towel', 'towel_happy': 'towel', 'leaving_towel': 'towel', 'pink_door': 'pink', 'fake_jump': 'pink', 'fake_leaving': 'pink', 'fake_peek': 'peek'}
+WEAR = {'tank_door': 'tank', 'come_to_bed': 'tank', 'leaving_tank': 'tank', 'towel': 'towel', 'towel_happy': 'towel', 'leaving_towel': 'towel', 'pink_door': 'pink', 'fake_jump': 'pink', 'fake_leaving': 'pink', 'fake_peek': 'peek'}
 wear = lambda i: None if not i else WEAR.get(i.replace('her_', '', 1), 'tee')
 R = lambda kind, res, x='': f"n.visit.kind='{kind}'; n.visit.result='{res}'; {x}"
 CHAT = "n.visit.chat={order:[0,1,2], asked:0, good:0, bad:0, t:8, line:'\"Hm?\"', last:-1, react:null}; "
@@ -18,6 +18,7 @@ KINDS = {'believed': R('peek', 'pass'), 'caught': R('peek', 'caught'), 'forgiven
          'aside, rude': R('peek', 'quipDone') + Q('peek', 2) + "n.visit.result='quipDone'; ", 'chat': R('chat', 'chat', CHAT), 'chat, good': R('chat', 'chatGood'), 'chat, bad': R('chat', 'chatBad'), 'snack': R('snack', 'offer'), 'snack, taken': R('snack', 'snackOk'),
          'tea': R('snack', 'offer', 'n.visit.tea=true; '), 'cuddle ask': R('cuddle', 'ask'), 'cuddle, refused': R('cuddle', 'refused'), 'back from a cuddle': R('cuddle', 'cuddleGood'), 'tease, happy': R('tease', 'kissed'), 'tease, ignored': R('tease', 'pout')}
 WANT = {('shower', k): 'towel' for k in KINDS} | {('bath', k): 'towel' for k in KINDS} | {(w, k): 'tee' for w in ('shower', 'bath') for k in ('snack', 'snack, taken', 'tea', 'back from a cuddle')} | {('A', k): 'pink' for k in ('believed', 'caught', 'forgiven', 'just looks', 'aside, sweet', 'aside, rude', 'chat', 'chat, good', 'chat, bad')}
+WANT |= {(w, k): 'tank' for w in ('yoga', 'mask') for (a, k) in list(WANT) if a == 'A'}   # #594: she checks on him or asks about work
 ONCE = [('towel ignored', "n.visit.ask='towel'; n.visit.from='shower'; ", 'towel'), ('wine ignored', "n.visit.ask='wine'; n.visit.from='bath'; ", 'towel'), ('come to bed', R('tease', 'kissed', "n.visit.bed=true; n.visit.from='night'; "), 'tank'), ('the walk-by', R('night', 'night', "n.visit.from='night'; "), 'tank'),
         ('the tease fakeout, looked at', R('tease', 'kissed', "n.visit.esc=true; n.visit.fakeout='jump'; "), 'pink'), ('the tease fakeout, ignored', R('tease', 'pout', "n.visit.esc=true; n.visit.fakeout='peek'; "), 'peek')]
 async def night(b, k, day=5):
@@ -26,6 +27,7 @@ async def night(b, k, day=5):
     await pg.add_init_script(f'window.__lnDay = {day}; window.__lnTutorials = false'); await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(600)
     await go('newGame'); await pg.wait_for_timeout(200); await go('howtoClose'); await ev(QUIET + "; n.turn=null; n.quips=99; if (n.note) n.note.state='gone'; 0"); await go('portal'); await pg.wait_for_timeout(900); await pg.mouse.move(600 * k, 300)
     return pg, go, ev, errs
+CA = "()=>window.__lnCaught()"
 SAID = "(n.say || []).forEach(s => { s.t = 0.2; }); 0"   # her line typed to its end, for the stills
 ID = "(L.doorSprite() || {}).id || null"
 HER = {open(f'src/assets/her/placeholder/{f}', 'rb').read(): f[:-4] for f in os.listdir('src/assets/her/placeholder')}
@@ -69,6 +71,21 @@ async def main():
             await ev(LIVE + "n.apt.activity='shower'; n.apt.room='bathroom'; n.monitor='excel'; 0"); await pg.wait_for_timeout(1200); await go('dbgVisit', 'cuddle'); got = await door(); await pg.wait_for_timeout(500); i = await ev(ID); await pg.screenshot(path=f'{OUT}/cuddle_ask_x{k}.png')
             await go('cuddle', '0'); await pg.wait_for_timeout(200); j = await ev(ID); r = await ev("n.visit.result"); await pg.screenshot(path=f'{OUT}/cuddle_refused_x{k}.png')
             check(got and i == 'her_towel_happy' and j == 'her_towel', f'x{k}: a cuddle ask after a shower: {i}; refused ({r}): {j}'); lv = await after(ev, pg, 6); check({wear(x) for x in lv} <= {None, 'towel'}, f'x{k}: ...and leaves in it ({lv})')
+            # #594: she comes by herself from yoga and the mask, and he wakes her: the tank top at the door, full screen and walking away; believed too
+            for nm, st in (('yoga', "n.apt.activity='yoga'; n.apt.room='living'; "), ('mask', "n.apt.activity='mask'; n.apt.room='bathroom'; "), ('woken', "n.apt.activity='sleep'; n.apt.room='bedroom'; n.apt.asleep=true; n.apt.textSent=true; n.apt.wake=200; ")):
+                for mon in ('game', 'excel'):
+                    await ev(LIVE + st + f"n.quips=99; n.mood=45; g.goodwill=0; n.monitorOff=0; n.switching=null; n.monitor='{mon}'; n.apt.calm=0; n.apt.calmHard=false; n.apt.lastVisitEnd=-1e9; n.visit.woke=false; " + ("" if nm == 'woken' else "n.apt.forceDoor=true; n.apt.forceKind='peek'; n.apt.t=0.02; ") + "0")
+                    got = await door(); at = []; pic = None
+                    for _ in range(260):
+                        q = await ev(f"n.q4.lastAct = n.threat; [n.visit.stage, {ID}, n.visit.from, n.visit.kind, n.visit.result]")
+                        if q[0] != 'in': break
+                        if q[1] and q[1] not in at: at.append(q[1]); await pg.wait_for_timeout(120); await pg.screenshot(path=f'{OUT}/tank_{nm}_{"caught" if mon == "game" else "believed"}_door_x{k}.png')
+                        if q[4] == 'caught' and not pic and (await pg.evaluate(CA))['t'] > 1.2:
+                            pic = (await pg.evaluate(CA))['pic']; await pg.screenshot(path=f'{OUT}/tank_{nm}_caught_full_x{k}.png'); await pg.mouse.click(600 * k, 300)
+                        await pg.wait_for_timeout(40); last = q
+                    await pg.wait_for_timeout(150); await pg.screenshot(path=f'{OUT}/tank_{nm}_{"caught" if mon == "game" else "believed"}_leaving_x{k}.png'); lv = await after(ev, pg)
+                    check(got and at == ['her_tank_door'] and 'her_leaving_tank' in lv and {wear(x) for x in lv} <= {None, 'tank'} and (last[4], pic) == (('caught', 'caught_tank') if mon == 'game' else (last[4], None)), f'x{k}: {nm}, {"caught" if mon == "game" else "believed"} ({last[2:]}): at the door {at}, full screen {pic}, leaving {lv}')
+                    await ev("n.visit.stage='idle'; n.lap=null; n.apt.asleep=false; 0"); await pg.wait_for_timeout(2500)
             await ev(LIVE + "n.apt.activity='tv'; n.apt.room='living'; n.apt.ajar=true; n.apt.calm=99; n.apt.calmHard=true; n.monitor='game'; g.tipsSeen.push('lean:first'); 0"); await pg.wait_for_timeout(600); grab = None
             for yy in range(120 * k // 2, 420 * k // 2, 10 * k):
                 for xx in range(60 * k // 2, 260 * k // 2, 10 * k):

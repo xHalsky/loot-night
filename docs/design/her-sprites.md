@@ -273,7 +273,8 @@ follows the browser's `prefers-reduced-motion` (held at L1, my call). All 16 or 
 
 **0.402.0, her outfits at the door and leaving (#569; [leave-outfits.md](leave-outfits.md)).** Paweł's pictures, in her 24 plus the tube top's one
 rose: `towel` (replaced: wet hair, annoyed), `towel_happy`, `leaving_towel`, `leaving_tank` (`tools/art/her_wear_pass.py`), `pink_door`
-(`tools/art/pink_door_pass.py`), `fake_leaving` (`tools/art/fake_leave_pass.py`). All 106 x 159 on the doorway's feet line. Which walk-away goes with
+(`tools/art/pink_door_pass.py`), `fake_leaving` (`tools/art/fake_leave_pass.py`). All 106 x 159 on the doorway's feet line. Since 0.451.0 also `tank_door`
+(`tools/art/tank_door_pass.py`, #594), in her 24 alone. Which walk-away goes with
 which pose: `LEAVE_WEAR` and `FAKE_LEAVE` in `data/herSprites.ts`. A release has none of them.
 
 **0.403.0, the bath with wet hair (#574).** Paweł's three pictures (2026-12-23) replace batch 4's, where her hair was up in a bun: `bath_1` for every
