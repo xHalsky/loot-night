@@ -12,5 +12,10 @@ from towel import water, plop
 from bed import cloth
 from her_ask import reson
 def shut(sec, f): n = int(sec * SR); t = np.arange(n) / SR; return norm(reson(rng.standard_normal(n), f, 1400) * np.exp(-t * 70), 1)
+def creak(f, sec): n = int(sec * SR); t = np.arange(n) / SR; return norm(cloth(sec, 900, 2600)[:n] * .6 + reson(np.sign(np.sin(2 * np.pi * (f * t + 40 * t * t))) * (rng.random(n) < .5), f * 4, 500) * np.sin(np.pi * t / sec) * .5, 1)   # nylon under strain
+def boom(f, sec): n = int(sec * SR); t = np.arange(n) / SR; return norm(np.sin(2 * np.pi * f * t * np.exp(-t * 3)) * np.exp(-t * 14) + .5 * lp(rng.standard_normal(n), 420) * np.exp(-t * 18), 1)
 if __name__ == '__main__':
     save('hand_shutter', mix(.24, (0, shut(.06, 2600), 1), (.004, tick(1800, .05, 4200), .5), (.085, shut(.1, 1700), .8), (.09, tick(1200, .06, 3000), .4)), .6)
+    for k, f in enumerate((120, 145, 170)): save(f'hand_stretch_{k}', creak(f, .16), .5)
+    save('hand_snap', mix(.3, (0, slap(140, .22), 1), (.01, cloth(.2, 1200, 3600), .6)), .75)
+    save('hand_thud', mix(.6, (0, boom(74, .5), 1), (.02, cloth(.35, 500, 1600), .5)), .8)

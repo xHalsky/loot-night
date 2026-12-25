@@ -16,3 +16,14 @@ Three scenes of his hands with Jessie that nothing in the game starts yet: take 
 - **Nobody gets stuck:** 11 s of nothing and she reminds him, at the second she takes it herself. Left alone it ends in about 80 s.
 
 **Against the page:** the polaroids are laid down turned by whole pixels, not scaled up as they land, and the one of him is as big as the others (one grid). The screen has no sway.
+
+## The tights
+
+- **He holds her toes (the gold ring) and pulls, any way he likes.** The tights peel behind a hem from her hips to her toes, the faster the harder he pulls.
+- **They stick twice,** at her knees and at her heels (30% and 62%), until he pulls more than 132 px for about 0.75 s. "Those are my knees. Harder." "Heels. Always the heels."
+- **Let go after more than 65 px** and they snap back in his face: a crumpled cloth nobody can name, over most of the screen, that sticks for a moment and slides off. She laughs. They never go back over a place they are past.
+- **The last pull:** they fly off with him. Black, a thud, stars. He gets back up. "You okay down there?" "Freedom.": all her toes spread, then a wiggle foot by foot. "You can keep those."
+- **The stretched cloth** is her own tights' texture between two curved sides for each foot. Every grid pixel asks which thread it is on, so there are no steps and no baked frames. On her toes it fades into the tights by dither, never into the room.
+- **Nobody gets stuck:** left alone, the third reminder takes them off. About 40 s.
+
+**Against the page:** he leans in by up to 3 whole pixels, not by a zoom; he gets back up by a slide alone; the end of the cloth is dithered, not see-through.

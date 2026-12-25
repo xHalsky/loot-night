@@ -1351,4 +1351,8 @@ export const HANDS = {
   PHOTO_CHEST: 0.7, PHOTO_LEGS: 0.35, PHOTO_THING_PX: 375,   // this much of her chest, of her legs; this many pixels of a thing in the room
   PHOTO_BAD: 4, PHOTO_NEXT_SEC: 2.4, PHOTO_NAG_SEC: 11,   // this many bad ones move on too; her answer before the next pose; nothing done: a reminder, at the second she takes it herself
   PHOTO_POLA_SEC: 0.32,   // between two polaroids
+  // The tights (#635)
+  TIGHTS_GRAB_PX: 60, TIGHTS_PEEL_PX: 45, TIGHTS_SNAP_PX: 65,   // this near her toes he can take hold; pulled further than this they come off; let go further than this and they snap back
+  TIGHTS_STICK: [0.3, 0.62], TIGHTS_HARD_PX: 132.5, TIGHTS_HARD_SEC: 0.75,   // where they stick (0 her hips, 1 her toes), until he pulls this far for this long
+  TIGHTS_NAG_SEC: 9, TIGHTS_SPREAD_SEC: 0.7, TIGHTS_WIGGLE_SEC: 0.15,   // nothing done: a reminder, at the third she does it herself; her free toes: one big stretch, then a step of the wiggle
 };

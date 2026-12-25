@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.449.0 (2026-12-25)
+
+**The tights** (#635). The second scene that waits for a night, from the dev panel only.
+
+- Hold her toes and pull, any way he likes. They stick at her knees and at her heels until he really pulls.
+- Let go and they snap back in his face, and she laughs at him. The last pull throws him over.
+- Then her toes are free, and she lets him see it.
+- The stretched cloth is worked out per grid pixel, so it shows no steps in any direction and needs no baked frames.
+- Nine AI placeholders. None of it is in a release build. The standard sims are byte for byte the same.
+
 ## 0.448.0 (2026-12-25)
 
 **Take my picture** (#634). The first of three scenes that wait for a night: only the dev panel starts it (Real life, "Waiting for a night"). No night, no pay, nothing saved.
