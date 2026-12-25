@@ -48,7 +48,8 @@ async def leanin(pg, ev, k, sheet):
         else:
             check(same > vis * 0.85, f'x{k} {face}: her_leanin_{face}.png 1:1 at the frame\'s bottom right ({same} of {vis} px; her window covers the rest)')
             m = np.zeros((360, 640), bool); m[360 - h:, 640 - w:] = spr[..., 3] >= 128
-            check(not (flat & m).any(), f'x{k} {face}: every grid pixel of the picture a flat {k}x{k} block (the pink glow round it is not: #360)')
+            check(not (flat & m).any(), f'x{k} {face}: every grid pixel of the picture a flat {k}x{k} block')
+            check(not flat.any(), f'x{k} {face}: and every grid pixel of the screen, the pink glow round her too (#360; {int(flat.sum())} are not)')
         sheet.append((f'leanin_{face}', back))
     await ev("n.lap = null; g.timeScale = 1; 0"); await pg.wait_for_timeout(200)
 def best_match(grid, spr, xs, ys):

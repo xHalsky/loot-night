@@ -191,7 +191,7 @@ export function drawHim(c: CanvasRenderingContext2D, x: number, y: number, o: Hi
 const GP = 2;                                                    // CSS px per grid px
 const CHAIR_HC = { void: '#0a0814', s1: '#17191e', s2: '#24272e', s3: '#363b44' };   // the desk's Graphite
 const CH_TOP = 9, CH_ROWS = 80, CH_W = 46;                      // grid px: its top is 9 over his head; rows drawn
-const BAY = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+export const BAY = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
   3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
 const chSide = (r: number) => 23 + 21 * Math.pow(Math.max(0, r) / 78, 2.2);   // half width r grid px under its top
 function chTop(dx: number) {   // the top edge: a broad arch, 3 px lower at the sides, its corners rounded

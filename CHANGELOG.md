@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.450.4 (2026-12-25)
+
+**Her pink glow is on the grid** (#360). When she leans into his face, the warm pink round her was a smooth browser gradient, finer than the game's pixels.
+
+- It is drawn on the 640 x 360 grid now, in small steps mixed by a pattern. The same place, size, colour and strength. At x2 and x3 every grid pixel is one flat block (70,000 were not).
+- `test/herbatch3.py` checks the whole screen, the glow included. Chrome and Firefox.
+- View only: the sims are byte for byte the same.
+
 ## 0.450.3 (2026-12-25)
 
 **Her tease at full Goodwill** (#540). Look at her with the bar full and she blows her kiss all the same, but the tag and her line claimed "+12" that never went anywhere.

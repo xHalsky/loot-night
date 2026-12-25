@@ -194,7 +194,7 @@ showed the tell): the tell and spotted follow a stage frame at once, so a 10 px 
 **0.252.0, her questions (#356).** `her_leanin_<face>.png` (smile, blush, wink, pout, neutral; 220 or 248 x 330), the batch's files as
 they are, in place of the code-drawn lean-in (`drawHerPeek`). Drawn on the grid (2 stage px a pixel) with their right and bottom edges
 on the frame's; they slide along the code-drawn her's path (600, 360 stage px out, 300, 180 grid px) in whole grid px. The dim and the
-pink glow stay as built. The face is `leaninFace` (`data/herSprites.ts`, view only): smile until a sweet answer, blush after one, wink
+pink glow stay as built (since #360 the glow is on the 640 x 360 grid, its strength in steps of 0.02 mixed by the 8 x 8 Bayer pattern). The face is `leaninFace` (`data/herSprites.ts`, view only): smile until a sweet answer, blush after one, wink
 after two; pout after a meh or rude answer and leaving with "Fine."; neutral leaving with "Okay, nerd."; leaving after two sweet ("Love
 you!") keeps the wink. The code-drawn her's 3 px breathing bob is dropped for the pictures (my call: a whole picture bobbing 1 grid px
 lifts its cut edge off the frame's bottom). All five or none; a release shows the code-drawn lean-in. `test/herbatch3.py`.
