@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.453.6 (2026-12-26)
+
+**The good bot's after-fight Flee works again** (Fixes #532). Test only.
+
+- Its rule read `fleeLoss().worn`, gone since 0.358.0 (NaN, never true). Worn gear comes home on a Flee now, so only this floor's finds count.
+- The bot was not without any flee: since 0.380.0 it flees when a fight turns (#531). This is the older rule, after a fight.
+- Measured (good bot, seeds 1 to 12, Monday to Thursday, before and after): flees after a fight 0 and 23, at the turn 81 and 67; wipes a night 0.38 and 0.29; depth 6.75 and 6.88; stars 2.92 and 2.90; the Bellringer by Thursday 3 and 4 of 12. The idle bot is byte for byte the same. The scoreboard (`targets.py`) was not rerun.
+
 ## 0.453.5 (2026-12-26)
 
 **Monday's hiding steps always come, and the 21:00 freeze is gone** (Fixes #363).

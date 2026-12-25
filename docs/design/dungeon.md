@@ -47,7 +47,7 @@ run end card as on a bank. At the dark: what was picked up on this floor (items 
 behind (what the heroes wear comes home, as on a wipe, #504), the rest banked, Souls kept, a portal trip's time. In the grace period (before the Gaoler's first kill) nothing is lost. The
 bag's unbanked ring is crimson on this floor's finds, bone on earlier floors'; the item card says "Found on this floor. Left behind if
 you flee." The good bot flees after a fight with a hero under 30%, the next room an elite or two or more rooms left, and 2 or fewer of
-this floor's finds; it crushes a shard instead when it has one (that rule has not fired since 0.358.0: #532).
+this floor's finds; it crushes a shard instead when it has one.
 **FLEE lights gold when a fight turns** (K4 #531, of #377; `claude/loot-night-knight-cliff.md` §R4, my call for Paweł's review): in a
 normal fight (never a boss fight, where the plate is dimmed anyway), the first time a hero starts Hanging on or is downed, the plate's face
 turns gold with a pale top line and the label in void (the PICK plate's look: gold is what you can tap now), with one blink as it lights

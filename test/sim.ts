@@ -468,7 +468,7 @@ while (S.g.screen === 'night' && t < 2000) {
     if (mode === 'good' && !GREEDY && !probeSpec && n.location === 'dungeon' && n.phase === 'walk' && fleeLastPhase === 'battle' && !fleeWhy()) {
       const low = S.g.heroes.some(h => !h.downed && h.hp < maxHp(h) * 0.3) || S.g.heroes.some(h => h.downed);
       const rest = (n.rooms ?? []).filter(r => !r.done), nextT = rest[0]?.t, risky = nextT === 'elite' || rest.length >= 2;
-      if (low && risky && fleeLoss().items.length + fleeLoss().worn <= 2) {
+      if (low && risky && fleeLoss().items.length <= 2) {
         fleeOpen(); n.flee!.t = 1;
         if (S.g.bag.some(e => e.kind === 'shard')) { shardCrush(); shardsUsed++; } else { fleeGo(); flees++; fleeLeft.items += fleeLoss().items.length; fleeLeft.gold += fleeLoss().gold; }
       }
