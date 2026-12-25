@@ -2,5 +2,6 @@
 import { handNow, handUpdate } from './shell';
 import './photo';
 import './tights';
+import './lotion';
 export interface HandsRules { now: typeof handNow; update: typeof handUpdate }
 export const hands: HandsRules | null = { now: handNow, update: handUpdate };

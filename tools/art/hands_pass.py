@@ -6,6 +6,8 @@ colours a scene, so a cut never flickers. AI PLACEHOLDERS, Paweł redraws each o
   tights_mask     606 x 330, black and white: where the tights themselves are (the hem's lines stay on them)
   tights_f_on, _laugh, _free   76 x 76 at 367, 46: her face        tights_toes   123 x 115 at 57, 64, three in a row: the upper foot's toes spread, the lower's, both
   tights_cloth    320 x 96, cut out: the stretched cloth, its left end at her toes, its right end in his hand        tights_ball    680 x 440, cut out: the cloth that hits his face
+  lotion_dry, lotion_oil    606 x 330: her back dry, and lotioned        lotion_skin    606 x 330, black and white: her back        lotion_gloss    606 x 330, grey: the light that moves over it
+  lotion_f_cold, _melt, _knows    90 x 86 at 122, 126: her face
    python3 -I tools/art/hands_pass.py <ready_2x folder> [photo tights lotion]"""
 import sys, os, numpy as np
 from PIL import Image
@@ -37,4 +39,11 @@ def tights():
     save(t, p, 'tights_toes'); m = np.asarray(rgba('t_legs').resize(G, Image.BOX))[..., 3] >= 128; Image.fromarray((m * 255).astype(np.uint8)).convert('1').save(f'{OUT}/tights_mask.png', optimize=True)
     Image.fromarray(np.dstack([p[snap(C[..., :3], p)], C[..., 3]])).save(f'{OUT}/tights_cloth.png', optimize=True); b = B[..., 3] >= 128; Image.fromarray(np.dstack([p[snap(B[..., :3], p)] * b[..., None], (b * 255).astype(np.uint8)])).save(f'{OUT}/tights_ball.png', optimize=True)
     print('mask, cloth, ball', [os.path.getsize(f'{OUT}/tights_{k}.png') // 1024 for k in ('mask', 'cloth', 'ball')], 'KB')
+def lotion():
+    dry = big('l_dry'); F = (122, 126, 212, 212); A = {'dry': half(dry), 'oil': half(big('l_shine2'))}; f = {k: half(over(dry, (f'f_l_{k}', (244, 252))))[F[1]:F[3], F[0]:F[2]] for k in ('cold', 'melt', 'knows')}
+    gl = np.asarray(rgba('l_gloss').split()[3].resize(G, Image.BOX)) / 255.; lit = [np.clip(A['oil'][gl > .25] + gl[gl > .25][:, None] * 48 * k, 0, 255).astype(np.uint8) for k in (.95, .6, .3)]   # the light at its strongest and on its way, so her skin stays skin under it and never takes the lamp's yellow
+    p = palette(np.concatenate([a.reshape(-1, 3) for a in (*A.values(), *f.values())] + lit * 4)[None])
+    for k, a in A.items(): save(a, p, f'lotion_{k}')
+    for k, a in f.items(): save(a, p, f'lotion_f_{k}')
+    al = lambda k: np.asarray(rgba(k).split()[3].resize(G, Image.BOX)); Image.fromarray((al('l_skin') >= 128).astype(np.uint8) * 255).convert('1').save(f'{OUT}/lotion_skin.png', optimize=True); Image.fromarray(al('l_gloss')).save(f'{OUT}/lotion_gloss.png', optimize=True)
 for w in WHAT: globals()[w]()

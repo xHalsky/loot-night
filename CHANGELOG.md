@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.450.0 (2026-12-25)
+
+**The lotion** (#636). The third scene that waits for a night, from the dev panel only.
+
+- Hold to squeeze and draw anything on her back. The bottle's level is all he has, and it never covers her whole back. She knows what he drew, whatever it was.
+- Empty, or once he stops, he rubs it in. Her lines never stop his hands.
+- Then "Back to work, mister", with slippery hands: his pointer slides past the button.
+- The glow on her skin is soft, with a few pale highlights, in the picture's own colours. No bands.
+- Seven AI placeholders. None of it is in a release build. The standard sims are byte for byte the same.
+
 ## 0.449.0 (2026-12-25)
 
 **The tights** (#635). The second scene that waits for a night, from the dev panel only.

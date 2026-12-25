@@ -3,7 +3,7 @@
 import asyncio, base64, io, os, re, subprocess, sys, tempfile
 from PIL import Image
 from playwright.async_api import async_playwright
-KS = [int(a) for a in sys.argv[1:] if a in '23'] or [2, 3]; REL = 'release' in sys.argv; ALL = ['photo', 'tights']; WHAT = [a for a in sys.argv[1:] if a in ALL] or ALL; OUT = 'test/shots/hands'; os.makedirs(OUT, exist_ok=True); fails = []
+KS = [int(a) for a in sys.argv[1:] if a in '23'] or [2, 3]; REL = 'release' in sys.argv; ALL = ['photo', 'tights', 'lotion']; WHAT = [a for a in sys.argv[1:] if a in ALL] or ALL; OUT = 'test/shots/hands'; os.makedirs(OUT, exist_ok=True); fails = []
 EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night, h=L.hands&&L.hands.now(); return eval(js)}"
 GO = re.search(r'^GO = "(.*)"$', open('test/launch.py').read(), re.M).group(1); A = lambda k: Image.open(f'src/assets/hands/placeholder/{k}.png').convert('RGB')
 cols = lambda *ks: {c for k in ks for _, c in A(k).getcolors(999)}
@@ -54,6 +54,31 @@ async def main():
                 print(f'     x{K}: {worst:.0f} frames a second at the worst, pulling'); await mv(107, 107); await pg.mouse.down(); await mv(330, 200, 5); await pg.wait_for_timeout(400); await pg.mouse.up(); check(await until("h.d.hit > 0", 1), 'let go: they snap back'); await until("h.d.hit < .8", 1); g = await shot('tights_face'); await until("h.d.hit < .4", 1); await shot('tights_slide'); check(await ev("h.face") == 'laugh', 'she laughs at him')
                 await until("h.d.hit <= 0", 2); await ev("Object.assign(h.d, { p: .66, stuck: 2 }); 1"); await mv(107, 107); await pg.mouse.down(); await mv(430, 300, 5); await pg.wait_for_timeout(300); await shot('tights_heels'); check(await until("h.mode === 'fly' && h.t > .12", 12), 'the last pull: they fly off'); await shot('tights_fly'); await pg.mouse.up(); await until("h.mode === 'floor' && h.t > .8", 2); await shot('tights_stars'); await until("h.t > 2.2", 3); await shot('tights_up')
                 await until("h.d.free > .3", 3); g = await shot('tights_free'); check(same(g, 'tights_off', (190, 130, 360, 320)) and {c for _, c in g.crop((57, 60, 443, 325)).getcolors(9999)} <= C, 'her free toes, in its own colours'); await until("h.d.toes === 1", 2); await shot('tights_wiggle'); check(await until("h.line === 'You can keep those.' && h.ls > .8", 5), '"You can keep those."'); await shot('tights_keep'); check(await until("!h", 9), 'back at the raid by itself'); await dev('tights'); await until("h.t > .6", 2); await esc()
+            if 'lotion' in WHAT:
+                C = cols('lotion_dry', 'lotion_oil', 'lotion_f_cold', 'lotion_f_melt', 'lotion_f_knows'); own = lambda g: {c for _, c in g.crop((195, 105, 480, 270)).getcolors(9999)} <= C; check(await dev('lotion'), f'x{K}: the lotion, from the dev panel'); await mv(500, 40); await until("h.mode === 'draw' && h.t > .8", 4); g = await shot('lotion_ask'); check(same(g, 'lotion_dry', (195, 105, 480, 270)), 'her back, 1:1')
+                import math; heart = lambda t: (390 + 37 * math.sin(t) ** 3, 190 - 2.2 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))); await mv(*map(int, heart(0))); await pg.mouse.down()
+                for i in range(1, 61):
+                    await mv(*map(int, heart(i / 60 * 2 * math.pi)))
+                    if i == 8: await pg.wait_for_timeout(300); await shot('lotion_cold'); check(await ev("h.line") == 'Cold! Cold cold cold.', '"Cold!"')
+                await until("h.ls > .7", 1); await shot('lotion_heart'); check(await ev("h.line") == '...What are you drawing?' and await ev("h.mode") == 'draw', 'she asks, he can draw on')
+                for i in range(400):
+                    if await ev("h.mode") != 'draw': break
+                    await mv(270 + (i * 11) % 80, 170 + (i % 5) * 7)
+                check(await ev("h.mode === 'rub' && h.down"), 'the bottle is empty: he rubs at once, the button still held'); await until("h.line === 'I know what you drew.' && h.ls > .9", 2); await shot('lotion_knows'); n = 0
+                async def rub(js, x0=240, x1=478, y0=140, y1=258):
+                    nonlocal n
+                    for _ in range(900):
+                        if await ev(js): return True
+                        await mv(x0 + (n * 23) % (x1 - x0), y0 + (n * 23 // (x1 - x0) * 11) % (y1 - y0)); n += 1
+                    return False
+                await rub("h.d.cover > .35"); g = await shot('lotion_rub'); check(await rub("h.face === 'melt'"), 'her eyes close'); await rub("h.d.cover > .55"); ring = await ev("[h.x, h.y]"); f = [0]
+                async def meter(): f[0] = await fps(1)
+                job = asyncio.create_task(meter()); await rub("h.d.cover > .7"); await job; print(f'     x{K}: {f[0]:.0f} frames a second as he rubs'); await rub("h.mode !== 'rub'"); check(await until("h.mode === 'fin' && h.t > 1.6", 4), 'the rest goes by itself'); await pg.mouse.up(); await mv(560, 60); g = await shot('lotion_done'); check(own(g), "her skin only in the picture's own colours"); check(await until("h.mode === 'slip' && h.t > 1.2", 5), '"Okay. Back to work, mister."')
+                await mv(515, 295); await pg.wait_for_timeout(250); await shot('lotion_slip'); off = await ev("Math.hypot(h.d.sx - h.x, h.d.sy - h.y)"); check(off > 5, f'his pointer slides ({off:.0f} px from his hand)'); await pg.mouse.down(); await pg.mouse.up()
+                for i in range(20):
+                    if await ev("h.mode") == 'end': break
+                    await pg.wait_for_timeout(500); await pg.mouse.down(); await pg.mouse.up()
+                check(await until("h.mode === 'end' && /keyboard/.test(h.line) && h.ls > 1.4", 4), await ev("h.line")); await mv(-14, 200); await shot('lotion_last'); check(await until("!h", 6), 'back at the raid by itself'); await dev('lotion'); await until("h.t > .6", 2); await esc()
             check(not errs, f'no errors {errs[:2]}'); await cx.close()
         await b.close()
 asyncio.run(main()); print('FAILED: ' + '; '.join(fails) if fails else 'PASS'); sys.exit(bool(fails))

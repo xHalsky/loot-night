@@ -1355,4 +1355,9 @@ export const HANDS = {
   TIGHTS_GRAB_PX: 60, TIGHTS_PEEL_PX: 45, TIGHTS_SNAP_PX: 65,   // this near her toes he can take hold; pulled further than this they come off; let go further than this and they snap back
   TIGHTS_STICK: [0.3, 0.62], TIGHTS_HARD_PX: 132.5, TIGHTS_HARD_SEC: 0.75,   // where they stick (0 her hips, 1 her toes), until he pulls this far for this long
   TIGHTS_NAG_SEC: 9, TIGHTS_SPREAD_SEC: 0.7, TIGHTS_WIGGLE_SEC: 0.15,   // nothing done: a reminder, at the third she does it herself; her free toes: one big stretch, then a step of the wiggle
+  // The lotion (#636)
+  LOTION_TANK_PX: 425, LOTION_ENOUGH_PX: 75, LOTION_QUIET_SEC: 1.25,   // the whole bottle, in pixels of line: one drawing or a short word; after this much, this long without a squeeze starts the rubbing
+  LOTION_RUB_PX: 22, LOTION_DONE: 0.8, LOTION_IDLE_SEC: 10,   // his hand's reach; this much of her back and the rest goes by itself; nothing rubbed for this long: a reminder
+  LOTION_WAIT_SEC: 14, LOTION_GIVE_UP_SEC: 40, LOTION_SLIP_SEC: 22,   // nothing drawn: the bottle draws a line itself; the rubbing gives up; she stops waiting for him to hit the button
+  LOTION_MISS_PX: 8,   // the button's reach grows by this a miss. Never shown
 };

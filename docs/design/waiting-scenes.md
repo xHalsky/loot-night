@@ -27,3 +27,15 @@ Three scenes of his hands with Jessie that nothing in the game starts yet: take 
 - **Nobody gets stuck:** left alone, the third reminder takes them off. About 40 s.
 
 **Against the page:** he leans in by up to 3 whole pixels, not by a zoom; he gets back up by a slide alone; the end of the cloth is dithered, not see-through.
+
+## The lotion
+
+- **Hold to squeeze, and draw anything on her back.** "Cold! Cold cold cold." The bottle stands on the bed and its level is all he has: 425 px of line, a drawing or a short word, never her whole back. Only lotion that lands on her skin counts. Its outline blinks under a quarter.
+- **Her talk never stops his hands.** "...What are you drawing?" comes while he draws on. She never says anything about the amount.
+- **The rubbing starts by itself:** the moment the bottle is empty, the button still held, or 1.25 s after he stops with at least 75 px drawn. "I know what you drew.", whatever it was. Nothing looks at the drawing.
+- **He rubs it in:** the lotion goes, lotioned skin comes through under his hand, her eyes close. The towel, her side and her hair each have a line, once. At 80% the rest goes by itself. "Mmm. Best hands in the building."
+- **The joke is on him:** "Okay. Back to work, mister." His pointer slides away from his hand, and the gold button is hard to hit. Its reach grows by 8 px a miss, never shown. "You're gonna grease up the keyboard."
+- **Her skin** is a soft glow with a few pale highlights, and a weak light goes with his hand. Paweł's limit (2026-12-25): don't add shine. The set of 48 colours holds her lit skin too, so the light never turns yellow, and the grid's dither keeps it from banding.
+- **Nobody gets stuck:** 14 s of nothing and the bottle draws a line itself, the rubbing gives up after 40 s, the button after 22 s. Left alone it ends in about 85 s.
+
+**Against the page:** the bottle is drawn in her 16 colours.
