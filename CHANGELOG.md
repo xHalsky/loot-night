@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.453.7 (2026-12-26)
+
+**A rare drop on a full bag no longer freezes the first run** (the `hold` row of claude/loot-night-step-traps.md, found with #363; #651).
+
+- The `hold` step ("Pick up the item before the bar runs out") pauses the game until the item is taken. With the bag full the pickup is refused, and the bag is under the step's dim, so nothing on screen got out of it. It waits now for a held drop there is room for; the full bag shows as it always did.
+- New `test/holdfull.ts`. Seeded sims byte for byte the same.
+
 ## 0.453.6 (2026-12-26)
 
 **The good bot's after-fight Flee works again** (Fixes #532). Test only.

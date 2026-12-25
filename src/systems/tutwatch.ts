@@ -65,7 +65,7 @@ tutTests({
   portal: { done: () => N().location === 'dungeon' || N().gate != null },   // done at the click: the cathedral's doors then open at full speed (#210)
   skills: { valid: () => N().phase === 'battle' },
   loot: { done: c => S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg), valid: c => N().floorLoot.some(l => l.entry.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg) },
-  hold: { done: c => !N().floorLoot.some(l => l.entry.id === c.arg) && (S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg)), valid: c => N().floorLoot.some(l => l.entry.id === c.arg && !!l.hold) || N().lootFlights.some(f => f.entry.id === c.arg) },
+  hold: { done: c => !N().floorLoot.some(l => l.entry.id === c.arg) && (S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg)), valid: c => (bagFree() > 0 && N().floorLoot.some(l => l.entry.id === c.arg && !!l.hold)) || N().lootFlights.some(f => f.entry.id === c.arg) },
   path: { done: () => N().phase !== 'mapChoice' },
   home: { done: () => !!N().tp || N().location === 'town', valid: () => N().phase === 'mapChoice' },   // O5: done at the click, the portal's scene starts
   merchant: { done: () => N().svc === 'merchant', valid: () => N().location === 'town' },

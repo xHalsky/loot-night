@@ -1,0 +1,30 @@
+// The `hold` step ("Pick up the item before the bar runs out") pauses the game until the drop is taken: on a full bag nothing could take it, and the
+// night was frozen. It opens only with room in the bag, and a held drop later still teaches it. Run: npx tsx test/holdfull.ts
+const store: Record<string, string> = {};
+(globalThis as any).localStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; }, removeItem: (k: string) => { delete store[k]; } };
+import { T } from '../src/config/tuning';
+import { S, N, initialState } from '../src/core/state';
+import { startNight } from '../src/systems/night';
+import { setTutLive, tutCur, tutScale, updateTutorial, tutReset, tutDid, banked } from '../src/systems/tutorial';
+import { genItem } from '../src/systems/loot';
+import { takeDrop } from '../src/systems/loot';
+import '../src/systems/tutwatch';
+let fails = 0;
+const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
+const run = (sec: number) => { for (let i = 0; i < Math.round(sec * 20); i++) updateTutorial(0.05); };
+const held = (id: string) => ({ entry: { kind: 'item', id, item: genItem(1, 3) }, x: 160, t: 5, hold: { left: 20, max: 20, tick: 1 } }) as any;
+setTutLive(true);
+S.g = initialState(); S.g.day = 0; startNight(); S.g.howto = false; S.g.voice = null; tutReset();
+const n = N(); n.location = 'dungeon'; n.phase = 'walk'; n.apt.lastVisitEnd = 1e9; n.turn = null as any;
+for (const id of ['tonight', 'portal', 'skills', 'loot', 'gear', 'path', 'home', 'merchant']) tutDid(id);
+run(T.TUT_AFTER_SCENE_SEC + T.STEP_GAP_SEC + 0.2);
+while (S.g.bag.length < S.g.bagSize) S.g.bag.push({ kind: 'feather', id: 'f' + S.g.bag.length } as any);
+n.floorLoot = [held('a')]; run(4);
+ok(tutCur()?.id !== 'hold' && !banked('hold'), `a full bag: the step does not open, nor is it banked (up: ${tutCur()?.id ?? 'none'})`);
+ok(tutScale() === 1 || tutCur()?.kind !== 'do', '...the game is not paused, he can make room');
+n.floorLoot = []; run(3); while (tutCur()) { tutDid(tutCur()!.id); } run(T.STEP_GAP_SEC + 0.2);
+S.g.bag.pop(); n.floorLoot = [held('b')]; run(4);
+ok(tutCur()?.id === 'hold' && tutScale() === 0, 'one free slot: the next held drop teaches it');
+ok(takeDrop('b'), 'the click takes it'); run(0.2);
+ok(banked('hold') && tutCur()?.id !== 'hold', '...and that ends the step');
+console.log(fails ? `${fails} FAILED` : 'PASS'); process.exit(fails ? 1 : 0);
