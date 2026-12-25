@@ -35,7 +35,7 @@ async def main():
                 await pg.wait_for_timeout(3200)
                 for s in steps:
                     await ev(s + f"; for (const u of L.texts.view()) if (u.buzz) u.buzz.n = {heard}; 0"); await pg.wait_for_timeout(60)
-                await pg.wait_for_function("window.__lootnight.texts.view().every(u => u.age > 0.25)")   # all in (0.15 s), by the game's clock
+                await pg.wait_for_function("window.__lootnight.texts.view().every(u => u.age > 0.6)")   # all in and still (they slide up for 0.15 s, #638), by the game's clock; the chip stays 1.2 s
                 await ev("window.__hold = true; 0"); await pg.wait_for_timeout(120)   # the frame loop held: a still to read
                 v = await ev("L.noiseFx()"); st = await ev("L.pk.deskGeom().stack"); tv = await ev("L.texts.view()")
                 rect = await pg.evaluate("()=>{const c=document.getElementById('noiseFx'),d=c.getContext('2d').getImageData(0,0,640,360).data;let a=[999,999,-1,-1];for(let y=0;y<360;y++)for(let x=0;x<640;x++)if(d[(y*640+x)*4+3]){a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)}return a}")   # the chip as drawn on its layer
