@@ -1,4 +1,5 @@
 // The right screen around the monitor (V3, #68; grid doc §7) as a view model for the renderer's live desk
+import { timeStands } from '../systems/standstill';
 import { excelLocked } from '../systems/turn';
 import { textsUp, textsView, textsWake } from '../systems/texts';
 import { tutHint } from '../systems/tutorial';
@@ -91,7 +92,7 @@ export function deskView(phoneHover = false) {
   const hn = tutHint();   // skills' hint (#302): the desk keyboard's 1 blinks with skill slot 1
   return { hintKey: hn && hn.id === 'skills' && hn.shown && hn.on ? '1' : null, deadKeys: deadKeys(),
     screen: n.monitor === 'excel' ? 'excel' : 'rpg', noExcel: excelLocked(), noRpg: !!launchDesk() || launchStarting() || undefined, feedOff: feedHidden() || undefined,   // the first Monday's allowance: Excel's button isn't on the taskbar yet (#272)
-    clock: fmtClock(n.clock), cash: Math.floor(g.cash), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(), lootHold: lootHoldView(),
+    clock: fmtClock(n.clock), still: timeStands() || undefined, cash: Math.floor(g.cash), witching: isWitching(), sleepOk: n.clock >= T.EARLIEST_SLEEP, flash, blink: blinkLit(), music: musicOn(), xlFull: q4SheetFull(), lootHold: lootHoldView(),
     you: { tired: on('tired'), zone: on('headset'), fuel },   // the YOU card shows what is in tonight (#56)
     tired: Math.round(n.tired), yawn: T.TIRED_YAWN, zone: n.headset ? Math.round(n.zone * 30) : 0, headset: n.headset,
     cans: g.monsters, hideCans, cansHidden: cansHidden && !hideCans, drinkAct: hideCans ? 'hideCans' : canDrink && !cansHidden ? 'openMonster' : '',
@@ -122,7 +123,7 @@ export function deskTip(key: string): string {
         n.clock < T.BEDTIME ? `Before ${bed}: you start tomorrow less tired.` : `After ${bed}: you start tomorrow more tired. The later, the worse.`);
     }
     case 'witching': return tip(...witchingLines());
-    case 'clock': return tip(`The night's clock: ${fmtClock(n.clock)}`, 'It only runs while your party is in the dungeon. Town errands cost a few minutes each.',
+    case 'clock': return tip(`The night's clock: ${fmtClock(n.clock)}`, `It stands still while you're in town. It runs in the dungeon${excelLocked() ? '' : ' and in Excel'}. Town errands cost a few minutes each.`,
       `At ${fmtClock(T.DAWN)} it's dawn and the night ends: an unbanked run is lost.`,
       on('witching') && `From ${fmtClock(T.WITCHING_FROM)}, the Witching Hour: better drops, but a worse morning.`);   // the word before its Pointer (#196: the boys say it at 20:00)
     case 'wallet': return tip(`Your money: $${Math.floor(S.g.cash)}`, 'Real-life money, earned in Excel and at the Auction House.', 'Spend it in the Shop app on your phone.');

@@ -1,3 +1,4 @@
+import { timeStands } from './standstill';
 import { T } from '../config/tuning';
 import { eco } from './plog';
 import { S, N, newQ4Save, type Q4Night, type Q4Save, type Q4Cell, type Q4Sum, type Q4StampName, type Q4Fx } from '../core/state';
@@ -368,6 +369,7 @@ export function q4Look(): number {
 }
 
 export function updateQ4(dt: number) {
+  if (timeStands()) return;   // he looks at the town (#644): the macros and Hustle wait with the rest of the night
   const N0 = N(), n = N0.q4, q = sv(), up = q4Up();
   n.t += dt; const t = n.t;
   if (!up && N0.monitor === 'rpg' && !N0.switching) n.charge = Math.min(1, n.charge + dt / T.HUSTLE_RECHARGE_SEC);   // Hustle charges in the RPG

@@ -323,7 +323,7 @@ export interface Night {
   sweetLock?: boolean;                                                           // the Sweet star is locked in (E4): a full look in the beat
   relicOpen?: boolean;                                                           // its window is up over the town
   dbgAsc?: number;   // the dev panel's Ascendant button: whose weapon came last
-  clock: number; threat: number;
+  clock: number; threat: number; stood?: number;   // stood: seconds the night stood still while he looked at the town (#644); threat doesn't count them
   location: 'town' | 'dungeon';
   phase: DungeonPhase; phaseT: number;
   floor: number; battleIdx: number; floorMap: MapKind | 'plain'; checkpoint: number; deepest: number; deepTarget: number;   // deepTarget: tonight's floor for the Deep star (#54)

@@ -1,3 +1,4 @@
+import { viewSec } from './standstill';
 import { T } from '../config/tuning';
 import { S, N } from '../core/state';
 import { hearing } from './apartment';
@@ -38,7 +39,7 @@ const SHOUT_OF: Partial<Record<NoiseSrc, ShoutSrc>> = { yell: 'yell', boss: 'bos
 export function shoutShown(): Shout | null {
   const n = N();
   if (!n || !shoutNow) return null;
-  const age = n.threat - shoutNow.t;
+  const age = viewSec() - shoutNow.t;
   return age >= 0 && age < T.SHOUT_SEC ? shoutNow : null;
 }
 function shout(src: ShoutSrc, t: number): Shout | null {
@@ -86,7 +87,7 @@ export function noiseAdd(v: number, src: NoiseSrc = 'steady'): number {
   if (src === 'steady' || turnHolds()) return heard;
   // the chips and his shout (N3, view only): not while she is on her way or at your door (she's coming; nothing reaches her)
   if (!asleep && m === 0 && n.visit.stage !== 'idle' && n.visit.stage !== 'passing') return heard;
-  const t = n.threat, sh = SHOUT_OF[src] ? shout(SHOUT_OF[src]!, t) : null;
+  const t = viewSec(), sh = SHOUT_OF[src] ? shout(SHOUT_OF[src]!, t) : null;
   if (src === 'speaker') {   // the speaker: once a second, summed
     if (!speakerAcc || t - speakerAcc.t > 1.5) speakerAcc = { raw: 0, heard: 0, t };
     speakerAcc.raw += v; speakerAcc.heard += heard;

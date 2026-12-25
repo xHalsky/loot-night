@@ -7,6 +7,7 @@ import { T } from '../config/tuning';
 import { PK } from 'virtual:pagekit';
 import { drawText, layout } from '../text/atlas';
 import { noiseEvents, shoutShown, type ChipAt } from '../systems/noise';
+import { viewSec } from '../systems/standstill';
 import { textsView } from '../systems/texts';
 import { launchHolds } from '../systems/launch';
 
@@ -82,7 +83,7 @@ export function noiseFxView() {
   const shout = sh && !hide ? { line: sh.line, src: sh.src, ...shoutBox(sh.line) } : null;
   const chips: { at: ChipAt; heard: number; x: number; y: number; right: boolean; asleep: boolean }[] = [];
   for (const e of noiseEvents) {
-    const age = n.threat - e.t;
+    const age = viewSec() - e.t;
     if (age < 0 || age >= T.NOISE_CHIP_SEC) continue;
     const rise = Math.round(T.NOISE_CHIP_RISE * age / T.NOISE_CHIP_SEC);
     if (e.shout && shout && sh && e.t === sh.t) chips.push({ at: 'head', heard: e.heard, x: shout.x + shout.w, y: shout.y + 6 - rise, right: true, asleep: e.asleep });   // on the bubble's top right corner

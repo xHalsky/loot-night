@@ -390,7 +390,7 @@ function gambleView() {
     slots: GAMBLE_SLOTS.map(sl => ({ slot: sl, label: cap(sl), icon: isClassSlot(sl) ? CLASS_ICON[who][sl] : sl === 'trinket' ? 'amulet' : sl, cls: isClassSlot(sl) ? who : null,
       tip: tip(`Gamble: ${isClassSlot(sl) ? `${HERO_CLASS[who]}'s ${sl}` : sl}`, `Pay ${price} gold for a random ${sl} from floor ${gambleLevel()} (your record). Takes ${T.GAMBLE_MIN} minutes of tonight.`,
         `It could be: uncommon ${pc(1)}%, rare ${pc(2)}%, epic ${pc(3)}%, legendary ${pc(4)}%. Epic and legendary come unidentified.`, why && `Not now: ${why}`) })),
-    odds: `Rare or better ${pc(2) + pc(3) + pc(4)}%, epic or better ${pc(3) + pc(4)}%.`,
+    min: T.GAMBLE_MIN, odds: `Rare or better ${pc(2) + pc(3) + pc(4)}%, epic or better ${pc(3) + pc(4)}%.`,
     reveal: g,
   };
 }
@@ -404,7 +404,7 @@ function rerollView(id: string | undefined) {
   return {
     why: '', summary: '',
     reroll: {
-      name: it.name, rarity: it.rarity, cost, ok, times: it.rerolls ?? 0,
+      name: it.name, rarity: it.rarity, cost, min: T.REROLL_MIN, ok, times: it.rerolls ?? 0,
       lines: it.affixes.map((x, k) => ({ text: line(x), bad: x.amount < 0, tip: tip(`Reroll ${line(x)}`, `Pay ${cost} gold to roll this stat again. Then you pick: keep it, or take one of two new rolls. The item's other stats stay. Takes ${T.REROLL_MIN} minutes of tonight.`,
         k === 0 ? 'Its main stat: the kind stays, only the number changes.' : x.amount < 0 ? 'A minus stays a minus: maybe another stat, another size.' : 'It may turn into a stat the item doesn\'t have yet.',
         `Each reroll of this item costs ${Math.round((T.REROLL_STEP - 1) * 100)}% more than the last.`, !ok && `Not now: needs ${cost} gold.`) })),

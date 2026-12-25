@@ -1,5 +1,6 @@
 // Her panel's view (V4, #69; grid doc 7b): what the renderer's her.js drawHerLive needs, read from the game. No rules
 // here, only reading; the texts are the ones her DOM panel had (docs/design/her.md, screen.md).
+import { viewSec } from '../systems/standstill';
 import { noVisits } from '../systems/bedNight';
 import { herLeavingDoor } from '../ui/door';
 import { turnHolds, turnReply, turnReplyDone } from '../systems/turn';
@@ -230,7 +231,7 @@ export function herView(hover = '') {
       rows: herStatRows(), cardTop: herCardTop(),
       patience: Math.ceil((100 - n.mood) / 20), caught: caughtLit(), goodwill: Math.floor(S.g.goodwill), noise: Math.round(n.noise), wake: Math.round(n.apt.wake),
       gwMarks: [T.GOODWILL_RAID / 100, T.GOODWILL_FORGIVE / 100], noiseMarks: [T.NOISE_SOON / 100], wakeMarks: [T.WAKE_TEXT / 100], ear: earLevel(), earCol: (globalThis as { __lnEarColor?: string }).__lnEarColor ?? T.EAR_COLOR,   // the ear (#452): 0 to 3 waves, -1 blank; the mark (#445): past it she comes when she's done
-      noiseCol: noiseFull() ? (Math.floor(n.threat * 4) % 2 ? 'gold' : 'crimson') : noiseSoon() ? 'crimson' : 'gold',   // N2 (#446): gold under the mark, crimson past it, full blinks crimson and gold (twice a second, game time)
+      noiseCol: noiseFull() ? (Math.floor(viewSec() * 4) % 2 ? 'gold' : 'crimson') : noiseSoon() ? 'crimson' : 'gold',   // N2 (#446): gold under the mark, crimson past it, full blinks crimson and gold (twice a second, game time)
     },
     side: webcamSide(),
     sprite: doorSpriteNow(),   // her sprite, drawn raw (0.238.0)

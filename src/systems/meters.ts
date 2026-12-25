@@ -12,12 +12,13 @@ import { turnHolds, allowanceOn } from './turn';
 import { stillOn } from './stills';
 import { toastAs } from '../core/fx';
 import { fleeHold } from './flee';
+import { timeStands } from './standstill';
 const toast = toastAs('NIGHT');   // feed tag (#49)
 
 /** Night clock speed in game minutes per real second (docs/design/night.md). */
 export function clockRate(): number {
   const n = N();
-  if (n.location === 'town') return 0;
+  if (timeStands()) return 0;   // he looks at the town (#644); in Excel from there, or with her at the door, it runs
   if (allowanceOn() && (stillOn() || n.gate != null)) return 0;   // a still in the allowance: its hour is held (#272)
   const choosing = n.phase === 'mapChoice';   // the party waits at the stairs; item windows do not slow anything (#49)
   return (60 / T.SEC_PER_GAME_HOUR) * (choosing ? T.MENU_CLOCK_SPEED : 1);
@@ -36,7 +37,8 @@ export function addMood(d: number, why?: string) { const n = N(); n.mood = clamp
 
 export function updateMeters(dt: number) {
   const n = N();
-  n.threat += dt;
+  const still = timeStands();
+  if (still) n.stood = (n.stood ?? 0) + dt; else n.threat += dt;
   const off = S.g.realLifeOff;   // debug (#52, 1.1): no night clock pressure, no Tiredness, Noise or Mood
   const clockDelta = off ? 0 : clockRate() * dt;
   n.clock += clockDelta;
@@ -57,9 +59,9 @@ export function updateMeters(dt: number) {
     n.witchingSaid = true;
     toast('01:00. The Witching Hour: drops can shift up a rarity.', '#c77dff');
   }
-  n.moodDrift += off || turnHolds() ? 0 : dt;   // the first Monday's allowance: no Mood changes (#272)
+  n.moodDrift += off || still || turnHolds() ? 0 : dt;   // the first Monday's allowance: no Mood changes (#272)
   if (n.moodDrift >= T.MOOD_DRIFT_EVERY_SEC) { n.moodDrift = 0; addMood(1); }
-  n.noise = off ? 0 : clamp(n.noise - T.NOISE_DRAIN * (S.g.owned.includes('rug') ? T.SHOP_RUG_DRAIN : 1) * dt, 0, T.NOISE_NOW);   // the desk rug (O8)   // what she heard drains slowly (N1, #445)
+  n.noise = off ? 0 : clamp(n.noise - (still ? 0 : T.NOISE_DRAIN) * (S.g.owned.includes('rug') ? T.SHOP_RUG_DRAIN : 1) * dt, 0, T.NOISE_NOW);   // the desk rug (O8)   // what she heard drains slowly (N1, #445)
   if (off) { n.tired = 0; n.mood = 0; }
 
   const rd = picksHold() || fleeHold() ? 0 : dt;   // Flee's window holds it too (#454)   // run picks: the RPG holds while the cards are up (its timers too); real life runs on

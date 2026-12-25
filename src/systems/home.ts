@@ -1,3 +1,4 @@
+import { timeStands } from './standstill';
 import { T } from '../config/tuning';
 import { eco } from './plog';
 import { wet } from '../data/apartment';
@@ -129,11 +130,12 @@ export const teaDue = () => { const b = H().bells; return b.length ? Math.max(0,
 export function updateHome(dt: number) {
   if (!battOn()) return;
   const n = N(), h = H(), a = n.apt;
-  for (const k of Object.keys(h.rest)) h.rest[k] = Math.max(0, h.rest[k] - dt);
-  if (h.vac && (h.vac.t -= dt) <= 0) h.vac = null;
+  const still = timeStands();   // he looks at the town (#644): the devices and the doorbell wait
+  if (!still) for (const k of Object.keys(h.rest)) h.rest[k] = Math.max(0, h.rest[k] - dt);
+  if (!still && h.vac && (h.vac.t -= dt) <= 0) h.vac = null;
   h.lowShow = Math.max(0, h.lowShow - dt); h.deadShow = Math.max(0, h.deadShow - dt);
   // the doorbell: when it's due, as soon as nothing else asks for you (the collision rule: it slides, never drops)
-  const due = h.bells.findIndex(t => n.threat >= t);
+  const due = still ? -1 : h.bells.findIndex(t => n.threat >= t);
   if (due >= 0 && realLifeFree() && !wet(a.activity)) {   // in her bath (#88) she lets it ring till she's out
     h.bells.splice(due, 1); sfx.doorbell();
     if (a.asleep) { a.wake = clamp(a.wake + T.TEA_WAKE, 0, T.WAKE_UP); toast('The doorbell. Bubble tea, at this hour. She stirs in bed.', '#ff8a80'); return; }

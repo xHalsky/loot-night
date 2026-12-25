@@ -1219,7 +1219,7 @@ function gamblePage(X0, PW, y, G, t) {
   const y2 = y1 + 3 * 25 + 2;
   if (G.reveal) { revealCard(X0, PW, y2, G.reveal); return; }
   let ly = y2;
-  for (const ln of wrapTiny(`Floor ${G.level} items. ${G.odds}`, PW - 8)) { text(ln, X0 + 4, ly, 'tiny', P.u5, { shadow: P.void }); ly += 7; }
+  for (const ln of wrapTiny(`${G.min} min each. Floor ${G.level} items. ${G.odds}`, PW - 8)) { text(ln, X0 + 4, ly, 'tiny', P.u5, { shadow: P.void }); ly += 7; }
   if (G.why) text(G.why, X0 + 4, ly + 2, 'tiny', P.crimson, { shadow: P.void });
 }
 // the Forge's Reroll page (#221): under the bag, the picked item's stats as buttons with the price; paid, the old stat
@@ -1230,7 +1230,7 @@ function rerollPage(X0, PW, y, S0) {
   const name = wrapTiny(R.name, PW - 8)[0];
   text(name, X0 + 4, y, 'tiny', P[RARITY_TEXT[R.rarity]] || P.u6, { shadow: P.void });
   const rows = R.options || R.lines;
-  text(R.options ? 'Keep one:' : `Reroll a stat: ${R.cost} g${R.times ? ` (rerolled ${R.times}x)` : ''}`, X0 + 4, y + 8, 'tiny', R.options || R.ok ? P.u6 : P.u4, { shadow: P.void });
+  text(R.options ? 'Keep one:' : `Reroll a stat: ${R.cost} g, ${R.min} min${R.times ? ` (rerolled ${R.times}x)` : ''}`, X0 + 4, y + 8, 'tiny', R.options || R.ok ? P.u6 : P.u4, { shadow: P.void });
   rows.forEach((r, k) => {
     const yy = y + 17 + k * 13, ok = R.options ? true : R.ok;
     plateU(X0 + 3, yy, PW - 6, 12, ok ? { top: 0.34, bot: 0.18, hi: 0.6 } : { top: 0.2, bot: 0.12, hi: 0.3, lo: 0.06 });

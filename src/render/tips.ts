@@ -65,7 +65,7 @@ export function stakeTip(): string {
 }
 /** The town panel's way down. */
 export const descendTip = (floor: number) => tip(`${placeOf(floor)}, floor ${floor}`,
-  `Start a run. Getting there takes ${min(T.COST_TRAVEL_MIN)}; the night's clock only runs down there.`,
+  `Start a run. Getting there takes ${min(T.COST_TRAVEL_MIN)}, and the night's clock starts to run.`,
   'What you pick up is unbanked (lost if the party dies) until the town portal or Sleep banks it.');
 /** The arrows by the starting floor. */
 export const floorPickTip = () => tip('Starting floor',

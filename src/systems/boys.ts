@@ -9,6 +9,7 @@ import { BOYS_LINES, BOYS_MOVED, BOYS_ONCE, type BoysTrigger } from '../data/boy
 import { partyNote, partySay, partyUpdate } from './party';
 import { on } from './week';
 import { awayNow } from './front';
+import { timeStands } from './standstill';
 
 // The boys' chat between the calls (#109; data/boys.ts): a game moment posts one of its lines in The Boys' chat, quiet
 // (no banner, no sound, no effect on play), kept until the next call or 20:00 chat replaces the thread. Spaced so the
@@ -88,7 +89,7 @@ export function updateBoys(dt: number) {
     const hp = g.heroes.reduce((a, h) => a + (h.downed ? 0 : h.hp), 0) / g.heroes.reduce((a, h) => a + maxHp(h), 0);
     if (hp < T.AUTOPILOT_FLASH_HP) boysSay('partyLow');
   }
-  if (g.goodwill >= T.GOODWILL_RAID && on('messages')) boysSay('raidUnlock');   // Raid night? is open
+  if (g.goodwill >= T.GOODWILL_RAID && on('messages') && !timeStands()) boysSay('raidUnlock');   // Raid night? is open
   if (n.location === 'dungeon') {
     p.nextRandom -= dt;
     if (p.nextRandom <= 0) { boysSay('random'); p.nextRandom = rand(...T.BOYS_RANDOM_SEC); }

@@ -19,7 +19,9 @@ export const ctx = { lastMove: '', lastBy: '', down: [] as string[], runWhy: '' 
 export function plogAdvance(dt: number) { nightSecs += dt; }
 /** #477: a full bag, this night: the seconds it was full in the dungeon, the drops left behind on the floor while it was, and the clicks it refused. */
 export const bagLog = { sec: 0, left: 0, refused: 0 };
-export function plogNightStart() { nightSecs = 0; bagLog.sec = 0; bagLog.left = 0; bagLog.refused = 0; }
+/** Seconds of the night with the party in town, and of those the ones with Excel in front (#644): what the playtest has to answer about its clock. */
+export const townLog = { sec: 0, xl: 0 };
+export function plogNightStart() { nightSecs = 0; bagLog.sec = 0; bagLog.left = 0; bagLog.refused = 0; townLog.sec = 0; townLog.xl = 0; }
 export const plogSecs = () => nightSecs;
 
 const store = (): Storage | null => { try { return typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function' ? localStorage : null; } catch { return null; } };

@@ -49,6 +49,7 @@ import { updateBedNight } from '../systems/bedNight';
 import { updateAutosave } from '../systems/save';
 import { caughtHolds } from '../systems/caughtShot';
 import { updateFlee, fleeHold } from '../systems/flee';
+import { timeStands } from '../systems/standstill';
 
 const STEP = 1 / 60;
 
@@ -57,7 +58,7 @@ export function step(dt: number) {
   const g = S.g;
   if (g.screen === 'cliff') { updateCliff(dt); return; }   // the week-one cliffhanger (#312), on its own clock
   if (g.screen !== 'night' || g.paused || g.howto || !g.night || tutHolds() || caughtHolds()) return;   // a stopping thought holds the night (#194, T7), and so do her caught picture and the plug's scene
-  if (!g.realLifeOff && !withHer()) updateDeskTease(dt);   // she is at his desk (#602)
+  if (!g.realLifeOff && !withHer() && !timeStands()) updateDeskTease(dt);   // she is at his desk (#602)
   updateRub(dt);   // he is with her (#621)
   updateTowel(dt);   // ...or brings her the towel (#629)
   hands?.update(dt);   // ...or whatever the dev panel started (#634)
@@ -70,18 +71,20 @@ export function step(dt: number) {
   updateBubbles(dt);   // the party's bubbles in the dungeon (#249)
   updateTexts(dt);     // the texts over the lying phone (#250)
   updateBeat(dt);   // the Eclipse's drop beat (E4, #537)
-  if (life) updateBedNight();   // her text after a night in time (#626)
-  if (life) updateTowelWeek();   // the towel's bath before the Eclipse (#630)
-  if (life) updateRubWeek();   // Tuesday, she calls him to the bedroom (#623)
+  const runs = life && !timeStands();   // while he looks at the town nothing of real life starts (#644)
+  if (runs) updateBedNight();   // her text after a night in time (#626)
+  if (runs) updateTowelWeek();   // the towel's bath before the Eclipse (#630)
+  if (runs) updateRubWeek();   // Tuesday, she calls him to the bedroom (#623)
   if (life) { updateVisits(dt); updatePeek(dt); updateLean(dt); }   // lean in (#77)
-  if (life) updateLifeTexts();   // her life texts (J5)
-  if (life) updateLoudChecks();   // run picks' loud cards (RP3): her check once she can
+  if (runs) updateLifeTexts();   // her life texts (J5)
+  if (runs) updateLoudChecks();   // run picks' loud cards (RP3): her check once she can
   updateHim(dt);
   updateTips(dt);
-  if (life) { updateLap(dt); updateDog(dt); }
+  if (life) updateLap(dt);
+  if (life && !timeStands()) updateDog(dt);
   const busyWithHer = !!g.night.lap || g.night.game?.kind === 'cuddle';
   if (home) updateRealLife();   // one demand at a time (#54, 3.2): the gap restarts while anything asks for you
-  if (life && !busyWithHer) updateInterrupts(dt);   // her time (or nobody home): the phone waits
+  if (life && !busyWithHer && !timeStands()) updateInterrupts(dt);   // her time (or nobody home): the phone waits
   if (life) updateHome(dt);   // the battery, the devices, the bubble tea doorbell (#57)
   updateCuddle(dt);
   updateSwitch(dt);

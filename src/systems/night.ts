@@ -6,7 +6,7 @@ import { ensureParty } from './positions';
 import { chooseWear, giftFirstNote, wearing } from './wardrobe';
 import { bankRun, loseRun, unbanked } from './run';
 import { resetPacing } from './pacing';
-import { plog, eco, plogNightStart, plogSecs, bagLog, ctx as logCtx } from './plog';
+import { plog, eco, plogNightStart, plogSecs, bagLog, townLog, ctx as logCtx } from './plog';
 import { T } from '../config/tuning';
 import { carryGoodwill, addGoodwill } from './goodwill';
 import { S, N, type Night, type Results, type Item, type BagEntry } from '../core/state';
@@ -177,7 +177,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   if (ending !== 'unplugged' && day % 7 === 6 && !S.g.weekOne) S.g.weekOne = 'due';   // the first Sunday passed, whatever the stars or the floor (#312): the cliffhanger waits behind this morning; an unplugged Sunday does not count, its passed replay does
   S.g.results = { ...(bed ? { bed } : {}), ...(n.fainted ? { out: true as const } : {}), ...(run && (run.items || run.gold) ? { run: { items: run.items, gold: run.gold, banked: bank } } : {}), ending, bedtime: bedtime || undefined, coming: coming || undefined, day, endClock, stars, depth, prevRecord, debtBefore, debtAfter: S.g.sleepDebt, mood: Math.round(n.mood), caught: n.everCaught, catches: n.catches, cans: n.fuel?.cans || undefined, unidentified, nearMisses: near, goals, q4: Math.round(n.q4.tonight) };
   plog('bal', { n: day, souls: Math.round(S.g.mats), gold: Math.round(S.g.gold), cash: Math.round(S.g.cash), gw: Math.round(S.g.goodwill) });
-  plog('night_end', { n: day, secs: Math.round(plogSecs()), ending, stars, depth, deep: goals.deep, unseen: goals.unseen, sweet: goals.sweet, mood: Math.round(n.mood), catches: n.catches, debt: S.g.sleepDebt, fullSec: Math.round(bagLog.sec), leftFull: bagLog.left, refused: bagLog.refused });
+  plog('night_end', { n: day, secs: Math.round(plogSecs()), ending, stars, depth, deep: goals.deep, unseen: goals.unseen, sweet: goals.sweet, mood: Math.round(n.mood), catches: n.catches, debt: S.g.sleepDebt, fullSec: Math.round(bagLog.sec), leftFull: bagLog.left, refused: bagLog.refused, townSec: Math.round(townLog.sec), townXl: Math.round(townLog.xl) });
   if (ending === 'unplugged') plog('unplug', { n: day, mood: Math.round(n.mood) });
   S.g.screen = 'results';
   if (ending !== 'unplugged' && (!bed || !bedLive())) sfx.level();   // the night's end's own sound: in bed with her first (#626), main.ts plays it after; unplugged has no night's end (#643)

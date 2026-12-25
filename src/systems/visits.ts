@@ -40,6 +40,7 @@ import { tut } from './tutorial';
 import { boysSay } from './boys';
 import { eclipseNow } from './eclipse';
 import { noVisits } from './bedNight';
+import { timeStands } from './standstill';
 
 // Her visits (docs/design/her.md). Her movements between visits come from apartment.ts.
 // Each visit type asks for a different answer:
@@ -175,9 +176,11 @@ export function updateVisits(dt: number) {
   const n = N();
   const v = n.visit;
   n.scare = Math.max(0, n.scare - dt);
-  if (n.sharpEars) n.sharpEars = Math.max(0, n.sharpEars - dt);   // Sharp ears (#399): real seconds, like her visits
+  if (n.sharpEars && !timeStands()) n.sharpEars = Math.max(0, n.sharpEars - dt);   // Sharp ears (#399): real seconds, like her visits
   const amb = aptAmbience();
-  ambience(amb?.cue ?? null, amb?.room, amb?.level);   // her TV, kettle or shower, while she is at it
+  const still = timeStands() && !turnHolds();   // he looks at the town (#644): her routine waits, and so does its sound (the first Monday's hour keeps her TV)
+  ambience(still ? null : amb?.cue ?? null, amb?.room, amb?.level);   // her TV, kettle or shower, while she is at it
+  if (timeStands()) return;
   herStageCues(dt);                  // her stage's sound as each starts (H3)
   updatePromises();                  // "Ten minutes, promise" comes due (0.229.0)
   if (n.lap) return;                 // she is leaning in: the apartment waits

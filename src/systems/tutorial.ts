@@ -1,7 +1,7 @@
 import { T } from '../config/tuning';
 import { stillOn } from './stills';
 import { proOn, proKind } from './prologue';
-import { turnWindowUp } from './turn';
+import { turnWindowUp, excelLocked } from './turn';
 import { isAway } from './autopilot';
 import { S, N } from '../core/state';
 import { TUT, type TutDef, type TutSlot } from '../data/tutorial';
@@ -405,7 +405,7 @@ export function updateTutorial(dt: number) {
 /** The pause record (How to play), by night (§3): every banked step, its title and its line, Monday to Sunday, then Any night. */
 export function tutRecord(): { group: string; name: string; items: { id: string; title: string; line: string }[] }[] {
   const b = bank() as { order?: string[] }, order = b.order ?? Object.keys(bank().seen);
-  const item = (id: string) => { const d = TUT[id]; return { id, title: d.title, line: d.record ?? d.body.replace(/\{[a-z]+\}/g, '').split(' / ').join(' ') }; };
+  const item = (id: string) => { const d = TUT[id]; return { id, title: d.title, line: d.record && excelLocked() ? d.record.replace(' and in Excel', '') : d.record ?? d.body.replace(/\{[a-z]+\}/g, '').split(' / ').join(' ') }; };
   const known = new Set(NIGHTS.flatMap(([, , ids]) => ids));
   const shown = (id: string) => !!TUT[id] && banked(id) && stepKind(id) !== null && !TUT[id].noBank;
   return [

@@ -3,7 +3,7 @@
 // a drop) are logged where they happen, with plog() and eco().
 import { S, N, type Night } from '../core/state';
 import { abilityUnlocked } from './battle';
-import { plog, plogAdvance, plogNightStart, plogSecs, bagLog } from './plog';
+import { plog, plogAdvance, plogNightStart, plogSecs, bagLog, townLog } from './plog';
 
 let nightRef: Night | null = null;
 let where = 'rpg', whereAt = 0, missed = 0;
@@ -30,6 +30,7 @@ export function updateLogWatch(dt: number) {
   plogAdvance(dt);
   const s = plogSecs();
   if (n.location === 'dungeon' && S.g.bag.length >= S.g.bagSize) bagLog.sec += dt;   // #477: seconds with a full bag
+  if (n.location === 'town') { townLog.sec += dt; if (n.monitor === 'excel') townLog.xl += dt; }   // #644
   // away: a stretch off the RPG, how long, and the skill casts that were ready and left (section 3, Away)
   const w = attention();
   if (w !== where) {
