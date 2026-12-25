@@ -401,7 +401,7 @@ function screenBoot(t, o = {}) {
 // ===========================================================================
 // THE LAUNCH (night one, 20:00): the player opens it on the desktop (#619), then it sets the mood. On the monitor: Windows 98, the icon
 // double-clicked; the display mode switches and the engine boots; the publisher's logo; the developer's logo; the
-// Age of Judgment title; the login screen, account and password typed in, Log in pressed; logging in; the world
+// Age of Judgment title; the login screen, account and password typed in on the keyboard, Enter; logging in; the world
 // loading; then Ravenhold. Meanwhile, on the phone in your hand, the boys' first chat comes in a bubble at a time,
 // paced to the launch, and Let's go lights only when the game has loaded.
 // ===========================================================================
@@ -432,11 +432,10 @@ const LAUNCH_SOUND = [
   [24.0, 'aoj_glint', 'the second glint'],
   // the login, u = T - 25
   [25.45, 'ui_panel', 'the iron panel slides up: stone and iron, a soft stop at 25.9'],
-  [25.95, 'mouse', 'pc: a click in Account'],
   ...[1, 2, 3, 4, 5].map((k) => [25 + 1.1 + k * 0.18, 'kb_clack', 'pc: "dutch" typed on a clacky mechanical keyboard']),
-  [27.7, 'mouse', 'pc: a click in Password'],
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => [25 + 2.75 + k * 1.15 / 9, 'kb_clack', 'pc: nine stars typed']),
-  [30.0, 'mouse', 'pc: Log in clicked'], [30.0, 'ui_login', 'Log in pressed: a heavy iron button, a low bell tap'],
+  [27.5, 'kb_clack', 'pc: Tab, to Password'],
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => [25 + 2.9 + k * 1.6 / 9, 'kb_clack', 'pc: nine stars typed']),
+  [30.0, 'kb_clack', 'pc: Enter'], [30.0, 'ui_login', 'Log in pressed: a heavy iron button, a low bell tap'],
   [30.3, 'thunder_far', 'the scene\'s lightning (29.5): far thunder, a rumble with no crack'],
   // logging in, u = T - 33
   [34.7, 'ui_verified', 'Account verified: a solemn two-note bell, soft'],
@@ -459,10 +458,6 @@ function ditherBlack(c, a) {
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (BAYER8[((y & 7) << 3) | (x & 7)] < a) { const o = (y * c.width + x) * 4; D[o] = v[0]; D[o + 1] = v[1]; D[o + 2] = v[2]; }
   g.putImageData(img, 0, 0);
 }
-// the Windows 98 pointer and hourglass, palette-exact
-const PTR = ['X.........', 'XX........', 'XoX.......', 'XooX......', 'XoooX.....', 'XooooX....', 'XoooooX...', 'XooooooX..', 'XoooooooX.', 'XooooXXXXX', 'XoXooX....', 'XX.XooX...', 'X..XooX...', '....XooX..', '....XooX..', '.....XX...'];
-const HOURGLASS = ['XXXXXXXXX', 'XoooooooX', '.XoooooX.', '.XooyooX.', '..XoyoX..', '...XyX...', '...XoX...', '..XoooX..', '.XooyooX.', '.XoyyyoX.', 'XoyyyyyoX', 'XXXXXXXXX'];
-function pointer(x, y, kind = 'arrow') { spr(Math.round(x), Math.round(y), kind === 'wait' ? HOURGLASS : PTR, { X: P.void, o: P.moon, y: P.gold }); }
 
 // Age of Judgment's desktop icon, 18 x 18: the broken halo on a dark tile, its spark crimson (#127; the taskbar's is
 // lnIcon8 in win98.js). The monitor's own desktop (ui/monitor.ts) shows it too.
@@ -625,20 +620,18 @@ function loginPanel(u, st) {
   text('Password', PX + 10, PY + 31, 'tiny', P.s5, { shadow: P.void });
   wellU(PX + 10, PY + 39, PW - 20, 11, { mat: M_STONE, v: 0.08 });
   text('*'.repeat(st.pw), PX + 14, PY + 43, 'tiny', P.moon);
-  if (st.caret && Math.floor(u * 3) % 2 === 0) { const [fx, txt] = st.caret === 'acc' ? [PY + 18, st.acc] : [PY + 41, '*'.repeat(st.pw)]; rectI(PX + 14 + measure(txt, 'tiny') + 1, fx, 1, 7, P.moon); }
+  if (st.caret && (st.solid || Math.floor(u * 3) % 2 === 0)) { const [fx, txt] = st.caret === 'acc' ? [PY + 18, st.acc] : [PY + 41, '*'.repeat(st.pw)]; rectI(PX + 14 + measure(txt, 'tiny') + 1, fx, 1, 7, P.moon); }
   wellU(PX + 10, PY + 58, 7, 7, { mat: M_STONE, v: 0.1 }); putI(PX + 12, PY + 61, P.moon); putI(PX + 13, PY + 62, P.moon); putI(PX + 14, PY + 61, P.moon); putI(PX + 15, PY + 60, P.moon);
   text('Remember', PX + 20, PY + 59, 'tiny', P.s5, { shadow: P.void });
   const bx = PX + PW - 58, by = PY + 56, dn = st.pressed ? 1 : 0;
   rectI(bx, by + 1, 48, 13, P.wine); rectI(bx, by + dn, 48, 13, st.pressed ? P.copper : P.gold); frameI(bx, by + dn, 48, 13, P.void);
   text('Log in', bx + 24, by + 4 + dn, 'tiny', P.void, { align: 'c' });
-  st.btn = [bx + 24, by + 7];
 }
 function launchLogin(u, len) {
   const typed = (u0, u1, n) => Math.max(0, Math.min(n, Math.floor((u - u0) / (u1 - u0) * n)));
-  const st = { acc: ACCOUNT.slice(0, typed(1.1, 2.0, ACCOUNT.length)), pw: typed(2.75, 3.9, 9), caret: u > 1.0 && u < 2.3 ? 'acc' : u > 2.65 && u < 4.1 ? 'pw' : null, pressed: u > 5.0 && u < 5.35 };
-  // the pointer: field, field, the button
-  const path = [[0, 340, 200], [0.9, 190, 141], [2.3, 190, 141], [2.65, 190, 164], [4.2, 190, 164], [4.95, 286, 181], [8, 286, 181]];
-  let p = path[0]; for (let k = 1; k < path.length; k++) if (u >= path[k - 1][0]) { const [t0, x0, y0] = path[k - 1], [t1, x1, y1] = path[k], q = easeO(clamp((u - t0) / (t1 - t0))); p = [0, lerp(x0, x1, q), lerp(y0, y1, q)]; }
+  // all on the keyboard, no pointer of its own (the player's is the only one): Account has the focus as the panel lands, Tab to Password, Enter presses Log in
+  const st = { acc: ACCOUNT.slice(0, typed(1.1, 2.0, ACCOUNT.length)), pw: typed(2.9, 4.5, 9), caret: u > 0.9 && u < 2.5 ? 'acc' : u >= 2.5 && u < 5.0 ? 'pw' : null, pressed: u > 5.0 && u < 5.35 };
+  st.solid = (u > 1.1 && u < 2.2) || (u >= 2.5 && u < 4.7);   // the caret holds still while keys go down, as a real one does
   const e = eIO(clamp(u / 0.9)), sc = lerp(1, 0.5, e), cx = 237, cy = lerp(LOGO_BIG[1], LOGO_SMALL[1], e), pin = clamp((u - 0.45) / 0.45);
   st.dy = Math.round((1 - eIO(pin)) * 40);
   return screenBoot(15 + 8 + u, { vis: lerp(1, 0.74, e), halo: false, plaque: false, bar: false, ui: (F, t) => {
@@ -651,7 +644,6 @@ function launchLogin(u, len) {
     if (pin > 0.8) { text('Options', 196, 206, 'tiny', P.s5, { shadow: P.void }); text('Credits', 226, 206, 'tiny', P.s5, { shadow: P.void }); text('Quit', 256, 206, 'tiny', P.s5, { shadow: P.void }); }
     text('v 2.4.1', W - 4, H - 8, 'tiny', P.s4, { align: 'r', shadow: P.void });
     text('Realm: Ravenhold · PvE', 4, H - 8, 'tiny', P.s4, { shadow: P.void });
-    if (u > 0.3) pointer(p[1], p[2], u > 5.5 ? 'wait' : 'arrow');
   } });
 }
 // ---- 7. logging in: connecting, authenticating, verified; then the world loading with a tip; then black

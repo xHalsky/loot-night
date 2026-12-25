@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.451.1 (2026-12-25)
+
+**The login is done on the keyboard** (#641). The Age of Judgment login had a pointer of its own that clicked the fields and the button, next to the player's.
+
+- It is gone. He types "dutch", Tab, the password, Enter. The Account field has the caret as the panel lands; the caret holds still while he types and blinks when he pauses.
+- Tab and Enter have a key's sound, the three mouse clicks are out, the password is typed a little slower.
+- The login is as long as it was, still not interactive, and the boys' chat, the theme and the rest of the launch did not move.
+- `test/login.py`: every key sound lands on what it does, on the first Monday and on a later night.
+- View and sound only: the sims are byte for byte the same.
+
 ## 0.451.0 (2026-12-25)
 
 **The tank top at the door** (#594). After yoga or the sheet mask, and when he woke her, she stood at the door in the white tee, then was in the black tank top in the caught picture.
