@@ -14,6 +14,7 @@ import { eyesBusy } from '../src/systems/eyes';
 import { abilitiesLocked } from '../src/systems/battle';
 import { morningScene } from '../src/render/morningView';
 import { step } from '../src/core/loop';
+import { lookTag } from '../src/systems/goodwill';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
@@ -40,6 +41,14 @@ run(1); ok(Math.abs(S.g.goodwill - g0 - T.TEASE_GOODWILL_PER_SEC) < 0.2, `Goodwi
 step(1 / 30); ok(n.flow <= f0, 'Flow does not build while you look');
 run(T.TEASE_LOOK_SEC); ok(n.visit.result === 'kissed' && n.catches === 0, '3 s of looking: a blown kiss, no catch');
 run(2); ok(n.visit.stage === 'idle', 'and she goes');
+// her bar full, or nearly (#540): she reacts the same, and nothing claims a gain the bar didn't take
+for (const [from, tags, said] of [[100, ['full'], ''], [97, ['', '+1', '+2', '+3', 'full'], ' Goodwill +3.'], [99.6, ['', 'full'], ''], [20, ['', ...Array.from({ length: 12 }, (_, i) => '+' + (i + 1))], ' Goodwill +12.']] as const) {
+  n = night(5); triggerVisitNow('tease'); run(T.TEASE_CALL_SEC + 0.05); S.g.goodwill = from; n.looking = true; const seen: string[] = [];
+  for (let t = 0; t < T.TEASE_LOOK_SEC + 0.05; t += 1 / 60) { updateVisits(1 / 60); const q = lookTag(eyesBusy(), false) ?? ''; if (q !== seen.at(-1)) seen.push(q); }
+  const line = n.log.map(l => l.text).find(l => l.startsWith('She blows')) ?? '';
+  ok(n.visit.result === 'kissed' && n.visit.looked! >= T.TEASE_LOOK_SEC && line === `She blows you a kiss.${said}` && !!n.say?.some(q => q.text === 'Ok. Go play.'), `Goodwill ${from}: 3 s of looking, the kiss, "Ok. Go play."${said || ' and no number'}`);
+  ok(seen.join() === tags.join(), `...the tag on the bar: ${seen.map(q => q || 'none').join(', ')}`);
+}
 // ignored: once more, then she leaves pouting
 n = night(5); triggerVisitNow('tease'); run(T.TEASE_CALL_SEC + 0.05); const m0 = n.mood;
 run(T.TEASE_SEC + 0.05); ok(!!n.visit.esc && n.visit.stage === 'in' && n.mood === m0, '"Baaabe.": she asks once more');

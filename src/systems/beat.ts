@@ -7,6 +7,7 @@ import { eyesBusy } from './eyes';
 import { lootWatching } from './lootcues';
 import { addMood, moodTxt } from './meters';
 import { wearing } from './wardrobe';
+import { lookGoodwill } from './goodwill';
 import { relicOnFloor, relicTake } from './reliquary';
 import { endVisit } from './visits';
 const toast = toastAs('HER');
@@ -40,7 +41,7 @@ function call() {
   const n = N(), v = n.visit;
   n.beat = { s: 'on', t: 0, look: 0, asleep: n.apt.asleep };
   n.apt.asleep = false; n.apt.wake = 0;
-  Object.assign(v, { kind: 'tease', stage: 'in', t: T.BEAT_STAY_SEC, checked: true, result: '', beat: 'call', bed: false, looked: 0, gw: 0, esc: false, fake: false, fakeout: undefined,
+  Object.assign(v, { kind: 'tease', stage: 'in', t: T.BEAT_STAY_SEC, checked: true, result: '', beat: 'call', bed: false, looked: 0, gw: 0, gwFull: undefined, esc: false, fake: false, fakeout: undefined,
     ask: undefined, lapSit: false, lean: false, woke: false, safe: false, ecl: true, chat: null, quip: null, minStay: 0, inAge: 0, from: 'night' });
   n.apt.heard = 'hallway'; n.apt.heardWhat = 'BABE?'; n.apt.heardAt = n.threat;
   n.say = [];   // whatever she was saying from out there: her call is the bubble now
@@ -80,7 +81,7 @@ export function updateBeat(dt0: number) {
   if (looks && b.look < T.BEAT_LOOK_SEC) {
     const was = b.look; b.look = Math.min(T.BEAT_LOOK_SEC, b.look + dt); v.looked = b.look;
     const gw = T.TEASE_GOODWILL_PER_SEC * dt * (wearing('cathoodie') ? T.GIFT_CAT_GOODWILL : 1);
-    S.g.goodwill = Math.min(T.GOODWILL_MAX, S.g.goodwill + gw); v.gw = (v.gw ?? 0) + gw; n.gwWhy = 'look'; n.gwWhyAt = n.threat;
+    lookGoodwill(gw);
     const step = T.BEAT_LOOK_SEC / T.BEAT_CHIMES; if (Math.floor(b.look / step) > Math.floor(was / step)) sfx.look(Math.floor(b.look / step) - 1);
     if (b.look >= T.BEAT_SMILE_AT && v.beat === 'call') { v.beat = 'smile'; n.say = []; }   // each picture brings its line
     if (b.look >= T.BEAT_LOOK_SEC - 1e-6) { b.look = T.BEAT_LOOK_SEC; saw = true; lockSweet(); }

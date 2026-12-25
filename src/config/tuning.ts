@@ -689,6 +689,7 @@ export const T = {
   CABLE_FAST_SEC: 6,                            // cables back in this fast: Flow comes back too
   CABLE_SHOW_SEC: 1.3,                          // the dog's slam plays before the cables show; the fast fix counts from then (V6)
   // Goodwill (docs/design/synergy.md, #29): earned from good moments with her, spent on the Raid pass and Forgiveness.
+  GOODWILL_FULL_SEC: 0.6,         // looking at her fills the bar: the tag keeps what it really took ("+3") this long, then says "full" (#540)
   GOODWILL_MAX: 100, GOODWILL_CARRY: 0.5,   // B12 (#278): GOODWILL_CHAT 8 to 10 (the chats are Tuesday's and Wednesday's Goodwill; the peak by Wednesday ran 36 to 64 against the forgiveness's 60)
   GOODWILL_CUDDLE: 20, GOODWILL_LAP: 20, GOODWILL_CHAT: 10, GOODWILL_TEXT: 5, GOODWILL_LEAN: 3, GOODWILL_CATCH: -15,
   GOODWILL_FORGIVE: 60,           // automatic, once a night: the next catch does not count (spends this much)

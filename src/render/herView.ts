@@ -10,6 +10,7 @@ import { lapSitQ } from '../systems/lapsit';
 import { S, N } from '../core/state';
 import { on } from '../systems/week';
 import { T } from '../config/tuning';
+import { lookTag } from '../systems/goodwill';
 import { tip } from '../ui/tipText';
 import { moodZone, moodShown } from '../systems/meters';
 import { hasLife } from '../systems/affixes';
@@ -220,7 +221,7 @@ export function herView(hover = '') {
   if (w?.pills?.length) w.blink = waitCue(`her:${w.label}|${w.line ?? ''}`, 'her', undefined, !!(w as { ask?: boolean }).ask);   // her questions blink without the dlg_blip: the murmur was their sound (0.264.0)   // A2 (0.248.0): her window waits on you: its frame blinks gold twice, her blip
   return {
     say: !dialog && said && !shown.includes(said.slice(0, 14)) ? { text: said, open: v.stage === 'in' || herLeavingDoor(), typed: sayTyped() } : undefined,   // what she says (#139): from behind the door, or above her in the open doorway; not when her window already shows it
-    gwTag: tease && (v.gw ?? 0) >= 1 ? `+${Math.floor(v.gw ?? 0)}${v.bed && eyesBusy() ? ' x2' : ''}` : undefined,   // looking at her: Goodwill rises on its bar
+    gwTag: tease ? lookTag(eyesBusy(), !!v.bed) : undefined,   // looking at her: Goodwill rises on its bar
     mood: turnHolds() ? 'happy' : n.leanSpotted?.good || (tease && v.result === 'kissed') ? 'flustered' : tease && v.bed ? 'sleepy' : n.apt.asleep ? 'asleep' : zone === 'green' ? 'happy' : zone === 'yellow' ? 'annoyed' : 'furious',
     heard: heard(),
     ...mid,

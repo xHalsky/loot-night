@@ -35,7 +35,7 @@ import { hasLife } from './affixes';
 import { startCuddle } from './cuddle';
 import { sealSteps } from './home';
 import { addBuff } from './curios';
-import { addGoodwill, tryForgive } from './goodwill';
+import { addGoodwill, lookGoodwill, lookGained, tryForgive } from './goodwill';
 import { tut } from './tutorial';
 import { boysSay } from './boys';
 import { eclipseNow } from './eclipse';
@@ -101,7 +101,7 @@ export function startVisit(woken = false, kind?: VisitKind) {
   v.cause = woken || kind ? 'own' : N().apt.doorCause ?? 'own'; N().apt.doorCause = undefined;   // why she came (#445)
   v.stage = 'far'; v.t = FAR; v.fake = !woken && !kind && !N().apt.forceKind && v.cause === 'own' && chance(T.FAKEOUT_CHANCE); v.checked = false; v.result = ''; v.chat = null; v.woke = woken;   // she heard you: never a fake-out
   if (!v.fake) boysSay('herVisit');   // the boys' chat (#109)
-  v.letoff = false; v.bed = false; v.pic = undefined; v.picOff = false; v.looked = 0; v.gw = 0; v.esc = false; v.fakeout = undefined; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
+  v.letoff = false; v.bed = false; v.pic = undefined; v.picOff = false; v.looked = 0; v.gw = 0; v.gwFull = undefined; v.esc = false; v.fakeout = undefined; v.ask = undefined; v.lapSit = false; v.quip = null; v.quipTried = []; v.sealAsk = false;
   v.from = woken ? 'sleep' : N().apt.activity;
   { const ap = N().apt; v.room = woken ? 'bedroom' : ap.doorFrom ?? (ap.moving > 0 ? 'hallway' : ap.room); ap.doorFrom = undefined; v.near = ROOM_DISTANCE[v.room] === 'next'; }   // where she set out from (H2)
   v.kind = kind ?? N().apt.forceKind ?? pickKind(v.from, woken);   // a pre-emptive action can set the type
@@ -297,13 +297,13 @@ function updateTease(dt: number) {
   if (eyesBusy()) {
     if (v.pic != null && !v.picOff && (v.pic += dt) < T.BED_PIC_SEC) { v.t += dt; return; }   // her big picture (#603): the look waits while he takes it in; what it gives and when she asks again stay as built
     const gw = T.TEASE_GOODWILL_PER_SEC * dt * (v.bed ? T.BED_TEASE_GOODWILL_MULT : 1) * (wearing('cathoodie') ? T.GIFT_CAT_GOODWILL : 1);
-    S.g.goodwill = Math.min(T.GOODWILL_MAX, S.g.goodwill + gw); v.gw = (v.gw ?? 0) + gw; n.gwWhy = 'look'; n.gwWhyAt = n.threat;
+    lookGoodwill(gw);
     v.looked = (v.looked ?? 0) + dt;
     if (v.bed && v.pic == null && v.looked >= T.BED_PIC_AT && bedPic()) v.pic = 0;
     if (v.looked >= T.TEASE_LOOK_SEC) {
       v.result = 'kissed'; v.t = 1.8; sfx.kiss();
       if (v.fakeout === 'peek') { v.fakeout = 'jump'; n.say = []; }   // the fakeout D (#527): she jumps into the doorway; her old line goes, so "Made you look." comes with the jump
-      toast(`${v.fakeout === 'jump' ? '"Made you look."' : v.bed ? 'She smiles, half asleep. "Don\'t be long."' : 'She blows you a kiss. "Ok. Go play."'} Goodwill +${Math.round(v.gw ?? 0)}.`, '#ff9ab8');
+      toast(`${v.fakeout === 'jump' ? '"Made you look."' : v.bed ? 'She smiles, half asleep. "Don\'t be long."' : 'She blows you a kiss. "Ok. Go play."'}${lookGained() ? ` Goodwill +${lookGained()}.` : ''}`, '#ff9ab8');
     }
     return;
   }

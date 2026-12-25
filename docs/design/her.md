@@ -301,7 +301,8 @@ demand at a time); a boss wind-up or a legendary on the floor brings her up to `
 for the worst moments. No footsteps: a soft "babe?", and she leans on the frame. Her window turns pink (label HER, a
 dotted rose line under it that runs fast once she asks again, three hearts that fill as you look). Looking at her is the
 pointer on the webcam view (an eye cursor there) with the game on screen: while you look, his back is to you (he turns
-to her), the skill bar reads EYES BUSY (no skills, no Flow building) and Goodwill rises with a +N tag on its bar. Excel
+to her), the skill bar reads EYES BUSY (no skills, no Flow building) and Goodwill rises with a +N tag on its bar
+(what the bar really took; once it can't take more the tag says "full", and her kiss line names no gain that didn't happen, #540). Excel
 on screen counts as ignoring her. She never catches you: she knows what you're doing, and the cost is only Mood.
 
 **Come to bed** (step 2, #89). From Friday, once a night, she gets up after `BED_TEASE_AT` (and not before 01:00) in your

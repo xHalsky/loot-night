@@ -6,6 +6,7 @@ import { startNight, checkNightEnd, endNight } from '../src/systems/night';
 import { updateBeat, beatDue, relicHold, beatScale, beatClose, beatPicture, beatBusy } from '../src/systems/beat';
 import { relicOnFloor } from '../src/systems/reliquary';
 import { updateVisits } from '../src/systems/visits';
+import { lookTag } from '../src/systems/goodwill';
 import { tutorialBlocked } from '../src/systems/tutorial';
 let bad = 0; const ok = (c: boolean, w: string) => { console.log((c ? 'ok   ' : 'FAIL ') + w); if (!c) bad++; };
 const n = () => S.g.night!;
@@ -31,6 +32,7 @@ ok(beatScale() === T.BEAT_CRAWL && tutorialBlocked() !== null, 'the game crawls;
   ok(beatScale() === 0, 'the game holds under it'); ok(beatClose() && !beatBusy() && n().visit.stage === 'idle' && !n().visit.beat, 'one click: she goes, the night runs'); }
 
 fall(); due(); run(1, false, true); run(0.5); const h = n().relic!.hold!; ok(Math.abs(h - 1) < 0.05, 'Space let go: the ring keeps its second'); run(1, true); const l = n().beat!.look; run(0.5); ok(Math.abs(n().beat!.look - l) < 1e-9 && l > 0.9, 'the pointer off her: that ring waits too');
+fall(); due(); S.g.goodwill = T.GOODWILL_MAX; run(5, true, false, () => !!n().visit.result); ok(n().visit.result === 'kissed' && n().visit.gw === 0 && lookTag(true, false) === 'full' && !!n().sweetLock, 'her bar already full (#540): the look counts all the same, the tag says full, nothing gained');
 fall(); due(); run(5, true, false, () => !!n().visit.result); ok(n().visit.beat === 'warm' && n().visit.result === 'kissed' && relicOnFloor() && !!n().sweetLock, 'looking only: the toast, the claim waits');
 run(T.BEAT_WARM_SEC + 0.1); ok(!beatBusy() && n().visit.stage === 'idle' && relicOnFloor(), 'she leaves happy; the Reliquary still lies there'); run(T.BEAT_HOLD_SEC + 0.1, false, true); ok(n().relic!.on === 'carried', 'and Space still claims it');
 fall(); due(); { const m = n().mood; const t = run(6, false, true, () => n().relic!.on === 'carried'); run(9, true, false, () => !!n().visit.result);
