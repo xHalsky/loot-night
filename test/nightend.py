@@ -48,10 +48,9 @@ async def main():
                 elif how == 'coming': await go('dbgBedTease'); await until("v.stage==='in'", 6); await go('comingBabe')
                 bed = pic == 'bed' and not REL
                 if name == 'unplugged':
-                    if not REL:
-                        for _ in range(40):   # her picture, a click, the dark
-                            if await ev("g.screen!=='night'"): break
-                            await pg.mouse.click(320 * K, 180 * K); await pg.wait_for_timeout(250)
+                    for _ in range(40):   # her picture, a click, the dark
+                        if await ev("g.screen!=='night'"): break
+                        await pg.mouse.click(320 * K, 180 * K); await pg.wait_for_timeout(250)
                     # a key held through it, and one pressed as the morning comes up, start nothing
                     await pg.keyboard.down('Enter'); check(await until("g.screen==='morning'", 8), say + "straight to the morning, no night's end"); await pg.keyboard.press('Space'); await pg.wait_for_timeout(100); check(await ev("g.screen==='morning'"), say + 'a key in its first moment starts nothing'); await pg.keyboard.up('Enter')
                 else:
