@@ -143,7 +143,7 @@ export function tooltipHtml(): string {
       const it = e.item;
       const h = S.g.heroes[n.heroTab];
       body = `<div class="tt-name" style="color:${RARITY_COLOR[it.rarity]}">${esc(entryName(e))}</div>
-        <div class="tt-sub">${kindOf(it)} · <b style="color:#ffd27a">\u25c6 ${it.identified ? itemPower(it) : '?'}</b>${it.locked ? ' · <b style="color:#f2c46b">locked</b>' : ''}</div>
+        <div class="tt-sub">${kindOf(it)} · <b style="color:#ffd27a">Power ${it.identified ? itemPower(it) : '?'}</b>${it.locked ? ' · <b style="color:#f2c46b">locked</b>' : ''}</div>
         ${it.identified ? statLines(it) + `<div class="tt-cmp">${powerCompare(h, it)}</div>` : `<div class="dim">Unidentified: identify it at the Appraiser.</div>${canWear(h, it) ? '' : `<div class="tt-cmp">${wrongClass(h, it)}</div>`}`}`;
     } else if (e.kind === 'map') {
       body = `<div class="tt-name" style="color:${MAP_INFO[e.map].color}">${entryName(e)}</div><div>${MAP_INFO[e.map].desc}</div>`;
@@ -155,7 +155,7 @@ export function tooltipHtml(): string {
     const it = h?.gear[parts[2] as Item['slot']];
     if (!it) return '';
     body = `<div class="tt-name" style="color:${RARITY_COLOR[it.rarity]}">${esc(it.name)}</div>
-      <div class="tt-sub">${kindOf(it)} · <b style="color:#ffd27a">\u25c6 ${itemPower(it)}</b></div>${statLines(it)}`;
+      <div class="tt-sub">${kindOf(it)} · <b style="color:#ffd27a">Power ${itemPower(it)}</b></div>${statLines(it)}`;
   } else return '';
   const left = Math.min(hover.x + 16, 1280 - 250), top = Math.min(hover.y + 12, 720 - 200);
   return `<div class="tooltip" style="left:${left}px;top:${top}px">${body}</div>`;

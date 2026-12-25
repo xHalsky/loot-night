@@ -44,6 +44,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/atlas.ts            # text atlas: PNG = JSON = the game's bits, layout rules, the browser's widths (#247)
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
     npx tsx test/bagfull.ts          # a full bag the player can see (#477): the row's entry on and off with the spec's words, every bag kind counts, a refused take keeps the drop and flies "Bag full", the log's fullSec, leftFull and refused
+    npx tsx test/itemtips.ts         # the item tooltips' words (#599): every slot, rarity, special, legendary and set, a map, the feather, the shard: every character is in its face, "Power N"
     python3 test/bagfull.py          # the full bag in Chrome at x2 and x3: the row, its tooltip, the fly-up from a real click and Space, the floor map, the Merchant's gold dot in town; stills test/shots/bagfull/
     python3 test/saybubble.py        # her bubble's tail in Chrome: at her head in every doorway pose, both fakeouts, the drop beat, the walk away and through the crack, her eyes clear; the door shut, the tail fading into the wood; the box holds through a pose change; stills test/shots/saybubble_sheet.png
     python3 test/watchher.py         # watching her (H1, H2) in Chrome at x2 and x3: the real Tab's lag 1.5 s both ways, a near walk (kitchen, living room, hallway) skips the far stage, a far one doesn't, the dev toggle, a near fake-out

@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.450.1 (2026-12-25)
+
+**The item tooltip says "Power 42"** (#599). The old tooltip box asked the pixel font for a diamond it doesn't have, so a placeholder box was drawn before the number.
+
+- "Power N" in both of its lines, "Power ?" while the item is unidentified. The diamond on the cards stays: it is drawn, not text.
+- New `test/itemtips.ts`: 235 tooltips (every slot, rarity, special, legendary, set, a map, the feather, the shard) have every character in their face.
+- Words only: the sims are byte for byte the same.
+
 ## 0.450.0 (2026-12-25)
 
 **The lotion** (#636). The third scene that waits for a night, from the dev panel only.
