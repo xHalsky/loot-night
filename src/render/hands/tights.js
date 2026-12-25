@@ -6,20 +6,20 @@ let TI_ON = null, TI_MASK = null, TI_SX = 0, TI_SY = 0, TI_FIST = null, TI_SHADE
 const tiMix = (p, c, a) => [p[0] + (c[0] - p[0]) * a, p[1] + (c[1] - p[1]) * a, p[2] + (c[2] - p[2]) * a];
 /** The tights past the hem, `p` of the way down. */
 function tiPeel(v, set, p, sx, sy) {
-  const on = fmIx(v.art('on'), set).ix, off = fmIx(v.art('off'), set).ix; TI_SX = sx; TI_SY = sy; if (!TI_ON) { const M = sfRGB(v.art('mask')).D, L = []; for (let i = 0; i < FM_N; i++) if (M[i * 4] > 127 || on[i] !== off[i]) L.push(i * 2 + (M[i * 4] > 127 ? 1 : 0)); TI_ON = Int32Array.from(L); const at = (i) => M[i * 4] >> 7; TI_MASK = Uint8Array.from({ length: FM_N }, (_, i) => { const c = set.pal[on[i]]; return at(i) && c[0] + c[1] + c[2] < 270 ? 1 : 0; }); }
+  const on = fmIx(v.art('on'), set).ix, off = fmIx(v.art('off'), set).ix; TI_SX = sx; TI_SY = sy; if (!TI_ON) { const M = sfRGB(v.art('mask')).D, L = []; for (let i = 0; i < FM_N; i++) if (M[i * 4] > 127 || on[i] !== off[i]) L.push(i * 2 + (M[i * 4] > 127 ? 1 : 0)); TI_ON = Int32Array.from(L); const at = (i) => M[i * 4] >> 7; TI_MASK = Uint8Array.from({ length: FM_N }, (_, i) => at(i)); }
   const L = -90 + (TI_LEN + 160) * p, [ux, uy] = TI_U, G = TW_G;
   for (const q of TI_ON) {
     const i = q >> 1, x = i % FM_W, y = (i / FM_W) | 0, X = x + sx, Y = y + sy; if (X < 0 || Y < 0 || X >= FM_W || Y >= FM_H) continue; const dx = x * 2 + 1 - 765, dy = y * 2 + 1 - 600, b = dy * ux - dx * uy, e = dx * ux + dy * uy - L - Math.sin(b * 0.045 + p * 9) * 5 + Math.cos(b * 0.012) * 16;
     if (e < 0) continue; let c = on[i]; if (q & 1 && p > 0.002 && e < 62) { let s = 0; TI_BAND.forEach((B, k) => { if (Math.abs(e - B[0]) <= B[1]) s |= 1 << k; }); if (s) { const key = c << 5 | s; let r = TI_SHADE.get(key); if (r === undefined) { let P = set.pal[c]; TI_BAND.forEach((B, k) => { if (s >> k & 1) P = tiMix(P, B[2], B[3]); }); r = fmNear(set, ...P); TI_SHADE.set(key, r); } c = r; } } G[Y * FM_W + X] = c;
   }
 }
-/** A triangle of the stretched cloth, its end faded into the tights on her toes, never into the room behind them: corners [x, y, u, v] (u along it, v across it, 0..1), `n` how many threads fall on one pixel. */
+/** A triangle of the stretched cloth, its end faded into the tights on her toes, never into the room behind them or her skin past the hem: corners [x, y, u, v] (u along it, v across it, 0..1), `n` how many threads fall on one pixel. */
 function tiTri(set, C, a, b, c, n) {
   const D = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (Math.abs(D) < 1e-6) return; const G = TW_G, e = -0.002, x0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), x1 = Math.min(FM_W - 1, Math.ceil(Math.max(a[0], b[0], c[0]))), y1 = Math.min(FM_H - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
   for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))); y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const X = x + 0.5 - a[0], Y = y + 0.5 - a[1], w1 = (X * (c[1] - a[1]) - Y * (c[0] - a[0])) / D, w2 = (Y * (b[0] - a[0]) - X * (b[1] - a[1])) / D, w0 = 1 - w1 - w2; if (w0 < e || w1 < e || w2 < e) continue;
     const u = Math.min(C.w - 1, Math.max(0, (a[2] * w0 + b[2] * w1 + c[2] * w2) * C.w) | 0), t = (a[3] * w0 + b[3] * w1 + c[3] * w2) * C.h; let R = 0, g = 0, B = 0, A = 0; for (let k = 0; k < n; k++) { const s = (fmC(t + k - (n - 1) / 2, 0, C.h - 1) * 1 | 0) * C.w + u, al = C.D[s * 4 + 3]; R += C.D[s * 4] * al; g += C.D[s * 4 + 1] * al; B += C.D[s * 4 + 2] * al; A += al; }
-    if (!A) continue; const al = A / n / 255, U = a[2] * w0 + b[2] * w1 + c[2] * w2, on = TI_MASK[fmC(y - TI_SY, 0, FM_H - 1) * FM_W + fmC(x - TI_SX, 0, FM_W - 1)]; if (fmBay(x, y) < 64 * (on ? al : U > 0.02 ? 1 : 0)) G[y * FM_W + x] = fmNear(set, R / A, g / A, B / A);
+    if (!A) continue; const al = A / n / 255, U = a[2] * w0 + b[2] * w1 + c[2] * w2, under = set.pal[G[y * FM_W + x]], on = under[0] + under[1] + under[2] < 270 && TI_MASK[fmC(y - TI_SY, 0, FM_H - 1) * FM_W + fmC(x - TI_SX, 0, FM_W - 1)]; if (fmBay(x, y) < 64 * (on ? al : U > 0.02 ? 1 : 0)) G[y * FM_W + x] = fmNear(set, R / A, g / A, B / A);
   }
 }
 /** The cloth between her toes and his hand: it hugs the toes of each foot, then draws in towards his fist; the harder he pulls, the straighter its sides. */
