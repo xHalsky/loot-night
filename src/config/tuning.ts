@@ -916,6 +916,7 @@ export const T = {
   // ...and what coming to bed pays (§2, #626)
   BED_PAYS: true,                         // off: the night ends as before 0.441.0 (NOBED=1 test/sim.ts)
   BED_HOURS: { week: 24 * 60, weekend: 25 * 60, late: 27 * 60 }, BED_WITH_HER_MIN: 30,   // her bedtime; this much later still counts as with her; late till 03:00
+  BED_LATE_DEBT: 0.5,                     // late: this much of the night's sleep debt stays, rounded up (at 0 a bot in bed at 02:00 every night had none all week: nobody paid for 01:00 to 03:00)
   BED_QUIET_TO: 21 * 60,                  // with her: the next night no visit before this
   // The foot massage (claude/loot-night-massage.md §2, #621): the approved prototype's numbers, in the grid's pixels
   RUB_SPOT_PX: 16, RUB_WARM_PX: 55,       // a sore spot's reach; how far off she starts to feel it

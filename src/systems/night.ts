@@ -29,7 +29,7 @@ import { tpFinish } from './townportal';
 import { noiseNight } from './noise';
 import { eclipseNow } from './eclipse';
 import { rubNightEnd } from './massageweek';
-import { bedEarned, bedSettle, bedNoDebt, bedTalk, bedLive } from './bedNight';
+import { bedEarned, bedSettle, bedDebt, bedTalk, bedLive } from './bedNight';
 import { relicBank } from './reliquary';
 
 export function newNight(): Night {
@@ -137,7 +137,7 @@ export function endNight(ending: Results['ending'], bedtime = false, coming = fa
   const debtBefore = S.g.sleepDebt;
   const endClock = ending === 'dawn' ? T.DAWN : Math.floor(n.clock);
   if (ending === 'dawn' || n.fainted) S.g.sleepDebt = Math.min(T.SLEEP_DEBT_MAX, S.g.sleepDebt + T.SLEEP_DEBT_MAX);   // fainted at the desk (F2): as staying up to dawn
-  else if (endClock > T.BEDTIME) S.g.sleepDebt = Math.min(T.SLEEP_DEBT_MAX, S.g.sleepDebt + (bedNoDebt(bed) ? 0 : Math.ceil((endClock - T.BEDTIME) / T.SLEEP_DEBT_STEP_MIN)));
+  else if (endClock > T.BEDTIME) S.g.sleepDebt = Math.min(T.SLEEP_DEBT_MAX, S.g.sleepDebt + bedDebt(Math.ceil((endClock - T.BEDTIME) / T.SLEEP_DEBT_STEP_MIN), bed));
   else S.g.sleepDebt = Math.max(0, S.g.sleepDebt - Math.floor((T.BEDTIME - endClock) / T.SLEEP_DEBT_STEP_MIN));
 
   // Three goals, each a star (#54, 3.1): Deep (any run reached tonight's floor), Unseen (never caught; a forgiven

@@ -20,15 +20,16 @@ He comes to bed with Sleep, with "Coming, babe", or when Monday ends by itself a
 
 | Rung | When | Scene | It pays |
 |---|---|---|---|
-| 1, with her | until 30 minutes after her bedtime: 00:30, on Saturday and Sunday 01:30 | hair, lamp, kiss | the next night no visit from 20:00 to 21:00, and no sleep debt from this night |
-| 2, late | after that, until 03:00 | the duvet | no sleep debt from this night |
+| 1, with her | until 30 minutes after her bedtime: 00:30, on Saturday and Sunday 01:30 | hair, lamp, kiss | the next night no visit from 20:00 to 21:00 |
+| 2, late | after that, until 03:00 | the duvet | half the sleep debt of this night, rounded up (`BED_LATE_DEBT`) |
 | 3, very late | after 03:00 | she mumbles | as before |
 
 - The run is settled and the pay booked first. Then the scene, the night's results, the morning.
 - It pays for coming to bed, not for the scene: Esc pays the same.
 - Her Mood red: she is on the couch, no scene and no pay. "Coming, babe" is always good.
 - Unplugged, dawn, and out cold after the 4th can: none, as before.
-- **Rung 1 leaves no sleep debt either** (the build's call): on the weekend it reaches to 01:30, and coming at 01:15 must not cost more than coming at 01:45.
+- **Why half:** with none, a bot in bed at 02:00 every night had no sleep debt all week (12.4 on average before), so nobody paid for 01:00 to 03:00 any more. That was the spec's own condition for halving it.
+- **Why the whole hour:** with a bot in bed in time every night, visits fell by 10% over the week; the spec's limit was 25%. Tuesday alone fell by 37%.
 - **The quiet hour** is about her visits only. Her text at 20:00: "Slept so well. You won't hear from me till nine." The status row shows "Quiet evening" until 21:00. The visit a night's step is waiting for keeps its turn and comes after 21:00. The phone, the dog, her texts and Excel go on.
 - The big desk tease waits until 21:00. The massage behind it waits 40 minutes longer too.
 - A night unplugged is played again and keeps its quiet hour. A reload keeps it.

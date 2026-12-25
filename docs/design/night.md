@@ -182,7 +182,7 @@ view, and her threats keep full speed either way.
 
 **How a night ends.**
 
-A night that ends in bed plays a scene with her first, and before 03:00 leaves no sleep debt: [bed-ladder.md](bed-ladder.md) (#626).
+A night that ends in bed plays a scene with her first, and between 00:30 (01:30 at the weekend) and 03:00 leaves half the sleep debt: [bed-ladder.md](bed-ladder.md) (#626).
 
 | Ending | Trigger | A run still going | Bag | Sleep debt |
 |---|---|---|---|---|

@@ -1,4 +1,4 @@
-// Coming to bed (claude/loot-night-bed-ladder.md §2 to §4, #626): which scene by the hour, and what it pays. By her bedtime and a little after: the next night nobody comes to his door before 21:00. Late: no sleep debt from this night.
+// Coming to bed (claude/loot-night-bed-ladder.md §2 to §4, #626): which scene by the hour, and what it pays. By her bedtime and a little after: the next night nobody comes to his door before 21:00. Late: half the sleep debt of this night.
 // Very late: a scene and nothing more. It pays for coming to bed, not for how he plays the scene. Her Mood red: she is on the couch, no scene and no pay (but "Coming, babe" is always good). The scenes are systems/bedLadder.ts.
 import { T } from '../config/tuning';
 import { S, N } from '../core/state';
@@ -24,8 +24,8 @@ export function bedEarned(ending: string, coming: boolean): BedRung | undefined 
 }
 /** The night is settled: the next one starts quiet, or not. A night unplugged is played again, and keeps what it had. */
 export function bedSettle(rung: BedRung | undefined, ending: string) { if (ending !== 'unplugged') S.g.bedEvening = rung === 1 || undefined; }
-/** Late or in time: this night leaves no sleep debt. */
-export const bedNoDebt = (rung?: BedRung) => rung === 1 || rung === 2;
+/** The sleep debt this night leaves: late, half of it. */
+export const bedDebt = (d: number, rung?: BedRung) => (rung === 2 ? Math.ceil(d * T.BED_LATE_DEBT) : d);
 /** The morning's two lines (saved with it): the first pair first, the duvet's only after the duvet, each once before any comes again. */
 export function bedTalk(rung: BedRung): [string, string] {
   const m = (S.g.bedMem ??= {}), used = (m.talk ??= []), fit = BED_TALK.map((_, i) => i).filter(i => i !== BED_TALK_DUVET || rung === 2); let pool = fit.filter(i => !used.includes(i));
