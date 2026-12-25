@@ -539,7 +539,7 @@ export interface GameState {
   carry?: { goodwill: number; drops: BagEntry[] };
   herThread?: ChatLine[]; boysThread?: ChatLine[]; herSeen?: number; boysSeen?: number;
   photosSent?: string[];   // her weekday selfies sent this save (0.368.0): each once a save
-  rubs?: Partial<Record<import('../data/massage').RubScene, { done?: true; day: number; why?: import('../data/massage').RubWhy }>>;   // the foot massages (#623, #624): finished, or the night he last failed her and why
+  rubs?: Partial<Record<import('../data/massage').RubScene, { done?: true; day: number; why?: import('../data/massage').RubWhy; n?: number }>>;   // the foot massages (#623, #624): finished, or the night he last failed her and why
   teased?: import('../data/teases').DeskTease[];   // the desk teases (#602) spent this save: each once a save
   fakes?: ('A' | 'B' | 'D')[];   // the fakeouts (#527) spent this save: each once a save
    // the phone's chats (V8, #73): hers kept for good, The Boys' last exchange   // the morning's rewards for the next night: Trust's Goodwill, a chest that found the bag full

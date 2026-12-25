@@ -24,11 +24,11 @@ export const setRubReady = (f: typeof ready) => { ready = f; };
 
 const FIRST: Record<RubScene, number> = { bed: 1, bath: 5 };   // Tuesday, Saturday
 /** Is she still waiting for this one: not finished, from its first night on, and far enough from the last time he failed her. */
-const owed = (s: RubScene) => { const d = S.g.day ?? 0, r = S.g.rubs?.[s]; return ready(s) && d >= FIRST[s] && !r?.done && (!r?.why || d >= r.day + (s === 'bath' ? T.RUB_AGAIN_BATH : T.RUB_AGAIN[r.why])); };
+const owed = (s: RubScene) => { const d = S.g.day ?? 0, r = S.g.rubs?.[s]; return ready(s) && d >= FIRST[s] && !r?.done && (!r?.why || d >= r.day + (s === 'bath' ? T.RUB_AGAIN_BATH : (r.n ?? 1) > 1 ? T.RUB_AGAIN_LATER : T.RUB_AGAIN[r.why])); };
 /** Tonight's: one a night, and on a night with a bath the bath comes first. */
 export function rubTonight(): RubScene | null { return S.g.night?.rubAsked ? null : on('bath') && owed('bath') ? 'bath' : owed('bed') ? 'bed' : null; }
 /** He didn't finish it: she asks again another night, and her first line says why (#624). */
-export function rubFailed(s: RubScene, why: RubWhy) { const r = S.g.rubs?.[s]; if (!r?.done) (S.g.rubs ??= {})[s] = { day: S.g.day ?? 0, why }; }
+export function rubFailed(s: RubScene, why: RubWhy) { const r = S.g.rubs?.[s]; if (!r?.done) (S.g.rubs ??= {})[s] = { day: S.g.day ?? 0, why, n: (r?.n ?? 0) + 1 }; }
 /** The night passed and her moment never came. A night he already owes her for keeps its reason. Unplugged, he plays the same night again: nothing passed. */
 export function rubNightEnd() { const s = rubTonight(); if (s && !S.g.rubs?.[s]?.why) rubFailed(s, 'missed'); }
 const again = (s: RubScene) => { const w = S.g.rubs?.[s]?.why; return w ? RUB_AGAIN[s][w] : null; };
@@ -41,7 +41,7 @@ export function rubFits(): boolean {
     && !n.unplugged && !n.peeking && !n.tp && !n.still && !n.fallen && !n.lap && !n.flee && !n.photo && !n.dropPopup && !n.discardAsk && !n.preMenu && !n.svc && !picksHold() && !tutCur() && !eclipseNow() && n.note?.state !== 'open' && !(n.beat && n.beat.s !== 'done');
 }
 /** The bedroom's hour. A desk tease of that night comes first, and she leaves it 20 minutes. */
-const bedHour = () => { const n = N(); return rubTonight() === 'bed' && (eclipseNight() ? eclHour() : n.clock >= T.RUB_BED_FROM && n.clock < T.RUB_BED_TO && !(n.clock < T.RUB_BED_TO - T.RUB_AFTER_MOUSE_MIN && teaseTonight()) && n.clock >= (n.teaseEnd ?? -1e9) + T.RUB_AFTER_MOUSE_MIN); };
+const bedHour = () => { const n = N(); return rubTonight() === 'bed' && (eclipseNight() ? eclHour() : n.clock >= T.RUB_BED_FROM && n.clock < (S.g.rubs?.bed?.why ? T.RUB_BED_LATE : T.RUB_BED_TO) && !(n.clock < T.RUB_BED_TO - T.RUB_AFTER_MOUSE_MIN && teaseTonight()) && n.clock >= (n.teaseEnd ?? -1e9) + T.RUB_AFTER_MOUSE_MIN); };
 /** What she does next is go to the bedroom (systems/apartment.ts asks as she picks). */
 export const rubWantsBedroom = () => bedHour();
 /** Is a bath now the one with the wine and his hands; `held`: she is in it, waiting for him. */

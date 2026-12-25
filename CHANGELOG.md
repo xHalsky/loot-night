@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.439.0 (2026-12-25)
+
+**The massages come back** (#624). **Paweł decided:** an ignored or missed foot massage comes again a night or two later, and her first line says why.
+
+- Each is over only once he has finished it. Four reasons, each with its own line at the desk and in her room: he ignored her, he left early, his party fell, or her moment never came.
+- Ignored or left: two nights later. The party fell or missed: the next night. From the second time on, and for the bath, always the next night.
+- One massage a night, the bath first. On the Eclipse's Sunday she asks before it, 20:15 to 21:05.
+- Good bot, 12 seeded weeks, each first ask ignored: the bedroom done on Thursday, the bath on Sunday, in all 12. Both ignored twice: the bedroom on Friday in all 12, the bath not within week one.
+- A player who says yes the first time sees nothing new: the standard sims are byte for byte those of 0.438.0.
+- A save where 0.438.0 had already spent a massage gets it back.
+
 ## 0.438.0 (2026-12-25)
 
 **The massages come in the week** (#623). Tuesday the bedroom, Saturday the wine and the bath.

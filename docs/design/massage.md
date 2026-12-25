@@ -25,15 +25,29 @@ Spec: `claude/loot-night-massage.md` in the claude.ai Project. The approved refe
 - Three tickles, and the end: foam in his face. "You've got something on your face."
 - A release without the pictures keeps the wine as it was.
 
-## In the week (#623, `src/systems/massageweek.ts`)
+## In the week (#623, #624, `src/systems/massageweek.ts`)
 
-- **Tuesday, the bedroom**, once a save. From 21:45 (`RUB_BED_FROM`) to 23:00 she goes and lies down as soon as her next thing starts, and calls through the door: "Babe? My feet are dying. Those heels." One answer: "Coming."
+- **Tuesday, the bedroom.** From 21:45 (`RUB_BED_FROM`) to 23:00 she goes and lies down as soon as her next thing starts, and calls through the door: "Babe? My feet are dying. Those heels." One answer: "Coming."
 - It waits for the stolen mouse to be over and 20 game minutes more (`RUB_AFTER_MOUSE_MIN`). If the mouse never found its moment, from 22:40 she stops waiting for it.
-- **Saturday, the wine and the bath**, once a save. She asks 8 s (`RUB_WINE_SEC`) into her first bath of the night. The bath doesn't run out while she waits for a moment that fits, or while he is with her. The towel comes at the end of that bath as before.
+- **Saturday, the wine and the bath.** She asks 8 s (`RUB_WINE_SEC`) into her first bath of the night. The bath doesn't run out while she waits for a moment that fits, or while he is with her. The towel comes at the end of that bath as before.
 - **When it fits** (`rubFits`): the raid on the screen, no boss, no rare drop held, no card choice, no step, no visit, phone, dog or Goblin Fuel. A missed moment comes at the next one that fits.
 - **It pays, once finished:** Mood 10 (`RUB_MOOD`) and 60 game minutes without a visit (`RUB_QUIET_MIN`). After the bedroom she sleeps through that hour and nothing wakes her; then she gets up. The glass pays the wine's Goodwill.
 - **Why 60 minutes** (Paweł, 2026-12-25): the massage is meant to buy the player quiet time. It takes a quarter of Tuesday's visits (5.8 to 4.3) and 15% of Saturday's. 30 minutes on Tuesday (-19%) was proposed and turned down until the playtests; 45 was no better than 60.
 - **It costs nothing:** not answered on Tuesday, she says "Never mind." Left early, let go, or the party down: no Mood, no quiet hour, nothing taken. The wine not brought is as in [her.md](her.md).
+- **She asks again** (#624, Paweł, 2026-12-25: he plays each at least once in the week). Each is over only when he has finished it once. Her first line says why he didn't, and she has another for when he is there (`RUB_AGAIN`):
+
+| Why | Bedroom, from her room | Bath, from the tub | Asks again |
+|---|---|---|---|
+| He ignored her | "Oh, come on. Today they really need your touch." | "My wine? And don't you dare ignore me again." | Two nights later |
+| He left early, or she sent him off for not touching | "You stopped halfway last time. My feet noticed." | "My wine? And this time you stay." | Two nights later |
+| The party fell | "Last time they needed you. Tonight my feet do." | "My wine? Before they need you again." | The next night |
+| Her moment never came | "You looked so busy. Any hands free for my feet?" | "I had to get my own wine last time. Babe?" | The next night |
+
+- The second time he fails her, and always for the bath (week one has two bath nights), it is the next night. On a night she asks again the bedroom's hour runs to 23:40.
+- One massage a night. With both owed, the bath comes first.
+- **The Eclipse's Sunday:** she asks before it, 20:15 to 21:05. A bath she owes herself comes early then, and she wraps up what she is doing. On Saturday, no bath by 23:00: her next thing is the bath.
+- A night replayed after the plug is the same night: nothing counts as missed.
+- The good bot, 12 seeded weeks (`test/scripts/rubagain.py`): each first ask ignored, the bedroom is done on Thursday and the bath on Sunday in all 12. Both ignored twice: the bedroom on Friday in all 12; the bath has no third bath night in week one, so she asks on in week two.
 - The phone and the dog still come in the quiet hour. A towel he ignores still brings her to the door: that is his doing.
 - The wine is in week one for this bath only. The odd wine of a later bath stays in week two.
 - `NORUB=1 test/sim.ts` plays the week without them; `test/scripts/rubweek.py` puts whole weeks side by side.

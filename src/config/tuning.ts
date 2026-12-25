@@ -918,9 +918,11 @@ export const T = {
   RUB_BED_FROM: 21 * 60 + 45, RUB_BED_TO: 23 * 60, RUB_AFTER_MOUSE_MIN: 20,   // Tuesday: between these, this long after the stolen mouse
   RUB_WINE_SEC: 8, RUB_BATH_HOLD_SEC: 25,   // Saturday: this long after she gets in; her bath keeps this much time left till she has asked
   RUB_AGAIN: { ignored: 2, left: 2, fell: 1, missed: 1 } as Record<'ignored' | 'left' | 'fell' | 'missed', number>,   // not finished: this many nights later she asks again (#624)
+  RUB_AGAIN_LATER: 1,                     // ...from the second time on: the next night, so she still gets there within the week
   RUB_AGAIN_BATH: 1,                      // ...the bath: the next night, whatever the reason (week one has only two bath nights)
+  RUB_BED_LATE: 23 * 60 + 40,             // a night she asks again: till here
   RUB_BATH_SURE: 23 * 60,                 // her wine is due and no bath yet: from here her next thing is the bath
-  RUB_ECL_FROM: 20 * 60 + 20, RUB_ECL_TO: 21 * 60, RUB_ECL_HOLD_MIN: 8, RUB_ECL_WRAP_SEC: 4,   // the Eclipse's Sunday: before it, between these; a bath waits this much longer; she wraps up what she is doing
+  RUB_ECL_FROM: 20 * 60 + 15, RUB_ECL_TO: 21 * 60 + 5, RUB_ECL_HOLD_MIN: 8, RUB_ECL_WRAP_SEC: 4,   // the Eclipse's Sunday: before it, between these; a bath waits this much longer; she wraps up what she is doing
   RUB_MOOD: 10, RUB_QUIET_MIN: 60,        // finished: her Mood, this much better; no visit for this long on the night's clock
   RUB_AOJ_VOL: 0.35,                      // the raid, heard from her room
   // Monday's zip, before the couch (claude/loot-night-big-teases.md §4): start values, the feel is Paweł's to judge
