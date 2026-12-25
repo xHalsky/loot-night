@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.443.0 (2026-12-25)
+
+**The hallway in the crack is the flat one, and so is a release's doorway** (#612; the design chat's patch).
+
+- **The webcam's crack shows the same wall as the open doorway:** the poster, the bedroom, the pink runner. The old long corridor is gone from the game.
+- **Walking by, she is on the runner and bigger** (118 px, was 79): the wall is two metres off, not a corridor's length. At your door nothing moved.
+- The crack opens from the right, so it no longer reaches the kitchen, the living room or the bath. Her small kitchen pictures, the TV's flicker and the steam in it are gone: you hear her, and the lean finds her. Awake in the bedroom, her light still shows.
+- **A release draws the same wall in code** behind her and in the crack.
+- New: `tools/art/her_hall_far.py`, `test/scripts/crack_stills.py`. Removed: `tools/art/her_kitchen_far.py`. Seeded sims byte for byte the same.
+
 ## 0.442.0 (2026-12-25)
 
 **The night ends in bed with her** (#626). Which scene plays depends on when he comes, and coming to bed pays.

@@ -118,33 +118,28 @@ warning is gone; in the webcam view his eyes no longer flick toward her sounds. 
 
 **Peeking through your door** (`src/systems/peek.ts`, `drawHallway` in `src/ui/door.ts`). Hold the door: it
 opens to a narrow crack (`PEEK_CRACK_MIN` of its width) in `PEEK_OPEN_SEC`, then creeps wider to
-`PEEK_CRACK_MAX` over `PEEK_CREEP_SEC` (7 s). Let go and it closes. Behind it is one fixed picture of the
-hallway, laid out like the blueprint and seen from your door. The crack opens from the door's right edge, so
-the kitchen opening (first on the right) shows first, then the bedroom door, and the far end (the arch into the
-living room on the left, the bathroom's door facing you) only when wide. Lights are on only where she is. From
+`PEEK_CRACK_MAX` over `PEEK_CREEP_SEC` (7 s). Let go and it closes. Behind it is the open doorway's own picture (#612): the
+wall across from your door, flat, as the plan has it, the kitchen on the left and the bedroom on the right. The crack opens from
+the door's right edge, so the bedroom shows first, then the wall; it never reaches the kitchen.
 From Monday, holding it past `LEAN_DELAY` is lean in (below); the quick glance is gone (O4, #460). **The crack also opens your ears** (#158): shut, the door makes
 everything of hers low, dull and quieter; from its first crack she comes through full and clear, so a quick peek
 tells you what she is doing even where the crack can't see her ([screen.md](screen.md), Audio).
 
 | She is | Through the crack | Crack | Can she see you |
 |---|---|---|---|
-| Kitchen, tea | Warm light, her at the counter from behind, as the lean shows her (waiting, reaching for a mug, the mug; 0.405.0) | Narrow | No |
-| Bedroom | The door ajar, a light strip under it (her phone: a cold blue glow) | Medium | No |
-| Asleep | The bedroom door ajar, dark | Medium | No |
-| Bathroom | The far door, light under it | Wide | No |
-| Shower | Steam under the far door, a frosted silhouette in its glass | Wide | No |
-| Bath | Steam; ajar, candlelight in the gap | Wide | No |
-| Living room, TV | Blue flicker in the opening and on the wall, her bare feet on the armrest | Wide | A little |
-| Hallway / moving | Her, head to toe (big when she is at your door) | Any | Yes, fast |
+| Kitchen, bathroom, shower, bath | The empty hallway: you hear her, the lean finds her | Any | No |
+| Bedroom, awake | Her light in the dark room: her phone's cold blue, her reading lamp's warm | Narrow | No |
+| Asleep | The bedroom dark | Narrow | No |
+| Living room | The empty hallway | Any | A little |
+| Hallway / moving | Her, head to toe: on the runner as she walks by, close when she is at your door | Any | Yes, fast |
 
 If she is in the hallway or living room she can notice (`PEEK_SEEN` rates, times how open the door is, so
-seeing the far end costs more risk); a red bar fills, and if it fills **she comes to check, and that visit is all it costs** (#593, `visits.ts` spottedInHall;
+a wider crack costs more risk); a red bar fills, and if it fills **she comes to check, and that visit is all it costs** (#593, `visits.ts` spottedInHall;
 Paweł, 2026-12-24: it charged Mood +8 twice and Flow, and she was in before the switch to Excel could end). It is always a check, whatever she was coming for,
 its reason `spotted`; from the far stage or a walk past she gets the hallway's normal warning (3 s with the handle); in the hallway already she comes no sooner,
 and there are at least the alt-tab's lag and `PEEK_SEEN_SPARE_SEC` left. She sees him once a visit. Kept as they are: the goodnight and the Eclipse's visits (no check),
 and her tease (she calls, she isn't in the hallway). With the handle already turning it is too late, as ever. Rejected: a fine on top of the visit (one mistake cost 31 Mood, a first catch 15).
-From the hallway she notices in about 2.5 s; with the TV on, the living room
-comes into view at 6.4 s and she notices at 8.7 s (`npx tsx test/peekcrack.ts`). `python3 test/scripts/peek.py`
+From the hallway she notices in about 2.5 s; with the TV on she notices at 8.7 s (`npx tsx test/peekcrack.ts`). `python3 test/scripts/peek.py`
 screenshots every row (`test/peek_sheet.png`).
 
 **Lean in** (fan-service steps 7 and 12, V12 #77; grid doc 7l; `src/systems/lean.ts`, the page's `lean.js`). From
@@ -499,10 +494,9 @@ skin tone and A2 read as topless; Paweł 12:22). B and its bubble picture: their
 12:08 and 12:22: her blush), the bubble's face unlevelled. Accepted losses on A's night: no couch stages and no
 tell (the built tell is in the white tee and would give it away). Rejected: a skin-tone outfit, the bath or a shower silhouette.
 
-**Her hallway sprites** (0.241.0, #342). Through the peek's gap, in playtest builds: `hallway_far` (79 px, where the code-drawn her
-stood at the hallway's end), `hallway_near` (141 px, at your door: the visit's hall and handle) and, once she has seen you peeking
+**Her hallway sprites** (0.241.0, #342). Through the peek's gap, in playtest builds: `hallway_far` (118 px, walking by on the runner, #612), `hallway_near` (141 px, at your door: the visit's hall and handle) and, once she has seen you peeking
 ("What are you doing?!", `systems/peek.ts` spotted), `hallway_caught` until she comes in (`n.peekCaught`, view only: no rule reads it).
-Feet where the code-drawn her's were, drawn raw in her 24 through the gap's clip, as the doorway's. A release shows the code-drawn her.
+Drawn raw in her 24 through the gap's clip, as the doorway's. A release shows the code-drawn her.
 
 **Her feet change her footsteps** (#90): barefoot as always; slippers louder (x`SLIPPERS_STEP_VOL`) and heard
 `SLIPPERS_EARLY_SEC` (2) earlier (her walk starts that much sooner); socks quieter (x`SOCKS_STEP_VOL`) and only from

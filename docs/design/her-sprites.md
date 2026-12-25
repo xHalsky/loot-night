@@ -56,7 +56,7 @@ bangs, green eyes, pink clip). The existing AI pictures are all her new look alr
 
 ## 3. The sets and their status
 
-**The doorway's backdrop (0.262.0, #370):** behind her in the open door is the hallway wall across from his door (the flat plan: the kitchen on the left, the open bedroom on the right, her flamingo poster), a painted placeholder (`corridor.png`, 184 x 336) drawn 1:1 into the door's canvas and dithered by her panel. Without it (a release), 0.260.0's code-drawn corridor: `drawHallway` across the whole opening under a warm hall light, with a flag that skips its own her (the leaving pose has stage idle). The crack keeps the code-drawn hallway, so the two differ (flagged). Rejected: a flat wall (Paweł: never), relighting the painting.
+**The doorway's backdrop (0.262.0, #370):** behind her in the open door is the hallway wall across from his door (the flat plan: the kitchen on the left, the open bedroom on the right, her flamingo poster), a painted placeholder (`corridor.png`, 184 x 336) drawn 1:1 into the door's canvas and dithered by her panel. The webcam's crack shows the same picture (#612). Without it (a release), the same wall drawn in code (`drawHallwayCode` in `ui/door.ts`).
 
 **Doorway (built 0.238 to 0.242):** stand_neutral, stand_smile, stand_pout, plate, tease_lean, tease_stretch, blown_kiss,
 come_to_bed (tank top), towel, peek_around, ask, suspicious, tea, hurt, `leaving` (batch 3).
@@ -171,6 +171,10 @@ right wall's floor line is at x 215 at her depth, so half of her was in the wall
 `ui/door.ts`, the code-drawn fallback too): about 7 grid px of floor between her and the wall, and a mid crack still shows her whole.
 Rejected: the hallway's middle (x 117), where only the widest crack would show her.
 
+**0.443.0, her walking by in the flat hallway (#612).** The wall is about two metres off, so `her_hallway_far` is 118 px, her feet on the pink
+runner (`HALL_X`, `HALL_Y` in `ui/door.ts`); 79 px was the size at the old long corridor's end. Made from `stand_neutral` by
+`tools/art/her_hall_far.py`: her walking cutout is not in the repo at full size. Near and caught are the same pixels in the same place. Replaces 0.244.0.
+
 **0.245.0, the close-ups cut at the bottom (#346).** Paweł: the yoga and sheet-mask close-ups floated, their cut edges showing. Both
 pictures are crops, so centred on the framing their bottom cut sat mid-frame with the wall under it. A new anchor, `'frame'`: the
 picture's bottom row on the view's bottom edge, and the close-up's framing re-aimed (`C.hy`) so that row's height on her lands there
@@ -281,8 +285,7 @@ doesn't jump when she looks up. `bath_focus` is cut from `bath_1` at 2.4. The sc
 **0.405.0, the kitchen (#576; the design chat's `claude/loot-night-lean-closer.md` §1 and §2).** Paweł's three pictures (batch 6): `kitchen_2` (reaching on
 tiptoe, replaces batch 2's), `kitchen_tell_empty` and `kitchen_spotted_empty` (no mug), shown until the water is poured; then the pair with the mug.
 She waits to the first boil, reaches at the second and third, holds the mug only after the click (`LEAN_PICTURE.tea`). Her pictures stand 25 px further
-right, so her face is in the slit at the start. The webcam's crack shows the same three at 72 px (`her_hall_kitchen_1` to `_3`,
-`tools/art/her_kitchen_far.py`), where the code-drawn her from behind stood; a release keeps her. No steam in either view.
+right, so her face is in the slit at the start. The webcam's crack doesn't reach the kitchen any more (#612), so its three small pictures are gone.
 
 **0.406.0, the closer view (#577; [lean-closer.md](lean-closer.md)).** The normal view of her is the old right button's, so every lean picture but the
 kitchen's is made at 2.4 times the sizes above from Paweł's full-size cutouts and drawn 1:1 when the lens is closed in; while it is wide the same picture is

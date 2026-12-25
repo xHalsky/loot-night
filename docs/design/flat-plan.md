@@ -23,4 +23,4 @@ room with the bed.
 - Behind her at the door: `corridor.png`. Behind the caught pictures: his doorway with the bedroom opened from his own corridor picture, so a catch doesn't shut the bedroom from one picture to the next (the design chat's call).
 - **The poster is painted out behind the caught pictures** (the build chat's call): her head hides all of it but a corner of the black frame, which looked like a dark square in her hair.
 - Her cutouts, their size, their place and their colours are the same pixels as before. They are in `tools/art/caught_cut/`; `caught_pass.py doorway <picture>` puts a new doorway behind them.
-- The narrow crack while she walks over and a release's code-drawn doorway still draw the old long hallway (#612, not to build yet).
+- The narrow crack and a release's doorway show the same wall (#612, 0.443.0).

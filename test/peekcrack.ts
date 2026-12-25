@@ -38,8 +38,8 @@ const k = hold('kitchen', 'tea'); ok(k.spotted === null, 'kitchen: she never see
 const s = hold('bathroom', 'shower'); ok(s.spotted === null, 'shower: she never sees you');
 const b = hold('bedroom', 'phone'); ok(b.spotted === null, 'bedroom: she never sees you');
 const h = hold('living', 'phone', 1.5); ok(h.spotted !== null && h.spotted < 3, `hallway: noticed fast (${h.spotted?.toFixed(1)} s)`);
-// the living room shows once the crack passes about 0.58 of the door (x <= 125 in drawHallway)
+// she is in the living room, so she sees the door; the crack never shows her there (#612). 0.58: a wide crack
 const tv = hold('living', 'tv', 0, 0.58 / T.PEEK_CRACK_MAX);
 ok(tv.spotted !== null && tv.reached !== null && tv.spotted - tv.reached > 1.5,
-  `TV: the living room shows at ${tv.reached?.toFixed(1)} s, she notices at ${tv.spotted?.toFixed(1)} s (a short look is safe)`);
+  `TV: the crack is wide at ${tv.reached?.toFixed(1)} s, she notices at ${tv.spotted?.toFixed(1)} s (a short look is safe)`);
 console.log(fails ? `${fails} FAILED` : 'PASS');

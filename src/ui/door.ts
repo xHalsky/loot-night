@@ -3,25 +3,22 @@ import { S } from '../core/state';
 import { eyesBusy } from '../systems/eyes';
 import { onLap } from '../systems/lapsit';
 import { herLook } from '../systems/wardrobe';
-import { drawHer, drawHerFrosted, drawHerBack, drawShowerPanel, type Face } from './her';
+import { drawHer, drawShowerPanel, type Face } from './her';
 import { leanTurnK } from './leanTurn';
 import { drawHim, drawChair, drawChairWrap } from './him';
 import { hisLook } from '../systems/him';
 import { T } from '../config/tuning';
 import { sfx, takeDoorShut } from './audio';
 import { on } from '../systems/week';
-import { leanStage } from '../systems/lean';
 import { ACT_BY_ID } from '../data/apartment';
 import { PLAN_WALLS, PLAN_YOU } from './plan';
 import { drawDisplay } from '../text/atlas';
-import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_POSE_UP, LEAVE_WEAR, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, FAKE_LEAVE, BEAT_DOOR, BEAT_POUT, BEAT_LEAVE, FAKE_PEEK_X, FAKE_JUMP_FEET, HALL_KITCHEN, type DoorPose } from '../data/herSprites';
+import { DOOR_POSES, DOOR_SPRITE, DOOR_POSE_X, DOOR_POSE_UP, LEAVE_WEAR, doorPose, doorSpriteId, LAP_FACES, lapSpriteId, lapFace, lapLightId, LAP_LIGHT_IDS, FAKE_DOOR, FAKE_LEAVE, BEAT_DOOR, BEAT_POUT, BEAT_LEAVE, FAKE_PEEK_X, FAKE_JUMP_FEET, type DoorPose } from '../data/herSprites';
 import { lapLightLevel, lapLightOff } from '../render/lapLight';
 const DOOR_IDS = DOOR_POSES.map(doorSpriteId);
 export const CORRIDOR_ART = 'corridor';   // the doorway's painted corridor (0.262.0)
 /** Her hallway sprites (0.241.0, #342): far, near, and caught ("What are you doing?!"); near and caught share one canvas and feet line. */
 type HallPose = 'hallway_far' | 'hallway_near' | 'hallway_caught';
-/** Her at the kitchen counter through the crack (tools/art/her_kitchen_far.py): the lean's three stages, small. Never the code-drawn her next to them. */
-const KITCHEN_IDS = HALL_KITCHEN.map(k => k.id);
 const HALL_IDS = ['her_hallway_far', 'her_hallway_near', 'her_hallway_caught'];
 const LAP_IDS = LAP_FACES.map(lapSpriteId);
 /** The browser's reduced-motion setting (the game has none of its own): the lap's light holds still. */
@@ -51,16 +48,16 @@ function leavingNow(t: number): boolean {
   lastStage = st;
   return leaveAt >= 0 && t - leaveAt < T.HER_LEAVE_POSE_SEC;
 }
-const HALL_FEET = { far: [14, 78], near: [27, 140] };   // the feet's column and row in each canvas (near and caught alike)
-// where her feet stand in the hallway picture (canvas x): far, clear of the right wall (its floor line is at x 215 at her depth, 0.244.0); near, at your door
-const HALL_X = { far: 180, near: 214 };
+const HALL_FEET = { far: [20, 117], near: [27, 140] };   // the feet's column and row in each canvas (near and caught alike)
+// where her feet stand, in the hallway picture's px (#612): walking by on the runner, or at your door
+const HALL_X = { far: 132, near: 166 }, HALL_Y = { far: 308, near: 332 };
 /** The sprites' pictures (render/stillArt), handed in by main.ts: none under node, so the tests and sims never meet them. */
 let spriteArt: { ready: (ids: readonly string[]) => boolean; img: (id: string) => HTMLImageElement | null } | null = null;
 export const setDoorSpriteArt = (a: typeof spriteArt) => { spriteArt = a; };
 let inSince = -1;   // when she came into the doorway (the panel's clock): the peek pose while she checks (view only)
 /** Her sprite in the doorway this frame (0.238.0, #338): which pose, where its canvas sits and what clips it, in her panel's grid px.
  *  The panel draws it raw over its dither (render/page/her.js); null while the code-drawn her shows (no sprites: a release build). */
-export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose | 'kitchen' | 'lap' | 'leaving'; x: number; y: number; clip: [number, number, number, number] }
+export interface DoorSprite { id: string; img: HTMLImageElement; pose: DoorPose | HallPose | 'lap' | 'leaving'; x: number; y: number; clip: [number, number, number, number] }
 let doorSprite: DoorSprite | null = null;
 export const doorSpriteNow = () => doorSprite;
 /** The shower daydream's picture this frame (0.243.0, #344): its centre and the bubble's radius in her panel's grid px, and how thick
@@ -108,15 +105,8 @@ export function drawDoor(c: CanvasRenderingContext2D) {
   const H = BOT - TOP;
   leaving = leavingNow(t);
   if (stage === 'in' || leaving) {
-    // the real corridor behind her (the peek crack's picture, across the whole opening), lit by the hall light; her figure is the doorway's own
-    const corr = spriteArt?.img(CORRIDOR_ART);
-    if (corr && corr.naturalWidth === DW && corr.naturalHeight === H) c.drawImage(corr, X0, TOP);   // the painted corridor (0.262.0, #370): 1:1, her panel's dither colours it
-    else {   // without it, the code-drawn corridor (0.260.0) under the hall light
-      drawHallway(c, X0, TOP, DW, H, t, false);
-      const hl = c.createRadialGradient(X0 + DW / 2, TOP, 6, X0 + DW / 2, TOP, H * 1.05);   // the hall light on: warm, brightest at the top centre, fading down and out
-      hl.addColorStop(0, 'rgba(255,214,150,.55)'); hl.addColorStop(1, 'rgba(255,190,120,.18)');
-      c.save(); c.beginPath(); c.rect(X0, TOP, DW, H); c.clip(); c.globalCompositeOperation = 'screen'; c.fillStyle = hl; c.fillRect(X0, TOP, DW, H); c.restore();
-    }
+    // the hallway wall behind her, the same picture the crack shows (#612); her figure is the doorway's own
+    drawHallway(c, X0, DW, false);
     c.fillStyle = '#2a2a31'; c.fillRect(X0, TOP, 20, H);
     const v = n!.visit;
     if (leaving) {   // her back and a wave (0.255.0): the doorway canvas, her feet where they stood
@@ -170,7 +160,7 @@ export function drawDoor(c: CanvasRenderingContext2D) {
     inSince = -1;
     const p = n?.peek ?? 0;                       // 0 shut .. 1 = PEEK_CRACK_MAX of the door's width
     const ln = n?.lean, gap = ln ? 12 : p * DW * T.PEEK_CRACK_MAX;   // leaning in (#77): a slit as the lean's
-    if (gap > 0.5) drawHallway(c, X0 + DW - gap, TOP, gap, H, t);
+    if (gap > 0.5) drawHallway(c, X0 + DW - gap, gap);
     // the door panel swings toward you: narrower and darker as it opens
     const w = DW - gap;
     const g = Math.round(p * 12);   // a dark grey door (the desk's s2, so it dithers flat), darker as it swings toward you
@@ -351,127 +341,52 @@ function daydream(c: CanvasRenderingContext2D, t: number) {
 }
 
 // ---------- The hallway behind your door (docs/design/her.md, Peeking) ----------
-// One fixed picture, laid out like the blueprint (ui/plan.ts): your door is at the hallway's end, so you look
-// straight down it. The crack opens from the door's right edge: the kitchen opening (first on the right) shows at a
-// narrow crack, the bathroom door at a medium one, the living-room opening and the bedroom door at the far end
-// only when wide. Lights and her tell where she is.
-const VP: [number, number] = [150, 160];                        // vanishing point
-const RW = 175, END_L = 100;                                     // right wall starts at x 175; far end wall x 100..175
-const yTop = (x: number) => VP[1] - 1.44 * (x - VP[0]);         // right wall: ceiling line
-const yBot = (x: number) => VP[1] + 2.16 * (x - VP[0]);         // right wall: floor line
-/** A door or opening on the right wall between x0 and x1, from `top` (0 = ceiling, 1 = floor) down to the floor. */
-function wallQuad(x0: number, x1: number, top: number): [number, number][] {
-  const t = (x: number) => yTop(x) + (yBot(x) - yTop(x)) * top;
-  return [[x0, t(x0)], [x1, t(x1)], [x1, yBot(x1)], [x0, yBot(x0)]];
+// One flat picture for the crack and the open doorway (#612): the wall across from your door, as the plan has it (ui/plan.ts), the kitchen on
+// the left, the bedroom on the right. The crack opens from the door's right edge, so the bedroom shows first, then the wall; the kitchen's
+// slice only in the open doorway. What she is doing you hear; you see her only when she is out here.
+const CORRIDOR = { skirt: 276, kitchen: 29, wall: [40, 146], bedroom: 157, head: 33 };   // in the picture's px (184 x 336), Paweł's layout
+/** The same wall in code, for a build without the picture (a release). Placeholder: Paweł redraws the picture, not this. */
+function drawHallwayCode(c: CanvasRenderingContext2D) {
+  const L = CORRIDOR, [wl, wr] = L.wall, H = BOT - TOP, box = (x: number, y: number, w: number, h: number, s: string) => { c.fillStyle = s; c.fillRect(x, y, w, h); };
+  box(0, 0, DW, H, '#e4c48c');                                                                        // cream plaster
+  const lamp = c.createRadialGradient(93, 20, 10, 93, 20, 260); lamp.addColorStop(0, 'rgba(255,240,190,.6)'); lamp.addColorStop(1, 'rgba(255,220,150,0)');
+  c.fillStyle = lamp; c.fillRect(0, 0, DW, L.skirt);
+  box(wl, 252, wr - wl, L.skirt - 252, '#e8ddd0'); box(wl, 251, wr - wl, 2, '#a8907c');                 // skirting
+  box(0, L.head + 10, L.kitchen, L.skirt - L.head - 10, '#e6dcb8');                                     // the kitchen's slice: tiles, the counter, the fridge
+  for (let y = 56; y < 160; y += 14) box(0, y, L.kitchen, 1, '#b8a888');
+  box(0, 165, 18, 8, '#a86838'); box(0, 173, 18, 68, '#8a4e2a'); box(18, 70, 11, 190, '#d8d8b8'); box(18, 125, 11, 2, '#5a5a50'); box(16, 98, 2, 20, '#5a5a50'); box(16, 135, 2, 20, '#5a5a50');
+  box(L.bedroom, L.head + 10, DW - L.bedroom, L.skirt - L.head - 10, '#2a2030');                        // the bedroom, dark, the bed's foot in it
+  box(L.bedroom, 182, DW - L.bedroom, 34, '#4a4258'); box(L.bedroom, 182, DW - L.bedroom, 3, '#5e546c'); box(L.bedroom, 230, DW - L.bedroom, L.skirt - 230, '#3a2420');
+  for (const [x, w] of [[L.kitchen, wl - L.kitchen], [wr, L.bedroom - wr]]) { box(x, L.head, w, L.skirt - L.head, '#8a4e2a'); box(x, L.head, 1, L.skirt - L.head, '#4a2618'); box(x + w - 1, L.head, 1, L.skirt - L.head, '#4a2618'); }   // the frames
+  box(0, L.head, wl, 10, '#8a4e2a'); box(wr, L.head, DW - wr, 10, '#8a4e2a'); box(0, L.head + 9, L.kitchen, 1, '#4a2618'); box(L.bedroom, L.head + 9, DW - L.bedroom, 1, '#4a2618');
+  box(60, 80, 66, 89, '#26262c'); box(64, 84, 58, 81, '#efe6d2'); box(70, 90, 46, 46, '#e07898'); box(70, 136, 46, 23, '#3a7a80');   // a framed print: a sunset over the sea
+  c.fillStyle = '#ffc060'; c.beginPath(); c.arc(93, 118, 14, 0, Math.PI * 2); c.fill(); box(70, 136, 46, 23, '#3a7a80'); box(84, 141, 18, 2, '#ffc060'); box(87, 147, 12, 2, '#ffc060');
+  box(0, L.skirt, DW, H - L.skirt, '#9a5a30'); box(0, L.skirt, DW, 2, '#5a3018'); box(62, L.skirt, 1, 15, '#6a3a20'); box(116, L.skirt, 1, 15, '#6a3a20'); box(48, 325, 1, 11, '#6a3a20'); box(130, 325, 1, 11, '#6a3a20');
+  box(0, 291, DW, 34, '#c05a6a'); box(0, 291, DW, 2, '#d87a86'); box(0, 323, DW, 2, '#7a3040');          // the pink runner
 }
-function fillPoly(c: CanvasRenderingContext2D, pts: [number, number][], style: string | CanvasGradient) {
-  c.fillStyle = style; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill();
-}
-
-const PX = 48;   // the picture is authored for a door whose left edge is at x 48
-function drawHallway(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, t: number, herFigure = true) {
-  const n = S.g.night!;
-  const a = n.apt;
-  const v = n.visit.stage;
+/** The hallway from x, w px wide (the crack's gap, or the whole opening). herFigure: she shows when she is out here. */
+function drawHallway(c: CanvasRenderingContext2D, x: number, w: number, herFigure = true) {
+  const n = S.g.night!, a = n.apt, v = n.visit.stage, H = BOT - TOP;
   const room = v === 'idle' && !n.pre?.withHer ? (a.moving > 0 ? 'hallway' : a.room) : 'hallway';
-  const act = a.activity;
-  const XR = PX + DW;
-  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(X0 - PX, 0);
-  // ceiling, walls, floor (a dim night light in the hallway)
-  fillPoly(c, [[PX, TOP], [XR, TOP], [XR, yTop(XR)], [RW, yTop(RW)], [END_L, yTop(RW)], [PX, 87]], '#211a24');
-  fillPoly(c, [[RW, yTop(RW)], [XR, yTop(XR)], [XR, yBot(XR)], [RW, yBot(RW)]], '#43363f');                 // right wall
-  fillPoly(c, [[PX, 87], [END_L, yTop(RW)], [END_L, yBot(RW)], [PX, 270]], '#3a2e37');                       // left wall (the living room's side)
-  fillPoly(c, [[END_L, yTop(RW)], [RW, yTop(RW)], [RW, yBot(RW)], [END_L, yBot(RW)]], '#4a3c46');           // the far end
-  const fl = c.createLinearGradient(0, yBot(RW), 0, BOT); fl.addColorStop(0, '#3e2a1f'); fl.addColorStop(1, '#6a4630');
-  fillPoly(c, [[PX, 270], [END_L, yBot(RW)], [RW, yBot(RW)], [XR, yBot(XR)], [XR, BOT], [PX, BOT]], fl);
-  c.strokeStyle = 'rgba(30,18,12,.45)'; c.lineWidth = 1;
-  for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(VP[0] + i * 9, yBot(RW)); c.lineTo(VP[0] + i * 46, BOT + 40); c.stroke(); }
-  c.fillStyle = '#2c2128'; c.fillRect(END_L, yBot(RW) - 3, RW - END_L, 3);                                    // skirting at the end
-  const lamp = c.createRadialGradient(150, 70, 4, 150, 70, 150); lamp.addColorStop(0, 'rgba(255,200,140,.16)'); lamp.addColorStop(1, 'rgba(255,200,140,0)');
-  c.fillStyle = lamp; c.fillRect(PX, TOP, DW, BOT - TOP);
-
-  // --- kitchen opening, first on the right (narrow crack)
-  const kq = wallQuad(207, XR, 0.1);
-  const kitchen = room === 'kitchen';
-  if (kitchen) {
-    const kg = c.createLinearGradient(207, 0, XR, 0); kg.addColorStop(0, '#f5c27e'); kg.addColorStop(1, '#ffe2a8');
-    fillPoly(c, kq, kg);
-    c.fillStyle = '#c99a62'; c.fillRect(207, 214, XR - 207, 10); c.fillStyle = '#8a6440'; c.fillRect(207, 224, XR - 207, 70);   // the counter
-    c.fillStyle = '#d0d4dc'; c.fillRect(216, 198, 10, 16); c.fillStyle = '#2a2a30'; c.fillRect(215, 196, 12, 3);                  // the kettle
-    if (act === 'tea') {   // her at the counter, from behind (inside the opening)
-      if (spriteArt?.ready(KITCHEN_IDS)) {   // her sprite, the picture the lean shows now; drawn raw by the panel, clipped to the gap and the opening
-        const k = HALL_KITCHEN[leanStage()], left = Math.max(x, 207 + X0 - PX);
-        if (herFigure && x + w > left) doorSprite = { id: k.id, img: spriteArt.img(k.id)!, pose: 'kitchen', x: Math.round((224 + X0 - PX + OFF) / 2) - k.feet[0], y: 144 - k.feet[1],
-          clip: [(left + OFF) / 2, (x + w + OFF) / 2, y / 2, (y + h) / 2] };
-      } else {
-        c.save(); c.beginPath(); kq.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath(); c.clip();
-        drawHerBack(c, 224, 150, 0.6, herLook('tea').outfit); c.restore();
-      }
-    }
-    const spill = c.createLinearGradient(0, yBot(207), 0, BOT); spill.addColorStop(0, 'rgba(255,214,150,.35)'); spill.addColorStop(1, 'rgba(255,214,150,0)');
-    fillPoly(c, [[207, yBot(207)], [XR, yBot(XR)], [XR, BOT], [196, BOT]], spill);
-  } else {
-    fillPoly(c, kq, '#141016');
-    c.fillStyle = '#3aff9a'; c.fillRect(222, 205, 2, 2);   // the fridge's little LED
+  c.save(); c.beginPath(); c.rect(x, TOP, w, H); c.clip(); c.translate(X0, TOP);
+  const pic = spriteArt?.img(CORRIDOR_ART);
+  if (pic && pic.naturalWidth === DW && pic.naturalHeight === H) c.drawImage(pic, 0, 0);   // 1:1, her panel's dither colours it (0.262.0, #370)
+  else drawHallwayCode(c);
+  if (herFigure && room === 'bedroom' && !a.asleep) {   // she is awake in there: her phone's cold light, or her reading lamp (#581)
+    const y = CORRIDOR.head + 10, g = c.createLinearGradient(0, y, 0, CORRIDOR.skirt), k = a.activity === 'phone' && !bedReads() ? '120,160,255' : '255,190,110';
+    g.addColorStop(0, `rgba(${k},.5)`); g.addColorStop(1, `rgba(${k},.12)`); c.fillStyle = g; c.fillRect(CORRIDOR.bedroom, y, DW - CORRIDOR.bedroom, CORRIDOR.skirt - y);
   }
-  c.fillStyle = '#2c2128'; c.fillRect(205, yTop(205) + 2, 3, yBot(205) - yTop(205));   // door frame edge
-
-  // --- the bedroom door, further along the right wall (medium crack). The plan as approved for lean in (#77, 7l): the
-  // bedroom off the hallway, the bathroom at the far end facing your crack, the living room through the arch on the left
-  const bq = wallQuad(182, 200, 0.2);
-  const inBed = room === 'bedroom', phoneGlow = inBed && act === 'phone' && !a.asleep && !bedReads();   // a reading night (#581): her lamp, warm, no phone
-  const ajarB = inBed ? 0.35 : 0;
-  fillPoly(c, bq, '#0c0a10');                                                                     // inside (seen when ajar)
-  if (phoneGlow) fillPoly(c, wallQuad(182, 182 + 18 * ajarB, 0.2), '#5a78c8');
-  else if (inBed && act === 'phone' && !a.asleep) fillPoly(c, wallQuad(182, 182 + 18 * ajarB, 0.2), '#e0a860');
-  fillPoly(c, wallQuad(182 + 18 * ajarB, 200, 0.2), '#9a8a78');                                   // the door
-  if (inBed && !a.asleep) {   // her bedside lamp: a light strip under the door
-    c.fillStyle = phoneGlow ? '#a8c0ff' : '#ffe9a8'; c.beginPath(); c.moveTo(182, yBot(182) - 1); c.lineTo(200, yBot(200) - 1); c.lineTo(200, yBot(200) + 1); c.lineTo(182, yBot(182) + 1); c.fill();
-  }
-  if (phoneGlow) {   // cold blue phone glow on the ceiling
-    const pg = c.createRadialGradient(190, yTop(190) + 4, 2, 190, yTop(190) + 4, 40); pg.addColorStop(0, 'rgba(140,180,255,.45)'); pg.addColorStop(1, 'rgba(140,180,255,0)');
-    c.fillStyle = pg; c.fillRect(150, 80, 80, 70);
-  }
-
-  // --- the far end: the living room through the arch (left) and the bathroom's door, facing you (wide crack)
-  const tv = room === 'living' && act === 'tv';
-  c.fillStyle = '#120e15'; c.fillRect(96, 140, 42, yBot(RW) - 140);                       // the arch into the living room
-  if (room === 'living') {
-    const f = tv ? 0.55 + Math.sin(t * 9) * 0.15 + Math.sin(t * 23) * 0.1 : 0.4;
-    c.fillStyle = tv ? `rgba(90,140,255,${f})` : `rgba(255,200,130,${f})`; c.fillRect(96, 140, 42, yBot(RW) - 140);
-    if (tv) { c.fillStyle = `rgba(110,150,255,${f * 0.35})`; c.fillRect(END_L, yTop(RW), RW - END_L, yBot(RW) - yTop(RW)); }   // blue flicker on the wall
-    c.fillStyle = '#4a3a5a'; c.fillRect(104, 192, 32, 22); c.fillStyle = '#5c4a6e'; c.fillRect(104, 188, 32, 6);              // the couch's armrest
-    if (tv) for (const [fx, fy] of [[116, 182], [125, 184]]) {                                                              // her feet on it
-      const ft = herLook('tv').feet, sock = ft !== 'bare';
-      c.fillStyle = sock ? '#cfc6ba' : '#e9ad96'; c.fillRect(fx, fy, 7, 6); c.fillStyle = sock ? '#efeae2' : '#f9d8c2'; c.fillRect(fx, fy, 6, 5);
-      if (!sock) { c.fillStyle = '#f7c4b2'; c.fillRect(fx + 1, fy + 1, 3, 3); } c.fillStyle = sock ? '#efeae2' : '#f9d8c2'; c.fillRect(fx + 6, fy - 2, 2, 3);
-    }
-  }
-  c.fillStyle = '#2c2128'; c.fillRect(94, 136, 46, 4); c.fillRect(94, 140, 2, yBot(RW) - 140);   // the arch's header
-  const bath = room === 'bathroom', wetNow = bath && (act === 'shower' || act === 'bath');
-  c.fillStyle = '#2c2128'; c.fillRect(144, 132, 28, yBot(RW) - 132);                        // the bathroom's door frame
-  const gap = act === 'bath' && a.ajar && bath ? 5 : 0;                                        // ajar for her music (a pocket door)
-  c.fillStyle = bath ? '#ffd9a0' : '#0c0a10'; c.fillRect(146, 134, 24, yBot(RW) - 134);
-  c.fillStyle = bath ? '#cdbfa6' : '#a99c88'; c.fillRect(146 + gap, 134, 24 - gap, yBot(RW) - 134);   // the door
-  const gx0 = 149 + gap, gx1 = 167;
-  c.fillStyle = bath ? 'rgba(235,240,250,.9)' : '#8d8b95'; c.fillRect(gx0, 140, gx1 - gx0, 34);       // the frosted glass panel
-  if (wetNow) {
-    if (act === 'shower') { c.save(); c.beginPath(); c.rect(gx0, 140, gx1 - gx0, 34); c.clip(); drawHerFrosted(c, (gx0 + gx1) / 2, 141, 0.16); c.restore(); }
-    else if (gap) { c.fillStyle = 'rgba(255,190,110,.6)'; c.fillRect(146, 134, gap, yBot(RW) - 134); }   // candlelight in the gap
-    for (let i = 0; i < 6; i++) { const k = (t * 0.35 + i / 6) % 1; c.fillStyle = `rgba(240,244,255,${0.3 * (1 - k)})`; c.beginPath(); c.arc(158 + Math.sin(t + i * 1.7) * 5, yBot(RW) - 6 - k * 26, 3 + k * 7, 0, Math.PI * 2); c.fill(); }   // steam under the door
-  }
-  if (bath) { c.fillStyle = '#ffe9a8'; c.fillRect(146, yBot(RW) - 2, 24, 2); }                  // light under the door
-
-  // --- her in the hallway: head to toe, close when she is at your door
+  // her, head to toe: on the runner when she walks by, close when she is at your door
   if (herFigure && room === 'hallway' && v !== 'in') {   // not in the doorway: there she is the doorway's own figure (a leaving her has stage idle)
-    const near = v === 'hall' || v === 'handle';
-    const look = herLook(v === 'idle' ? a.activity : (n.visit.from ?? 'tv'));
-    const s = near ? 1.18 : 0.66, feet = near ? BOT - 4 : 300;
-    if (spriteArt?.ready(HALL_IDS)) {   // her sprite (0.241.0): its feet where the code-drawn her's are; the panel draws it raw, clipped to the gap
-      const pose: HallPose = near ? (n.peekCaught ? 'hallway_caught' : 'hallway_near') : 'hallway_far', [fc, fr] = near ? HALL_FEET.near : HALL_FEET.far;
-      const id = 'her_' + pose, gx = Math.round(((near ? HALL_X.near : HALL_X.far) + X0 - PX + OFF) / 2) - fc, gy = Math.round(feet / 2) - fr;
-      doorSprite = { id, img: spriteArt.img(id)!, pose, x: gx, y: gy, clip: [(x + OFF) / 2, (x + w + OFF) / 2, y / 2, (y + h) / 2] };
-    } else drawHer(c, near ? HALL_X.near : HALL_X.far, feet - 239.5 * s, s, { outfit: look.outfit, item: look.item, face: near ? 'neutral' : 'smile', pose: 'stand', feet: look.feet });
+    const near = v === 'hall' || v === 'handle', k = near ? 'near' : 'far', fx = HALL_X[k], feet = HALL_Y[k];
+    c.fillStyle = 'rgba(60,30,10,.35)'; c.beginPath(); c.ellipse(fx, feet, near ? 30 : 24, near ? 6 : 5, 0, 0, Math.PI * 2); c.fill();   // contact shadow, as in the doorway
+    if (spriteArt?.ready(HALL_IDS)) {   // her sprite (0.241.0), drawn raw by the panel, clipped to the gap
+      const pose: HallPose = near ? (n.peekCaught ? 'hallway_caught' : 'hallway_near') : 'hallway_far', [fc, fr] = HALL_FEET[k], id = 'her_' + pose;
+      doorSprite = { id, img: spriteArt.img(id)!, pose, x: Math.round((fx + X0 + OFF) / 2) - fc, y: Math.round((feet + TOP) / 2) - fr, clip: [(x + OFF) / 2, (x + w + OFF) / 2, TOP / 2, BOT / 2] };
+    } else {
+      const look = herLook(v === 'idle' ? a.activity : (n.visit.from ?? 'tv')), s = near ? 1.18 : 0.98;
+      drawHer(c, fx, feet - 239.5 * s, s, { outfit: look.outfit, item: look.item, face: near ? 'neutral' : 'smile', pose: 'stand', feet: look.feet });
+    }
   }
   c.restore();
 }

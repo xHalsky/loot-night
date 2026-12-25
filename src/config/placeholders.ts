@@ -161,10 +161,6 @@ id: `couch_${f}`, what: `AI PLACEHOLDER: her on the couch, ${f} (0.431.0, #613; 
   ...(['far', 'near', 'caught'] as const).map(p => ({
     id: `her_hallway_${p}`, what: `AI PLACEHOLDER: her in the hallway, ${p} (0.241.0; her shared 24 colours)`, fallback: 'the code-drawn her (ui/her.ts)',
     placeholder: `src/assets/her/placeholder/her_hallway_${p}.png`, own: `src/assets/her/own/her_hallway_${p}.png` })),
-  // her at the kitchen counter through the webcam's crack: the lean's three stages, 72 px tall
-  ...(['1', '2', '3'] as const).map(n => ({
-    id: `her_hall_kitchen_${n}`, what: `AI PLACEHOLDER: her in the kitchen through the webcam's crack, stage ${n} (tools/art/her_kitchen_far.py, her shared 24 colours)`, fallback: 'the code-drawn her from behind (ui/her.ts drawHerBack)',
-    placeholder: `src/assets/her/placeholder/her_hall_kitchen_${n}.png`, own: `src/assets/her/own/her_hall_kitchen_${n}.png` })),
   // her questions, the lean-in (0.252.0, #356): whole pictures anchored to the frame's bottom right, her shared 24 colours
   ...(['smile', 'blush', 'wink', 'pout', 'neutral'] as const).map(f => ({
     id: `her_leanin_${f}`, what: `AI PLACEHOLDER: her question's lean-in, ${f} (0.252.0; 220 or 248 x 330, her shared 24 colours)`, fallback: 'the code-drawn lean-in (ui/her.ts drawHerPeek)',

@@ -129,8 +129,6 @@ export const LEAN_ANCHOR: Record<string, [number, number, 'floor' | 'couch' | 'r
   her_lean_bath_1: [48, 96, 'rim'], her_lean_bath_tell: [48, 96, 'floor'], her_lean_bath_spotted: [48, 96, 'rim'],
 };
 
-/** Her at the kitchen counter in the webcam's crack, one per lean stage: [the column between her soles, the soles' row] (tools/art/her_kitchen_far.py). */
-export const HALL_KITCHEN = [{ id: 'her_hall_kitchen_1', feet: [16, 72] }, { id: 'her_hall_kitchen_2', feet: [11, 79] }, { id: 'her_hall_kitchen_3', feet: [9, 73] }] as const;
 
 /** Her questions, the lean-in (batch 3, 0.252.0, #356): five whole pictures, 220 or 248 x 330, their right and bottom edges the frame's
  *  (anchored to the frame's bottom right). Each face carries its own gesture. */

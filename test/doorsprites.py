@@ -30,8 +30,7 @@ CASES = [   # name, the visit, the pose the table gives
 HALL = "Object.assign(n.visit, {kind:'peek', result:'', quip:null, chat:null, ask:undefined, from:'tv', lean:false}); n.peek=1; n.peeking=true; n.peekSus=0; n.monitor='game'; "
 HCASES = [('hall_far', "n.visit.stage='far'; n.visit.t=99; n.peekCaught=false; ", 'hallway_far'),
           ('hall_near', "n.visit.stage='hall'; n.visit.t=99; n.peekCaught=false; ", 'hallway_near'),
-          ('hall_caught', "n.visit.stage='hall'; n.visit.t=99; n.peekCaught=true; ", 'hallway_caught')] + [   # at the kitchen counter through the crack (#576): she waits, reaches for a mug, holds it
-          (f'hall_kitchen_{i + 1}', f"n.visit.stage='idle'; n.peekCaught=false; n.apt.activity='tea'; n.apt.room='kitchen'; n.apt.moving=0; n.apt.dur=60; n.apt.t={t}; ", 'kitchen') for i, t in enumerate((55, 14, 2))]
+          ('hall_caught', "n.visit.stage='hall'; n.visit.t=99; n.peekCaught=true; ", 'hallway_caught')]
 PAL = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in json.load(open('docs/design/her-sprites-palette.json'))}
 fails = []
 def check(ok, what):
@@ -103,10 +102,12 @@ async def main():
                 if name == 'tease':   # mirrored (0.239.1): she leans on the right-hand frame, its cut edge (column 76) under it
                     edge = d['x'] + 76
                     check(edge >= x1 and d['x'] + 75 < x1 + 1, f'tease_lean: on the right-hand frame, the cut edge at grid x {edge} (the doorway ends at {x1})')
-                if name == 'hall_far':   # off the right wall (0.244.0, #345): its floor line at her feet (canvas x 214.8, grid (x + 8) / 2) clear of her
+                if name == 'hall_far':   # on the runner (#612): canvas rows 291 to 325 of the hallway picture, whole in the widest crack
                     spr = np.asarray(Image.open('src/assets/her/placeholder/her_hallway_far.png').convert('RGBA'))[..., 3] >= 128
-                    right = d['x'] + int(np.nonzero(spr.any(0))[0].max()); wall = (150 + (300 - 160) / 2.16 + 8) / 2
-                    check(right <= wall - 4, f'hall_far: clear of the right wall (her right edge at grid x {right}, the wall at {wall:.1f})')
+                    ys, xs = np.nonzero(spr); foot = (d['y'] + ys.max()) * 2 - 34
+                    check(291 <= foot <= 325 and d['x'] + xs.min() >= x0 and d['x'] + xs.max() < x1, f'hall_far: her feet on the runner (row {foot}), all of her in the widest crack')
+                if name.startswith('hall'):   # behind her the crack shows the open doorway's own picture (#612): the cream wall by the bedroom's frame
+                    r, g, b_ = panel[30:44, 92:100].reshape(-1, 3).mean(0); check(r > 180 and g > 150, f'{name}: the wall across from his door behind her ({r:.0f} {g:.0f} {b_:.0f})')
             # the shower daydream (0.243.0, #344): the picture raw in its own 24 inside the bubble, the fog dithered over it
             DPAL = {tuple(c) for c in np.asarray(Image.open('src/assets/her/placeholder/her_daydream_shower.png').convert('RGB')).reshape(-1, 3)}
             dsheet = []
