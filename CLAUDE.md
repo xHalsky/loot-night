@@ -158,6 +158,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 tools/art/den_pass.py    # the den's plate, mask, colours, dust and sparkles from tools/art/den_src/; python3 tools/sfx/den.py: its sounds
     npx tsx test/bedladder.ts        # the bed ladder's scenes (#625) as rules: her hair, the lamp, the duvet, three times let go, never touched, only clicks, only Space, Esc, no line two nights running
     python3 test/bedladder.py [2 3]  # the same in Chrome (and Firefox) with the real mouse: 1:1, the bent cloth in the picture's own colours, the frame rate; stills test/shots/bed/
+    npx tsx test/bednight.ts         # coming to bed (#626): the rung by the hour, what it pays, red, unplugged, dawn, the quiet hour, its text and icon, a reload, the teases behind it, the mornings' lines
+    python3 test/bednight.py [2 3]   # the same in Chrome from a real Sleep: the scene, the results, the morning, the next evening; stills test/shots/bed/night_*
+    python3 test/scripts/bedweek.py [seeds] [bots]  # whole weeks with a bot that goes to bed at one rung (BEDBOT=1, 2, 3), with and without the pay (NOBED=1)
     python3 tools/art/bed_ladder_pass.py <ready_2x>  # its pictures from Paweł's bed-ladder.zip; python3 tools/sfx/bed.py: its sounds
     npx tsx test/massage.ts          # the foot massage (#621) and the wine (#622) as rules: the approved prototype's recorded hands give the same poses, faces and lines at the same moments; where the spots may be, the stretch once, leaving, what holds
     python3 test/massage.py [2 3] [bed bath]  # the same in Chrome (and Firefox) with the real mouse: the way in, three spots freed, the ring pink only on a spot, the picture gives none away, the skin gives only on that sole, the frame rate; stills test/shots/massage/
@@ -166,6 +169,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/massageweek.py [2 3] [again]  # her two asks in Chrome with the real mouse, into the scene and out by Esc; stills test/shots/massage/week_*
     python3 test/scripts/rubagain.py [seeds] [skips]  # the bot ignores each massage's first n asks (RUBSKIP=n test/sim.ts): the night each got finished (#624)
     python3 test/scripts/rubweek.py [seeds] [good|distracted] [sec]  # whole weeks with and without them (NORUB=1 test/sim.ts), Tuesday and Saturday side by side; RUB_SEEK: how long the bot looks for a sore spot
+    npx tsx test/savekeys.ts         # every field of the state is saved, or left out on purpose (#628)
     npx tsx test/zip.ts              # Monday's zip as rules (#600): the hand, the catch, the stop, the notch, no timer, the tee, the couch
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
     python3 test/bedpic.py [2 3]     # come to bed's big picture (#603) in Chrome with the real mouse: after 1.5 s of looking, 1:1, the built answer on it, put away, the visit's prices as built

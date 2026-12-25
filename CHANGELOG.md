@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.441.0 (2026-12-25)
+
+**A save keeps what it should** (#628). Closing the game and pressing Continue forgot these; now they are saved.
+
+- The boss relics won, and a relic choice still waiting.
+- Which desk teases, fakeouts and weekday photos have already come (each comes once a save).
+- The foot massages: finished ones, and why she is still waiting for one (#624).
+- `test/savekeys.ts` fails on any new field that is neither saved nor listed as left out on purpose.
+- Seeded sims byte for byte the same.
+
 ## 0.440.0 (2026-12-25)
 
 **The bed ladder's scenes** (#625), from the dev panel's Real life tab ("Going to bed"). The night doesn't end in them yet (#626).

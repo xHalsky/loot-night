@@ -1,0 +1,38 @@
+// Coming to bed (claude/loot-night-bed-ladder.md §2 to §4, #626) through the game's own night: the rung by the hour on weekdays and weekends, by Sleep, by "Coming, babe" and by Monday's own end; red, unplugged, dawn, fainted; the debt;
+// the next evening's quiet hour, its text and its icon, a reload; the teases and the massage behind it; the mornings' lines. npx tsx test/bednight.ts
+import './lib/headless';
+import { T } from '../src/config/tuning';
+import { S, N, initialState } from '../src/core/state';
+import { step } from '../src/core/loop';
+import { startNight, endNight, toMorning } from '../src/systems/night';
+import { triggerVisitNow, comingBabe } from '../src/systems/visits';
+import { enterDungeon } from '../src/systems/dungeon';
+import { bedQuiet, noVisits, bedTalk } from '../src/systems/bedNight';
+import { statusList } from '../src/render/statusView';
+import { BED_TALK, BED_TEXT, BED_TALK_DUVET } from '../src/data/bedLadder';
+import { setTeaseReady, teaseNow } from '../src/systems/desktease';
+import { noiseAdd } from '../src/systems/noise';
+import { maxHp } from '../src/systems/stats';
+let bad = 0; const ok = (c: boolean, m: string) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
+const night = (day: number, clock: number, mood = 10) => { const g = S.g = initialState(); g.day = day; startNight(); g.howto = false; g.voice = null; const n = N(); n.clock = clock; n.mood = mood; return n; };
+const slept = (day: number, clock: number, mood = 10) => { night(day, clock, mood); endNight('sleep'); return S.g.results!; };
+const h = (a: number, b = 0) => a * 60 + b;
+for (const [d, c, r] of [[1, h(23), 1], [1, h(24), 1], [1, h(24, 30), 1], [1, h(24, 31), 2], [1, h(27), 2], [1, h(27, 1), 3], [5, h(24, 45), 1], [5, h(25, 30), 1], [5, h(25, 31), 2], [6, h(25, 30), 1], [6, h(29, 30), 3], [8, h(24, 30), 1], [12, h(25, 30), 1]] as const) ok(slept(d, c).bed === r, `day ${d}, ${Math.floor(c / 60) % 24}:${String(c % 60).padStart(2, '0')}: rung ${r}`);
+let n = night(0, T.BEDTIME); for (let i = 0; i < 60 && S.g.screen === 'night'; i++) step(1 / 60); ok(S.g.results?.bed === 2 && !!S.g.results.bedtime, "Monday's own end at 01:00: late");
+for (const [c, r] of [[h(25, 10), 2], [h(28), 3]] as const) { n = night(4, c, T.MOOD_RED + 5); triggerVisitNow('tease'); Object.assign(n.visit, { bed: true, stage: 'in', result: '', kind: 'tease' }); comingBabe(); ok(S.g.results?.bed === r && !!S.g.results.coming, `"Coming, babe" with her Mood red, ${c / 60 % 24}: rung ${r}`); }
+ok(!slept(1, h(24), T.MOOD_RED).bed, 'her Mood red: no scene'); { const d0 = slept(1, h(26), T.MOOD_RED); ok(d0.debtAfter === 4 && !S.g.bedEvening, '...and no pay'); }
+night(1, h(24)); endNight('unplugged'); ok(!S.g.results!.bed, 'unplugged: none'); night(1, T.DAWN); endNight('dawn'); ok(!S.g.results!.bed && S.g.results!.debtAfter === T.SLEEP_DEBT_MAX, 'dawn: none, as built'); n = night(1, h(24)); n.fainted = true; endNight('sleep', true); ok(!S.g.results!.bed, 'out cold at the desk: none');
+ok(slept(1, h(26, 30)).debtAfter === 0 && slept(5, h(25, 20)).debtAfter === 0, 'late, and in time past 01:00: no sleep debt'); ok(slept(1, h(28)).debtAfter === 12, 'very late: as built'); { night(1, h(26)); S.g.sleepDebt = 5; endNight('sleep'); ok(S.g.results!.debtAfter === 5, 'late: old debt stays'); night(1, h(24)); S.g.sleepDebt = 5; endNight('sleep'); ok(S.g.results!.debtAfter === 1, 'in time: it goes down as built'); }
+// the next evening
+const up = () => { for (const x of S.g.heroes) if (!x.downed) x.hp = maxHp(x); };
+slept(1, h(24)); ok(S.g.bedEvening === true, 'in time on Tuesday'); toMorning(); const saved = JSON.stringify(S.g); startNight(); n = N(); n.dog.next = 1e9; ok(bedQuiet() && !(S.g.herThread ?? []).some(l => l.text === BED_TEXT), 'Wednesday 20:00: quiet; her text waits for the boys to be done'); S.g.voice = null; S.g.howto = false; for (let i = 0; i < 90; i++) step(1 / 60); ok((S.g.herThread ?? []).filter(l => l.text === BED_TEXT).length === 1, 'her text, once');
+const e = statusList().find(q => q.tip.startsWith('Quiet evening')); ok(!!e && e.tip.endsWith('Until 21:00.'), `the status row: ${e?.tip.replace(/\n/g, ' / ')}`); enterDungeon(1); { let q = 0; while (!(n.phase === 'battle' && n.enemies.some(x => x.hp > 0)) && q++ < 3000) step(1 / 60); } const hold = () => { up(); for (const x of n.enemies) { x.maxHp = 1e7; x.hp = 0.7e7; } n.interrupts = []; }; hold(); let came = 0, g0 = 0; while (n.clock < T.BED_QUIET_TO - 0.5 && g0++ < 9000) { hold(); noiseAdd(3, 'kick' as any); n.apt.forceDoor = true; step(1 / 30); if (n.visit.stage !== 'idle') { came++; break; } } ok(!came, 'loud, forced: nobody comes before 21:00'); ok(!!n.apt.forceKind || !!n.firstSafe, "Wednesday's first chat visit still waits its turn");
+for (let i = 0; i < 900 && n.clock < T.BED_QUIET_TO + 0.1; i++) { hold(); step(1 / 30); } ok(!noVisits() && !statusList().some(q => q.tip.startsWith('Quiet evening')), '21:00: over, the icon gone'); let t = 0; while (n.visit.stage === 'idle' && t < 200) { hold(); step(1 / 30); t += 1 / 30; } ok(n.visit.stage !== 'idle', `then she comes (${t.toFixed(0)} s)`);
+S.g = JSON.parse(saved); startNight(); ok(bedQuiet(), 'a reload keeps it'); endNight('unplugged'); startNight(); ok(bedQuiet(), 'the same night played again keeps it'); N().clock = h(26); N().mood = 10; endNight('sleep'); startNight(); ok(!bedQuiet(), 'late the next time: gone');
+// the big tease and the massage behind it
+setTeaseReady(() => true); const fight = (d: number, quiet: boolean) => { const g = S.g = initialState(); g.day = d; if (quiet) g.bedEvening = true; startNight(); g.howto = false; g.voice = null; enterDungeon(1); const m = N(); let q = 0; while (!(m.phase === 'battle' && m.enemies.some(x => x.hp > 0)) && q++ < 3000) step(1 / 60); Object.assign(m, { phoneScript: [], friendsLeft: 0, lastDemand: -99 }); m.dog.next = 1e9; m.tease.left = 0; for (const x of m.enemies) { x.maxHp = 1e7; x.hp = 0.7e7; } return m; };
+n = fight(1, true); n.clock = T.TEASE_DESK_FROM + 5; n.bedQuiet = 'told'; step(1 / 60); ok(!teaseNow(), "Tuesday's mouse waits"); n.clock = T.BED_QUIET_TO; n.lastDemand = -99; up(); step(1 / 60); ok(teaseNow()?.id === 'mouse', '...till 21:00'); n.deskTease = null; S.g.teased = []; setTeaseReady(() => false); n.clock = T.RUB_BED_TO - 10; Object.assign(n.apt, { activity: 'phone', room: 'bedroom', moving: 0, asleep: false, t: 60, dur: 60, cued: false }); n.lastDemand = -99; up(); step(1 / 60); ok(!n.herAsk, 'the massage waits for the mouse, 40 minutes longer too'); n.clock = T.RUB_BED_TO + 25; Object.assign(n.apt, { t: 60 }); n.lastDemand = -99; up(); step(1 / 60); ok(n.herAsk?.kind === 'feet', '...then she calls');
+// the mornings
+S.g = initialState(); const seen: number[] = [], at = (r: 1 | 2) => { S.g.day++; S.g.nightsPlayed++; const l = bedTalk(r); seen.push(BED_TALK.findIndex(q => q[0] === l[0])); }; for (let i = 0; i < 40; i++) at(i % 3 === 2 ? 2 : 1); ok(seen[0] === 0, 'the first morning: "You talk in your sleep."'); ok(seen.every((v, i) => !i || v !== seen[i - 1]), 'never the same two mornings running'); ok(new Set(seen.slice(0, 6)).size === 6 || new Set(seen.slice(0, 5)).size === 5, 'each once before any comes again'); ok(seen.every((v, i) => v !== BED_TALK_DUVET || i % 3 === 2) && seen.includes(BED_TALK_DUVET), 'the duvet only after the duvet');
+slept(1, h(24)); toMorning(); ok(S.g.morning?.talk?.[1] === "Who's Arkbishop?", 'saved with the morning'); slept(1, h(28)); toMorning(); ok(!S.g.morning?.talk, 'very late: the morning as built');
+console.log(bad ? `${bad} FAILED` : 'all passed'); process.exit(bad ? 1 : 0);
