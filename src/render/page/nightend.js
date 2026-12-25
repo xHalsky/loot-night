@@ -1,7 +1,7 @@
 // ===========================================================================
-// The night's end (#205): the night's results and the morning's summary as one pair in her PC-98 dating-sim look
-// (her panel's 16 colours, its bevelled windows, Tiny5 and the head face). The night is her plum window over a night
-// sky; the morning (morning.js) is her beige paper over the bed CG. Both speak the same grammar: a pink name tab with
+// The night's end (#205; one question each since #643): the night's end and the morning as one pair in her PC-98 dating-sim look
+// (her panel's 16 colours, its bevelled windows, Tiny5 and the head face). The night is a small plum window beside her, asleep (the couch, or the
+// night sky); the morning (morning.js) is her beige paper over the bed CG. Both speak the same grammar: a pink name tab with
 // a heart over the window, the head line, sections with a heart bullet in rose, the stars as medallions (gold on a
 // rose disc when earned, a hollow outline when missed), status rows with dotted leaders, and her pink button.
 // ===========================================================================
@@ -95,18 +95,34 @@ function btn9(x, y, w, label, hover) {
   return [x, y, w, 18];
 }
 
-// ---------------------------------------------------------------- the night's results
-// data (render/resultsView.ts): { night ('Monday'), clock ('01:00'), ending ('bedtime' | 'sleep' | 'coming' | 'dawn' |
-// 'unplugged'), line, sub, stars: [{ name, cond, pay, got }], depth, record, newRecord, mood: { word, key }, debt:
-// [before, after] | null, debtNote, near: [lines], unknown, next, taps?: { hard: 0 | 1..5, next: '' | 'yes' | 'no' } (#275) }
+/** The playtest's two taps (#275; targets G1, G2), one tap each: on the night's plum window, or on the unplugged morning's beige paper (#643). Returns their rectangles; TAPS9_H tall. */
+const TAPS9_H = 46;
+function taps9(x, y, w, taps, night) {
+  const hits = [], ink = night ? C9.lilac : C9.brown;
+  const chip = (cx, cy, cw, label, on, act, arg) => {
+    win9(cx, cy, cw, 13, night ? { fill: on ? C9.rose : C9.purple, hi: on ? C9.pink : C9.lilac, lo: on ? C9.plum : C9.void, edge: C9.void, shadow: false } : { fill: on ? C9.rose : C9.beige, hi: on ? C9.pink : C9.moon, lo: on ? C9.plum : C9.tan, edge: C9.plum, shadow: false });
+    text(label, cx + cw / 2, cy + 3, 'tiny', night && !on ? C9.beige : C9.plum, { align: 'c' }); hits.push({ x: cx, y: cy, w: cw, h: 13, act, arg });
+  };
+  text('How hard was that?', x, y, 'tiny', ink); y += 10;
+  const e = measure('easy', 'tiny') + 5;
+  text('easy', x, y + 3, 'tiny', ink);
+  for (let k = 1; k <= 5; k++) chip(x + e + (k - 1) * 17, y, 15, String(k), taps.hard === k, 'tapHard', String(k));
+  text('hard', x + e + 5 * 17 + 3, y + 3, 'tiny', ink); y += 18;
+  text('Play the next night?', x, y + 3, 'tiny', ink);
+  chip(x + w - 58, y, 28, 'Yes', taps.next === 'yes', 'tapNext', 'yes'); chip(x + w - 28, y, 28, 'No', taps.next === 'no', 'tapNext', 'no');
+  return hits;
+}
+
+// ---------------------------------------------------------------- the night's end: how did he do? (#643, claude/loot-night-night-end.md)
+// data (render/resultsView.ts): { night ('Monday'), clock ('01:00'), line ('Logged off'), stars: [{ name, got, why }], depth, newRecord, run: { label, held, lost } | null, next, taps: { hard: 0 | 1..5, next: '' | 'yes' | 'no' } }.
+// pic: { img, kind: 'bed' | 'couch' } or null, the night sky: her asleep beside him in the bed scene's own frame, or the couch of the red morning.
 const RESULTS_DEMO = {
-  night: 'Monday', clock: '01:00', ending: 'bedtime', line: '01:00. Bedtime, you log off.', sub: 'Monday night: 2 of 3 stars.',
-  stars: [{ name: 'Deep', cond: 'reach floor 3', pay: 'a chest', got: false }, { name: 'Unseen', cond: 'never caught', pay: 'her trust', got: true }, { name: 'Sweet', cond: 'she ends happy', pay: 'breakfast', got: true }],
-  depth: 1, record: 0, newRecord: true, mood: { word: 'happy', key: 'happy' }, debt: null,
-  near: ['Deep: 2 floors short of tonight\'s target (floor 3).', 'Training Grounds: 180 gold and 6 Souls short, even selling your bag.'], unknown: 2, next: 'Next morning',
+  night: 'Thursday', clock: '00:20', line: 'Logged off',
+  stars: [{ name: 'Deep', got: true, why: 'floor 9, you needed 3' }, { name: 'Unseen', got: true, why: 'never caught' }, { name: 'Sweet', got: false, why: 'she went to bed upset' }],
+  depth: 9, newRecord: true, run: { label: 'Banked at bedtime', held: '6 items, 214 gold', lost: false }, next: 'Next morning', taps: { hard: 0, next: '' },
 };
 const RESULTS_POP = [0.35, 0.3, 0.32];   // the first medallion lands at, between them, each landing
-let RESULTS_CANVAS = null, RESULTS_BTN = null, RESULTS_STARS = [], RESULTS_TAPS = [];
+let RESULTS_CANVAS = null, RESULTS_BTN = null, RESULTS_STARS = [], RESULTS_TAPS = [], RESULTS_WIN = null, RESULTS_16 = null;
 /** The night sky behind her window: void into plum toward the bottom (bands with checkers between), still stars,
  *  a few that twinkle, a crescent moon. */
 function nightSky9(F, t) {
@@ -131,89 +147,55 @@ function nightSky9(F, t) {
 }
 function drawResults(data = RESULTS_DEMO, T = 9, o = {}) {
   if (!RESULTS_CANVAS) { RESULTS_CANVAS = document.createElement('canvas'); RESULTS_CANVAS.width = 640; RESULTS_CANVAS.height = 360; }
+  const kind = o.pic && o.pic.img ? o.pic.kind : 'sky', pic = kind === 'bed' ? bedPlate(o.pic.img, 'asleep') : kind === 'couch' ? sfRGB(o.pic.img) : null;   // the picture is drawn 1:1 in its own colours (sentinel 100, replaced at the compose)
   setRes(640, 360); CLIP = null;
-  const F = buf('results', 640, 360); F.I.fill(-1); bind(F);
-  nightSky9(F, T);
-  const ww = 404, wx = 118, pad = 14, iw = ww - pad * 2;
-  const unplugged = data.ending === 'unplugged';
-  const near = data.near.flatMap((l) => wrap9(l, iw - 6)).slice(0, 5);
-  const debtLines = data.debtNote ? wrap9(data.debtNote, iw).length : 0;
-  const wh = 12 + 16 + 14 + 72 + 8 + 26 + (near.length ? 12 + near.length * 9 + 4 : 0) + (data.unknown ? 24 : 0) + (debtLines ? debtLines * 9 + 4 : 0) + 6 + 18 + 12 + (data.taps ? 38 : 0);
-  const wy = Math.max(22, Math.round((360 - wh) / 2) + 6);
+  const F = buf('results', 640, 360); F.I.fill(pic ? 100 : -1); bind(F);
+  if (!pic) nightSky9(F, T);
+  // the window: the same place and width as the morning's (its left on the couch: her face is on the right); over the sky it stands in the middle
+  const ww = 192, pad = 8, iw = ww - pad * 2, dark = { label: C9.lilac, value: C9.beige, dots: C9.purple };
+  const split = data.run && measure(data.run.label, 'tiny') + measure(data.run.held, 'tiny') + 10 > iw;   // a rich run: what it held on its own line
+  const wh = 8 + 18 + 6 + data.stars.length * 28 + 2 + 11 + 11 + (data.run ? (split ? 20 : 11) : 0) + 5 + (data.taps ? 5 + TAPS9_H : 0) + 18 + 9;
+  const wx = kind === 'bed' && pic ? 440 : pic ? 8 : (640 - ww) / 2, wy = pic ? 22 : Math.round((360 - wh) / 2) + 4, x = wx + pad;
   win9(wx, wy, ww, wh, { fill: C9.plum, hi: C9.purple, lo: C9.void, edge: C9.lilac });
-  tab9(wx + 10, wy - 9, data.night + ' night');
-  let y = wy + 12;
-  // how the night ended, and the night's count
-  text(data.line, wx + pad, y, 'head', unplugged ? C9.crimson : C9.beige, { shadow: C9.void });
-  y += 16;
-  wrap9(data.sub, iw).slice(0, 1).forEach((l) => text(l, wx + pad, y, 'tiny', C9.lilac));
-  y += 14;
-  // the three stars, a card each: the medallion lands, its name, what it asked, what it pays in the morning
-  const cw = Math.floor((iw - 12) / 3);
+  tab9(wx + 8, wy - 9, data.night + ' night');
+  let y = wy + 8;
+  text(data.line, x, y, 'head', C9.beige, { shadow: C9.void }); text(data.clock, wx + ww - pad, y + 3, 'tiny', C9.lilac, { align: 'r' });
+  y += 18; rule9(wx + 6, y, ww - 12, C9.purple, C9.plum); y += 6;
+  // the three stars, one under the other: the medallion lands, the name, why
   RESULTS_STARS = [];
   data.stars.forEach((s, k) => {
-    const cx = wx + pad + k * (cw + 6), mid = cx + Math.floor(cw / 2), at = RESULTS_POP[0] + k * RESULTS_POP[1], pop = Math.max(0, Math.min(1, (T - at) / RESULTS_POP[2]));
-    win9(cx, y, cw, 70, { fill: C9.plum, hi: C9.void, lo: C9.purple, edge: s.got && pop >= 1 ? C9.rose : C9.purple, shadow: false });
-    if (pop > 0) medal9(mid, y + 18, 11, s.got, { pop: s.got ? pop : 1, night: true });
-    if (s.got && pop >= 1) twinkle9(mid, y + 18, 11, T, k);
-    if (pop > 0) RESULTS_STARS.push(k);
-    text(s.name, mid, y + 33, 'head', s.got ? C9.pink : C9.purple, { align: 'c', shadow: s.got ? C9.void : undefined });
-    text(s.cond, mid, y + 48, 'tiny', s.got ? C9.lilac : C9.purple, { align: 'c' });
-    text(s.got ? s.pay : 'missed', mid, y + 58, 'tiny', s.got ? C9.gold : C9.purple, { align: 'c' });
+    const at = RESULTS_POP[0] + k * RESULTS_POP[1], pop = Math.max(0, Math.min(1, (T - at) / RESULTS_POP[2])), mx = x + 13, my = y + 13;
+    if (pop > 0) { medal9(mx, my, 11, s.got, { pop: s.got ? pop : 1, night: true }); RESULTS_STARS.push(k); }
+    if (s.got && pop >= 1) twinkle9(mx, my, 11, T, k);
+    text(s.name, x + 32, y + 1, 'head', s.got ? C9.pink : C9.lilac, { shadow: s.got ? C9.void : undefined });
+    text(s.why, x + 32, y + 15, 'tiny', C9.lilac);
+    y += 28;
   });
-  y += 80;
-  // the night in numbers, two columns
-  const colW = Math.floor((iw - 16) / 2), x2 = wx + pad + colW + 16, dark = { label: C9.lilac, value: C9.beige, dots: C9.purple };
-  row9(wx + pad, y, colW, 'Deepest floor', String(data.depth), { ...dark, value: data.newRecord ? C9.gold : C9.beige });
-  row9(wx + pad, y + 11, colW, 'Record', data.newRecord ? data.depth + ', new!' : String(data.record), { ...dark, value: data.newRecord ? C9.gold : C9.beige });
-  { const MC = { happy: C9.moss, annoyed: C9.gold, furious: C9.crimson }; row9(x2, y, colW, 'She ended', data.mood.word, { ...dark, value: MC[data.mood.key] ?? C9.beige }); }
-  if (data.debt) row9(x2, y + 11, colW, 'Sleep debt', data.debt[0] + ' > ' + data.debt[1], { ...dark, value: data.debt[1] > data.debt[0] ? C9.crimson : C9.beige });
-  y += 26;
-  if (near.length) {
-    rule9(wx + pad, y - 3, iw, C9.purple, C9.plum);
-    sect9(wx + pad, y + 2, 'SO CLOSE'); y += 12;
-    near.forEach((l) => { text(l, wx + pad + 6, y, 'tiny', C9.beige); y += 9; });
-    y += 4;
+  y += 2; sect9(x, y, 'TONIGHT'); y += 11;
+  row9(x, y, iw, 'Deepest floor', data.depth + (data.newRecord ? ', new record!' : ''), { ...dark, value: data.newRecord ? C9.gold : C9.beige }); y += 11;
+  if (data.run) {
+    const c = data.run.lost ? C9.crimson : C9.beige;
+    if (split) { text(data.run.label, x, y, 'tiny', data.run.lost ? c : C9.lilac); text(data.run.held, x + iw, y + 9, 'tiny', c, { align: 'r' }); y += 20; }
+    else { row9(x, y, iw, data.run.label, data.run.held, { ...dark, label: data.run.lost ? c : C9.lilac, value: c }); y += 11; }
   }
-  if (data.unknown) {
-    sect9(wx + pad, y, 'AT THE APPRAISER', C9.lilac);
-    const lab = data.unknown + ' unknown item' + (data.unknown > 1 ? 's' : '') + ' in your bag', lw = measure(lab, 'tiny');
-    text(lab, wx + pad + 6, y + 10, 'tiny', C9.beige);
-    for (let k = 0; k < Math.min(6, data.unknown); k++) { const bx = wx + pad + 12 + lw + k * 14; win9(bx, y + 7, 12, 12, { fill: C9.purple, hi: C9.lilac, lo: C9.plum, edge: C9.void, shadow: false }); text('?', bx + 6, y + 10, 'tiny', C9.moon, { align: 'c' }); }
-    y += 24;
-  }
-  if (debtLines) { wrap9(data.debtNote, iw).forEach((l) => { text(l, wx + pad, y, 'tiny', C9.lilac); y += 9; }); y += 4; }
-  // the playtest's two taps (#275; targets G1, G2): one tap each, in this window's own look
+  y += 5;
   RESULTS_TAPS = [];
-  if (data.taps) {
-    rule9(wx + pad, y - 1, iw, C9.purple, C9.plum); y += 4;
-    const chip = (x, yy, w, label, on, act, arg) => { win9(x, yy, w, 13, { fill: on ? C9.rose : C9.purple, hi: on ? C9.pink : C9.lilac, lo: on ? C9.plum : C9.void, edge: C9.void, shadow: false }); text(label, x + w / 2, yy + 3, 'tiny', on ? C9.plum : C9.beige, { align: 'c' }); RESULTS_TAPS.push({ x, y: yy, w, h: 13, act, arg }); };
-    text('How hard was that?', wx + pad, y + 3, 'tiny', C9.lilac);
-    text('easy', wx + pad + 104, y + 3, 'tiny', C9.purple);
-    for (let k = 1; k <= 5; k++) chip(wx + pad + 130 + (k - 1) * 17, y, 15, String(k), data.taps.hard === k, 'tapHard', String(k));
-    text('hard', wx + pad + 130 + 5 * 17 + 2, y + 3, 'tiny', C9.purple);
-    y += 17;
-    text('Play the next night?', wx + pad, y + 3, 'tiny', C9.lilac);
-    chip(wx + pad + 130, y, 32, 'Yes', data.taps.next === 'yes', 'tapNext', 'yes');
-    chip(wx + pad + 130 + 36, y, 32, 'No', data.taps.next === 'no', 'tapNext', 'no');
-    y += 17;
-  }
-  // the next morning: her pink button; the key under the pointer's reach
-  y += 6;
-  RESULTS_BTN = btn9(wx + ww - pad - 132, y, 132, data.next || 'Next morning', !!o.hover);
-  text('Enter', wx + pad, y + 6, 'tiny', C9.purple);
-  const ctx = RESULTS_CANVAS.getContext('2d'), img = ctx.createImageData(640, 360), D = img.data;
-  for (let i = 0; i < 640 * 360; i++) { const q = PC98_RGB[F.I[i] < 0 ? 0 : F.I[i]], p = i * 4; D[p] = q[0]; D[p + 1] = q[1]; D[p + 2] = q[2]; D[p + 3] = 255; }
+  if (data.taps) { rule9(wx + 6, y - 2, ww - 12, C9.purple, C9.plum); y += 5; RESULTS_TAPS = taps9(x, y, iw, data.taps, true); y += TAPS9_H; }
+  RESULTS_BTN = btn9(x, y, iw, data.next || 'Next morning', !!o.hover);
+  RESULTS_WIN = [wx, wy, ww, wh];
+  const ctx = RESULTS_CANVAS.getContext('2d'), img = ctx.createImageData(640, 360), U = new Uint32Array(img.data.buffer), P = pic && new Uint32Array(pic.D.buffer, pic.D.byteOffset, 640 * 360);
+  RESULTS_16 ||= new Uint32Array(new Uint8ClampedArray(PC98_RGB.flatMap((q) => [q[0], q[1], q[2], 255])).buffer);
+  for (let i = 0; i < 640 * 360; i++) { const c = F.I[i]; U[i] = c === 100 ? P[i] : RESULTS_16[c < 0 ? 0 : c]; }
   ctx.putImageData(img, 0, 0);
   return RESULTS_CANVAS;
 }
-/** The live screen: drawn ten times a second (the sky twinkles, the medallions land), or on hover. lands: which
+/** The live screen: drawn ten times a second (the sky and the stars twinkle, the medallions land), or on hover. lands: which
  *  medallions have landed so far (the game sounds each earned one as it lands). */
 let RESULTS_KEY = '';
-function drawResultsLive(data, T, hover) {
-  const key = JSON.stringify(data) + '|' + Math.floor(T * 10) + '|' + (hover ? 1 : 0);
-  if (key !== RESULTS_KEY || !RESULTS_CANVAS) { RESULTS_KEY = key; drawResults(data, T, { hover }); }
+function drawResultsLive(data, T, hover, pic) {
+  const key = JSON.stringify(data) + '|' + Math.floor(T * 10) + '|' + (hover ? 1 : 0) + '|' + (pic && pic.img ? pic.kind : '');
+  if (key !== RESULTS_KEY || !RESULTS_CANVAS) { RESULTS_KEY = key; drawResults(data, T, { hover, pic }); }
   const [x, y, w, h] = RESULTS_BTN;
   const lands = data.stars.map((s, k) => T >= RESULTS_POP[0] + k * RESULTS_POP[1] + RESULTS_POP[2] * 0.6);
-  return { canvas: RESULTS_CANVAS, hits: [{ x, y, w, h, act: 'morning', arg: '', tip: '' }, ...RESULTS_TAPS.map((q) => ({ ...q, tip: '' }))], lands };
+  return { canvas: RESULTS_CANVAS, hits: [{ x, y, w, h, act: 'morning', arg: '', tip: '' }, ...RESULTS_TAPS.map((q) => ({ ...q, tip: '' }))], lands, win: RESULTS_WIN };
 }

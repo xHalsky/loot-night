@@ -123,8 +123,8 @@ export const PK = {
   towel: (v) => drawTowel(v),
   /** The clasp (clasp.js): the whole 640 x 360. */
   clasp: (v) => drawClasp(v),
-  /** The night's results (#205), her plum window over a night sky; t: seconds since it came up (the medallions land). */
-  results: (data, t, hover) => drawResultsLive(data, t, hover),
+  /** The night's end (#205, #643): a small plum window beside her asleep, on the red morning's couch or over a night sky (pic: { img, kind } or null); t: seconds since it came up (the medallions land). */
+  results: (data, t, hover, pic) => drawResultsLive(data, t, hover, pic),
   /** Her questions when she leans in (#207): her PC-98 window over the frame, see-through elsewhere. */
   herAsk: (v, t) => drawHerAsk(v, t),
   note: (v) => drawNote(v),   // her sticky note (J4)

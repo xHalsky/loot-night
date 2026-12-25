@@ -83,7 +83,7 @@ declare module 'virtual:pagekit' {
     crowdRun(seed: number, secs: number, every: number, levels?: Record<string, number>): { t: number; inside: number; acts: string[]; people: { n: string; i: number; j: number; x: number; y: number; act: string; walk: boolean; onSteps: boolean; door: boolean; steps: boolean; fade: number; bt: number; bt2: number; dep: number }[] }[];
     note(v: { state: 'stuck' | 'open'; k: number; text: string }): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; at: { x: number; y: number; w: number; h: number }; card: { x: number; y: number; w: number; h: number } };
     herAsk(v: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; block: { x: number; y: number; w: number; h: number }[] };
-    results(data: unknown, t: number, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; lands: boolean[] };
+    results(data: unknown, t: number, hover: boolean, pic?: { img: HTMLImageElement; kind: 'bed' | 'couch' } | null): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; lands: boolean[]; win: number[] };
     /** The opener (#271): her on the couch and her paper window; 640 x 360 and the pills' hits. */
     sceneFrame(v: unknown): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     photoRect(key: string): [number, number, number, number];
@@ -96,7 +96,7 @@ declare module 'virtual:pagekit' {
     hands?(v: unknown): HTMLCanvasElement;
     tease(v: unknown): { canvas: HTMLCanvasElement; box: { x: number; y: number; w: number; h: number } | null };
     cliff(view: unknown, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
-    morning(scene: string, data: unknown, hover: boolean, pic?: { img: HTMLImageElement; side: 'left' | 'right' } | null, polas?: Partial<Record<'sweet' | 'unseen' | 'deep', HTMLImageElement | null>>): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
+    morning(scene: string, data: unknown, hover: boolean, pic?: { img: HTMLImageElement; side: 'left' | 'right' } | null, polas?: Partial<Record<'sweet' | 'unseen' | 'deep', HTMLImageElement | null>>): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[]; win: number[]; shots: number[][] };
     plan(frame: HTMLCanvasElement | null, layout: unknown, t: number): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     cableStart(deal: { kinds: number[]; colors: number[]; sockets: number[]; plugged: boolean[] }, plug: (p: number, slot: number) => boolean, elapsed: () => number): void;
     cableDown(x: number, y: number): boolean; cableMove(x: number, y: number): boolean; cableUp(): void; cableDragging(): boolean; cableWarm(ms: number): boolean; cablePoints(): { plugs: number[][]; slots: number[][] };

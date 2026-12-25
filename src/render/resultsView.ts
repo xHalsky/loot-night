@@ -1,29 +1,28 @@
-// The night's results (#205; render/page/nightend.js): what her plum window shows, from the night's results
-// (systems/night.ts endNight). The words and numbers are the game's, never the page's sample.
+// The night's end (#205; #643, claude/loot-night-night-end.md): how did he do? What the small plum window shows, from the night's results (systems/night.ts endNight). The drawing is render/page/nightend.js.
 import { S } from '../core/state';
 import { T } from '../config/tuning';
-import { dayName, rulesFor } from '../systems/week';
+import { dayName } from '../systems/week';
 import { fmtClock } from '../core/fx';
 
+/** What stands behind the window: her asleep beside him, the couch when her Mood is red, else the night sky (dawn, out cold). Unplugged has no night's end. */
+export type ResultsPic = 'bed' | 'couch' | 'sky';
+export function resultsPic(r = S.g.results!): ResultsPic { return r.ending !== 'sleep' || r.out ? 'sky' : r.bed ? 'bed' : r.mood >= T.MOOD_RED ? 'couch' : 'sky'; }
+
+/** "6 items, 214 gold": what a run held. */
+export const runHeld = (q: { items: number; gold: number }) => [q.items ? `${q.items} item${q.items > 1 ? 's' : ''}` : '', q.gold ? `${q.gold} gold` : ''].filter(Boolean).join(', ');
+
 export function resultsView() {
-  const r = S.g.results!, night = dayName(r.day ?? 0), clock = fmtClock(r.endClock);
-  const ending = r.ending === 'unplugged' ? 'unplugged' : r.ending === 'dawn' ? 'dawn' : r.coming ? 'coming' : r.bedtime ? 'bedtime' : 'sleep';
-  const line = ending === 'unplugged' ? 'Unplugged.' : ending === 'dawn' ? 'Dawn. The sun is up, and so are you.' : ending === 'coming' ? `${clock}. Coming, babe.` : ending === 'bedtime' ? `${clock}. Bedtime, you log off.` : `Logged off at ${clock}.`;
-  const sub = ending === 'unplugged' ? `She pulled the plug. Half the bag is gone. ${night}, again.` : `${r.stars} of 3 star${r.stars === 1 ? '' : 's'} tonight.`;
-  const key = r.mood < T.MOOD_GREEN ? 'happy' : r.mood < T.MOOD_RED ? 'annoyed' : 'furious';
-  const tired = rulesFor(r.day ?? 0).on.includes('tired');
+  const r = S.g.results!, g = r.goals, c = r.catches ?? 1, need = `, you needed ${g.target}`;
+  const line = r.out ? 'Out cold' : r.ending === 'dawn' ? 'Dawn' : r.coming ? 'Coming, babe' : r.bedtime ? 'Bedtime' : 'Logged off';
   return {
-    night, clock, ending, line, sub,
+    night: dayName(r.day ?? 0), clock: fmtClock(r.endClock), line,
     stars: [
-      { name: 'Deep', cond: `reach floor ${r.goals.target}`, pay: 'a chest', got: r.goals.deep },
-      { name: 'Unseen', cond: 'never caught', pay: 'her trust', got: r.goals.unseen },
-      { name: 'Sweet', cond: r.goals.locked ? 'she saw you look up' : 'she ends not furious', pay: 'breakfast', got: r.goals.sweet },
+      { name: 'Deep', got: g.deep, why: `floor ${r.depth}${need}` },
+      { name: 'Unseen', got: g.unseen, why: g.unseen ? 'never caught' : c > 2 ? `caught ${c} times` : c === 2 ? 'caught twice' : 'caught once' },
+      { name: 'Sweet', got: g.sweet, why: g.locked ? 'she saw you look up' : !g.sweet ? 'she went to bed upset' : r.mood < T.MOOD_GREEN ? 'she went to bed happy' : 'a bit grumpy, but fine' },
     ],
-    depth: r.depth, record: r.prevRecord, newRecord: r.depth > r.prevRecord && r.depth > 0,
-    mood: { key, word: key === 'happy' ? 'happy' : key === 'annoyed' ? 'a bit grumpy' : 'really upset' },
-    debt: tired || r.debtBefore || r.debtAfter ? [r.debtBefore, r.debtAfter] : null,
-    debtNote: tired && r.debtAfter > r.debtBefore ? `Each ${T.SLEEP_DEBT_STEP_MIN} min up past ${fmtClock(T.BEDTIME)} adds 1 sleep debt; every point starts the next night ${T.TIRED_PER_DEBT} Tiredness higher.` : '',
-    near: r.nearMisses, unknown: r.unidentified, next: 'Next morning',
-    taps: { hard: r.hard ?? 0, next: r.again ?? '' },   // the playtest's two taps (#275)
+    depth: r.depth, newRecord: r.depth > r.prevRecord && r.depth > 0,
+    run: r.run ? { label: r.run.banked ? (r.out ? 'Run banked' : 'Banked at bedtime') : 'Run lost', held: runHeld(r.run), lost: !r.run.banked } : null,
+    next: 'Next morning', taps: { hard: r.hard ?? 0, next: r.again ?? '' },   // the playtest's two taps (#275)
   };
 }

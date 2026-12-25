@@ -75,8 +75,8 @@ export function bedTick(dt: number) {
     } else { b.vel += (-b.pull * 210 - b.vel * 11) * dt; b.pull += b.vel * dt; b.hold = Math.max(0, b.hold - dt * 0.5); }
     if (b.mode === 'mine' && b.idle >= T.BED_IDLE_SEC) giveUp(b);
   } else if (m === 'won') { at(b, 0.95, 'a', () => { say(b, pick(b, 'ours'), 2.4); snd(b, 'mm'); }); if (b.t > 3.9) go(b, 'sleep'); }
-  else if (m === 'sleep') { at(b, 0.9, 'a', () => snd(b, 'sleep')); if (b.t > T.BED_SLEEP_SEC) b.out = T.BED_OUT_SEC; }   // it fades by itself
-  else if (m === 'sleepIn') { at(b, 0.6, 'z', () => snd(b, 'sleep')); at(b, 1.7, 'a', () => { say(b, pick(b, 'very'), 2.6); snd(b, 'mumble'); }); if (b.t > 5.2) b.out = 0; }
+  else if (m === 'sleep') { at(b, 0.9, 'a', () => snd(b, 'sleep')); if (b.t > T.BED_SLEEP_SEC) b.out = T.BED_OUT_SEC; }   // it fades by itself in the dev panel; for real it stays up (#643)
+  else if (m === 'sleepIn') { at(b, 0.6, 'z', () => snd(b, 'sleep')); at(b, 1.7, 'a', () => { say(b, pick(b, 'very'), 2.6); snd(b, 'mumble'); }); if (b.t > 5.2) b.out = b.dev ? 0 : T.BED_OUT_SEC; }   // the picture stays: the night's end comes in beside her (#643)
   else { at(b, 1.4, 'a', () => { say(b, b.talk[0], 2.5); snd(b, 'mm'); }); at(b, 4, 'b', () => { say(b, b.talk[1], 99); snd(b, 'hm'); }); if (b.t > T.BED_MORNING_SEC && !b.dev) b.out = T.BED_OUT_SEC; }   // the summary comes in over it
 }
 const inBox = (b: Bed, q: readonly number[]) => b.x > q[0] && b.x < q[2] && b.y > q[1] && b.y < q[3];
@@ -109,5 +109,5 @@ export function bedUp() {
 }
 /** Space and Enter: the lamp, else a click where there is nothing. */
 export function bedKey() { const b = B; if (!b || b.out >= 0) return; if (bedLampLit(b)) lampOff(b); else if (b.mode === 'hi') b.t = Math.max(b.t, b.said.b ? 4.1 : 1.7); else if (['hair', 'duvet', 'mine'].includes(b.mode)) b.idle += T.BED_CLICK_SEC; else skip(b); }
-/** Esc: the end of the scene, at once. */
-export function bedEnd() { const b = B; if (b && b.out < 0) b.out = b.mode === 'morning' && !b.dev ? T.BED_OUT_SEC : 0; }
+/** Esc: the end of the scene, at once. For real the night lands on her asleep, wherever it was (#643). */
+export function bedEnd() { const b = B; if (!b || b.out >= 0) return; if (b.dev) { b.out = 0; return; } if (b.mode !== 'morning') { go(b, 'sleep'); b.t = T.BED_SLEEP_SEC; b.lt = 0; b.down = b.grab = false; } b.out = T.BED_OUT_SEC; }

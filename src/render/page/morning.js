@@ -25,8 +25,7 @@ const MORNING_CAPTION = {
 };
 // a sample morning for the page; the game fills these from the night's results
 const MORNING_DEMO = {
-  sold: 0, paid: 0, cash: 80, gold: 100, debt: 0, best: 2, q4: 35, night: 'Monday',
-  stars: [{ name: 'Deep', got: true, reward: 'a chest: 1 item, floor 4' }, { name: 'Unseen', got: false, reward: 'Trust: Goodwill +20' }, { name: 'Sweet', got: true, reward: 'Breakfast: sleep debt -1' }],
+  sold: 0, paid: 0, cash: 80, gold: 100, q4: 35, night: 'Monday', note: 'No sleep debt: tonight starts fresh.',
   polas: [{ star: 'sweet', l: 'Breakfast', r: 'Sleep debt -1' }],
 };
 function zl9(str, x, y, font, col, o = {}) {   // text with every "N zl" written as dollars, "+$N" (#105; it drew zł)
@@ -75,7 +74,7 @@ function polaroidFrame9(F, x, y, l, r, px, pic) {
 const STAR_POLA = { w: 100, h: 66 };   // the star pictures' size: a picture of another size is not drawn (the code-drawn one, or none)
 let MORNING_OV = [];
 const MORNING_HER = { x: 8, y: 280, w: 192, h: 36 };   // x 8 to 200: clear of the red morning's first photo (x 205)   // her morning line's window (J6)   // the star pictures of this frame: where each goes, drawn in its own colours over the index frame
-let MORNING_CANVAS = null, MORNING_BTN = null;   // the next-night button's rectangle, for the page's pointer
+let MORNING_CANVAS = null, MORNING_BTN = null, MORNING_TAPS = [], MORNING_WIN = null, MORNING_SHOTS = [];   // the next-night button's rectangle, the taps', the window's and the photos'
 function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
   if (!MORNING_CANVAS) { MORNING_CANVAS = document.createElement('canvas'); MORNING_CANVAS.width = 640; MORNING_CANVAS.height = 360; }
   setRes(640, 360); CLIP = null;
@@ -103,56 +102,40 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
       if (t) text(t, hx + 10, hy + 7 + k * 13, 'head', C9.plum);
     });
   }
-  // the summary (#205): her beige paper window, the morning half of the night's end pair (nightend.js): the pink tab
-  // with the day, the head line, last night's stars as medallions with what each paid, the morning's numbers as status
-  // rows, the note, her pink button
-  const sx = left ? 8 : 440, sw = 192, pad = 8, iw = sw - pad * 2;   // the summary's side is the picture's (its entry's `side`; the red morning's is left: her face is on the right)
-  const NOTE = data.note || (data.replay ? `Tonight is ${data.night} again. Party, gear, gold, Souls and city carry over.` : (data.debt > 0 ? `Sleep debt ${data.debt}: tonight starts at Tiredness ${10 + data.debt * 3}.` : 'No sleep debt: tonight starts fresh.') + ' Party, gear, gold and city carry over.');
-  const noteL = wrap9(NOTE, iw), repL = data.replay ? wrap9("She'd had enough. The plug came out. No stars, and the cheaper half of your bag is gone.", iw) : [];
-  const starL = data.stars.map((s) => (s.got ? wrap9(s.reward, iw - 18).slice(0, 2) : ['missed']));
+  // the summary (#205; #643: what did he get?): her beige paper window, the morning half of the night's end pair (nightend.js): the pink tab with the day, the head line, the morning's numbers
+  // as status rows, one line on sleep debt, her pink button. What each star paid is its photo; a star whose photo isn't there (a release build) says it in a line.
+  const sx = left ? 8 : 440, sy = 22, sw = 192, pad = 8, iw = sw - pad * 2;   // the summary's side is the picture's (its entry's `side`; the red morning's is left: her face is on the right)
+  const shots = data.replay ? [] : (data.polas || []).map((p) => { const im = o.polas && o.polas[p.star] && sfRGB(o.polas[p.star]), ok = !!im && im.w === STAR_POLA.w && im.h === STAR_POLA.h; return { p, pic: ok ? im : null, line: !ok && p.star !== 'sweet' }; });
   const rows = [['Wallet', '$' + data.cash, C9.moss], ['Gold', String(data.gold), C9.brown], ['Sold overnight', data.sold ? `${data.sold} item${data.sold > 1 ? 's' : ''}, +$${data.paid}` : 'nothing', data.sold ? C9.moss : C9.tan]];
   if (data.q4) rows.push(['Excel pay', '+$' + data.q4, C9.moss]);
-  rows.push(['Sleep debt', String(data.debt), data.debt ? C9.crimson : C9.plum], ['Best stars', data.best + ' / 3', C9.plum]);
-  const sh = 8 + 18 + 6 + (repL.length ? 11 + repL.length * 9 + 4 : 0) + 11 + starL.reduce((a, l) => a + 8 + l.length * 8 + 4, 0) + 3 + 11 + rows.length * 11 + 4 + noteL.length * 9 + 6 + 18 + 8;
-  const sy = 22;
+  shots.filter((q) => q.line).forEach(({ p }) => rows.push([p.l, p.r, C9.moss]));
+  const noteL = wrap9(data.note || '', iw), repL = data.replay ? wrap9("She'd had enough. The plug came out. No stars, and the cheaper half of your bag is gone.", iw) : [], run = data.replay && data.run;
+  const sh = 8 + 18 + 6 + (repL.length ? 11 + repL.length * 9 + (run ? 13 : 0) + 4 : 0) + 11 + rows.length * 11 + 4 + noteL.length * 9 + 6 + (data.taps ? TAPS9_H + 6 : 0) + 18 + 8;
   win9(sx, sy, sw, sh);
   tab9(sx + 8, sy - 9, data.replay ? data.night + ', again' : data.night + ' morning');
   let y = sy + 8;
   text(data.replay ? 'Unplugged' : ({ chest: 'Good morning', green: 'Good morning', yellow: 'Morning', red: 'Rough morning' }[scene] || 'Morning'), sx + pad, y, 'head', data.replay ? C9.crimson : C9.plum);   // the head line follows how the night ended
   text((data.when || 'Tue 07:40').replace(/^\w+ /, ''), sx + sw - pad, y + 3, 'tiny', C9.brown, { align: 'r' });
   y += 18; rule9(sx + 6, y, sw - 12); y += 6;
-  if (repL.length) { sect9(sx + pad, y, 'SHE PULLED THE PLUG', C9.crimson); y += 11; repL.forEach((l) => { text(l, sx + pad, y, 'tiny', C9.plum); y += 9; }); y += 4; }
-  // last night's stars, each with what it paid this morning (the handoff's step 3)
-  sect9(sx + pad, y, 'LAST NIGHT'); y += 11;
-  data.stars.forEach((s, k) => {
-    medal9(sx + pad + 6, y + 6, 6, s.got);
-    text(s.name, sx + pad + 16, y, 'tiny', s.got ? C9.plum : C9.tan);
-    starL[k].forEach((l, j) => text(l, sx + pad + 16, y + 8 + j * 8, 'tiny', s.got ? C9.brown : C9.tan));
-    y += 8 + starL[k].length * 8 + 4;
-  });
-  y += 3;
+  if (repL.length) {   // unplugged: the night's end is skipped, so what the plug took and the playtest's two taps are here
+    sect9(sx + pad, y, 'SHE PULLED THE PLUG', C9.crimson); y += 11; repL.forEach((l) => { text(l, sx + pad, y, 'tiny', C9.plum); y += 9; });
+    if (run) { y += 2; row9(sx + pad, y, iw, run.label, run.held, { label: C9.crimson, value: C9.crimson }); y += 11; } y += 4;
+  }
   sect9(sx + pad, y, 'THIS MORNING'); y += 11;
   rows.forEach(([l, v, c]) => { row9(sx + pad, y, iw, l, v, { value: c }); y += 11; });
   y += 4; rule9(sx + 6, y - 3, sw - 12);
   noteL.forEach((l) => { text(l, sx + pad, y + 2, 'tiny', C9.brown); y += 9; });
+  y += 6; MORNING_TAPS = [];
+  if (data.taps) { rule9(sx + 6, y - 1, sw - 12); y += 6; MORNING_TAPS = taps9(sx + pad, y, iw, data.taps, false); y += TAPS9_H; }
   // the next night: her pink button
-  const by = y + 6, hov = !!o.hover;
-  MORNING_BTN = btn9(sx + pad, by, iw, data.next || (data.replay ? data.night + ', again' : 'Start ' + data.night + ' night'), hov);
-  // the star polaroids (0.224.0; the Sweet star's Breakfast was fan-service 9, #94): one photo per earned star, drawn Sweet, Unseen,
-  // Deep outward from the summary. With the summary on the right, the first sits under it (where the Breakfast has always been) and
-  // the others beside it toward the picture, above the caption strip. With the summary on the left (the red morning, where Sweet
-  // never pays) the caption strip runs under it, so all of them sit in a row beside it, above the strip.
-  MORNING_OV = [];
-  if (!data.replay && (left || by + 24 + 86 <= 358)) {
-    const shots = (data.polas || []).map((p) => {
-      const pic = o.polas && o.polas[p.star] && sfRGB(o.polas[p.star]), ok = !!pic && pic.w === STAR_POLA.w && pic.h === STAR_POLA.h;
-      return ok ? { p, pic } : p.star === 'sweet' ? { p, pic: null } : null;
-    }).filter(Boolean), row = Math.min(by + 24, 322 - 88);
-    shots.forEach(({ p, pic }, k) => {
-      const X = left ? sx + sw + 4 + k * 116 : k === 0 ? sx + sw / 2 - 56 : sx - 4 - 112 - (k - 1) * 116, Y = left || k > 0 ? row : by + 24;
-      if (pic) polaroidFrame9(F, X, Y, p.l, p.r, null, pic); else breakfast9(F, X, Y, p.l, p.r);
-    });
-  }
+  MORNING_BTN = btn9(sx + pad, y, iw, data.next || (data.replay ? data.night + ', again' : 'Start ' + data.night + ' night'), !!o.hover); MORNING_WIN = [sx, sy, sw, sh];
+  // the star polaroids (0.224.0): one photo per earned star, in the order Sweet, Unseen, Deep outward from the summary, in one row that never follows the summary's height: above the caption, lower on his chest,
+  // where there is no caption (#643). With the summary on the right the first is under it; on the red morning two start beside it and the third stands past her pillow (her face is between them).
+  MORNING_OV = []; MORNING_SHOTS = [];
+  shots.filter((q) => !q.line).forEach(({ p, pic: im }, k) => {
+    const X = left ? (k < 2 ? sx + sw + 4 + k * 116 : 524) : k === 0 ? sx + sw / 2 - 56 : sx - 4 - 112 - (k - 1) * 116, Y = scene === 'chest' ? 256 : 234;
+    MORNING_SHOTS.push([X, Y, 112, 84]); if (im) polaroidFrame9(F, X, Y, p.l, p.r, null, im); else breakfast9(F, X, Y, p.l, p.r);
+  });
   const ctx = MORNING_CANVAS.getContext('2d'), img = ctx.createImageData(640, 360), D = img.data;
   for (let i = 0; i < 640 * 360; i++) {
     const c = F.I[i], p = i * 4;
@@ -165,12 +148,12 @@ function drawMorning(scene, T, data = MORNING_DEMO, o = {}) {
 }
 
 // ---------------------------------------------------------------- live (V10, #75): the game's morning
-// data as MORNING_DEMO, from the game (render/morningView.ts), plus note, when and next (its own lines). Drawn only when
+// data as MORNING_DEMO, from the game (render/morningView.ts), plus when and next (its own lines); unplugged also run (what the plug took) and taps. Drawn only when
 // something changes (the button's hover): the picture is still.
 let MORNING_KEY = '';
 function drawMorningLive(scene, data, hover, pic, polas) {
   const key = scene + '|' + JSON.stringify(data) + '|' + (hover ? 1 : 0) + '|' + (pic ? pic.side + (pic.img.src || '').length : '') + '|' + Object.keys(polas || {}).filter((k) => polas[k]).join();   // a star picture that loads later redraws it
   if (key !== MORNING_KEY || !MORNING_CANVAS) { MORNING_KEY = key; drawMorning(scene, 0, data, { hover, pic, polas }); }
   const [x, y, w, h] = MORNING_BTN;
-  return { canvas: MORNING_CANVAS, hits: [{ x, y, w, h, act: 'startNight', arg: '', tip: '' }] };
+  return { canvas: MORNING_CANVAS, hits: [{ x, y, w, h, act: 'startNight', arg: '', tip: '' }, ...MORNING_TAPS.map((q) => ({ ...q, tip: '' }))], win: MORNING_WIN, shots: MORNING_SHOTS };
 }

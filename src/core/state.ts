@@ -486,6 +486,8 @@ export interface Results {
   cans?: number;                   // the cans he drank that night (#551, her dawn line)
   q4?: number;                     // $ Q4 paid that night (#55)
   unidentified: number; nearMisses: string[];
+  run?: { items: number; gold: number; banked: boolean };   // the run still going as the night ended (#643): what it held
+  out?: true;                      // out cold at the desk: the 4th can (#643)
   goals: { deep: boolean; unseen: boolean; sweet: boolean; target: number; locked?: boolean };   // the three stars (#54, 3.1)
   hard?: number; again?: 'yes' | 'no';   // the playtest's two taps (#275; G1 and G2)
 }

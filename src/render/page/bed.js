@@ -39,11 +39,11 @@ function bdInit() {
   if (BD_CV) return; BD_CV = document.createElement('canvas'); BD_CV.width = 640; BD_CV.height = 360; setRes(640, 360); CLIP = null; const F = buf('bed', 640, 360); F.I.fill(0); bind(F); sfBackdrop(); sfFrame(TZ_WIN.x, TZ_WIN.y, TZ_WIN.w, TZ_WIN.h, C9.plum); sfCrest(TZ_WIN);
   BD_16 = new Uint32Array(PC98_RGB.map(fm32)); BD_FRAME = Uint32Array.from(F.I, (c) => BD_16[c < 0 ? 0 : c]); BD_ID = BD_CV.getContext('2d').createImageData(640, 360); BD_U = new Uint32Array(BD_ID.data.buffer); BD_PIC = new Uint32Array(FM_N);
 }
-/** The morning's picture in its frame, 640 x 360, for the morning screen (morning.js); once. */
-let BD_PLATE = null;
-function bedPlate(img) {
-  if (BD_PLATE) return BD_PLATE; if (!img) return null; bdInit(); const set = BD_SET('chest'), P = fmIx(img, set).ix, D = new Uint8ClampedArray(640 * 360 * 4), U = new Uint32Array(D.buffer); U.set(BD_FRAME);
-  for (let y = 0, i = 0; y < FM_H; y++) for (let x = 0; x < FM_W; x++, i++) U[(y + TZ_ART.y) * 640 + x + TZ_ART.x] = set.p32[P[i]]; return (BD_PLATE = { w: 640, h: 360, D });
+/** One of its pictures in its frame, 640 x 360: 'chest' for the morning (morning.js), 'asleep' for the night's end (nightend.js, #643); once each. */
+const BD_PLATE = {};
+function bedPlate(img, k = 'chest') {
+  if (BD_PLATE[k]) return BD_PLATE[k]; if (!img) return null; bdInit(); const set = BD_SET(k), P = fmIx(img, set).ix, D = new Uint8ClampedArray(640 * 360 * 4), U = new Uint32Array(D.buffer); U.set(BD_FRAME);
+  for (let y = 0, i = 0; y < FM_H; y++) for (let x = 0; x < FM_W; x++, i++) U[(y + TZ_ART.y) * 640 + x + TZ_ART.x] = set.p32[P[i]]; return (BD_PLATE[k] = { w: 640, h: 360, D });
 }
 function drawBed(v) {
   bdInit(); BD_ART = v.art; const b = v.b, m = b.mode, t = b.t, W = TZ_ART.x, H = TZ_ART.y; let dark = v.fade || 0, jx = 0, key = '';
@@ -53,7 +53,7 @@ function drawBed(v) {
   else if (m === 'won') { const z = 1 + 0.22 * (1 - fmEase(fmC(t / 0.9))); key = 'w' + Math.round(z * 200); if (key !== BD_KEY) bdNear(z, 0.3, 0.6); dark = Math.max(dark, 1 - t / 0.45); }
   else if (m === 'duvet') { const p = Math.round(b.pull * 4) / 4; key = 'd' + p; if (key !== BD_KEY) { if (Math.abs(p) > 0.2) bdWarp('duvet', bdQ1(), -0.55 * p, 0.62 * p); else bdPut('duvet'); } dark = Math.max(dark, 1 - t / 0.6); }
   else if (m === 'mine') { const p = Math.round(b.pull * 4) / 4, k = p / v.tug; key = 'm' + p; if (key !== BD_KEY) { if (Math.abs(p) > 0.2) bdWarp('mine', bdQ2(), -0.1 * p, 0.36 * p); else bdPut('mine'); } if (b.grab) jx = Math.round(Math.sin(b.T * 47) * 1.1 * k); }
-  else if (m === 'sleep') { key = 'asleep'; if (key !== BD_KEY) bdPut('asleep'); dark = Math.max(dark, 1 - t / 1.1, (t - 3.2) / 0.9); }
+  else if (m === 'sleep') { key = 'asleep'; if (key !== BD_KEY) bdPut('asleep'); dark = Math.max(dark, 1 - t / 1.1, b.dev ? (t - 3.2) / 0.9 : 0); }   // for real it stays up: the night's end comes in beside her (#643)
   else if (m === 'sleepIn') { key = 'asleep'; if (key !== BD_KEY) bdPut('asleep'); dark = Math.max(dark, 1 - t / 1.2); }
   else { key = 'chest'; if (key !== BD_KEY) bdPut('chest'); dark = Math.max(dark, 1 - t / 1.3); }
   BD_KEY = key; BD_U.set(BD_FRAME);
