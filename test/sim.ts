@@ -352,7 +352,7 @@ function q4Bot() {
 let runs = 1, banked = 0;
 // each run's end (1.9 pacing): deepest floor, banked or wiped, real seconds; the first legendary's drop count
 const runEnds: string[] = []; let runT0 = 0, firstLegend = 0, lastCard: unknown = null;
-hour1 = 0; let t = 0, caught = 0, visits = 0, wipes = 0;
+hour1 = 0; let t = 0, caught = 0, visits = 0, wipes = 0; awaySec = towels = towelClock = 0;
 const FUELBOT = process.env.FUELBOT ?? 'tired'; let bossCanRun: unknown = null;   // F2: the bot's drink rule
 if (process.env.RUSHMULT) setRushAttackMult(Number(process.env.RUSHMULT));   // F2: the rush's attack speed for the x1.5 runs
 const LEANMODE = process.env.LEAN ?? '', LEANEVERY = Number(process.env.LEANEVERY ?? 40), LEANHOLD = Number(process.env.LEANHOLD ?? 6);   // H4: the lean bot
