@@ -15,6 +15,27 @@ Spec: `claude/loot-night-towel.md` in the Project (it wins). Approved by Paweł 
 - **Nobody gets stuck.** After 9 s she says her arm is tired, after 20 s she has it herself. A click that does nothing counts as 2 s of that wait. Esc gives it to her; Esc again goes back to the raid. So does a click once she has said her last line.
 - **He is away.** The raid runs on and is heard low. No Noise, no visit, no phone, no dog while he is with her. If the party falls before she has it: "Go. They need you."
 
+## In the weekend (`src/systems/towelweek.ts`)
+
+- **It takes the place of the save's first towel request,** once a save. While she is owed it, no other towel request comes, from the shower either. After it, the requests are as in [her.md](her.md), by chance.
+- **It comes at the end of the first weekend bath without a finished massage.** A bath with a finished massage has no towel request at all.
+
+| Saturday's massage | The towel |
+|---|---|
+| Done | Sunday's bath, before the Eclipse |
+| Left early, or the party fell | At the end of that same bath |
+| Ignored (the wine) | She gets the wine herself, by way of his door as built, and gets back in the water. The towel at the end of it, about 30 game minutes later |
+| Never got to ask | Sunday's bath, if he doesn't finish the massage in it |
+
+- **The Eclipse's Sunday:** 20:15 to 21:05 as the massage, at most 21:13 if she has to wait for him. She wraps up what she is doing, and that bath is 30 s (`TOWEL_BATH_SEC`). With the bedroom massage still owed, the towel comes first, then the bedroom.
+- **When it fits:** as the massage (`rubFits`). Until then she stays in the water; past her bedtime she lets it go and asks another night. On another weekend night, no bath by 23:00: her next thing is the bath.
+- **She asks through the door as built,** "Babe, towel!", with one answer. His answer starts the scene at once. The `towel` step is on this request; its box names no seconds.
+- **It pays the towel's Goodwill** (15), given or teased, when he is back. No quiet hour.
+- **Ignored:** as built (Mood 10, she comes by the door in her towel). She asks again at the next such bath. So she does if the party fell before she had it, and that costs nothing.
+- **Once it is over it is in the save at once** (`bankNow`), so a reload in the same night doesn't bring it back.
+- **After the splash he drips** in the webcam for 45 s (`TOWEL_DRIP_SEC`), fewer and fewer drops.
+- A release without the pictures keeps the towel as it was.
+
 ## Where it is
 
 Rules `src/systems/towel.ts`, words and places `src/data/towel.ts`, drawing `src/render/page/towel.js`, numbers `T.TOWEL_*`. Pictures by `tools/art/towel_pass.py`, sounds by `tools/sfx/towel.py`. Dev panel: Real life, "The towel".

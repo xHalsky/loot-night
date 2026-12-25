@@ -351,6 +351,9 @@ async def saturday(b):
     await n.go('dbgBath'); await n.ev("n.herAsk = { kind: 'towel', t: 20, max: 20 }; 0")   # (her own ask comes from the bath's clock: asks.ts)
     check(await n.until("(L.tut.cur()||{}).id === 'towel'", 8000), 'the first bath, she asks for the towel: the towel step'); await n.shot('towel')
     check(await n.cur() == 'towel', 'the towel step')
+    # the scene's request (#630): the same step, no seconds in it, his real click ends it
+    await n.ev("n.herAsk.scene = true; g.tipsSeen = g.tipsSeen; 0"); ok = await n.click_her("h.act === 'herAsk'"); check(ok and await n.until("L.towel.now() && L.tut.cur()?.id !== 'towel'", 3000), 'the real click: she is there, the step is done')
+    await n.ev("n.towel = null; 0")
     # lap: she sits on his lap
     await n.ev("n.herAsk = null; n.apt.activity = 'tv'; n.apt.room = 'living'; g.goodwill = 100; n.visit.stage = 'idle'; n.game = null; n.pre = null; 0"); await n.go('dbgLapSit')
     ok = await n.until("n.visit.stage === 'in' && n.visit.result === 'lap'", 60000)

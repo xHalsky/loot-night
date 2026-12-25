@@ -25,6 +25,7 @@ import { noiseSoon, noiseFull } from './noise';
 import { noVisits } from './bedNight';
 import { towelBack, towelBathNow, towelDue, towelPlan } from './towelweek';
 import { rubQuiet, rubWantsBedroom, rubWantsWine, rubBathNow, rubWineDue } from './massageweek';
+import { eclipseNight } from './eclipse';
 
 // Where she is between visits (docs/design/her.md, FNAF layer).
 // You track her by sound; the headset muffles it (and costs your Zone to take off); after midnight she sleeps.
@@ -193,7 +194,7 @@ export function updateApartment(dt: number): 'door' | 'wake' | null {
     minGap = T.DOOR_MIN_GAP_SEC / vm, maxGap = T.DOOR_MAX_GAP_SEC / vm;
   if (a.t > 0 && !(a.forceDoor && gap >= minGap)) return null;
   // past the mark at her end sound: she comes, whatever the coin, the 40 s and her bedtime (a calm holds her: only full breaks it)
-  if (quiet) { pickActivity(); return null; }
+  if (quiet || eclipseNight() && rubWantsBedroom()) { pickActivity(); return null; }   // before the Eclipse, the bedroom she still wants him in comes before a look at his door (#630)
   if (noiseSoon() && !(a.calm > 0)) { a.forceDoor = false; a.doorFrom = a.room; a.room = 'hallway'; a.doorCause = 'soon'; return 'door'; }
   if (n.clock >= bedAt()) {
     if (!n.walkby && moodZone(n.mood) === 'green') { n.walkby = true; a.forceKind = 'night'; a.doorFrom = a.room; a.room = 'hallway'; return 'door'; }   // good night, in your hoodie

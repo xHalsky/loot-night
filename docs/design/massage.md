@@ -29,7 +29,7 @@ Spec: `claude/loot-night-massage.md` in the claude.ai Project. The approved refe
 
 - **Tuesday, the bedroom.** From 21:45 (`RUB_BED_FROM`) to 23:00 she goes and lies down as soon as her next thing starts, and calls through the door: "Babe? My feet are dying. Those heels." One answer: "Coming."
 - It waits for the stolen mouse to be over and 20 game minutes more (`RUB_AFTER_MOUSE_MIN`). If the mouse never found its moment, from 22:40 she stops waiting for it.
-- **Saturday, the wine and the bath.** She asks 8 s (`RUB_WINE_SEC`) into her first bath of the night. The bath doesn't run out while she waits for a moment that fits, or while he is with her. The towel comes at the end of that bath as before.
+- **Saturday, the wine and the bath.** She asks 8 s (`RUB_WINE_SEC`) into her first bath of the night. The bath doesn't run out while she waits for a moment that fits, or while he is with her. The bath he finishes it in has no towel request; if he didn't, the towel scene comes at its end ([towel.md](towel.md)).
 - **When it fits** (`rubFits`): the raid on the screen, no boss, no rare drop held, no card choice, no step, no visit, phone, dog or Goblin Fuel. A missed moment comes at the next one that fits.
 - **It pays, once finished:** Mood 10 (`RUB_MOOD`) and 60 game minutes without a visit (`RUB_QUIET_MIN`). After the bedroom she sleeps through that hour and nothing wakes her; then she gets up. The glass pays the wine's Goodwill.
 - **Why 60 minutes** (Paweł, 2026-12-25): the massage is meant to buy the player quiet time. It takes a quarter of Tuesday's visits (5.8 to 4.3) and 15% of Saturday's. 30 minutes on Tuesday (-19%) was proposed and turned down until the playtests; 45 was no better than 60.

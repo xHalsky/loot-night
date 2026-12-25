@@ -42,7 +42,7 @@ export function save() {
 /** One field into the save at once, the night in progress or not: what happens once a save is over for good (#630). */
 export function bankNow(k: keyof GameState) {
   if (frozen || held) return;
-  try { const raw = localStorage.getItem(KEY); if (!raw) return; const d = JSON.parse(raw); d[k] = (S.g as unknown as Record<string, unknown>)[k]; localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* no storage */ }
+  try { const raw = localStorage.getItem(KEY); if (!raw) { save(); return; } const d = JSON.parse(raw); d[k] = (S.g as unknown as Record<string, unknown>)[k]; localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* no storage */ }
 }
 
 // ---- the town's autosave (#244) ----

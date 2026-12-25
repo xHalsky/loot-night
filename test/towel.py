@@ -1,6 +1,6 @@
 # The towel (claude/loot-night-towel.md, #629) in Chrome (and Firefox) at x2 and x3 with the real mouse: given at once, given after one tease, teased twice, Esc, left alone; every picture 1:1 in its own colours, every grid pixel one
 # block, her old line never over a new face, the raid running on under it, the frame rate through the water, the dev panel's buttons. After `npm run build`. python3 test/towel.py [2 3] [release]; stills test/shots/towel/
-import asyncio, io, os, re, sys
+import asyncio, base64, io, os, re, subprocess, sys, tempfile
 from PIL import Image
 from playwright.async_api import async_playwright
 KS = [int(a) for a in sys.argv[1:] if a in '23'] or [2, 3]; REL = 'release' in sys.argv; OUT = 'test/shots/towel'; os.makedirs(OUT, exist_ok=True); fails = []
@@ -9,8 +9,9 @@ GO = re.search(r'^GO = "(.*)"$', open('test/launch.py').read(), re.M).group(1); 
 cols = lambda *ks: {c for k in ks for _, c in A(k).getcolors(999)}
 BATH, RIM = cols('ask', 'rise', 'catch', 'prop', 'wave'), cols('smile', 'laugh')
 def check(ok, what): print(('ok   ' if ok else 'FAIL ') + what, flush=True); ok or fails.append(what)
+exec(re.search(r'^def release\(\):.*?(?=^async def)', open('test/bednight.py').read(), re.M | re.S).group(0).replace("('night_hair', 'night_chest')", "('towel_ask', 'towel_rise', 'towel_laugh')").replace('neither picture', 'none of three of its pictures'))   # bednight's own release build
 async def main():
-    url = 'file://' + os.path.abspath('dist/index.html')
+    url = 'file://' + os.path.abspath(release() if REL else 'dist/index.html')
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
         for K in KS:

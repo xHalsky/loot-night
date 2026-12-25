@@ -168,6 +168,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 tools/art/massage_pass.py <ready_2x>  # its pictures from Paweł's massage.zip; python3 tools/sfx/massage.py: its sounds
     npx tsx test/towel.ts            # the towel (#629) as rules: given, given after one tease, teased twice, each with its own lines on the right face; left alone, only clicks, held still, Space, Esc; the party down
     python3 test/towel.py [2 3] [release]  # the same in Chrome (and Firefox) with the real mouse: 1:1 in its own colours, the swing, the yank, the water, the frame rate, the panel's buttons; stills test/shots/towel/
+    npx tsx test/towelweek.ts        # when she asks for it (#630): Saturday's massage done, ignored, left, the party down, missed: once, in the right bath, before the Eclipse; ignored; a reload; later ones as built; a release
+    python3 test/towelweek.py [2 3]  # the same in Chrome with the real mouse: the bath's end, one answer, pulled in, the Goodwill, the drips, a reload
+    python3 test/scripts/towelweek.py [seeds] [skips] [twice|give]  # whole weeks with and without it (NOTOWEL=1 test/sim.ts), Saturday and Sunday side by side
     python3 tools/art/towel_pass.py <ready_2x>  # its pictures from Paweł's towel.zip; python3 tools/sfx/towel.py: its sounds
     npx tsx test/massageweek.ts      # when she asks for his hands (#623): Tuesday's hour, 20 min after the mouse, what stops her, ignored for nothing; she asks again and says why (#624), before the Eclipse on Sunday; Saturday's wine near the start of the bath, the bath held, the towel after; the quiet hour, the nap, Mood once
     python3 test/massageweek.py [2 3] [again]  # her two asks in Chrome with the real mouse, into the scene and out by Esc; stills test/shots/massage/week_*

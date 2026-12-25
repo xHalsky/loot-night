@@ -275,6 +275,7 @@ has you):
 | "Babe? My feet are dying." (Tuesday; again on a later night till he has done it, #623, #624) | 21:45 to 23:00, from the bedroom | BABE? One answer | Coming.: the foot massage ([massage.md](massage.md)) | Nothing: "Never mind." |
 | "Babe, bring my wine?" (`WINE_CHANCE` 0.5 of baths) | `WINE_AT_SEC` 25 to 60 s into her bath | WINE? "Bring my wine? It's on the counter." | Bring it to her: `WINE_AWAY_SEC` 12 away. "Mmm. Thank you." Goodwill +15; her bath goes on | As the towel: she gets out for it, by way of your door |
 
+The save's first towel request is a scene of its own ([towel.md](towel.md), #630).
 Saturday's first bath has its own wine, and his hands after it (#623, [massage.md](massage.md)).
 
 Her routine waits while she asks and while you bring it. Back early from the away card (its close box) counts as

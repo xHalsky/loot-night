@@ -1,5 +1,5 @@
 // When she asks for his hands, and what it pays (claude/loot-night-massage.md §4, #623), through the game's own steps: Tuesday's hour, never on the stolen mouse, never in what it must not break into, once a save, ignored for
-// nothing; Saturday's wine near the start of her first bath, the bath waiting for him, the towel after it; the hour without a visit, the nap, Mood once. npx tsx test/massageweek.ts
+// nothing; Saturday's wine near the start of her first bath, the bath waiting for him, no towel request in it; the hour without a visit, the nap, Mood once. npx tsx test/massageweek.ts
 import './lib/headless';
 import { T } from '../src/config/tuning';
 import { S, N, initialState } from '../src/core/state';
@@ -20,7 +20,7 @@ const DT = 1 / 60, run = (s: number, f?: () => void) => { for (let t = 0; t < s 
 setRubFoot(() => true); setTeaseReady(() => true);
 const freeze = () => { for (const h of S.g.heroes) h.hp = maxHp(h); for (const e of N().enemies) { e.maxHp = 1e7; e.hp = 0.7e7; } };
 /** A night in the middle of a normal fight, enemies that don't die, the phone and the dog quiet. */
-function fight(day: number, clock: number, spent: { teased?: any[]; rubs?: any } = {}) {
+function fight(day: number, clock: number, spent: { teased?: any[]; rubs?: any; towelDone?: true } = {}) {
   S.g = initialState(); S.g.day = day; Object.assign(S.g, spent); startNight(); S.g.howto = false; S.g.voice = null; enterDungeon(1); const n = N(); till(() => n.phase === 'battle' && n.enemies.some(e => e.hp > 0), 40);
   n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.lastDemand = -99; n.tease.left = 0; freeze(); n.clock = clock; return n;
 }
@@ -39,12 +39,12 @@ for (const [d, s] of [[0, null], [1, 'bed'], [2, 'bed'], [5, 'bath'], [6, 'bath'
 const stops: [string, () => void][] = [['Excel', () => { N().monitor = 'excel'; }], ['a visit', () => { N().visit.stage = 'hall'; }], ['the phone', () => { N().interrupts.push({ kind: 'mom' } as any); }], ['Goblin Fuel', () => { N().game = { kind: 'monster' } as any; }], ['a wipe', () => { N().fallen = { t: 0 } as any; }], ['a boss fight', () => boss(true)]];
 for (const [what, f] of stops) { n = fight(5, 22 * 60); ok(rubFits(), 'Saturday, a fight: it fits'); f(); ok(!rubFits(), `not in ${what}`); }
 // Saturday
-const bath = () => { const a = N().apt; Object.assign(a, { activity: 'bath', room: 'bathroom', moving: 0, asleep: false, t: 70, dur: 70, cued: false, ajar: false, towelAsk: true, rubWine: true, wineAt: 62 }); };
+const bath = () => { const a = N().apt; Object.assign(a, { activity: 'bath', room: 'bathroom', moving: 0, asleep: false, t: 70, dur: 70, cued: false, ajar: false, showerUsed: true, towelAsk: true, rubWine: true, wineAt: 62 }); };
 n = fight(5, 22 * 60); bath(); run(5); ok(!n.herAsk, 'she gets in'); run(5); ok(n.herAsk?.kind === 'wine' && !!n.herAsk.rub, 'near the start of the bath: the wine');
 n = fight(5, 22 * 60); bath(); boss(true); run(100, () => { freeze(); }); ok(!n.herAsk && n.apt.activity === 'bath' && n.apt.t >= T.RUB_BATH_HOLD_SEC - 1, 'a boss: she waits in the bath'); boss(false); run(0.2); ok(n.herAsk?.kind === 'wine', '...and asks when he is free');
 run(3); const gw = S.g.goodwill; takeAsk(); ok(rubNow()?.mode === 'wine', 'he brings it: she has her hand out'); run(1); rubKey(); ok(S.g.goodwill === Math.min(100, gw + T.ASK_GOODWILL), 'the glass: the wine\'s Goodwill as built'); const at = n.apt.t; n.mood = 40;
 till(() => rubNow()?.mode === 'ask', 6); run(0.6); rubKey(); till(() => rubNow()?.mode === 'play', 5); { const r = rubNow()!; r.spots.forEach(q => { q.p = 1; q.done = true; }); r.n = 3; r.react = 'release'; r.rt = 1.4; } let visits = 0; till(() => !rubNow(), 30); ok(Math.abs(n.apt.t - at) < 0.1, 'her bath stood still while he was with her'); ok(n.mood <= 40 - T.RUB_MOOD + 1 && n.mood >= 40 - T.RUB_MOOD - 1, `Mood better by ${T.RUB_MOOD}`); ok(rubQuiet(), 'an hour of quiet');
-n.lastDemand = -99; till(() => n.herAsk?.kind === 'towel', 90); ok(n.herAsk?.kind === 'towel', 'and at the end of that bath: "Babe, towel!"'); run(3); takeAsk(); till(() => !n.pre, 20);
+n.lastDemand = -99; { let asked = false; till(() => { asked ||= !!n.herAsk; return n.apt.activity !== 'bath'; }, 90); ok(!asked && n.apt.activity !== 'bath', 'and that bath ends with no towel request (#630)'); }
 const end = n.apt.quietTo!; n.tease.left = 2; n.tease.next = 0; while (N().clock < end - 1) { freeze(); n.apt.forceDoor = true; noiseAdd(3, 'kick' as any); step(DT); if (N().visit.stage !== 'idle') { visits++; break; } } ok(visits === 0, 'loud, forced, teased: nobody comes for that hour');
 n.apt.forceDoor = true; n.apt.t = 0; till(() => n.visit.stage !== 'idle', 200); ok(n.visit.stage !== 'idle', 'after it she comes again');
 // Tuesday's nap
@@ -54,7 +54,7 @@ const say = () => N().herAsk?.line, rec = (s: 'bed' | 'bath') => S.g.rubs?.[s], 
 n = askBed(1); run(T.ASK_SEC + 5); ok(rec('bed')?.why === 'ignored' && rec('bed')?.day === 1, 'ignored on Tuesday: remembered'); let R = S.g.rubs;
 n = askBed(2, R); ok(!n.herAsk, 'not on Wednesday'); n = askBed(3, R); ok(say() === `"${RUB_AGAIN.bed.ignored.ask}"`, `Thursday: ${say()}`); run(4); takeAsk(); ok(rubNow()?.line === RUB_AGAIN.bed.ignored.there, `there: "${rubNow()?.line}"`);
 run(0.6); rubLeave(); run(1); ok(rec('bed')?.why === 'left' && rec('bed')?.day === 3, 'left early'); R = S.g.rubs; n = askBed(4, R); ok(say() === `"${RUB_AGAIN.bed.left.ask}"`, 'the second time: the very next night');
-S.g.day = 5; N().rubAsked = undefined; ok(rubTonight() === 'bath', 'Saturday: the bath first, one of the two a night'); R = { ...R, bath: { done: true, day: 5 } }; n = fight(6, T.RUB_ECL_FROM, { rubs: R }); bed(); run(0.1); ok(say() === `"${RUB_AGAIN.bed.left.ask}"`, `Sunday, before the Eclipse: ${say()}`);
+S.g.day = 5; N().rubAsked = undefined; ok(rubTonight() === 'bath', 'Saturday: the bath first, one of the two a night'); R = { ...R, bath: { done: true, day: 5 } }; n = fight(6, T.RUB_ECL_FROM, { rubs: R, towelDone: true }); bed(); run(0.1); ok(say() === `"${RUB_AGAIN.bed.left.ask}"`, `Sunday, before the Eclipse: ${say()}`);
 n = askBed(1); run(3); takeAsk(); run(0.6); n.fallen = { kind: 'thrown', t: 0, floor: 1, items: 0, gold: 0, souls: 0, first: false, skip: null, town: false, fired: [], bag: [], gear: [{}, {}, {}, {}] } as any; till(() => !rubNow(), 6); ok(rec('bed')?.why === 'fell', 'the party fell'); R = S.g.rubs; n = askBed(2, R); ok(say() === `"${RUB_AGAIN.bed.fell.ask}"`, `the next night: ${say()}`);
 n = fight(1, 23.5 * 60, { teased: ['mouse'] }); n.location = 'town'; n.phase = 'walk'; endNight('sleep'); ok(rec('bed')?.why === 'missed', 'her moment never came'); R = S.g.rubs; n = askBed(2, R); ok(say() === `"${RUB_AGAIN.bed.missed.ask}"`, `the next night: ${say()}`);
 n = fight(1, 23.5 * 60); endNight('unplugged'); ok(!rec('bed'), 'unplugged: the same night again, nothing missed'); n = fight(3, 23.5 * 60, { rubs: { bed: { day: 1, why: 'ignored' } } }); n.location = 'town'; n.phase = 'walk'; endNight('sleep'); ok(rec('bed')?.why === 'ignored' && rec('bed')?.day === 1, 'she still knows why');
