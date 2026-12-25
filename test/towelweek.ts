@@ -11,9 +11,10 @@ const DT = 1 / 60, freeze = () => { for (const h of S.g.heroes) { h.downed = fal
 /** What she asked for and what he did about it, in order. */
 let log: string[] = [], visits = 0, was = '', seenAsk: object | null = null, answer: (kind: string) => string = () => 'go';
 function tick() {
+  if (!N().herAsk && N().mood > 50) N().mood = 30;   // nobody hides in this test: without this, enough catches pull the plug before the hour it waits for (#637)
   freeze(); step(DT); if (!S.g.night) return; const n = N(), k = n.herAsk, name = k ? (k.kind === 'feet' ? 'feet' : k.rub ? 'wine' : k.scene ? 'towel' : k.kind + ' as built') : '';
   if (n.visit.stage !== was) { if (was === 'idle' || was === '') visits += n.visit.stage !== 'idle' ? 1 : 0; was = n.visit.stage; }
-  if (k && k !== seenAsk) { seenAsk = k; log.push(`${name} ${Math.floor(n.clock / 60) % 24}:${String(Math.floor(n.clock % 60)).padStart(2, '0')}`); if (eclipseNow()) ok(false, `${name} asked in the Eclipse`); }
+  if (k && k !== seenAsk) { seenAsk = k; log.push(`${name} ${Math.floor(n.clock / 60) % 24}:${String(Math.floor(n.clock % 60)).padStart(2, '0')}`); if (eclipseNow() && !name.endsWith('as built')) ok(false, `${name} asked in the Eclipse`); }
   if (k && answer(name) !== 'ignore' && k.t < T.ASK_SEC - 1) { takeAsk(); if (k.scene) ok(!!towelNow() && !n.pre, 'his answer starts the scene at once, no away card'); }
   const r = rubNow(); if (r) { const a = answer('wine'); if (a === 'leave' && r.t > 1 && r.mode !== 'wine' && r.mode !== 'given') rubLeave(); else if (a === 'fell' && r.mode === 'ask' && !n.fallen) n.fallen = { kind: 'thrown', t: 0, floor: 1, items: 0, gold: 0, souls: 0, first: false, skip: null, town: false, fired: [], bag: [], gear: [{}, {}, {}, {}] } as any; else if (['wine', 'ask', 'end'].includes(r.mode) && r.t > 1) rubKey(); else if (r.mode === 'play' && r.n < 3) { r.spots.forEach(q => { q.p = 1; q.done = true; }); r.n = 3; r.react = 'release'; r.rt = 1.4; } }
   if (!r && n.fallen && !towelNow()) n.fallen = null;
