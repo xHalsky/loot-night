@@ -918,6 +918,13 @@ export const T = {
   BED_HOURS: { week: 24 * 60, weekend: 25 * 60, late: 27 * 60 }, BED_WITH_HER_MIN: 30,   // her bedtime; this much later still counts as with her; late till 03:00
   BED_LATE_DEBT: 0.5,                     // late: this much of the night's sleep debt stays, rounded up (at 0 a bot in bed at 02:00 every night had none all week: nobody paid for 01:00 to 03:00)
   BED_QUIET_TO: 21 * 60,                  // with her: the next night no visit before this
+  // The clasp (claude/loot-night-clasp.md, #631), Friday's desk tease: the approved page's numbers, in the grid's pixels
+  CLASP_PUSH_PX: 23, CLASP_LIFT_PX: 26, CLASP_SLIP_PX: 7,   // push it in this far and it is slack; lift it this far and a hook is out; let go past this and it snaps
+  CLASP_FAKE_SEC: 0.75,                   // the first hook is out this long, then it catches again (once, always)
+  CLASP_HELP_AFTER: 3, CLASP_HELP: 0.55,  // after this many slips the way is this much of it. Never shown
+  CLASP_IDLE_SEC: 11, CLASP_SELF_SEC: 24, CLASP_CLICK_SEC: 2,   // he does nothing: she offers a tutorial, then does it herself; a click counts as this much of that wait
+  CLASP_PULL_PX: 115, CLASP_LACE_SEC: 9,  // the lace: pulled this far it is off; it falls off by itself
+  CLASP_ASK_SEC: 3.4, CLASP_LAST_SEC: 2.4,   // her second line; her last one stays
   // The towel (claude/loot-night-towel.md §2, #629): the approved page's numbers, in the grid's pixels
   TOWEL_GIVE_PX: 75, TOWEL_AWAY_PX: 67.5, TOWEL_SWING_PX: 47.5,   // its corner this far toward her hand: she has it; this far away: pulled away; its end swings out at most this far
   TOWEL_GRAB_SEC: 0.5, TOWEL_GUARD_SEC: 0.8, TOWEL_NAG_SEC: 9, TOWEL_IDLE_SEC: 20, TOWEL_CLICK_SEC: 2,   // after a cut: he can take hold; it counts; left alone she says so, then has it herself; a click counts as this much of that wait

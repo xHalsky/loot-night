@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PLACEHOLDER_ART, AI_PLACEHOLDERS, UNCONFIRMED_SOUNDS, HER_SPRITE_IDS, carriesBytes, missingOwnArt, versionLine, RUB_IDS, BED_IDS, TOWEL_IDS } from '../src/config/placeholders';
+import { PLACEHOLDER_ART, AI_PLACEHOLDERS, UNCONFIRMED_SOUNDS, HER_SPRITE_IDS, carriesBytes, missingOwnArt, versionLine, RUB_IDS, BED_IDS, TOWEL_IDS, CLASP_IDS } from '../src/config/placeholders';
 
 let fails = 0;
 const ok = (c: boolean, m: string) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) fails++; };
@@ -13,7 +13,7 @@ const ok = (c: boolean, m: string) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}
 ok(PLACEHOLDER_ART.length > 0, `${PLACEHOLDER_ART.length} placeholder asset(s) listed`);
 const LIVE = PLACEHOLDER_ART.filter(a => !a.parked && !a.fallback);   // a parked one (none now: W7 un-parked the_fall) is not asked for; a fallback one (the mornings, caught) has code-drawn art
 const FALL = PLACEHOLDER_ART.filter(a => a.fallback);
-const RUBS = Object.values(RUB_IDS).flat().length + BED_IDS.length + TOWEL_IDS.length;   // the massage's and the bed ladder's (#625)
+const RUBS = Object.values(RUB_IDS).flat().length + BED_IDS.length + TOWEL_IDS.length + CLASP_IDS.length;   // the massage's and the bed ladder's (#625)
 ok(FALL.length === 69 + RUBS + HER_SPRITE_IDS.length && FALL.every(a => AI_PLACEHOLDERS.includes(a.id) || a.id === 'lean_room_shut'), 'the four mornings, her eight caught pictures (the caught visits), the intro\'s hallway (#615), the den and its mask (#617), the foot massage (#621), the zip of Monday, its pull, its teeth and the tee (#600), the desk teases\' seven and come to bed\'s (#602, #603), her goodnight photos (#601, #609), her two selfies, the towel, the wine, the three star polaroids and the four cuddle faces, the corridor, the lean\'s four rooms (and its shut door, drawn by code), his hand (#382), her seven weekday selfies, the fakeout B photo and bubble picture (#527), the Eclipse\'s event picture (#537): AI placeholders with a fallback (0.207.0, 0.221.0, 0.224.0, 0.225.0, 0.259.0, 0.262.0, 0.263.0, 0.368.0)');
 ok(['selfie_hoodie', 'selfie_bed', 'towel', 'wine', 'star_breakfast', 'star_trust', 'star_chest', 'cuddle_smile', 'cuddle_eyes_closed', 'cuddle_annoyed', 'cuddle_sleepy'].every(id => FALL.some(a => a.id === id)), 'the two selfies, the towel, the three star polaroids and the four cuddle faces are listed with a fallback: the release does not wait for their own/ files (0.221.0, 0.224.0, 0.225.0)');
 ok(['the_fall', 'bellringer_dead', 'inquisitor_dead'].every(id => PLACEHOLDER_ART.some(a => a.id === id && !a.parked && !a.fallback)), 'W7, D and E: the_fall, bellringer_dead and inquisitor_dead are listed and asked for (the release waits for their own/ pictures); nothing is parked')
