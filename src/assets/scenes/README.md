@@ -21,7 +21,7 @@ refused again if any one's bytes are in the finished bundle. Playtest builds car
 **AI placeholders** too, 640 x 360, drawn 1:1. Unlike the couch's two, each has a code-drawn **fallback** (`fallback` in
 `config/placeholders.ts`): the release build does not ask for their `own/` files; without one it shows the morning CGs of
 `tools/morning2d/`. `AI_PLACEHOLDERS` lists them, so the release is still refused if any one's
-bytes are in the bundle. Which ending shows which picture, and on which side the morning's summary sits: `src/data/sceneArt.ts`.
+bytes are in the bundle. The yellow one is Paweł's picture of 2026-12-25 in 48 colours of its own (`tools/art/morning_pass.py`, #642): her panel's few colours killed the phone's glow. Which ending shows which picture, and on which side the morning's summary sits: `src/data/sceneArt.ts`.
 
 ## The week-one map (0.222.0)
 

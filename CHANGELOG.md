@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.451.2 (2026-12-25)
+
+**The yellow morning has a new picture** (#642). The caption said "Back turned. Her phone is still lit.", but in the picture she faced him and the phone was dark.
+
+- Paweł's picture: asleep on her front in the plum camisole, one strap slipped, a small pout, her phone still lit beside her. In 48 colours of its own, because her panel's few killed the glow.
+- The caption: "She fell asleep waiting. Her phone is still lit."
+- When it shows, the summary, the stars, the photos and the other mornings are as they were. A release build has none of the picture and shows the code-drawn morning.
+- View only: the sims are byte for byte the same.
+
 ## 0.451.1 (2026-12-25)
 
 **The login is done on the keyboard** (#641). The Age of Judgment login had a pointer of its own that clicked the fields and the button, next to the player's.

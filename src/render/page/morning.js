@@ -1,7 +1,7 @@
 // ===========================================================================
 // The morning (redesign of the build's morning screen, src/ui/panels.ts and docs/design/night.md, plus the handoff's
 // step 3: one reward per star, and "Q4" on the morning). The night's end as a PC-98 dating-sim CG of her asleep, by how
-// the night ended (green: asleep in your shirt hugging your pillow; yellow: back turned, her phone lit; red: asleep on the
+// the night ended (green: asleep in your shirt hugging your pillow; yellow: fell asleep waiting, her phone lit; red: asleep on the
 // couch, the TV on; unplugged: an empty bed and a note), in her 16 colours; the summary in her panel's beige paper
 // window on the right, the caption in the caught window's night plum at the bottom. Drawn flat in 2D with her likeness
 // (#208): tools/morning2d/scenes.py --bake -> morning_img.js.
@@ -19,7 +19,7 @@ const MORNING_READY = typeof MORNING_SRC === 'undefined' ? Promise.resolve() : P
 })));
 const MORNING_CAPTION = {
   green: 'She fell asleep in your shirt again, hugging your pillow.',
-  yellow: 'Back turned. Her phone is still lit.',
+  yellow: 'She fell asleep waiting. Her phone is still lit.',
   red: 'She fell asleep on the couch. The TV is still on.',
   unplugged: 'An empty bed. A note on your pillow: "Hope the loot was worth it."',
 };

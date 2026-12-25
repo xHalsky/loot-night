@@ -245,7 +245,7 @@ Esc too). **Playtest builds show AI placeholder pictures** (0.207.0; her two sel
 `morning_unplugged` in `src/assets/scenes/placeholder/`, 640 x 360, drawn 1:1 in their own colours, wired in
 `src/data/sceneArt.ts` (`MORNING_ART`: which picture each ending shows and which side its summary sits on). The red one's
 couch fills the right, so its summary sits on the LEFT (x 8, a field of its entry, not a special case in code); the other
-three keep it on the right. Paweł's `own/` files win with no code change. A release build never carries them: without an
+three keep it on the right. The yellow one (0.451.2, #642, Paweł): asleep on her front in the plum camisole, one strap slipped, her phone lit on the pillow, in 48 colours of its own; "She fell asleep waiting. Her phone is still lit." Paweł's `own/` files win with no code change. A release build never carries them: without an
 `own/` file it falls back to the code-drawn CGs above (the red one's summary back on the right), and the release is refused
 if any AI picture's bytes reach the bundle. Decision (Paweł): the red morning keeps the intro's room as drawn, not mirrored;
 rejected: mirroring it to free the right side, and refusing the release until the own/ files exist (my call: fall back).
