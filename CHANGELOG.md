@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.448.0 (2026-12-25)
+
+**Take my picture** (#634). The first of three scenes that wait for a night: only the dev panel starts it (Real life, "Waiting for a night"). No night, no pay, nothing saved.
+
+- His mouse is a phone. She answers what is really in the frame: the lamp, her knees, half a face. A good one warms her up to the next pose.
+- "My turn!" Then his own shots come up as polaroids, and the last one is him, as the webcam shows him, his mouth open.
+- Left alone it ends by itself. Esc goes back to the raid.
+- Four AI placeholders. A release build has no trace of the scene: not its code, its words, its pictures or its sounds.
+- The standard sims are byte for byte the same.
+
 ## 0.447.0 (2026-12-25)
 
 **Sunday: she gets ready for their night** (#633). On the Eclipse's Sunday with the towel her bath is short and early, so in the Eclipse she had nothing that kept her from his door.

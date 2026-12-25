@@ -1,0 +1,4 @@
+// The pictures of the scenes of his hands (#634 to #636): own/ (Paweł's) wins over placeholder/ (AI, never ships). Listed in config/placeholders.ts.
+const own = import.meta.glob('../assets/hands/own/*.png', { eager: true, query: '?inline', import: 'default' }) as Record<string, string>, ai = import.meta.glob('../assets/hands/placeholder/*.png', { eager: true, query: '?inline', import: 'default' }) as Record<string, string>;
+const URLS: Record<string, string> = {}, imgs: Record<string, HTMLImageElement> = {}; for (const m of [ai, own]) for (const [p, u] of Object.entries(m)) if (u) URLS[p.split('/').pop()!.replace('.png', '')] = u;
+export function handPic(id: string): HTMLImageElement | null { const u = URLS[id]; if (!u) return null; const im = (imgs[id] ??= Object.assign(new Image(), { src: u })); return im.complete && im.naturalWidth > 0 ? im : null; }

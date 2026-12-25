@@ -42,6 +42,7 @@ import { updateBeat, beatScale } from '../systems/beat';
 import { updateDeskTease, teaseOn } from '../systems/desktease';
 import { updateRub } from '../systems/massage';
 import { updateTowel, withHer } from '../systems/towel';
+import { hands } from '../hands/index';
 import { updateRubWeek } from '../systems/massageweek';
 import { updateTowelWeek } from '../systems/towelweek';
 import { updateBedNight } from '../systems/bedNight';
@@ -59,6 +60,7 @@ export function step(dt: number) {
   if (!g.realLifeOff && !withHer()) updateDeskTease(dt);   // she is at his desk (#602)
   updateRub(dt);   // he is with her (#621)
   updateTowel(dt);   // ...or brings her the towel (#629)
+  hands?.update(dt);   // ...or whatever the dev panel started (#634)
   const home = !g.realLifeOff, life = home && !teaseOn() && !withHer();   // debug (#52, 1.1): real life off, nobody is home; while she is at his desk the rest of the flat holds
   updateMeters(dt);      // clocks, flow, mood, noise, busy, buffs
   updatePre(dt);

@@ -1,12 +1,14 @@
 import { defineConfig, type Plugin } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { UNCONFIRMED_SOUNDS, missingOwnArt, placeholdersInBuild, PLACEHOLDER_ART, AI_PLACEHOLDERS, carriesBytes } from './src/config/placeholders.ts';
 
 /** The redesign's renderer: the mockup page's modules (src/render/page, in the order of its ORDER file) share one
  *  scope, as they did on the page, so they are concatenated into one module with src/render/facade.js at the end.
  *  The game imports it as 'virtual:pagekit' (types in src/render/pagekit.d.ts). */
-function pagekit(): Plugin {
+/** The scenes of his hands that wait for a night (#634 to #636): dev panel only. A release build has none of them: their code (src/hands, src/render/hands), pictures and sounds load as nothing. */
+const HANDS_ENTRY = /[\\/]src[\\/]hands[\\/](index|ui)\.ts$/, HANDS_PAGE = 'src/render/hands';
+function pagekit(release: boolean): Plugin {
   const dir = 'src/render/page';
   const files = () => readFileSync(`${dir}/ORDER`, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean);
   return {
@@ -14,12 +16,12 @@ function pagekit(): Plugin {
     resolveId: (id) => (id === 'virtual:pagekit' ? '\0pagekit' : null),
     load(id) {
       if (id !== '\0pagekit') return null;
-      const parts = [...files().map((f) => `${dir}/${f}`), 'src/render/facade.js'];
+      const parts = [...files().map((f) => `${dir}/${f}`), 'src/render/facade.js', ...(release ? [] : readdirSync(HANDS_PAGE).filter((f) => f.endsWith('.js')).sort().map((f) => `${HANDS_PAGE}/${f}`))];
       for (const f of parts) this.addWatchFile(f);
       return parts.map((f) => `// ---- ${f}\n` + readFileSync(f, 'utf8')).join('\n');
     },
     handleHotUpdate({ file, server }) {
-      if (file.includes('/src/render/page/') || file.endsWith('/src/render/facade.js')) {
+      if (file.includes('/src/render/page/') || file.includes(`/${HANDS_PAGE}/`) || file.endsWith('/src/render/facade.js')) {
         const m = server.moduleGraph.getModuleById('\0pagekit');
         if (m) { server.moduleGraph.invalidateModule(m); server.ws.send({ type: 'full-reload' }); }
         return [];
@@ -51,10 +53,10 @@ function placeholderGuard(mode: string): Plugin {
       const leaked = PLACEHOLDER_ART.filter((a) => AI_PLACEHOLDERS.includes(a.id) && existsSync(a.placeholder) && carriesBytes(built, readFileSync(a.placeholder).toString('base64')));
       if (leaked.length) this.error(`Release build refused: AI placeholder art is in the bundle:\n${leaked.map((a) => `  ${a.id}: ${a.placeholder}`).join('\n')}\nAI art never ships. Put the final art in ${leaked.map((a) => a.own).join(', ')}.`);
     },
-    load(id) { if (mode === 'release' && UNCONFIRMED_SOUNDS.some((a) => id.split('?')[0].endsWith(a.baked))) return 'export default ""'; if (mode === 'release' && process.env.LN_ART_NOBLANK !== '1' && /[\\/]assets[\\/].*[\\/]placeholder[\\/]/.test(id.split('?')[0])) return 'export default ""'; return null; },
+    load(id) { if (mode === 'release' && /[\\/]config[\\/]handArt\.ts$/.test(id.split('?')[0])) return 'export const HAND_IDS = [], HAND_ART = [];'; if (mode === 'release' && HANDS_ENTRY.test(id.split('?')[0])) return 'export const hands = null, handsUi = null;'; if (mode === 'release' && UNCONFIRMED_SOUNDS.some((a) => id.split('?')[0].endsWith(a.baked))) return 'export default ""'; if (mode === 'release' && process.env.LN_ART_NOBLANK !== '1' && /[\\/]assets[\\/].*[\\/]placeholder[\\/]/.test(id.split('?')[0])) return 'export default ""'; return null; },
   };
 }
 
 // `vite build --mode release` (npm run build:release) is the release build: config/build.ts's RELEASE turns the testers'
 // tools off (#238). Every other mode is the playtest build.
-export default defineConfig(({ mode }) => ({ plugins: [pagekit(), placeholderGuard(mode), viteSingleFile()], build: { target: 'es2020' }, define: { __RELEASE__: JSON.stringify(mode === 'release'), __PLACEHOLDER_ART__: JSON.stringify(placeholdersInBuild(existsSync, artRoot(), mode === 'release').map((a) => a.id)) } }));
+export default defineConfig(({ mode }) => ({ plugins: [pagekit(mode === 'release'), placeholderGuard(mode), viteSingleFile()], build: { target: 'es2020' }, define: { __RELEASE__: JSON.stringify(mode === 'release'), __PLACEHOLDER_ART__: JSON.stringify(placeholdersInBuild(existsSync, artRoot(), mode === 'release').map((a) => a.id)) } }));

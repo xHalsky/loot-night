@@ -1342,3 +1342,13 @@ export const T = {
   DOWN_CRY_EXCEL_LOWPASS: 2400,
   DEBUG_LIVE_SEC: 0.25,           // The dev panel's live lines (timers, frame ms) refresh this often, not every frame: a rebuild each frame flickered
 };
+
+/** The scenes of his hands that wait for a night (claude/loot-night-lotion-photos-tights.md, #634 to #636; src/hands): start values from the approved page, in the grid's pixels. A table of its own, so a release build drops it with them. */
+export const HANDS = {
+  OUT_SEC: 0.45, LAST_SEC: 3.2, LAST_GUARD_SEC: 0.7,   // the dark on the way back; her last word stays this long; a click sooner does nothing
+  // Take my picture (#634)
+  PHOTO_FACE: 0.96, PHOTO_HAIR_PX: 22, PHOTO_HALF: 0.12,   // a good one has this much of her face, and at most this much of her hair cut off; less face than the last and there is none
+  PHOTO_CHEST: 0.7, PHOTO_LEGS: 0.35, PHOTO_THING_PX: 375,   // this much of her chest, of her legs; this many pixels of a thing in the room
+  PHOTO_BAD: 4, PHOTO_NEXT_SEC: 2.4, PHOTO_NAG_SEC: 11,   // this many bad ones move on too; her answer before the next pose; nothing done: a reminder, at the second she takes it herself
+  PHOTO_POLA_SEC: 0.32,   // between two polaroids
+};

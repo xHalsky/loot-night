@@ -1,4 +1,5 @@
 import { SHOTS } from '../data/voice';
+import { handsUi } from '../hands/ui';
 import { devHer, DEV_VISITS, DEV_ACTS, DEV_PHOTOS, DEV_TEXTS, DEV_NOTES, DEV_MORNINGS } from '../systems/devher';
 import { EVE_ALL } from '../data/jessie';
 import { TRASH_TIP } from '../data/items';
@@ -231,6 +232,7 @@ export function debugParts(): { tabs: string; live: string; body: string } {
       + sec('The big teases', btn('dbgOpener', 'Monday: the zip', '', 'gold') + btn('dbgTease', 'Tuesday: the mouse', 'mouse', 'gold') + btn('dbgTease', 'Wednesday: the kiss', 'kiss', 'gold') + btn('dbgTease', 'Thursday: her legs', 'legs', 'gold') + btn('dbgTease', 'Friday: the clasp', 'clasp', 'gold') + btn('dbgBedPic', 'Friday: come to bed', '', 'gold'))
       + sec('The foot massage', btn('dbgRub', 'Tuesday: her feet, the bedroom', 'bed', 'gold') + btn('dbgRub', 'Saturday: the wine and the bath', 'bath', 'gold'))
       + sec('The towel', btn('dbgTowel', 'From the start', '', 'gold') + btn('dbgTowel', 'She gets it', 'give', 'gold') + btn('dbgTowel', 'She pulls you in', 'caught', 'gold'))
+      + (handsUi?.panel(sec, btn) ?? '')
       + sec('Going to bed', btn('dbgBed', 'With her', '1', 'gold') + btn('dbgBed', 'Late: the duvet', '2', 'gold') + btn('dbgBed', 'Very late', '3', 'gold') + btn('dbgBed', 'The morning after', 'morning', 'gold'))
       + '<p class="dim">The zip plays the opener from its start; a fresh night starts after it. The others come now, over whatever is on; nothing is spent.</p>'
       + DEV_VISITS.map(([title, list]) => sec(title, list.map(([id, label]) => btn('dbgHerVisit', label, id)).join(''))).join('')

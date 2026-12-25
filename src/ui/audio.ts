@@ -46,6 +46,8 @@ function collect(): Record<string, { urls: string[]; own: boolean }> {
   return out;
 }
 const BANK = collect();
+/** More cues (src/hands/sounds.ts, #634), before the first click loads them. */
+export function addCues(files: Record<string, string>) { for (const p of Object.keys(files).sort()) { const cue = p.split('/').pop()!.replace(/\.[a-z0-9]+$/i, '').replace(/_\d+$/, ''); (BANK[cue] ??= { urls: [], own: false }).urls.push(files[p]); } }
 const buffers: Record<string, AudioBuffer[]> = {};
 const loopAt: Record<string, [number, number]> = {};
 const lastPick: Record<string, number> = {};

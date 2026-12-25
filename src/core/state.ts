@@ -315,6 +315,7 @@ export interface Night {
   rub?: import('../systems/massage').Rub | null;   // he is with her, rubbing her feet (#621)
   wetTo?: number;   // she pulled him in: he drips till this second of the night (#630)
   towel?: import('../systems/towel').Towel | null;   // he brings her the towel, or doesn't (#629)
+  hand?: import('../hands/shell').Hand | null;   // a scene of his hands, from the dev panel (#634 to #636)
   rubEnd?: number; rubAsked?: true; bedQuiet?: 'due' | 'told'; teaseEnd?: number;   // the clock when tonight's massage, and tonight's desk tease, ended; she has asked for a massage tonight
   deskTease?: import('../systems/desktease').TeaseNow | null;   // a desk tease is on (#602)
   beat?: { s: 'due' | 'on' | 'cg' | 'done'; t: number; look: number; asleep?: boolean; took?: boolean; stamp?: number; out?: string };   // the drop beat (E4, #537): its stage, its clock, seconds looked at her (real)

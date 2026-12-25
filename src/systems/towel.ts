@@ -17,7 +17,7 @@ export interface Towel {
 export const towelNow = (): Towel | null => S.g.night?.towel ?? null;
 export const towelOn = () => !!towelNow();
 /** He is with her: her feet or her towel. Her side of the flat holds, the raid fights alone. */
-export const withHer = () => !!S.g.night?.rub || towelOn();
+export const withHer = () => !!S.g.night?.rub || !!S.g.night?.hand || towelOn();
 let paid: (how: 'given' | 'wet' | 'fell') => void = () => {};
 /** What it pays (systems/towelweek.ts). */
 export const setTowelPaid = (f: typeof paid) => { paid = f; };

@@ -16,6 +16,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
 | The scene frame (the opener's look; every cutscene reuses it: picture, when card, her card, dialogue, menu) | `src/render/page/sceneframe.js`, its data `src/render/sceneFrameView.ts`, the opener's view `src/render/prologueView.ts` |
 | Content tables (enemies, items, lines) | `src/data/*.ts` (the party's lines: `docs/design/party-lines.md` is the source, `src/data/party.gen.ts` is generated from it) |
 | Text (no browser text: baked 1-bit atlases, `drawText`) | `src/text/atlas.ts`, baked by `tools/fonts/bake.py` into `src/assets/glyphs/` and `src/text/glyphs.gen.ts` |
+| The scenes that wait for a night (dev panel only; not in a release build, vite.config.ts leaves them out) | `src/hands/` (rules, view), `src/render/hands/` (drawing), `src/assets/hands/`, numbers `HANDS` in `tuning.ts` |
 | Sounds | files `src/assets/sfx/` (baked by `tools/sfx/make.py`; your own in `own/` win), mix `src/data/sounds.ts` |
 | Design bible (one file per system) | `docs/design/` (start at `README.md`) |
 | Reference pictures still in use (the title's stills for `test/title.py`, the Halsky Labs card's grid `halsky-labs-mark.txt`; the old logo's source PNG) | `docs/ref/` |
@@ -181,6 +182,9 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/zip.py [2 3]        # the same in Chrome with the real mouse: every picture 1:1, the gold pull, the sound follows the hand, banked, the dev button; stills test/shots/zip/
     python3 test/bedpic.py [2 3]     # come to bed's big picture (#603) in Chrome with the real mouse: after 1.5 s of looking, 1:1, the built answer on it, put away, the visit's prices as built
     npx tsx test/clasp.ts            # Friday's desk tease (#631) as rules: undone cleanly, with five slips, by her; letting go early; the first hook; the hidden help; Esc, the party down, a boss; when; come to bed after it
+    npx tsx test/hands.ts            # the scenes that wait for a night (#634 to #636: photos, tights, lotion; dev panel only, src/hands) as rules: each ends by itself and at Esc, nothing of the night or the save moves, what she says to what he does
+    python3 test/hands.py [2 3] [photo tights lotion] [release]  # the same in Chrome from the panel's own buttons, the real mouse; `release`: no trace of them in a release build; stills test/shots/hands/
+    python3 tools/art/hands_pass.py <ready_2x> [photo tights lotion]  # their pictures from Paweł's lotion-photos-tights.zip; python3 tools/sfx/hands.py: their sounds
     python3 test/clasp.py [2 3]      # the same in Chrome (and Firefox) with the real mouse: 1:1 in its own colours, the band, the camera, the lace, the frame rate; stills test/shots/clasp/
     python3 test/scripts/claspweek.py [seeds] [bots]  # whole weeks with and without it (NOCLASP=1 test/sim.ts), Friday by itself
     python3 tools/art/clasp_pass.py <ready_2x> [0]  # its pictures from Paweł's clasp.zip (0: the lace without its net); python3 tools/sfx/clasp.py: its sounds

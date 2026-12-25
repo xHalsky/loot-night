@@ -92,6 +92,8 @@ declare module 'virtual:pagekit' {
     bed(v: unknown): HTMLCanvasElement;
     towel(v: unknown): HTMLCanvasElement;
     clasp(v: unknown): HTMLCanvasElement;
+    /** The scenes of his hands (src/render/hands, #634 to #636): not in a release build. */
+    hands?(v: unknown): HTMLCanvasElement;
     tease(v: unknown): { canvas: HTMLCanvasElement; box: { x: number; y: number; w: number; h: number } | null };
     cliff(view: unknown, hover: boolean): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };
     morning(scene: string, data: unknown, hover: boolean, pic?: { img: HTMLImageElement; side: 'left' | 'right' } | null, polas?: Partial<Record<'sweet' | 'unseen' | 'deep', HTMLImageElement | null>>): { canvas: HTMLCanvasElement; hits: { x: number; y: number; w: number; h: number; act: string; arg: string; tip: string }[] };

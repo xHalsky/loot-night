@@ -1,0 +1,52 @@
+# The scenes that wait for a night (claude/loot-night-lotion-photos-tights.md, #634 to #636) in Chrome (and Firefox) at x2 and x3 with the real mouse, from the dev panel's own buttons: every picture 1:1 in its own colours, every grid
+# pixel one block, the raid running on, Esc, the frame rate; `release`: no trace of them. After `npm run build`. python3 test/hands.py [2 3] [photo tights lotion] [release]; stills test/shots/hands/
+import asyncio, base64, io, os, re, subprocess, sys, tempfile
+from PIL import Image
+from playwright.async_api import async_playwright
+KS = [int(a) for a in sys.argv[1:] if a in '23'] or [2, 3]; REL = 'release' in sys.argv; ALL = ['photo']; WHAT = [a for a in sys.argv[1:] if a in ALL] or ALL; OUT = 'test/shots/hands'; os.makedirs(OUT, exist_ok=True); fails = []
+EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night, h=L.hands&&L.hands.now(); return eval(js)}"
+GO = re.search(r'^GO = "(.*)"$', open('test/launch.py').read(), re.M).group(1); A = lambda k: Image.open(f'src/assets/hands/placeholder/{k}.png').convert('RGB')
+cols = lambda *ks: {c for k in ks for _, c in A(k).getcolors(999)}
+def check(ok, what): print(('ok   ' if ok else 'FAIL ') + what, flush=True); ok or fails.append(what)
+exec(re.search(r'^def release\(\):.*?(?=^async def)', open('test/bednight.py').read(), re.M | re.S).group(0))   # bednight's own release build
+async def main():
+    url = 'file://' + os.path.abspath(release() if REL else 'dist/index.html')
+    if REL:
+        html = open(url[7:]).read(); words = ["Take my picture", "Yours is my favourite", "That's the lamp", "hand_shutter", "photo_grab", "PHOTO_HAIR_PX", "Waiting for a night", "These hate me", "Freedom.", "You can keep those", "TIGHTS_", "My back is so dry", "what you drew", "grease up the keyboard", "LOTION_", "assets/hands"]
+        left = [w for w in words if w in html]; check(not left, f'a release has none of their words, names or numbers {left}'); f = 'src/assets/hands'; files = [os.path.join(d, x) for d, _, xs in os.walk(f) for x in xs if x.endswith('.png')]
+        check(not any(base64.b64encode(open(x, 'rb').read()).decode()[400:480] in html for x in files), f'and none of their {len(files)} pictures')
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
+        for K in KS[:1] if REL else KS:
+            cx = await b.new_context(viewport={'width': 640 * K, 'height': 360 * K}); pg = await cx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300])); ev = lambda js: pg.evaluate(EV, js)
+            async def until(js, s=8):
+                for _ in range(int(s * 50)):
+                    if await ev(js): return True
+                    await pg.wait_for_timeout(20)
+                return False
+            mv = lambda x, y, st=1: pg.mouse.move((17 + x) * K + 1, (15 + y) * K + 1, steps=st)
+            async def shot(name):
+                im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'); im.save(f'{OUT}/{name}_x{K}.png'); q = im.crop((17 * K, 15 * K, 623 * K, 345 * K)); g = q.resize((606, 330), Image.NEAREST); check(g.resize(q.size, Image.NEAREST).tobytes() == q.tobytes(), f'x{K} {name}: every grid pixel is one block'); return g
+            same = lambda g, k, box: g.crop(box).tobytes() == A(k).crop(box).tobytes()
+            async def dev(k):   # the panel's own button
+                await pg.keyboard.press('Backquote'); await pg.wait_for_timeout(150); tab = pg.locator('#debug >> text=Real life').first; await tab.click(); await pg.wait_for_timeout(150); bt = pg.locator(f'#debug [data-act="dbgHand"][data-arg="{k}"]'); n = await bt.count(); check(n == 1, f'the dev panel has its button ({k})'); await bt.scroll_into_view_if_needed(); await bt.click(); return await until(f"h && h.kind === '{k}'", 2)
+            async def fps(sec=.9): return await pg.evaluate("async (s) => { let n = 0; const t = performance.now(); await new Promise(r => { const f = () => { n++; performance.now() - t > s * 1000 ? r() : requestAnimationFrame(f); }; requestAnimationFrame(f); }); return n / (performance.now() - t) * 1000; }", sec)
+            async def esc(): await pg.keyboard.press('Escape'); check(await until("!h", 2) and not await ev("g.paused"), 'Esc: back at the raid, never the pause menu')
+            await pg.goto(url); await until("L.pk.ready()", 20); await pg.wait_for_timeout(800); await pg.evaluate(GO, 'newGame'); await pg.wait_for_timeout(400); await ev("L.launch.skip(); 1"); await pg.wait_for_timeout(300); await ev("g.howto = false; g.voice = null; 1")
+            if REL:
+                check(not await ev("L.hands"), 'a release has no scenes'); await pg.keyboard.press('Backquote'); await pg.wait_for_timeout(300); tab = pg.locator('#debug >> text=Real life').first
+                if await tab.count(): await tab.click(); await pg.wait_for_timeout(200)
+                check(await pg.locator('[data-act="dbgHand"]').count() == 0, 'and no buttons'); check(not errs, f'no errors {errs[:2]}'); await cx.close(); continue
+            if 'photo' in WHAT:
+                P = cols('photo_1', 'photo_2', 'photo_3'); clock = await ev("n.threat"); check(await dev('photo'), f'x{K}: take my picture, from the dev panel'); await mv(303, 105); await until("h.mode === 'shoot' && h.t > 1.2", 4); g = await shot('photo_1');
+                fr = [round(await ev("L.hands.view().photo.frame[0]")), round(await ev("L.hands.view().photo.frame[1]"))]; inner = (fr[0] + 42, fr[1] + 61, fr[0] + 76, fr[1] + 115); check(same(g, 'photo_1', inner), "the phone's screen is the picture itself, 1:1")
+                async def click(x, y, name, want, wait=0):
+                    await mv(x, y, 6); await pg.wait_for_timeout(500); await pg.mouse.down(); await pg.mouse.up(); await until("h.d.after === null && h.ls > .1", 2); line = await ev("h.line"); check(line in want, f'{name}: "{line}"'); await until("h.ls > 1", 2); await shot('photo_' + name); await until("!h.d.next && h.d.busy <= 0", 5)
+                await click(60, 100, 'lamp', ["That's the lamp."]); await click(303, 240, 'knees', ['Those are my knees.', 'Nice. My feet say hi.']); await click(303, 150, 'cut', ['You cut off the top of my head.', 'My hair is up there.', 'You cut my head off.', 'Half a face. Bold.'])
+                at = await ev("[h.d.shots[0].x, h.d.shots[0].y, h.d.shots[0].cap]"); check(at[0] <= 2 and at[2] == 'art', f'the shot remembers where he aimed {at}')
+                await click(303, 105, 'good_1', ['Delete that one.', 'Oh no. Delete that.']); check(await ev("h.d.pose") == 2, 'the next pose'); await pg.wait_for_timeout(500); await shot('photo_2'); await click(303, 105, 'good_2', ['Oh. That one is cute.', 'See? I can be cute.']); await mv(303, 105); await until("h.t > 0 && h.ls > .8", 2); await shot('photo_3')
+                await pg.mouse.down(); await pg.mouse.up(); check(await until("h.mode === 'grab' && h.t > .5", 5), '"My turn!"'); print(f'     x{K}: {await fps(.5):.0f} frames a second as she comes'); await shot('photo_mine'); check(await until("h.mode === 'album' && h.t > 3.2", 6), 'the polaroids'); g = await shot('photo_album'); check(await ev("h.line") == 'Yours is my favourite.', '"Yours is my favourite."')
+                check(await until("!h", 9), 'back at the raid by itself'); check(await ev("n.threat") > clock, 'the night ran on'); await dev('photo'); await until("h.t > .6", 2); await esc()
+            check(not errs, f'no errors {errs[:2]}'); await cx.close()
+        await b.close()
+asyncio.run(main()); print('FAILED: ' + '; '.join(fails) if fails else 'PASS'); sys.exit(bool(fails))
