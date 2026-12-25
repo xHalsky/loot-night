@@ -5,7 +5,7 @@ import { S } from '../core/state';
 import { T } from '../config/tuning';
 import { dayName } from '../systems/week';
 import { morningLine } from '../systems/morningline';
-import { bedReady } from './bedLadderView';
+import { bedPicsIn } from '../systems/bedNight';
 import { BED_AT } from '../data/bedLadder';
 
 export type MorningScene = 'chest' | 'green' | 'yellow' | 'red' | 'unplugged';
@@ -14,7 +14,7 @@ export function morningScene(): MorningScene {
   const r = S.g.results;
   if (!r) return 'green';
   if (r.ending === 'unplugged') return 'unplugged';
-  if ((r.bed === 1 || r.bed === 2) && S.g.morning?.talk && bedReady()) return 'chest';   // he came to bed (#626): asleep on his chest
+  if ((r.bed === 1 || r.bed === 2) && S.g.morning?.talk && bedPicsIn()) return 'chest';   // he came to bed (#626): asleep on his chest
   if (r.coming) return 'green';   // Coming, babe (#89): she fell asleep in your shirt, whatever her Mood
   return r.mood < T.MOOD_GREEN ? 'green' : r.mood < T.MOOD_RED ? 'yellow' : 'red';
 }

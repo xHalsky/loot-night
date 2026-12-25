@@ -9,6 +9,7 @@ import { S, N, initialState } from '../src/core/state';
 import { startNight } from '../src/systems/night';
 import { rulesFor } from '../src/systems/week';
 import { updateVisits, triggerVisitNow, comingBabe } from '../src/systems/visits';
+import { bedDebt } from '../src/systems/bedNight';
 import { eyesBusy } from '../src/systems/eyes';
 import { abilitiesLocked } from '../src/systems/battle';
 import { morningScene } from '../src/render/morningView';
@@ -66,7 +67,7 @@ n = night(4); n.mood = 80; n.apt.asleep = true; n.clock = 25 * 60 + 50; n.lastDe
 n.phase = 'battle'; const debt0 = S.g.sleepDebt; comingBabe();
 ok(S.g.screen === 'results' && S.g.results?.ending === 'sleep' && !!S.g.results?.coming, 'Coming, babe: the night ends like Sleep (even mid-battle)');
 ok(morningScene() === 'green' && !S.g.results?.goals.sweet, 'the green morning whatever her Mood; Sweet still goes by her Mood');
-ok(S.g.sleepDebt === Math.min(T.SLEEP_DEBT_MAX, debt0 + Math.ceil((Math.floor(25 * 60 + 50) - T.BEDTIME) / T.SLEEP_DEBT_STEP_MIN)), 'sleep debt as Sleep at that hour');
+ok(S.g.sleepDebt === Math.min(T.SLEEP_DEBT_MAX, debt0 + bedDebt(Math.ceil((Math.floor(25 * 60 + 50) - T.BEDTIME) / T.SLEEP_DEBT_STEP_MIN), 2)), 'sleep debt as Sleep at that hour');
 // weekdays: none
 n = night(2); n.threat = 999; n.lastDemand = -99; let any = false; for (let i = 0; i < 600; i++) { updateVisits(1); if (n.visit.kind === 'tease' && n.visit.stage !== 'idle') any = true; } ok(!any, 'Wednesday: never a tease');
 console.log(fails ? `${fails} FAILED` : 'PASS');

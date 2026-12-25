@@ -1754,7 +1754,7 @@ function drawRub(): boolean {
   teaseCanvas.style.cursor = r.mode === 'play' ? 'none' : 'default'; teaseCtx.drawImage(PK.massage(v), 0, 0); return true;
 }
 const bedLiveNow = () => bedReady() && (!navigator.webdriver || !!(window as unknown as { __lnBed?: boolean }).__lnBed);   // under automation only when a test asks
-setBedLive(bedLiveNow);
+setBedLive(bedLiveNow, bedReady);
 // The bed ladder (#625; systems/bedLadder.ts): on the same layer, over whatever the night ended on.
 let bedWas = false, bedLine = '', bedClock = 0;
 function drawBed(): boolean {

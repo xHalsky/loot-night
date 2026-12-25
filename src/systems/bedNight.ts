@@ -8,9 +8,11 @@ import { textIn } from './texts';
 import { tutCur } from './tutorial';
 import { rubQuiet } from './massageweek';
 
-let live: () => boolean = () => false;
+let live: () => boolean = () => false, pics: () => boolean = () => false;
 /** The browser: the scenes' pictures are in and the scene will play (main.ts), so the night's last sound waits for its end. */
-export const setBedLive = (f: () => boolean) => { live = f; };
+export const setBedLive = (f: () => boolean, p: () => boolean) => { live = f; pics = p; };
+/** The pictures are in the build (a release has none: no scene, the mornings as they were; the pay stays). */
+export const bedPicsIn = () => pics();
 export const bedLive = () => live();
 
 const weekend = (day: number) => day % 7 >= 5;
