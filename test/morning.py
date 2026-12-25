@@ -1,6 +1,6 @@
 # The night's end (V10, #75, #205; grid doc 7h, docs/design/night.md): four nights, ended four ways (logged off with
-# her happy, dawn with her yellow, dawn with her red, unplugged), each through the night's results (her plum window
-# over the night sky: a key in its first moment does nothing, then its pink button or Enter goes on) to the renderer's
+# her happy, dawn with her yellow, dawn with her red, unplugged), each but the plug's through the night's end (#643: her plum
+# window over a picture; a key in its first moment does nothing, then its pink button or Enter goes on) to the renderer's
 # morning: her CG, the caption, the summary with the night's numbers and the stars' rewards. The pink button, Enter
 # and Esc start the next night.
 # Screenshots test/shots/morning_*.png and a sheet test/shots/morning_sheet.png next to stills 040 to 043.
@@ -34,26 +34,27 @@ async def main():
             await ev("g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map'); n.phoneScript=[]; n.visit.nextAt=1e9; 0")
             await ev(js)
             if act: await go(act)
-            for _ in range(60):
-                if await ev("g.screen") == 'results': break
+            for _ in range(200):
+                if scene == 'unplugged': await pg.mouse.click(640, 360)
+                if await ev("g.screen") in ('results', 'morning'): break
                 await pg.wait_for_timeout(50)
-            check(await ev("g.screen") == 'results', f'{scene}: the night ends ({await ev("g.results && g.results.ending")})')
-            if scene == 'green': await ev("g.results.goals={deep:true, unseen:true, sweet:true, target:g.results.goals.target}; 0")   # every star, to see every reward
-            shown = await pg.evaluate("()=>document.getElementById('morningArea').style.display")
-            check(shown == 'block' and not await pg.evaluate("()=>document.getElementById('screens').innerHTML.trim()"), f'{scene}: the results are the renderer\'s, no DOM card')
-            if k == 0:
-                await pg.keyboard.press('Enter'); await pg.wait_for_timeout(100)
-                check(await ev("g.screen") == 'results', f'{scene}: a key in the results\' first moment does nothing')
-            await pg.wait_for_timeout(1400)
-            path = f'test/shots/results_{scene}.png'; await pg.screenshot(path=path); shots.append(('results ' + scene, path))
-            if nxt == 'button':   # the results' pink button: scan its row for the pointer cursor
-                spot = None
-                for yy in range(200, 340, 3):
-                    await pg.mouse.move(2 * 450, 2 * yy)
-                    if await pg.evaluate("()=>document.getElementById('morningArea').style.cursor") == 'pointer': spot = (2 * 450, 2 * yy); break
-                check(spot is not None, f'{scene}: the results\' pink button is there')
-                if spot: await pg.mouse.click(*spot)
-            else: await pg.keyboard.press('Enter')
+            if scene == 'unplugged': check(await ev("g.screen") == 'morning', 'unplugged: straight to its morning')
+            else:
+                check(await ev("g.screen") == 'results', f'{scene}: the night ends ({await ev("g.results && g.results.ending")})')
+                if scene == 'green': await ev("g.results.goals={deep:true, unseen:true, sweet:true, target:g.results.goals.target}; 0")   # every star, to see every reward
+                shown = await pg.evaluate("()=>document.getElementById('morningArea').style.display")
+                check(shown == 'block' and not await pg.evaluate("()=>document.getElementById('screens').innerHTML.trim()"), f'{scene}: the results are the renderer\'s, no DOM card')
+                if k == 0:
+                    await pg.keyboard.press('Enter'); await pg.wait_for_timeout(100)
+                    check(await ev("g.screen") == 'results', f'{scene}: a key in the results\' first moment does nothing')
+                await pg.wait_for_timeout(1400)
+                path = f'test/shots/results_{scene}.png'; await pg.screenshot(path=path); shots.append(('results ' + scene, path))
+                if nxt == 'button':   # the results' pink button: scan its row for the pointer cursor
+                    h = next(q for q in await ev('L.resultsHits()') if q['act'] == 'morning'); spot = (2 * (h['x'] + 40), 2 * (h['y'] + 9)); await pg.mouse.move(*spot); await pg.wait_for_timeout(80)
+                    if await pg.evaluate("()=>document.getElementById('morningArea').style.cursor") != 'pointer': spot = None
+                    check(spot is not None, f'{scene}: the results\' pink button is there')
+                    if spot: await pg.mouse.click(*spot)
+                else: await pg.keyboard.press('Enter')
             await pg.wait_for_timeout(400)
             shown = await pg.evaluate("()=>document.getElementById('morningArea').style.display")
             check(await ev("g.screen") == 'morning' and shown == 'block', f'{scene}: the morning is the renderer\'s')
@@ -62,10 +63,8 @@ async def main():
                 await pg.mouse.move(2 * 540, 2 * 300); await pg.wait_for_timeout(50)
                 hit = await pg.evaluate("()=>document.getElementById('morningArea').style.cursor")
                 # find the pink button: scan the summary's column for the pointer cursor
-                spot = None
-                for yy in range(200, 352, 3):
-                    await pg.mouse.move(2 * 536, 2 * yy)
-                    if await pg.evaluate("()=>document.getElementById('morningArea').style.cursor") == 'pointer': spot = (2 * 536, 2 * yy); break
+                h = next(q for q in await ev('L.resultsHits()') if q['act'] == 'startNight'); spot = (2 * (h['x'] + 40), 2 * (h['y'] + 9)); await pg.mouse.move(*spot); await pg.wait_for_timeout(80)
+                if await pg.evaluate("()=>document.getElementById('morningArea').style.cursor") != 'pointer': spot = None
                 check(spot is not None, f'{scene}: the pink button is there')
                 if spot:
                     path = f'test/shots/morning_{scene}_hover.png'; await pg.screenshot(path=path, clip={'x': 870, 'y': spot[1] - 30, 'width': 400, 'height': 60}); shots.append((scene + '_hover', path))

@@ -616,7 +616,7 @@ const actions: Record<string, (arg: string) => void> = {
   startNight: () => { if (S.g.screen === 'morning' && relicWaits()) return; if (cliffDue()) { cliffStart(); return; } beginNight(); },   // the first Sunday's morning button plays the cliffhanger first (#312)
   cliffPress: () => { cliffPress(); },
   cliffEnd: () => { cliffEnd(); },
-  morning: () => toMorning(),
+  morning: () => { if (S.g.screen === 'results') toMorning(); },
   tapHard: a => { const r = S.g.results; if (r) { r.hard = Number(a); plog('tap', { q: 'hard', v: r.hard }); } },   // the results' two taps (#275)
   tapNext: a => { const r = S.g.results; if (r) { r.again = a === 'no' ? 'no' : 'yes'; plog('tap', { q: 'next', v: r.again }); } },
   exportLog: () => plogExport(),

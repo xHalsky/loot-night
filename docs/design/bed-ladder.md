@@ -24,7 +24,7 @@ He comes to bed with Sleep, with "Coming, babe", or when Monday ends by itself a
 | 2, late | after that, until 03:00 | the duvet | half the sleep debt of this night, rounded up (`BED_LATE_DEBT`) |
 | 3, very late | after 03:00 | she mumbles | as before |
 
-- The run is settled and the pay booked first. Then the scene, the night's results, the morning.
+- The run is settled and the pay booked first. Then the scene; its last picture, her asleep, stays up and the night's end comes in beside her (#643, [night.md](night.md)); then the morning.
 - It pays for coming to bed, not for the scene: Esc pays the same.
 - Her Mood red: she is on the couch, no scene and no pay. "Coming, babe" is always good.
 - Unplugged, dawn, and out cold after the 4th can: none, as before.

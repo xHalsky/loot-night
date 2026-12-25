@@ -3,6 +3,17 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.452.0 (2026-12-26)
+
+**The night's end in the morning's look, one question a screen** (#643). A sheet of numbers stood between two pictures of her, and both screens told the stars, the debt and the rewards.
+
+- **The night's end: how did I do?** A small window with the three stars and why each came or not, the deepest floor and the run that was still going. In bed it comes in beside her: she stays asleep there from the bed scene, with no fade and no dark frame. With her Mood red it is the couch, at dawn or out cold the night sky.
+- **The morning: what did I get?** The money, one line on sleep debt, and the photos for the stars. The chest's photo names its item. No star list, no best stars. The photos are never over her face; on the red morning a third one was.
+- **Unplugged** has no night's end: the blackout, then its morning, which says what the plug took and asks the playtest's two questions.
+- Enter, Space, Esc and the button all go on; a held key doesn't. A release build shows the sky, and a row for each reward whose photo it doesn't have.
+- No rule, reward, debt or save changed: the sims are byte for byte the same.
+- `test/plog.py` and `test/cliff.py` had failed since her plug picture waits for a press (0.417.0). Fixed.
+
 ## 0.451.2 (2026-12-25)
 
 **The yellow morning has a new picture** (#642). The caption said "Back turned. Her phone is still lit.", but in the picture she faced him and the phone was dark.

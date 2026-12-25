@@ -40,12 +40,13 @@ async def main():
         check(len(lines) >= 3 and all('e' in l for l in lines), f'Export log downloads the log ({len(lines)} lines, {d.suggested_filename})')
         check(await ev("g.paused"), 'the pause card stays up after the export')
         await ev("g.paused = false; 0")
-        # the night ends (unplugged): the results show the two taps; a tap sets and logs it
+        # the night ends (unplugged): straight to its morning, which has the two taps that night (#643); a tap sets and logs it
         await ev("g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map'); n.phoneScript=[]; n.visit.nextAt=1e9; g.realLifeOff = false; n.mood=100; 0")
-        for _ in range(80):
-            if await ev("g.screen") == 'results': break
+        await pg.wait_for_timeout(2500); await pg.keyboard.press('Space')   # her picture waits for a press (0.417.0), then the dark
+        for _ in range(200):
+            if await ev("g.screen") == 'morning': break
             await pg.wait_for_timeout(50)
-        check(await ev("g.screen") == 'results', 'the night ended')
+        check(await ev("g.screen") == 'morning', 'the night ended')
         await pg.wait_for_timeout(1600)
         await pg.screenshot(path='test/shots/plog_results.png')
         hits = await pg.evaluate("()=>window.__lootnight.resultsHits().filter(h => h.act === 'tapHard' || h.act === 'tapNext').map(h => [h.act, h.arg, h.x, h.y, h.w, h.h])")
@@ -57,7 +58,7 @@ async def main():
         check(await ev("g.results.hard") == 4 and await ev("g.results.again") == 'yes', 'the taps set how hard (4) and the next night (yes)')
         taps = await ev("L.plog.lines().filter(l => l.e === 'tap')")
         check([t['q'] for t in taps] == ['hard', 'next'] and taps[0]['v'] == 4 and taps[1]['v'] == 'yes', f'both taps are logged: {taps}')
-        check(await ev("g.screen") == 'results', 'a tap does not leave the results')
+        check(await ev("g.screen") == 'morning', 'a tap does not leave the morning')
         names = await ev("[...new Set(L.plog.lines().map(l => l.e))]")
         check('night_end' in names and 'unplug' in names and 'bal' in names, f'the night end is logged: {names}')
         await pg.screenshot(path='test/shots/plog_results_tapped.png')

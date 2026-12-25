@@ -73,7 +73,7 @@ async def main():
             for _ in range(100):
                 if await ev("g.screen") != 'night': break
                 await P.wait(40)
-            check(await ev("g.screen") == 'results', f'x{k} then the results ({await ev("g.screen")})'); await P.wait(900); await grab('the results')
+            check(await ev("g.screen") == 'morning', f'x{k} then the morning ({await ev("g.screen")})'); await P.wait(900); await grab('the morning')
             sheet(tiles, f'{OUT}/after_x{k}.png', 4); check(not P.errs, f'x{k} no page errors {P.errs[:2]}'); await pg.close()
         await b.close()
     print('PASS' if not fails else f'{len(fails)} FAILED'); sys.exit(1 if fails else 0)

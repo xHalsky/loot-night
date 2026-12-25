@@ -93,12 +93,12 @@ async def main(k):
         im = Image.open(shots[-1][1]).convert('L').resize((640, 360), Image.NEAREST); lit = lambda b: int((np.asarray(im.crop(b)) > 60).sum()) / ((b[2] - b[0]) * (b[3] - b[1]))
         check(lit((165, 130, 280, 175)) > 0.02 and lit((440, 262, 632, 350)) < 0.01, f'the dark with the phone up: the phone is lit, the desk is not ({lit((165, 130, 280, 175)):.3f}, {lit((440, 262, 632, 350)):.3f})')
         await ev("n.preMenu=null; n.monitorOff=0; 0"); await pg.wait_for_timeout(400)
-        # the plug: her picture, a click, the blackout (no key and no click does anything), then the results
+        # the plug: her picture, a click, the blackout (no key and no click does anything), then the morning
         await ev("n.mood=100; 0"); await wait_up(); c = await up(); check(c['pic'] == 'unplugged_cord' and c['line'] == 'Oops.', f"the plug: {c['pic']} \"{c['line']}\""); await pg.wait_for_timeout(1000); await pg.mouse.click(320 * k, 180 * k); await pg.wait_for_timeout(900)
         st = "JSON.stringify([g.paused, n.monitor, !!n.switching, !!n.game, n.preMenu, g.screen])"; s0 = await ev(st)
         for key in ('Tab', 'Escape', 'g', '1', ' '): await pg.keyboard.press(key)
         await pg.mouse.click(150 * k, 300 * k); await pg.wait_for_timeout(200); check(await ev(st) == s0 and '"night"' in s0, f'the blackout: nothing answers ({s0})'); await shot('plug')
-        await ev('g.paused=true; 0'); await pg.wait_for_timeout(3600); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); check(not await ev('g.paused'), 'a pause over the blackout can be left (#597)'); await pg.wait_for_timeout(400); check(await ev('g.screen') == 'results', 'then the results')
+        await ev('g.paused=true; 0'); await pg.wait_for_timeout(3600); await pg.keyboard.press('Escape'); await pg.wait_for_timeout(200); check(not await ev('g.paused'), 'a pause over the blackout can be left (#597)'); await pg.wait_for_timeout(400); check(await ev('g.screen') == 'morning', 'then the morning (#643)')
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))
         await b.close()
     # the sheet: each held screen next to its still (stills are 640 x 360: shown at 2x)

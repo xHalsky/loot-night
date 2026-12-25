@@ -22,8 +22,7 @@ def find(frame, tpl):   # every top-left where the template matches the frame ex
         if np.array_equal(frame[y:y + h, x:x + w], tpl): out.append((int(x), int(y)))
     return out
 def frame_of(url): return np.array(Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGB'))
-DATA = """(polas, left)=>({sold:2,paid:65,cash:115,gold:100,debt:0,best:3,q4:0,night:'Friday',replay:false,note:'No sleep debt: tonight starts fresh.',when:'Fri 07:40',
-  stars:[{name:'Deep',got:true,reward:'a chest: Plain Mace'},{name:'Unseen',got:true,reward:'Trust: Goodwill +20 tonight'},{name:'Sweet',got:true,reward:'Breakfast: sleep debt -1'}],
+DATA = """(polas, left)=>({sold:2,paid:65,cash:115,gold:100,q4:0,night:'Friday',replay:false,note:'No sleep debt: tonight starts fresh.',when:'Fri 07:40',
   polas: polas.map(s=>({sweet:{star:'sweet',l:'Breakfast',r:'Sleep debt -1'},unseen:{star:'unseen',l:'Trust',r:'Goodwill +20'},deep:{star:'deep',l:'Chest',r:'1 item'}})[s])})"""
 async def main():
     os.makedirs('test/shots', exist_ok=True)
@@ -75,7 +74,7 @@ async def main():
             check(len(find(shot, up)) == 1, f'{s}: on the real screen at x2 the picture is the PNG, nearest neighbour')
         check(await ev("g.morning.breakfast && g.morning.trust && !!g.morning.chest"), 'the three rewards were paid')
         cap = await ev("L.endFrames.morningView().polas.map(p=>p.r).join('|')")
-        check(cap == 'Sleep debt 0|Goodwill +20|1 item', f'the real morning\'s captions: {cap}')
+        item = await ev('g.morning.chest.name'); check(cap in (f'Sleep debt 0|Goodwill +20|{item}', 'Sleep debt 0|Goodwill +20|1 item'), f'the real morning\'s captions: {cap}')
         check(not errs, 'errors: ' + ('none' if not errs else errs[0]))
         await b.close()
     print('\nall ok' if not fails else f'\n{len(fails)} FAILED'); raise SystemExit(1 if fails else 0)

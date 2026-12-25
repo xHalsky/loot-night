@@ -38,7 +38,7 @@ the night, the step); the player is told nothing. Checked first: no tooltip or p
   weekday keeps its own visits, dog and boys; she goes to bed every night (`WEEK_TWO_BED` 00:00 on weeknights, 01:00 on
   the weekend); Monday runs to dawn.
 - **The night's name** is everywhere: the feed's 20:00 line, the phone's date and her chat's separators,
-  the results ("TUESDAY · RESULTS"), the morning ("Tue 07:40", "Start Tuesday night"; after the plug UNPLUGGED, what
+  the night's end ("Tuesday night"), the morning ("Tue 07:40", "Start Tuesday night"; after the plug UNPLUGGED, what
   it cost and "Tuesday, again"), the title ("Continue · Tuesday", read from the save).
 - **The boys at 20:00** (grid doc 7m; `data/voice.ts`): every night of week one the phone rises into your hand while
   the night waits, at The Boys' chat. The boys are **Billy, Mike and Lance** (#102, #109; their characters are Hudzor,
@@ -201,29 +201,25 @@ before dawn and when Mood reaches red ([dungeon.md](dungeon.md), runs).
 
 The RPG keeps its own record: the deepest floor ever reached, which raises the next night's Deep target.
 
-**The night's end: the results and the morning, one pair in her PC-98 look** (#205; `render/page/nightend.js`,
-`render/resultsView.ts`). The night is her plum window over a night sky; the morning is her beige paper over the bed
-CG. They share one grammar: a pink name tab with a heart over the window ("Monday night", "Tuesday morning"), a head
-line, sections with a heart bullet in rose (SO CLOSE, LAST NIGHT, THIS MORNING), the stars as medallions (earned: a
-gold star on a rose disc in a gold ring; missed: the star's outline on a dark disc), status rows with dotted leaders
-(dating-sim parameters), and her pink button with a ▶.
+**The night's end and the morning: one question each** (0.452.0, #643; spec `claude/loot-night-night-end.md`; `render/page/nightend.js`, `render/resultsView.ts`, `render/page/morning.js`, `render/morningView.ts`). The night's end answers "how did
+I do?", the morning "what did I get?"; nothing is said twice. Both are her PC-98 windows, 192 wide in the same place, and share one grammar (#205): a pink name tab with a heart ("Monday night", "Tuesday morning"), a head line, sections with a heart
+bullet in rose, the stars as medallions (earned: a gold star on a rose disc in a gold ring; missed: the star's outline on a dark disc), status rows with dotted leaders, and her pink button with a ▶.
 
-**Results screen.** Full frame: a night sky (void dithering into plum toward the town's glow, still stars, a few that
-twinkle, a crescent moon) and her plum window centred on it, 404 wide, as tall as it needs. The head line says how the
-night ended ("01:00. Bedtime, you log off.", "Logged off at 00:42.", "00:40. Coming, babe.", "Dawn. The sun is up, and
-so are you.", "Unplugged." in crimson), a line under it the count ("2 of 3 stars tonight."; unplugged: "She pulled the
-plug. Half the bag is gone. Tuesday, again."). Three cards, one per star: the medallion, the name in the head face,
-what it asked ("reach floor 3", "never caught", "she ends not furious") and what it pays in the morning ("a chest",
-"her trust", "breakfast") or "missed". The medallions land one by one (from 0.35 s, 0.3 s apart: a swell to 1.3 and
-back), each earned one with a soft bell a step higher (`sfx.star`) and twinkles round it after. Then the numbers:
-Deepest floor and Record ("4, new!" in gold), She ended (her mood's word in its colour: happy, a bit grumpy,
-really upset), Sleep debt before > after (from Tuesday, crimson when it grew); SO CLOSE with the near misses ("Deep: N
-floors short of tonight's target", Sweet's Mood short, Unseen's catches, the run the night ended, the cheapest city
-building with the gold and Souls still missing); AT THE APPRAISER with the unknown items as ? chips; the sleep-debt
-rule when the debt grew. **Two one-tap questions for the playtest** (#275, G1 and G2 of `balance-targets.md`): "How hard was
-that?" (5 chips, 1 easy to 5 hard) and "Play the next night?" (Yes, No), in the window's own look; a tap picks the chip, a second
-tap changes it, neither is needed to go on, both go to the playtest log (`tap`; docs/design/tech.md). Her pink "Next morning" button; Enter, Space or Esc too, after `RESULTS_KEY_GUARD_SEC`
-(0.8 s), so a key held as the night ended doesn't skip it.
+**The night's end.** A small plum window beside a picture (`resultsPic`):
+
+| The night ended | Behind it | The window |
+|---|---|---|
+| in bed, all three rungs, and "Coming, babe" | `night_asleep`, in the bed scene's own frame | right (x 440, y 22) |
+| Sleep with her Mood red | `morning_red`, the couch | left (x 8) |
+| dawn, or out cold at the desk | the night sky (void dithering into plum, stars, a crescent moon) | the middle |
+| unplugged | no night's end: the blackout, then straight to its morning | |
+| its picture is missing (a release build) | the night sky | the middle |
+
+The bed scene runs straight into it: her asleep doesn't fade, move or change, the window appears beside her in the same frame; Esc in the scene cuts to that picture. In it: the head line ("Logged off", "Bedtime", "Coming, babe", "Dawn", "Out cold") and the
+clock; the three stars one under the other, each with why ("floor 9, you needed 3", "caught twice", "she went to bed upset"), landing one by one (from 0.35 s, 0.3 s apart: a swell to 1.3 and back), each earned one with a soft bell a step higher (`sfx.star`)
+and twinkles; TONIGHT with the deepest floor (", new record!" in gold) and the run that was still going ("Banked at bedtime", or "Run lost" in crimson at dawn; none, no row). **Two one-tap questions for the playtest** (#275, G1 and G2 of
+`balance-targets.md`): "How hard was that?" (1 easy to 5 hard) and "Play the next night?"; a tap picks, a second tap changes it, neither is needed, both go to the log (`tap`; tech.md). Her pink "Next morning"; Enter, Space or Esc too, after
+`RESULTS_KEY_GUARD_SEC` (0.8 s), so a key held as the night ended doesn't skip it. Gone since #643: the star rewards, "She ended", the sleep debt and its rule, SO CLOSE, AT THE APPRAISER, the "x of 3 stars" line (`nearMisses` is still computed: the sims print it).
 
 **Morning screen** (grid doc 7h). A PC-98 dating-sim CG of her asleep over the whole frame, in her panel's 16 colours,
 drawn flat in 2D with her likeness (her face, long black hair with its cool sheen, pointed bangs, blush, the pink
@@ -236,12 +232,10 @@ duvet with a pout, the TV the only light; unplugged, the empty bed in grey light
 back on her side, her clip in the dent of her pillow and a note with a heart on yours. What matters stays left of
 x 430 and above y 320 (the summary and the caption). Drawn by `tools/morning2d/` (`scenes.py --bake` writes
 `morning_img.js`). The caption
-in a night-plum window at the bottom; the summary in her beige paper window on the right (#205, the results' pair):
-the pink tab with the day ("Tuesday morning"; a replay "Tuesday, again"), the head line by how the night ended ("Good
-morning", "Morning", "Rough morning"; "Unplugged" in crimson) and the time, LAST NIGHT's three stars as small
-medallions with the reward each paid or "missed", THIS MORNING's status rows (Wallet, Gold, Sold overnight, Excel pay
-([desk.md](desk.md)), Sleep debt, Best stars), the sleep-debt line, and her pink button for the next night (Enter and
-Esc too). **Playtest builds show AI placeholder pictures** (0.207.0; her two selfies and the towel moment have theirs too: her.md): `morning_green`, `morning_yellow`, `morning_red` and
+in a night-plum window at the bottom; the summary in her beige paper window on the right: the pink tab with the day ("Tuesday morning"; a replay "Tuesday, again"), the head line by how the night ended ("Good morning", "Morning", "Rough
+morning"; "Unplugged" in crimson) and the time, THIS MORNING's status rows (Wallet, Gold, Sold overnight, Excel pay ([desk.md](desk.md))), one line on sleep debt ("You were up past 01:00. Sleep debt 3: tonight starts at Tiredness 19." or "No sleep debt:
+tonight starts fresh."), and her pink button for the next night (Enter and Esc too). What the stars paid is their photos (below). **Unplugged** has no night's end, so its summary also has SHE PULLED THE PLUG, "Run lost" with what the run held, and the
+playtest's two questions; its keys wait the same 0.8 s. **Playtest builds show AI placeholder pictures** (0.207.0; her two selfies and the towel moment have theirs too: her.md): `morning_green`, `morning_yellow`, `morning_red` and
 `morning_unplugged` in `src/assets/scenes/placeholder/`, 640 x 360, drawn 1:1 in their own colours, wired in
 `src/data/sceneArt.ts` (`MORNING_ART`: which picture each ending shows and which side its summary sits on). The red one's
 couch fills the right, so its summary sits on the LEFT (x 8, a field of its entry, not a special case in code); the other
@@ -259,14 +253,12 @@ the RPG star pays in loot.
 - **A polaroid per earned star** (0.224.0): the morning shows each earned star's reward as a photo, 100 x 66 in a moon frame
   with a caption strip: the reward's name on the left, its effect on the right. Sweet: "Breakfast" and "Sleep debt -1" ("Sleep
   debt 0" when the night left no debt to take; the polaroid still shows). Unseen: "Trust" and "Goodwill +20". Deep: "Chest" and
-  "1 item". A star not earned shows none. The pictures are AI placeholders for the playtests (`star_breakfast`, `star_trust`,
+  the item's name if the strip has room, else "1 item"; with a full bag "comes tonight". A star not earned shows none. The pictures are AI placeholders for the playtests (`star_breakfast`, `star_trust`,
   `star_chest`; her at the stove, her at the bedroom door with a mug, the glowing chest), each in **its own 24 colours**, taken from
   the picture and drawn 1:1: picture colours stay inside the picture, as with the Goblin Fuel can and the sponsor badge. Paweł
   repaints them; the release does not carry them. Without its picture Sweet shows the code-drawn Breakfast photo, Trust and Deep
-  show no polaroid (the summary still names the reward). Layout: with the summary on the right (every morning but red) the first
-  earned photo sits under the summary, the others beside it toward the picture, above the caption strip, in the order Sweet,
-  Unseen, Deep outward from the summary; on the red morning (summary on the left, and Sweet never pays) they sit in a row beside
-  the summary. Decision: captions state the effect, not a mood line (the old "in your shirt" is gone).
+  show no polaroid and get a row in the summary instead ("Trust ... Goodwill +20"). Layout (#643): one row that never follows the summary's height, its top at y 234, above the caption (y 256 on his chest, where there is no caption), in the
+  order Sweet, Unseen, Deep outward from the summary, the first under it; on the red morning (summary on the left) two beside it and a third past her pillow. Never over her face. Decision: captions state the effect, not a mood line (the old "in your shirt" is gone).
 `S.g.carry` holds Trust and a waiting chest for the next night (saved).
 
 **The end of week one: the cliffhanger** (#312, 0.217.0; spec `claude/loot-night-biomes.md` section 1). Once per save, after the
@@ -606,7 +598,7 @@ happening.
   would have been wrong), HR's mail "Your pay is up 25%.", the morning "Excel pay: +$N", the Silent keys "Excel makes
   half the Noise.". New tooltips: **Hustle** (its chip; Excel's status bar, Windows 98 style: "Fresh at the desk: pay
   x3, fading over 15 s."), **Flow** (the dungeon's corner and the floor map), **Souls** (the panels' footer counter),
-  **sleep debt** (the results card: its row only from Tuesday, a line under it with the rule), the **battery** (the
+  **sleep debt** (one line in the morning since 0.452.0; before it the results card's row), the **battery** (the
   phone's tooltip on the desk), the **Witching Hour** (the clock's tooltip from Friday, before 01:00: the boys say it
   at 20:00). The sweep (every player-facing string, `/tmp/tools/strings.py`) and where each word first appears is on
   #196.
@@ -896,6 +888,10 @@ happening.
   (the player never sees a Mood number); "Good morning", "Morning", "Rough morning" by ending; the key guard. Rejected:
   the Tonight sticky note and an Age of Judgment session card (Paweł picked her PC-98 window); a portrait of her on the
   results (no neutral portrait exists yet: the caught faces are angry, and her art is Paweł's).
+- **One question a screen** (0.452.0, #643; Paweł, 2026-12-25: both screens stay, the night's end takes the morning's look, the mock approved). A sheet of numbers between two pictures of her felt out of place, and both screens told the stars, the debt and the
+  rewards. The design chat's calls: her asleep stays up from the bed scene and the stars land beside her; a reason under every star; the rewards only as photos; the two playtest questions on the unplugged morning, or they would be lost on the nights that
+  went wrong. My calls: a missed star's name in lilac (purple on plum could not be read); "Run banked" when he is out cold; the night's end jingle goes with its screen, so unplugged has none; a third photo on the red morning past her pillow. Rejected: one merged
+  morning screen; stars with no window. On the red night the couch comes twice in a row: known.
 - **The mornings drawn flat, with her face** (0.138.0, #208; Paweł: "make them just 2d (not faux 3d like what we
   have), use the likeness of the GF"). The 3D CGs showed her face down with only her hair and clip on the pillow, so
   the one moment built around her never showed her. Now they are drawn like her other windows: flat shapes in her 16

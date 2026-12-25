@@ -28,7 +28,7 @@ async def main():
         quiet = "g.tipsSeen.push('coach:loot','coach:steps','coach:door','coach:phone','coach:windup','coach:headset','map'); n.phoneScript=[]; n.visit.nextAt=1e9; 0"
         await ev(quiet)
         # an unplugged Sunday: no cliffhanger, the same night again
-        await ev("n.mood = 100; 0"); await until("g.screen === 'results'")
+        await ev("n.mood = 100; 0"); await pg.wait_for_timeout(2500); await pg.keyboard.press('Space'); await until("g.screen === 'morning'")
         check(await ev("g.results.ending") == 'unplugged' and await ev("g.weekOne") is None, 'an unplugged Sunday does not set it')
         await go('morning'); await pg.wait_for_timeout(300)
         check(await ev("g.screen") == 'morning' and await ev("L.endFrames.morningView().next") is None, "its morning's button is the usual one")
