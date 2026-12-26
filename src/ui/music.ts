@@ -52,8 +52,8 @@ export function aojHidden(): boolean {
   return g.screen === 'night' && !!n && (n.monitor === 'excel' || n.switching?.to === 'excel' || (n.monitorOff > 0 && !n.unplugged) || plugDark());   // the monitor off (her 3rd catch) or the PC (the plug): its sound with it
 }
 
-/** He is out of the room (#648, Paweł): his hands on her feet, her wine, the towel, the waiting scenes, bringing her something. Charging the phone is in the room. Back in it with the desk's picture. */
-export const outOfRoom = () => S.g.screen === 'night' && !!S.g.night && (withHer() || !!S.g.night.pre?.withHer);
+/** He is out of the room (#648, Paweł): his hands on her feet, her wine, the towel, the waiting scenes, bringing her something, the cuddle on the couch (#650). Charging the phone is in the room. Back in it with the desk's picture. */
+export const outOfRoom = () => S.g.screen === 'night' && !!S.g.night && (withHer() || !!S.g.night.pre?.withHer || S.g.night.game?.kind === 'cuddle');
 
 /** Every frame. */
 export function updateMusic() {

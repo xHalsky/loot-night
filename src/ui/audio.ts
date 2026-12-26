@@ -771,7 +771,7 @@ export const sfx = {
   canOnDesk() { if (play('fuel_can_desk')) return; play('tin', { vol: 0.25, jitter: 0.05 }) || tone(1400, 0.04, 'triangle', 0.1); tone(140, 0.06, 'sine', 0.2, 0, 90); },
   monClick() { tone(1900, 0.012, 'square', 0.05); tone(95, 0.12, 'sine', 0.05, 0.01, 60); noise(0.03, 0.03, 2500, 0.005); },
   lick() { noise(0.08, 0.1, 1800); },
-  kiss() { tone(1600, 0.05, 'sine', 0.12); noise(0.05, 0.08, 4000, 0.02); },
+  kiss() { tone(1600, 0.05, 'sine', 0.12, 0, undefined, 'loud'); noise(0.05, 0.08, 4000, 0.02, 'loud'); },   // hers, not the PC's: heard as he comes back from the couch (#650)
   plug() { tone(300, 0.04, 'square', 0.15); tone(1200, 0.03, 'square', 0.1, 0.04); },
   buzz() { tone(110, 0.25, 'sawtooth', 0.12, 0); tone(110, 0.25, 'sawtooth', 0.12, 0.35); },
   flip() { noise(0.12, 0.15, 1200); tone(240, 0.06, 'square', 0.08, 0.1); },

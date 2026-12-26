@@ -3,6 +3,13 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.453.4 (2026-12-26)
+
+**The PC is silent in the cuddle on the couch too** (#650, Paweł). It is out of the room like the massage and the bath, but was not on that list.
+
+- Nothing from the PC while he is with her; it comes back as he sits down again. Her kiss at the end is heard.
+- Sound only: the seeded sims are byte for byte the same.
+
 ## 0.453.3 (2026-12-26)
 
 **Out of the room the PC is silent, and rubbing makes no sound** (#648).

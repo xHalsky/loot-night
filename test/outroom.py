@@ -9,6 +9,7 @@ GO = "([a,arg])=>{const e=document.createElement('button'); e.dataset.act=a; if(
 SCENES = {   # how he leaves, and how he is back
   'the massage': ("L.rub.start('bed', false); L.rub.now().mode = 'play'; 0", "n.rub = null; 0"), 'the wine and the bath': ("L.rub.start('bath', false); 0", "n.rub = null; 0"), 'the towel': ("L.towel.start(false); 0", "n.towel = null; 0"),
   'a waiting scene': ("L.hands.start('lotion'); 0", "n.hand = null; 0"), 'fetching her wine': ("n.pre = { id: 'wine', stage: 'doing', t: 99, max: 99, away: true, withHer: true, mult: 1, outcome: 'ok' }; n.action = 'pre'; 0", "n.pre = null; n.action = 'none'; 0"),
+  'the cuddle on the couch': ("Object.assign(n.visit, { stage: 'in', kind: 'cuddle', result: 'cuddling', t: 99 }); n.game = { kind: 'cuddle', t: 99, max: 99, warmth: .5, mx: 0, my: 0, lastMx: 0, lastMy: 0, jerk: 0 }; n.action = 'miniGame'; 0", "n.game = null; n.action = 'none'; n.visit.stage = 'idle'; 0"),
 }
 async def main():
     async with async_playwright() as p:

@@ -16,7 +16,7 @@ Spec: `claude/loot-night-massage.md` in the claude.ai Project. The approved refe
 - After 4.5 s of cold rubbing she says where: "Higher.", "Other foot."
 - The third spot: the long stretch, "Mm. Five more minutes...", asleep, "dutch??".
 - 12 s without a touch: "Fine. Go play." The party falls: "Go. They need you." Esc leaves. Nothing is lost.
-- **Out of the room his PC is silent** (#648, Paweł, 2026-12-25; `outOfRoom` in `src/ui/music.ts`): the raid runs on by itself (`isAway`) and nothing of it is heard, nor the taskbar's chimes, the desk's music or the wipe's slam. It fades out as he leaves (`PC_AWAY_SEC`) and comes back with the desk's picture. The same for her wine, the towel, the waiting scenes and while he brings her something. Her word when the party falls, and the boys' buzz on his phone, stay.
+- **Out of the room his PC is silent** (#648, Paweł, 2026-12-25; `outOfRoom` in `src/ui/music.ts`): the raid runs on by itself (`isAway`) and nothing of it is heard, nor the taskbar's chimes, the desk's music or the wipe's slam. It fades out as he leaves (`PC_AWAY_SEC`) and comes back with the desk's picture. The same for her wine, the towel, the waiting scenes, the cuddle on the couch (#650, Paweł, 2026-12-26) and while he brings her something. Her word when the party falls, and the boys' buzz on his phone, stay.
 - **Rubbing makes no sound** (#648, Paweł, 2026-12-26, after five tries, his own recording among them: every one took away from the scene; don't propose another). Her voice, the cushion, the foam and the glass stay.
 - The flat holds meanwhile: no Noise, no visit.
 
