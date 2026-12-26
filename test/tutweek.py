@@ -59,7 +59,7 @@ class Night:
 
 async def fresh(b, day, banked):
     cx = await b.new_context(viewport={'width': 1280, 'height': 720})
-    pg = await cx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+    pg = await cx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append((str(e) + ' ' + (e.stack or ''))[:900]))
     seen = json.dumps({i: 9 for i in banked})
     await pg.add_init_script(f"window.__lnDay = {day}; window.__lnTutorials = true; localStorage.setItem('lootnight.prefs', JSON.stringify({{music:false, tutorial:{{seen:{seen}, shows:{{}}, off:false, v2:true}}}}))")
     await pg.goto(URL); await pg.wait_for_timeout(500)
@@ -385,4 +385,4 @@ async def main():
         await b.close()
     print('FAILED: ' + str(len(fails)) if fails else 'PASS')
     sys.exit(1 if fails else 0)
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())

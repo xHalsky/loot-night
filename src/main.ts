@@ -2147,7 +2147,7 @@ function tutRect(key: string, arg: string): R4 | null {
 /** A callout's lines, filled in for now: its words as picked when it showed (T5: a variant, its slots), then the old fills. */
 function tutLines(id: string): string[] {
   const n = N(), c = tutCur() ?? tutGhost(), body = c && c.id === id ? c.body : TUT[id].body, arg = c && c.id === id ? c.arg : '';
-  const fill = (s: string) => s.replace('{target}', targetLine(S.g.day ?? 0)).replace(/\{floor\}/g, String(n.deepTarget)).replace('{windup}', windupLine(arg)).replace('{keys}', keysLine(arg)).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
+  const fill = (s: string) => s.replace('{target}', targetLine(S.g.day ?? 0)).replace(/\{floor\}/g, String(n.deepTarget)).replace('{windup}', () => windupLine(arg)).replace('{keys}', () => keysLine(arg)).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
   return fill(body).split(' / ');
 }
 /** A do step's own thought (O5, §2): the box's top, in parentheses; none: only the gold strip. */
