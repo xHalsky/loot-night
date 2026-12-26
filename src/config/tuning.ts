@@ -935,8 +935,9 @@ export const T = {
   // The foot massage (claude/loot-night-massage.md §2, #621): the approved prototype's numbers, in the grid's pixels
   RUB_SPOT_PX: 16, RUB_WARM_PX: 55,       // a sore spot's reach; how far off she starts to feel it
   RUB_SEC: 3.1,                           // rubbing until one lets go
-  RUB_STILL_PX: 7, RUB_FAST_PX: 450, RUB_BRUSH_PX: 130,   // a second: slower is pressing, faster is scrubbing; over the skin without the button, this fast tickles
-  RUB_OW_SEC: 1.7,                        // pressed this long without moving: "Ow!", half of an unfinished spot is lost
+  RUB_HOLD_PX: 4, RUB_HOLD_SEC: 0.25,     // holding (#646): his pointer hasn't got further than this from where it was, for this long: he is pressing, not rubbing
+  RUB_OW_SEC: 0.8,                        // held in one place this long: "Ow!", half of an unfinished spot is lost (Paweł, 2026-12-25; it was 1.7)
+  RUB_STILL_PX: 7, RUB_FAST_PX: 450, RUB_BRUSH_PX: 130,   // a second: a press slower than this hasn't begun to rub; faster is scrubbing; over the skin without the button, this fast tickles
   RUB_TICKLE_SEC: 1, RUB_KICKS: 3,        // tickled this long: she kicks; this many times: the cushion (the foam in the bath)
   RUB_HINT_SEC: 4.5,                      // cold rubbing until she says where
   RUB_RING_PX: 12.5,                      // his pointer: a ring

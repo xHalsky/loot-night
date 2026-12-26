@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.453.1 (2026-12-26)
+
+**The massage: holding still hurts in under a second** (#646). Any drift counted as rubbing, so a pointer that wiggled one pixel never hurt her and freed a sore spot in 3.2 s.
+
+- Holding in one place, however it wiggles: "Ow!" at 0.8 s (it was 1.7), and the spot stops filling. Getting somewhere, however slow, never hurts, and frees a spot as fast as before.
+- What counts is where his pointer has been: more than 4 px from where it was within 0.25 s is rubbing.
+- The tickles, "too fast", the 3.1 s a spot, the half-spot loss, her lines and the ring are as they were. Of the 16 recorded hands only the two "ow" ones changed.
+- The seeded sims are the same: the bot always rubs in circles.
+
 ## 0.453.0 (2026-12-26)
 
 **Time stands still in town, for her too** (#644). The clock stopped in town whatever window was in front, so Excel opened from there was free; and her visits and Mood ran on while it stood, so a player who only looked at the town was unplugged at 20:00.

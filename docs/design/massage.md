@@ -11,7 +11,8 @@ Spec: `claude/loot-night-massage.md` in the claude.ai Project. The approved refe
 - She asks; a press goes to her. Then he holds the button and rubs.
 - Three sore spots, picked by its own dice: two on the soles, one on a toe, never close together, in the bedroom never all on one foot.
 - Near one her eyes close and she says "Close...". On it she melts, her toes curl and the pink ring fills in 3.1 s. In the bedroom, on a sore toe, the other foot curls: toes he holds can't.
-- Pressing 1.7 s without moving: "Ow!", half of an unfinished spot is lost. Brushing, scrubbing or toes that aren't sore: tickled. Three tickles: a cushion. None of it ends the scene.
+- **Holding in one place hurts at 0.8 s** (#646, Paweł, 2026-12-25; it was 1.7 s): "Ow!", half of an unfinished spot is lost. What counts is where his pointer has been, not its speed: an anchor where he pressed moves on once the pointer is more than 4 px away (`RUB_HOLD_PX`); 0.25 s without that and he is pressing, the spot stops filling and the hurt builds. A wiggle or a drift in one place used to free a spot in 3.2 s. Slow circles, and resting 0.7 s between rubs, never hurt.
+- Brushing, scrubbing or toes that aren't sore: tickled. Three tickles: a cushion. None of it ends the scene.
 - After 4.5 s of cold rubbing she says where: "Higher.", "Other foot."
 - The third spot: the long stretch, "Mm. Five more minutes...", asleep, "dutch??".
 - 12 s without a touch: "Fine. Go play." The party falls: "Go. They need you." Esc leaves. Nothing is lost.
