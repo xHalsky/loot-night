@@ -234,6 +234,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/steplook.py         # the step's look in Chrome (#473): no box over its target, arrow or her panel, no fallback, every step pixel in its layer's palette, the outline PAD + 1 off a rectangle, a warm redraw's cost
     python3 test/scripts/steplook_stills.py 2|3  # the Monday route's steps at x2 or x3 from a bot that plays Monday (enemies harmless): docs/review/step-look/, steps_x{k}.json (box, arrow, fallback per step)
     npx tsx test/holdfull.ts         # the `hold` step never opens on a full bag (it paused the night and nothing could be taken)
+    npx tsx test/stepacts.ts         # a do step is only up while its action works (#651): every do step has its check (a new one without fails here), shut while refused, opens when it works, closes unbanked when it stops; each one really refused and really done; the wind-up's answers
+    python3 test/steptraps.py [html] [--only=windup,keys] [--gaoler]  # the same in Chrome (and Firefox) with the real keys and mouse: every case that froze the night, then a real Monday Gaoler; [html] an older build prints FROZEN
     npx tsx test/turnsteps.ts        # Monday's hiding steps whenever he leaves Excel after the lie (#363): cover on her visit, clear after it, a switch under a step always finishes
     python3 test/turnsteps.py        # the same in Chrome with the real Tab: just after `lie`, and while `cover` is up
     npx tsx test/tutgate.ts          # one gate for steps (A1, O2): nothing over a scene, a step waits under one, the 1.5 s clear window, no gap, a target not drawn, the list

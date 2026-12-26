@@ -72,8 +72,7 @@ async def story(n, first):   # the 20:00 thought(s): read them page by page
     check(await n.until(f"(L.tut.cur()||{{}}).id === '{first}'", 12000), f"20:00: {first}")
     await n.pg.wait_for_timeout(400); await n.shot(first)
     for _ in range(14):
-        c = await n.cur()
-        if c not in ('new_tue','target_tue','new_wed','new_thu','target_thu','new_fri','new_sat','target_sun'): break
+        if not await n.until("['new_tue','target_tue','new_wed','new_thu','target_thu','new_fri','new_sat','target_sun'].includes((L.tut.cur()||{}).id)", 3500): break   # tonight's plan comes STEP_GAP_SEC after the first thought (#652)
         await n.read(); await n.pg.wait_for_timeout(300)
 
 async def tuesday(b):

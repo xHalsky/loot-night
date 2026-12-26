@@ -3,6 +3,20 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.454.0 (2026-12-26)
+
+**A step no longer asks for something he can't do** (Fixes #651, claude/loot-night-step-traps.md). A step that asks him to act stops the clock, and the clock is what ends a cooldown. So a step for a skill on cooldown froze the night.
+
+- One check for every do step (`src/systems/stepacts.ts`), made of the action's own refusal test. Refused: no step, the game runs on, and the step opens if the action works while its moment lasts. It stops working: the step closes, not banked. Doing it always banks it.
+- **The wind-up** never asks for Bash on a braced boss or on cooldown, nor for a hero changing places. Taunt or Ward end the step now (it was never banked before, so the next SMASH brought it back). The "Brace for it" line is gone: nothing to press means no step. The hero and his key are picked as it opens.
+- **The full bag** (`hold`, 0.453.7): if he makes room while the drop still waits, the step comes then.
+- More freezes found and closed by the same check. Replayed in Chrome on 0.453.7: any key step while a text was being sent (the skills, the headset, the cans, Tab, Goblin Fuel), the first drop on a full bag, the phone lying face down, the Shop with a call waiting. By the rules only: the portal under the Pilgrim's oath, her towel while his hands are busy, the front and back step in the middle of a swap. The whole table is on the Issue.
+- `gear` is banked when the item replaces a worn one (it counted pieces). `cover` ends if the month is full before the third cell.
+- Moved, not changed: the refusals are functions now (`castRefusal`, `canTakeDrop`, `altTabRefused`, `gKey`, `keysHeld`...), used by the action and by its step.
+- New `test/stepacts.ts` (the whole registry: a do step without a check fails it) and `test/steptraps.py` (every case in Chrome and Firefox, then a real Monday Gaoler). On 0.453.7 the same test freezes 13 times, and the Gaoler's second SMASH stops the night.
+- `test/tutweek.py`: Tuesday and Thursday wait for the second 20:00 thought (Fixes #652). `test/tutmonday.py` drags an item to another hero when the step says so.
+- No new words, art, colours or numbers. Seeded sims byte for byte the same.
+
 ## 0.453.7 (2026-12-26)
 
 **A rare drop on a full bag no longer freezes the first run** (the `hold` row of claude/loot-night-step-traps.md, found with #363; #651).

@@ -463,7 +463,7 @@ happening.
       tutorials off do not stop them). The town's steps wait for the run card's OK. Decisions: `heard` opens on his first shout or the bar's
       first pass of `NOISE_SOON` (a level-up shout cannot take the bar to the mark); the `new_*` stories are revision 3 so an old bank does not
       hide the new thoughts; `goodwill` and `flow` are his thoughts; `comebed` stays a gold Pointer (#368).
-  - **Met steps, any night:** `windup` (the first boss wind-up: the best answer owned, with its key: Bash 1 (not when the boss is braced), Taunt 2, Ward X; "Press [1] before the bar fills. Bash breaks it.") and `hold` (the
+  - **Met steps, any night:** `windup` (the first boss wind-up: the best answer he can cast right then, with its key: Bash 1 (not when the boss is braced), Taunt 2, Ward X; nothing he can cast: no step, #651; "Press [1] before the bar fills. Bash breaks it.") and `hold` (the
     first rare-or-better hold). Their moments are the game's own; nothing else may open a step.
   - **Decisions:** the thought of `skills` says "up to me", not "mine": the word check bans it (spec's wording was "mine", flagged). `home` took
     the old Home app's id (the Home app is week two). `cover`'s line no longer names the report; its ring does. The selfie's story sits over
@@ -672,6 +672,11 @@ happening.
     a step that is up waits, not drawn, and the due ones' clocks stop; the screen must be clear `TUT_AFTER_SCENE_SEC` before a
     step opens (an urgent one excepted, and the floor map's own steps, `onOpen`: `path` and `home` open with the map, or the
     player could pick a path before they name it, #476). A do step done as a scene starts (the cathedral's click) ends at once.
+  - **A do step is only up while its action works** (#651, 0.454.0; claude/loot-night-step-traps.md). A do step stops the game's clock, and the clock is what ends
+    a cooldown, a swap, a text on its way: a step he can't do froze the night. `systems/stepacts.ts` holds one check for every do step, made of the action's
+    own refusal test (`castRefusal`, `canTakeDrop`, `altTabRefused`, `preBlocked`...; `keysHeld` is the key handler's own gate). Refused: no step, the game runs on, and it
+    opens if the action works while its moment lasts (`windup`, `hold` and `picks` wait as long as theirs does), else it waits for the next one. Stops working
+    while it is up: it closes unbanked. Doing it always banks it. The key, target and words are picked as it opens. No close box, no skip, no timeout.
   - **Once per player:** banked in the player's settings (`lootnight.prefs`, `tutorial: { seen: { id: rev }, off, v2 }`)
     when it ends; a new game, "Monday, again", a reload never bring a banked step back. Old banks move once (`v2`): `bank` is
     `home`, `souls` is `tree`, `peek` is `lean1`; a bank with `night1` (Monday played) has every Monday step banked.

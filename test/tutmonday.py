@@ -78,7 +78,11 @@ async def main():
                     r = await ev("L.tut.rect()")
                     if r:
                         pt = await pg.evaluate("r=>{const b=document.getElementById('coachArea').getBoundingClientRect(); return [b.left+(r[0]+r[2]/2)/640*b.width, b.top+(r[1]+r[3]/2)/360*b.height]}", r)
-                        await pg.mouse.click(*pt, button='right')
+                        line = await ev("L.tut.lines('gear').join(' ')"); w = await ev("L.tut.targetRect('wearer', L.tut.cur().arg)"); print('  gear:', line)
+                        if 'Drag' in line and w:   # another hero's: dragged onto his card
+                            to = await pg.evaluate("r=>{const b=document.getElementById('coachArea').getBoundingClientRect(); return [b.left+(r[0]+r[2]/2)/640*b.width, b.top+(r[1]+r[3]/2)/360*b.height]}", w)
+                            await pg.mouse.move(*pt); await pg.mouse.down(); await pg.mouse.move(*to, steps=8); await pg.wait_for_timeout(200); await pg.mouse.up()
+                        else: await pg.mouse.click(*pt, button='right')
                 elif cid == 'path':
                     await ring_click(0.5); await pg.wait_for_timeout(400)
                     if await ev("L.tut.cur() && L.tut.cur().id === 'path'"): await pg.evaluate(GO, 'path|0')   # the middle of the union can be the gap between two cards
