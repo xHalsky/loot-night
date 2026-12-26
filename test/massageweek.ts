@@ -15,10 +15,10 @@ import { maxHp } from '../src/systems/stats';
 import { floorFights } from '../src/systems/curios';
 import { RUB, RUB_AGAIN } from '../src/data/massage';
 let bad = 0; const ok = (c: boolean, m: string) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
-const up = () => { for (const h of S.g.heroes) if (!h.downed) h.hp = maxHp(h); };   // the party stays on its feet
+const up = () => { for (const h of S.g.heroes) { h.downed = false; h.hp = maxHp(h); } };   // the party stays on its feet
 const DT = 1 / 60, run = (s: number, f?: () => void) => { for (let t = 0; t < s && S.g.night; t += DT) { up(); f?.(); step(DT); } }, till = (f: () => boolean, s = 60) => { let t = 0; while (!f() && t < s) { up(); step(DT); t += DT; } return f(); };
 setRubFoot(() => true); setTeaseReady(() => true);
-const freeze = () => { for (const h of S.g.heroes) h.hp = maxHp(h); for (const e of N().enemies) { e.maxHp = 1e7; e.hp = 0.7e7; } };
+const freeze = () => { up(); for (const e of N().enemies) { e.maxHp = 1e7; e.hp = 0.7e7; } };
 /** A night in the middle of a normal fight, enemies that don't die, the phone and the dog quiet. */
 function fight(day: number, clock: number, spent: { teased?: any[]; rubs?: any; towelDone?: true } = {}) {
   S.g = initialState(); S.g.day = day; Object.assign(S.g, spent); startNight(); S.g.howto = false; S.g.voice = null; enterDungeon(1); const n = N(); till(() => n.phase === 'battle' && n.enemies.some(e => e.hp > 0), 40);
@@ -45,7 +45,7 @@ n = fight(5, 22 * 60); bath(); boss(true); run(100, () => { freeze(); }); ok(!n.
 run(3); const gw = S.g.goodwill; takeAsk(); ok(rubNow()?.mode === 'wine', 'he brings it: she has her hand out'); run(1); rubKey(); ok(S.g.goodwill === Math.min(100, gw + T.ASK_GOODWILL), 'the glass: the wine\'s Goodwill as built'); const at = n.apt.t; n.mood = 40;
 till(() => rubNow()?.mode === 'ask', 6); run(0.6); rubKey(); till(() => rubNow()?.mode === 'play', 5); { const r = rubNow()!; r.spots.forEach(q => { q.p = 1; q.done = true; }); r.n = 3; r.react = 'release'; r.rt = 1.4; } let visits = 0; till(() => !rubNow(), 30); ok(Math.abs(n.apt.t - at) < 0.1, 'her bath stood still while he was with her'); ok(n.mood <= 40 - T.RUB_MOOD + 1 && n.mood >= 40 - T.RUB_MOOD - 1, `Mood better by ${T.RUB_MOOD}`); ok(rubQuiet(), 'an hour of quiet');
 n.lastDemand = -99; { let asked = false; till(() => { asked ||= !!n.herAsk; return n.apt.activity !== 'bath'; }, 90); ok(!asked && n.apt.activity !== 'bath', 'and that bath ends with no towel request (#630)'); }
-const end = n.apt.quietTo!; n.tease.left = 2; n.tease.next = 0; while (N().clock < end - 1) { freeze(); n.apt.forceDoor = true; noiseAdd(3, 'kick' as any); step(DT); if (N().visit.stage !== 'idle') { visits++; break; } } ok(visits === 0, 'loud, forced, teased: nobody comes for that hour');
+const end = n.apt.quietTo!; n.tease.left = 2; n.tease.next = 0; for (let i = 0; i < 60 * 600 && N().clock < end - 1; i++) { freeze(); n.apt.forceDoor = true; noiseAdd(3, 'kick' as any); step(DT); if (N().visit.stage !== 'idle') { visits++; break; } } ok(visits === 0, 'loud, forced, teased: nobody comes for that hour');
 n.apt.forceDoor = true; n.apt.t = 0; till(() => n.visit.stage !== 'idle', 200); ok(n.visit.stage !== 'idle', 'after it she comes again');
 // Tuesday's nap
 n = fight(1, Q, { teased: ['mouse'] }); bed(); run(0.1); run(3); takeAsk(); n.mood = 40; run(0.6); rubKey(); till(() => rubNow()?.mode === 'play', 5); { const r = rubNow()!; r.spots.forEach(q => { q.p = 1; q.done = true; }); r.n = 3; r.react = 'release'; r.rt = 1.4; } till(() => !rubNow(), 30); ok(n.apt.asleep && !!n.apt.nap && n.apt.room === 'bedroom', 'the bedroom: she is asleep'); noiseAdd(200, 'kick' as any); run(2); ok(n.apt.asleep && n.apt.wake === 0, 'nothing wakes her'); n.clock = n.apt.quietTo!; run(0.1); ok(!n.apt.asleep && n.apt.room === 'bedroom' && !n.apt.nap, 'an hour later she is up again');
