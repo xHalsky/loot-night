@@ -88,13 +88,14 @@ export function batLook(uid: number): 'ironwing' | 'vigil' {
 }
 /** The best answer to this enemy's SMASH the player owns now (B1, #492): Bash breaks it (not when he's braced), Taunt pulls it onto
  *  Dutch, Ward softens it. [heroIdx, slot] or null. The `windup` step lights it and names it. */
-export function smashAnswer(e?: Enemy): [number, number] | null {
-  const ok = (id: HeroId, slot: number) => { const i = S.g.heroes.findIndex(h => h.id === id), h = S.g.heroes[i]; return h && !h.downed && abilityUnlocked(h, slot) ? i : -1; };
-  const k = ok('knight', 1); if (k >= 0 && !e?.braced) return [k, 1];
-  const t = ok('knight', 2); if (t >= 0) return [t, 2];
-  const w = ok('healer', 2); if (w >= 0) return [w, 2];
-  return null;
+export const smashAnswer = (e?: Enemy): [number, number] | null => smashAnswers(e)[0] ?? null;
+/** Every answer he owns to it, best first (#651: the `windup` step takes the first one he can cast now). */
+export function smashAnswers(e?: Enemy): [number, number][] {
+  const own = (id: HeroId, slot: number): [number, number][] => { const i = S.g.heroes.findIndex(h => h.id === id), h = S.g.heroes[i]; return h && !h.downed && abilityUnlocked(h, slot) ? [[i, slot]] : []; };
+  return [...(e?.braced ? [] : own('knight', 1)), ...own('knight', 2), ...own('healer', 2)];
 }
+/** The enemy winding up SMASH now (the only move his skills answer), or undefined. */
+export const smashing = (): Enemy | undefined => N().enemies.find(e => e.hp > 0 && (e.wind ?? 0) > 0 && moveOf(e) === 'slam');
 /** The Gaoler's meet line names only the answers the player owns (B1, #492; the moment test). */
 export function meetLine(def: EnemyDef): string {
   if (def.id !== 'bailiff') return def.meet!;
@@ -224,20 +225,28 @@ export function castableNow(id: HeroId, slot: number): boolean {
   return (n.phase === 'battle' && n.enemies.some(e => e.hp > 0)) || (betweenFights() && partySkill(id, slot));
 }
 
+/** Why a skill can't be cast by hand right now, or null: the one test, for the press and for the steps that ask for it (#651). */
+export function castRefusal(h: Hero, slot: number): 'slot' | 'down' | 'locked' | 'charge' | 'moving' | 'reach' | null {
+  if (slot === 0 || slotSocket(h, slot)) return 'slot';
+  if (h.downed) return 'down';
+  if (abilitiesLocked()) return 'locked';
+  if (!abilityUnlocked(h, slot) || h.cd[slot] > 0 || (slot === ULT_SLOT && !ultReady(h))) return 'charge';
+  if (h.moving) return 'moving';   // a swap: 1 s without acting (#52, 1.6)
+  return castableNow(h.id, slot) ? null : 'reach';   // party skills work between fights too (#122)
+}
 export function queueAbility(heroIdx: number, slot: number, byKey = false) {
-  const h = S.g.heroes[heroIdx];
-  if (!h || slot === 0) return;
-  if (slotSocket(h, slot)) return;   // O3, stage layouts §4: no such slot yet (a socket), so the key does nothing anywhere, not even a refusal
-  if (h.downed) { if (!N().fallen) deadPressed(h, byKey); return; }   // never a cast; it always answers (#235)
-  if (abilitiesLocked()) { sfx.refuse(); return; }
-  if (!abilityUnlocked(h, slot) || h.cd[slot] > 0 || (slot === ULT_SLOT && !ultReady(h))) { sfx.refuse(); return; }
-  if (h.moving) { toast(`${heroLabel(h.id)} is changing places.`, '#a999bd'); sfx.refuse(); return; }   // a swap: 1 s without acting (#52, 1.6)
-  if (!castableNow(h.id, slot)) { toast('No enemies in reach.', '#a999bd'); sfx.refuse(); return; }   // party skills work between fights too (#122)
+  const h = S.g.heroes[heroIdx], no = h && castRefusal(h, slot);
+  if (!h || no === 'slot') return;   // O3, stage layouts §4: no such slot yet (a socket), so the key does nothing anywhere, not even a refusal
+  if (no === 'down') { if (!N().fallen) deadPressed(h, byKey); return; }   // never a cast; it always answers (#235)
+  if (no === 'moving') toast(`${heroLabel(h.id)} is changing places.`, '#a999bd');
+  if (no === 'reach') toast('No enemies in reach.', '#a999bd');
+  if (no) { sfx.refuse(); return; }
   // Cast right now: no waiting for the hero's turn, no global cooldown.
   h.lunge = 0.3;
   sfx.press();   // #192: the press answers at once, under the skill's own sound
   tutDid('skills');   // the player's own cast (#195)
   if (h.id !== 'knight') tutDid('keys');   // O6 (§7): Tuesday's step, any hero but Dutch
+  const e = smashing(); if (e && smashAnswers(e).some(([i, s]) => i === heroIdx && s === slot)) tutDid('windup');   // #651: he answered it, whatever happens next
   castAbility(h, slot, true);
 }
 
@@ -703,7 +712,7 @@ function bossMove(e: Enemy): boolean {
   const move = moveOf(e);
   if (move === 'slam' && !bossFight(e.defId) && e.acts % T.BOSS_SLAM_EVERY === 0) {
     e.wind = e.windMax = T.BOSS_WINDUP_SEC;
-    toast(`${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup', smashAnswer(e)?.join(',') ?? '');
+    toast(`${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup');
     return true;
   }
   if (move === 'loan' && e.acts % T.LOAN_EVERY === 0) {
@@ -816,7 +825,7 @@ function startSmash(e: Enemy) {
   const f = bossFight(e.defId); if (!f) return;
   e.smashN = (e.smashN ?? 0) + 1; e.smashNext = (e.smashNext ?? 0) + f.smash.gapSec;
   e.wind = e.windMax = T.BOSS_WINDUP_SEC;
-  toast(e.smashN >= f.smash.chainFrom ? `${e.name} winds up SMASH x${e.smashN}!` : `${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup', smashAnswer(e)?.join(',') ?? '');
+  toast(e.smashN >= f.smash.chainFrom ? `${e.name} winds up SMASH x${e.smashN}!` : `${e.name} winds up SMASH!`, '#ff8a80'); sfx.windup('smash', e.uid); tut('windup');
 }
 
 /** The boss's telegraphed big attack lands. */

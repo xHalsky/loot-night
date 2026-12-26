@@ -76,11 +76,13 @@ function reorder(next: Hero[]) {
   if (!inDungeon) return;
   next.forEach((h, i) => { const was = before.get(h)!; if (was !== i) { h.from = was; h.moving = T.SWAP_SEC; } });
 }
+/** Two heroes can change places: neither is walking to his place already. */
+export const canSwap = (a: Hero, b: Hero) => !a.moving && !b.moving;
 /** The player swaps two heroes (drag a portrait or a sprite onto another). In town it costs nothing. */
 export function swapHeroes(a: number, b: number) {
   const hs = [...S.g.heroes];
   if (a === b || !hs[a] || !hs[b]) return;
-  if (hs[a].moving || hs[b].moving) { sfx.refuse(); return; }
+  if (!canSwap(hs[a], hs[b])) { sfx.refuse(); return; }
   [hs[a], hs[b]] = [hs[b], hs[a]];
   reorder(hs);
   sfx.aoj('swap');

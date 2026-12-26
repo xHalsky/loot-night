@@ -100,8 +100,10 @@ function makeOffer(r: RunPicks): string[] {
 }
 
 /** R or a click on the plate: the cards come up (the same three until one is taken or skipped). */
+/** The PICK plate (or R) opens the cards now. */
+export const picksReady = () => { const r = R(); return !!r && on('picks') && r.waiting > 0 && !r.open && canOpen(); };
 export function openPicks(): boolean {
-  const r = R(); if (!r || !on('picks') || r.waiting <= 0 || r.open || !canOpen()) return false;
+  const r = R(); if (!r || !picksReady()) return false;
   if (!r.offer) r.offer = makeOffer(r);
   r.open = true; sfx.uiTab(); tutDid('picks');
   return true;

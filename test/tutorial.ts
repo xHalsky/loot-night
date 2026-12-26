@@ -83,7 +83,8 @@ const cur = () => tutCur()?.id ?? '';
 {
   const { setTutWatch, stepKind, REMOVED, queue } = await import('../src/systems/tutorial');
   await import('../src/systems/tutwatch'); setTutWatch(() => {});   // the moments come from the calls below only
-  let n = night(); tutReset(); n.phase = 'battle';
+  const fight = () => { n.location = 'dungeon'; n.phase = 'battle'; n.enemies = [{ uid: 1, defId: 'imp', hp: 50, maxHp: 50, wind: 0, marks: {} } as never]; };   // #651: a do step opens only while its key works
+  let n = night(); tutReset(); fight();
   // kinds
   const kinds: Record<string, number> = {};
   for (const id of Object.keys(TUT)) { const k = stepKind(id) ?? 'gone'; kinds[k] = (kinds[k] ?? 0) + 1; }
@@ -118,7 +119,7 @@ const cur = () => tutCur()?.id ?? '';
   n.monitor = 'excel'; tut('path'); run(T.STEP_DUE_SEC + 0.5); n.monitor = 'rpg'; run(0.2);
   ok(cur() !== 'path' && !banked('path'), `held ${T.STEP_DUE_SEC} s behind Excel, then let go, not banked`);
   // once per player: a new game and a replay don't bring them back; Show again does; off shows nothing
-  tutDid('skills'); n = night(); n.phase = 'battle'; tut('skills'); run(0.3); ok(cur() === '', `a new game: banked steps never come back (${cur()})`);
+  tutDid('skills'); n = night(); fight(); tut('skills'); run(0.3); ok(cur() === '', `a new game: banked steps never come back (${cur()})`);
   tutReset(); tut('skills'); run(0.1); ok(cur() === 'skills', 'Show tutorials again: it comes back at its next moment'); tutDid('skills');
   tutToggle(); tut('loot'); run(0.1); ok(cur() === '', 'tutorials off: no box'); tutToggle();
   // the record, by night

@@ -1,4 +1,4 @@
-import { S, N, rarityIdx, type Item, type BagEntry } from '../core/state';
+import { S, N, rarityIdx, type Item, type BagEntry, type Hero } from '../core/state';
 import { plog } from './plog';
 import { isUpgradeForSomeone } from './boys';
 import { removeEntry, entryName, entryColor, swapDrop, isLocked, cap } from './loot';
@@ -35,18 +35,20 @@ export function equipOn(heroIdx: number) { const n = N(); if (n.selected) equipI
 /** A piece coming off a hero back into the bag keeps its run mark (#509): this run's find is unbanked again (and its floor, for
  *  Flee), so taking a piece off can't bank it, and a wipe takes it as it takes the rest of the bag. */
 function runMark(e: BagEntry & { kind: 'item' }): BagEntry { if (e.item.run) { e.run = true; e.fl = e.item.fl; } return e; }
+export const equipRefusal = (it: Item, h: Hero, wantSlot?: string): 'class' | 'slot' | 'unknown' | null => !canWear(h, it) ? 'class' : wantSlot && it.slot !== wantSlot ? 'slot' : !it.identified ? 'unknown' : null;
 export function equipItemOn(itemId: string, heroIdx: number, wantSlot?: string): boolean {
   const n = N();
   const i = S.g.bag.findIndex(e => e.id === itemId);
   const e = S.g.bag[i];
   const h = S.g.heroes[heroIdx];
   if (!e || e.kind !== 'item' || !h) { if (e && e.kind === 'feather') useFeather(e.id); if (e && e.kind === 'shard') shardUse(); return false; }   // the Halo Shard (#455): the Flee window
-  if (!canWear(h, e.item)) {
+  const no = equipRefusal(e.item, h, wantSlot);
+  if (no === 'class') {
     n.reject = { id: e.id, t: T.WRONG_CLASS_SHAKE_SEC, glow: T.RIGHT_CLASS_GLOW_SEC };   // shakes; whose it is glows (#121)
     toast(`${HERO_CLASS[e.item.cls!]} only: ${heroLabel(h.id)} can't use it.`, '#ff8a80'); sfx.refuse(); return false;
   }
-  if (wantSlot && e.item.slot !== wantSlot) { toast(`That goes in the ${e.item.slot} slot.`, '#a999bd'); sfx.refuse(); return false; }
-  if (!e.item.identified) { toast('Identify it at the Appraiser in town first.', '#b98cff'); sfx.refuse(); return false; }
+  if (no === 'slot') { toast(`That goes in the ${e.item.slot} slot.`, '#a999bd'); sfx.refuse(); return false; }
+  if (no === 'unknown') { toast('Identify it at the Appraiser in town first.', '#b98cff'); sfx.refuse(); return false; }
   const ratio = h.hp / maxHp(h), p0 = equipFx ? heroPower(h) : 0;
   plog('equip', { slot: e.item.slot, rar: e.item.rarity, up: isUpgradeForSomeone(e.item), ilvl: e.item.ilvl, hero: h.id });
   const old: Item | undefined = h.gear[e.item.slot];

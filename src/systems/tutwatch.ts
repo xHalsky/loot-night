@@ -9,7 +9,7 @@ import { realLifeStatusOn } from './status';
 import { CITY } from '../data/city';
 import { nodeState } from './tree';
 import { NODES } from '../data/trees';
-import { q4YouCells } from './q4';
+import { q4YouCells, q4CanType } from './q4';
 import { sendHerSoon } from './apartment';
 import { moodZone } from './meters';
 import { preBlocked } from './preemptive';
@@ -23,10 +23,10 @@ import { ROOM_NAME, ROOM_DISTANCE } from '../data/apartment';
 import { CONDITIONS, CONDITION_TEXT } from '../data/routes';
 import { SHOP_ITEMS } from '../data/shop';
 import { maxHp } from './stats';
-import { abilityUnlocked } from './battle';
+import { smashing } from './battle';
+import { keysHero, wearer } from './stepacts';   // #651: every do step's check, registered as it loads
 import { shoutShown } from './noise';
 import type { HeroId } from '../core/state';
-import type { Hero } from '../core/state';
 import type { NodeId } from '../data/trees';
 
 // The tutorial's triggers (#195, T2; #196, T3): what happened to this player, watched each frame (real time, from
@@ -40,8 +40,6 @@ const hearts = (n: Night) => Math.ceil((100 - n.mood) / 20);
 
 /** The cheapest Shop item on tonight's shelves (the Shop opens Monday: For you and For her). */
 const cheapest = () => Math.min(T.SHOP_PRICE.flowers, T.SHOP_PRICE.fluffy, T.SHOP_PRICE.keys);
-/** O6 (§7): Tuesday's `keys`: a hero who isn't Dutch with a skill to press (his first slot), the key it rings. */
-export const keysHero = (): Hero | undefined => S.g.heroes.find(h => h.id !== 'knight' && !h.downed && abilityUnlocked(h, 1) && h.cd[1] <= 0);
 /** A plot you can build now: its id. */
 const plotNow = () => CITY.find(c => { const lv = S.g.furniture[c.id] ?? 0; return lv < 3 && S.g.gold >= c.gold[lv] && S.g.mats >= c.mats[lv]; })?.id ?? '';
 /** A tree node you can buy now. */
@@ -54,7 +52,8 @@ function wearable(): string {
 }
 
 tutTests({
-  keys: { valid: () => N().phase === 'battle' && !!keysHero() },   // O6 (§7): done by a non-Dutch cast (battle.ts)
+  keys: { valid: () => N().phase === 'battle' },   // O6 (§7): done by a non-Dutch cast (battle.ts)
+  windup: { valid: () => !!smashing() },   // #651: done by casting an answer (battle.ts); its moment is the bar
   heard: { valid: () => true },
   forge: { done: () => N().svc === 'forge', valid: () => N().location === 'town' },
   tree: { done: () => N().townTab === 'tree', valid: () => N().location === 'town' },
@@ -65,12 +64,12 @@ tutTests({
   portal: { done: () => N().location === 'dungeon' || N().gate != null },   // done at the click: the cathedral's doors then open at full speed (#210)
   skills: { valid: () => N().phase === 'battle' },
   loot: { done: c => S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg), valid: c => N().floorLoot.some(l => l.entry.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg) },
-  hold: { done: c => !N().floorLoot.some(l => l.entry.id === c.arg) && (S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg)), valid: c => (bagFree() > 0 && N().floorLoot.some(l => l.entry.id === c.arg && !!l.hold)) || N().lootFlights.some(f => f.entry.id === c.arg) },
+  hold: { done: c => !N().floorLoot.some(l => l.entry.id === c.arg) && (S.g.bag.some(e => e.id === c.arg) || N().lootFlights.some(f => f.entry.id === c.arg)), valid: c => N().floorLoot.some(l => l.entry.id === c.arg && !!l.hold) || N().lootFlights.some(f => f.entry.id === c.arg) },
   path: { done: () => N().phase !== 'mapChoice' },
   home: { done: () => !!N().tp || N().location === 'town', valid: () => N().phase === 'mapChoice' },   // O5: done at the click, the portal's scene starts
   merchant: { done: () => N().svc === 'merchant', valid: () => N().location === 'town' },
   phone: { done: () => N().preMenu === 'phone' || N().game?.kind === 'phone', valid: () => !N().game && N().preMenu !== 'phone' },   // picked up: the idle phone comes up into his hand (preMenu), a call or text opens a game
-  cover: { mark: () => q4YouCells(), done: c => { const k = q4YouCells(); return k >= c.mark + 3 || k < c.mark; }, valid: () => N().monitor === 'excel' && !N().switching },   // #363: he left Excel (or is leaving): it goes unbanked and comes back on her visit
+  cover: { mark: () => q4YouCells(), done: c => { const k = q4YouCells(); return k >= c.mark + 3 || k < c.mark || (k > c.mark && !q4CanType()); }, valid: () => N().monitor === 'excel' && !N().switching },   // #363: he left Excel (or is leaving): it goes unbanked and comes back on her visit
   // T5 (#284): done when the switch back STARTS, like `steps` and `chatTab` (not when it ends): the blackout runs in game time, and under the
   // Lesson's crawl it lasted four times as long (about 8 s with the callout still up and every input swallowed): the other cause of "only Tab works"
   clear: { done: () => (N().monitor === 'rpg' && !N().switching) || N().switching?.to === 'rpg', valid: () => true },
@@ -100,13 +99,6 @@ tutTests({
 const skullsOnMap = () => (N().paths ?? []).some(c => !!c.cond);
 /** T5 (3.3): the hero most hurt, under 40% (bank's {hero}). */
 const hurtHero = () => S.g.heroes.filter(h => h.hp < maxHp(h) * 0.4).sort((a, b) => a.hp / maxHp(a) - b.hp / maxHp(b))[0];
-/** The hero an item goes on: the one picked in the panel if he can wear it, else the first who can. */
-function wearer(itemId: string) {
-  const e = S.g.bag.find(x => x.id === itemId);
-  if (!e || e.kind !== 'item') return undefined;
-  const sel = S.g.heroes[N().heroTab];
-  return sel && canWear(sel, e.item) ? sel : S.g.heroes.find(h => canWear(h, e.item));
-}
 const CAUSE_SEC = 15;   // a cause older than this is not what just moved her (her mood also drifts up over the night)
 // T5 (section 2): the variants' tests and the slots' values, from the live state when a callout shows
 setTutResolve({

@@ -118,9 +118,11 @@ function nextMomBeat(g: PhoneGame, advance: boolean) {
   g.line = line.text; g.need = line.need; g.sweep = 0; g.zone = rand(0.3, 0.65); g.read = 0;   // the marker starts right away
 }
 
+/** A click on the phone does nothing now: a minigame is on, or it lies face down. */
+export const phoneRefused = () => { const n = N(); return !!n.game || n.phoneDown > 0; };
 export function openPhone(chat?: 'babe' | 'boys') {
   const n = N();
-  if (n.game || n.phoneDown > 0) return;
+  if (phoneRefused()) return;
   if (!n.interrupts.length) {   // the idle phone: up into your hand at the home screen (V8: Messages, later the Shop and Home)
     const at = n.preMenu === 'phone' ? null : chat ?? textChat(); n.preMenu = n.preMenu === 'phone' ? null : 'phone'; n.phApp = at ?? 'home'; if (at === 'babe') herRead(); if (at === 'boys') boysRead(); textsClear(); n.phUp = performance.now(); sfx.click(); return;
   }

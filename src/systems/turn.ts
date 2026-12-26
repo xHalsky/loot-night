@@ -1,6 +1,7 @@
 import { T } from '../config/tuning';
 import { S, N } from '../core/state';
 import { say, fmtClock } from '../core/fx';
+import { on } from './week';
 import { sfx } from '../ui/audio';
 import { altTab } from './excel';
 import { startRoutine } from './apartment';
@@ -48,6 +49,9 @@ export const excelLocked = () => { const t = N()?.turn; return !!t && !t.excelOn
 /** The game crawls while her question is up. */
 /** The town before the first run on the first Monday: only the cathedral is lit; the other eight buildings wait ("Later. The boys are waiting."). */
 export const townLocked = () => { const t = N()?.turn; return !!t && !t.ran; };
+/** A click on this town building works now: the first Monday before the first run none does (#272); the Forge, the Appraiser and the
+ *  Auction House are dark until their night (O3, #459). */
+export const spotOpens = (a: string) => !townLocked() && (!['forge', 'appraiser', 'auction'].includes(a) || on(a as 'forge'));
 export const turnScale = () => (N()?.turn?.stage === 'ask' ? T.TURN_CRAWL : 1);
 
 /** The moment for her question: past 21:00, on a walk or at the floor map, nothing else on (never a fight, a hold, a still,

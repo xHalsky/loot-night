@@ -8,12 +8,13 @@ const toast = toastAs('EXCEL');   // feed tag (#49)
 
 // Excel, the cover screen. Since #55 it is Q4, the clicker that pays dollars (systems/q4.ts); this file is the alt-tab.
 
+/** The switch does nothing now: one is under way, or Excel isn't there yet (the first Monday's allowance: not until the lie opens it, #272). */
+export const altTabRefused = () => { const n = N(); return !!n.switching || (!!n.turn && !n.turn.excelOn && n.monitor === 'rpg'); };
 /** Alt-tab is not instant: the screen goes through an old-Windows mode switch for ALT_TAB_LAG_SEC (1.5 s, both ways; H1).
  *  Until it finishes you are still on the screen you switched FROM (that is what she sees), and input is blocked. */
 export function altTab() {
   const n = N();
-  if (n.switching) return;
-  if (n.turn && !n.turn.excelOn && n.monitor === 'rpg') return;   // the first Monday's allowance: Excel isn't there until the lie opens it (#272)
+  if (altTabRefused()) return;
   const lag = T.ALT_TAB_LAG_SEC * (hasLife('quick') ? 1 - T.AFFIX_QUICK : 1);   // of Quick Fingers
   n.switching = { to: n.monitor === 'rpg' ? 'excel' : 'rpg', t: lag, max: lag };
   sfx.monClick();

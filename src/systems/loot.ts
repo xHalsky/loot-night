@@ -377,16 +377,22 @@ export const landed = (l: { t: number; spill?: number }) => l.spill === undefine
 export function autoSalvages(e: BagEntry): boolean {
   return !!S.g.autoSalvage && e.kind === 'item' && RARITIES.indexOf(e.item.rarity) < 2 && !isUpgradeForSomeone(e.item);
 }
+/** This drop has landed and can be clicked. */
+const dropUp = (id: string) => N().floorLoot.find(x => x.entry.id === id && landed(x));
+/** The bag has no room for it (auto-salvage needs none). */
+const noRoom = (e: BagEntry) => !autoSalvages(e) && S.g.bag.length + toBag() >= S.g.bagSize;
+/** A click on this drop would take it (takeDrop's own tests; the steps ask, #651). */
+export const canTakeDrop = (id: string) => { const n = N(), l = n.location === 'dungeon' && n.phase !== 'fallen' ? dropUp(id) : undefined; return !!l && !noRoom(l.entry); };
 /** Take a drop (a click on its pillar, Space for the oldest, Light Fingers): it lifts off the stone and flies into the
  *  bag's next empty slot, or to the Souls counter with auto-salvage on. A full bag: the "nuh-uh", it stays. */
 export function takeDrop(id: string | null, auto = false): boolean {
   const n = N();
   if (n.location !== 'dungeon' || n.phase === 'fallen') return false;   // fallen (#234): the crypt keeps them
-  const l = id ? n.floorLoot.find(x => x.entry.id === id && landed(x)) : [...n.floorLoot].filter(landed).sort((a, b) => a.x - b.x)[0];   // Space: the oldest is the leftmost
+  const l = id ? dropUp(id) : [...n.floorLoot].filter(landed).sort((a, b) => a.x - b.x)[0];   // Space: the oldest is the leftmost
   if (!id) { const g = leftmostGold(); if (g && (!l || g.x <= l.x)) return takeGold(g.id, auto); }   // ...a pile of gold too (#219)
   if (!l) return false;
   const salvage = autoSalvages(l.entry);
-  if (!salvage && S.g.bag.length + toBag() >= S.g.bagSize) {
+  if (noRoom(l.entry)) {
     if (!auto) { bagLog.refused++; sfx.bagFull(); n.bagNope = T.LOOT_NOPE_SEC; n.bagNopeFly = { id: l.entry.id, x: l.x, t: 0 }; }   // #477: and "Bag full" over the drop
     return false;
   }

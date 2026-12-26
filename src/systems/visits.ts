@@ -330,9 +330,10 @@ export const bedPicUp = (): boolean => { const v = S.g.night?.visit; return !!v 
 /** A press beside the answer, or Esc: the picture goes, she still stands in the doorway. */
 export function bedPicClose() { if (bedPicUp()) N().visit.picOff = true; }
 /** Coming, babe (#89): the night ends like Sleep, in bed with her: the green morning whatever her Mood. */
+/** "Coming, babe" is on offer now. */
+export const bedOffered = () => { const v = N().visit; return v.kind === 'tease' && !!v.bed && v.stage === 'in' && !v.result; };
 export function comingBabe() {
-  const v = N().visit;
-  if (v.kind !== 'tease' || !v.bed || v.stage !== 'in' || v.result) return;
+  if (!bedOffered()) return;
   endNight('sleep', true, true);
 }
 
@@ -409,10 +410,12 @@ function snackArrive() {
   toast('"Made you a plate. Hang on, Mom\'s texting."', '#ff9ab8');   // T5 (3.1): the phone in her hand is why she isn't looking at your screen
 }
 
+/** The plate (or the mug) can be taken now. */
+export const plateOffered = () => { const v = N().visit; return v.stage === 'in' && v.result === 'offer'; };
 export function takePlate() {
   const n = N();
   const v = n.visit;
-  if (v.stage !== 'in' || v.result !== 'offer') return;
+  if (!plateOffered()) return;
   v.result = 'snackOk'; v.t = 1.4;
   addMood(T.SNACK_PASS_MOOD);
   if (v.tea) { n.tired = Math.max(0, n.tired - T.TEA_TIRED); toast(`Tea. Warm. Tiredness -${T.TEA_TIRED}.`, '#6fcf7f'); sfx.heal(); return; }   // the promised tea (0.229.0)
@@ -421,6 +424,12 @@ export function takePlate() {
 }
 
 /** Click the Monster cans during a visit's footsteps: shove them under the desk. */
+/** What [G] does now: she is on her way and the cans stand there, it hides them; else it goes for a drink; null while his hands are busy. */
+export function gKey(): 'hide' | 'drink' | null {
+  const n = N(); if (!on('fuel')) return null;   // not its night yet (#56)
+  if (!['idle', 'passing', 'in'].includes(n.visit.stage) && S.g.monsters > 0 && !n.cansHidden) return 'hide';
+  return n.pre ? null : 'drink';
+}
 export function hideCans() {
   const n = N();
   if (n.visit.stage === 'idle' || n.cansHidden) return false;
@@ -432,11 +441,13 @@ export function hideCans() {
 /** kind: 0 sweet, 1 meh, 2 rude, 3 silence (her bar ran out). Each answer is the table's (systems/answers.ts), applied now:
  *  sweet, she stays a bit before the next question; meh, the next after a beat; rude ends the chat (no more questions, so
  *  no silence cost); silence, the next follows. Goodwill for the whole talk: 2 or more sweet. */
+/** Her question waits for an answer. */
+export const chatOpen = () => { const v = N().visit; return v.result === 'chat' && !!v.chat && !v.chat.react; };
 export function chatAnswer(kind: number, timeout = false) {
   const n = N();
   const v = n.visit;
   const c = v.chat;
-  if (!c || v.result !== 'chat' || c.react) return;
+  if (!c || !chatOpen()) return;
   const k = (timeout ? SILENT : kind) as AnswerKind;
   c.last = k;
   if (k === SWEET) c.good++; else if (k === RUDE) c.bad++;
@@ -455,10 +466,12 @@ function chatNext() {
 }
 
 // ---------- Cuddle ----------
+/** She has asked for a cuddle and waits. */
+export const cuddleAsked = () => { const v = N().visit; return v.stage === 'in' && v.result === 'ask'; };
 export function cuddleAnswer(yes: boolean) {
   const n = N();
   const v = n.visit;
-  if (v.stage !== 'in' || v.result !== 'ask') return;
+  if (!cuddleAsked()) return;
   if (yes) { v.result = 'cuddling'; startCuddle(); return; }
   v.result = 'refused'; v.t = 1.6;
   addMood(T.CUDDLE_REFUSE_MOOD, 'pulledAway');

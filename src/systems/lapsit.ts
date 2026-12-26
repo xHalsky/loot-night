@@ -47,9 +47,11 @@ export function sitDown() {
 /** kind: 0 sweet, 1 meh, 2 rude, 3 silence. Each answer is the table's (systems/answers.ts, 0.226.0), applied now; a rude
  *  one ends the lap sit (she gets off). A question ignored is silence and she takes your mouse ("My turn!"); answering that
  *  gets it back, ignoring it too is silence again. Goodwill for the whole talk: 2 or more sweet. */
+/** On your lap, her question waits for an answer. */
+export const lapOpen = () => { const v = N().visit; return v.result === 'lap' && !!v.chat && !v.chat.react; };
 export function lapSitAnswer(kind: number, timeout = false) {
   const n = N(), v = n.visit, c = v.chat;
-  if (v.result !== 'lap' || !c || c.react) return;
+  if (!c || !lapOpen()) return;
   const wasMouse = !!c.mouse, k = (timeout ? SILENT : kind) as AnswerKind;
   if (k === SWEET) c.good++; else if (k === RUDE) c.bad++;
   c.last = k;

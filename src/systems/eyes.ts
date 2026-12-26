@@ -6,5 +6,10 @@ import { S } from '../core/state';
 export function eyesBusy(): boolean {
   const n = S.g.night;
   if (n?.lean) return true;   // leaning in (#77): you're watching her, not the game
-  return !!n && n.visit.kind === 'tease' && n.visit.stage === 'in' && !n.visit.result && n.looking && n.monitor !== 'excel' && !n.switching && n.monitorOff <= 0;
+  return canLook() && !!n!.looking;
+}
+/** She is in the doorway for him to look at, and the game is on screen: the pointer on her counts. */
+export function canLook(): boolean {
+  const n = S.g.night;
+  return !!n && n.visit.kind === 'tease' && n.visit.stage === 'in' && !n.visit.result && n.monitor !== 'excel' && !n.switching && n.monitorOff <= 0;
 }

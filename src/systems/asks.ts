@@ -34,10 +34,12 @@ export function startAsk(kind: AskKind, rub = false, line?: string, scene = fals
   n.apt.heard = room; n.apt.heardWhat = kind === 'feet' ? 'BABE?' : kind === 'towel' ? 'TOWEL!' : 'WINE?'; n.apt.heardAt = n.threat;
 }
 
+/** Her ask's button works now: his hands and the screen are free. */
+export const askTakes = () => { const n = N(); return !!n.herAsk && !n.pre && !n.game && !n.switching; };
 /** Bring it to her: you leave the desk for a few seconds (the away card says why). */
 export function takeAsk() {
   const n = N(), k = n.herAsk;
-  if (!k || n.pre || n.game || n.switching) return;
+  if (!k || !askTakes()) return;
   n.herAsk = null;
   if (k.kind === 'feet' || k.rub) { sfx.click(); rubGo(k.kind === 'feet' ? 'bed' : 'bath'); return; }   // to her, now (#623)
   if (k.scene) { sfx.click(); towelGo(); return; }   // #630

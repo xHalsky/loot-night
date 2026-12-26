@@ -9,10 +9,12 @@ import { tpFinish, tpLocked } from './townportal';
 // party walking in (dungeon.ts, #211). The town's part is game time (it holds with the night), not a rule: the bots
 // call travelToDungeon straight away.
 
+/** A click on the cathedral works now: not while the party has fallen (#234), nor while the town portal's arrival locks the town (#309). */
+export const gateOpens = () => { const n = N(); return !!n && n.location === 'town' && n.gate == null && !n.fallen && !tpLocked(); };
 /** Open the cathedral's doors: the run starts GATE_SEC later. A second click while they open does nothing. */
 export function openCathedral() {
   const n = N();
-  if (!n || n.location !== 'town' || n.gate != null || n.fallen || tpLocked()) return;   // not while the party has fallen (#234), nor while the town portal's arrival locks the town (#309)
+  if (!gateOpens()) return;
   tpFinish();   // clicking the cathedral mid-walk puts the party at its spots (#309); then the doors as ever
   n.gate = 0; sfx.aoj('cathedral', true);
 }

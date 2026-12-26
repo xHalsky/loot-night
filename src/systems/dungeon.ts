@@ -154,10 +154,12 @@ export function updateMapAway(dt: number) {
 }
 
 /** Takes path card k down to the next floor (a map card uses up its map). */
+/** A click on this path card works now (not while the town portal is under way, #309: the map just fades). */
+export const canChoosePath = (k: number) => { const n = N(); return n.phase === 'mapChoice' && !!n.paths?.[k] && !stillOn() && !n.tp; };
 export function choosePath(k: number) {
   const n = N();
-  if (n.phase !== 'mapChoice' || !n.paths?.[k] || stillOn() || n.tp) return;   // (the town portal is under way, #309: the map just fades)
-  const card = n.paths[k];
+  if (!canChoosePath(k)) return;
+  const card = n.paths![k];
   let kind: MapKind | 'plain' = 'plain';
   if (card.map) { const e = removeEntry(card.map); if (e && e.kind === 'map') kind = e.map; }
   n.mapAway = 0;

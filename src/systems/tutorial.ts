@@ -15,6 +15,8 @@ import { fmtClock } from '../core/fx';
 //    a wrong key nudges the keycap and reaches nothing (main.ts); Esc opens the pause menu over it.
 //  - **see:** a meter or a word; ends on a click, Space or Enter after THOUGHT_GUARD_SEC.
 //  - **story:** his thought, page by page (the night's 20:00 thought, `lie`...).
+// **A do step is only up while its action works** (#651): systems/stepacts.ts holds every one's check, the action's own refusal
+// test. Not possible yet: the game runs on and the step stays due. Stops being possible: it closes unbanked and is due again.
 // The game pauses under a step (do: the time scale is 0; see and story hold the night). Exceptions: `steps` runs the game at
 // STEP_SLOW, so pressing Tab while she walks is still the lesson; `dog`, `tease` and `lap` keep running (doing them takes time).
 // Nothing closes itself and nothing waits in a queue: a moment that can't open its step yet (Excel in front, its target not
@@ -288,11 +290,19 @@ export function tutGhostStop() {}
 // ---- each callout's tests: done (the player did it), valid (its moment is still on), mark (taken when it shows)
 type Test = { done?: (c: Cur) => boolean; valid?: (c: Cur) => boolean; mark?: () => number };
 const gearCount = () => S.g.heroes.reduce((a, h) => a + Object.keys(h.gear).length, 0);
+/** #651 (claude/loot-night-step-traps.md): what a do step asks for would work right now. `can`: the action's own refusal test; `pick`: what
+ *  the step is about, chosen as it opens; `lasts`: its moment outlives STEP_DUE_SEC, so its due clock waits while the action can't be done. */
+export interface StepAct { can: (arg: string) => boolean; pick?: () => string; lasts?: boolean }
+const ACTS: Record<string, StepAct> = {};
+/** systems/stepacts.ts registers every do step's check here. */
+export function setStepActs(more: Record<string, StepAct>) { Object.assign(ACTS, more); }
+export const stepActOf = (id: string): StepAct | undefined => ACTS[id];
+const argNow = (id: string, arg: string) => ACTS[id]?.pick?.() ?? arg;
+const works = (id: string, arg: string) => stepKind(id) !== 'do' || !ACTS[id] || ACTS[id].can(arg);
 const TESTS: Record<string, Test> = {
   steps: { done: () => { const n = N(); return n.monitor === 'excel' || n.switching?.to === 'excel'; }, valid: () => ['far', 'hall', 'handle'].includes(N().visit.stage) },
   ring: { done: () => N().game?.kind === 'phone', valid: () => N().interrupts.length > 0 },
-  gear: { mark: gearCount, done: c => gearCount() > c.mark, valid: c => S.g.bag.some(e => e.id === c.arg) },
-  windup: { done: () => S.g.heroes.some(h => h.queued !== null), valid: () => N().enemies.some(e => (e.wind ?? 0) > 0) },
+  gear: { mark: gearCount, done: c => gearCount() > c.mark || S.g.heroes.some(h => Object.values(h.gear).some(it => it?.id === c.arg)), valid: c => S.g.bag.some(e => e.id === c.arg) },   // #651: put on over a worn piece counts too
   headset: { done: () => N().headset, valid: () => N().visit.stage === 'idle' },
   lean1: { done: () => !!N().lean || N().peeking, valid: () => ['yoga', 'tv'].includes(N().apt.activity) && N().visit.stage === 'idle' },
   lean2: { done: () => { const l = N().lean; return !l || (l.moved > 0.02 && l.seen); } },   // he scrolled and found her
@@ -351,6 +361,7 @@ function end(how: string) {
 let pinned = false;
 export function tutPin(id: string | null, arg = '') {
   if (!id) { pinned = false; cur = null; return; }
+  if (!arg) arg = argNow(id, arg);
   pinned = true; cur = { id, t: 0, arg, mark: 0, town: false, clock: N().clock, first: false, t0: rt, ...tutWords(id, arg) };
 }
 /** The frame loop (real seconds): the step up, or the next to open. */
@@ -375,13 +386,14 @@ export function updateTutorial(dt: number) {
     if (stepKind(cur.id) !== 'do') return;   // only its click ends it
     if (kcCheck && kcCheck.id === cur.id && rt - kcCheck.at > 0.6) { tutDead('keycap: nothing happened'); kcCheck = null; }
     if (te?.done?.(cur)) { end('done'); return; }
-    if (te?.valid && !te.valid(cur)) end('passed');   // its moment is gone (the drop picked up by the party, she left): not banked
+    if (te?.valid && !te.valid(cur)) { end('passed'); return; }   // its moment is gone (the drop picked up by the party, she left): not banked
+    if (!works(cur.id, cur.arg)) { const { id, arg } = cur; end('stopped'); queue.push({ id, at: rt, arg, age: 0 }); }   // #651: what it asks for can't be done any more: the game runs on, and it opens again if it can while its moment lasts
     return;
   }
   // the due ones: banked or gone go; the rest age; the first that can open, opens (urgent first, then oldest)
   for (let i = queue.length - 1; i >= 0; i--) {
     const q = queue[i], te = TESTS[q.id];
-    q.age += clearT >= T.TUT_AFTER_SCENE_SEC ? dt : 0;
+    if (clearT >= T.TUT_AFTER_SCENE_SEC && !(ACTS[q.id]?.lasts && !works(q.id, argNow(q.id, q.arg)))) q.age += dt;
     const gone = te?.valid && !te.valid({ id: q.id, t: 0, arg: q.arg, mark: 0, town: false, clock: 0, first: false });
     if (banked(q.id) || gone || q.age > T.STEP_DUE_SEC) {
       queue.splice(i, 1);
@@ -396,9 +408,11 @@ export function updateTutorial(dt: number) {
     const d = TUT[q.id];
     if (settling && !d.urgent && !d.onOpen) continue;   // #476: only the map's own steps open with the map
     if (blocked(q.id, d)) continue;
-    if (d.target && !targetOn(q.id, q.arg)) continue;   // what it names isn't drawn yet: it stays due
+    const arg = argNow(q.id, q.arg);
+    if (!works(q.id, arg)) { tutNote(q.id, q.at, 'refused'); continue; }   // #651: its action would be refused now: the game runs on, it stays due
+    if (d.target && !targetOn(q.id, arg)) continue;   // what it names isn't drawn yet: it stays due
     queue.splice(queue.indexOf(q), 1);
-    show(q);
+    show({ id: q.id, arg });
     return;
   }
 }

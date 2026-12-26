@@ -10,10 +10,12 @@ import { sfx, setDoorOpen } from '../ui/audio';
 // the crack shows the hallway and her tells in the doorways (door.ts). If she is somewhere she can see your door
 // (hallway, living room), she may notice and come to check (visits.ts spottedInHall): her visit is all it costs (#593). Wider = easier to notice.
 
+/** Holding the door opens it now: not while she stands in the room. */
+export const doorHolds = () => N().visit.stage !== 'in';
 export function setPeeking(on: boolean) {
   const n = N();
-  if (on && !n.peeking && n.visit.stage !== 'in') { sfx.creak(); }
-  n.peeking = on && n.visit.stage !== 'in';
+  if (on && !n.peeking && doorHolds()) { sfx.creak(); }
+  n.peeking = on && doorHolds();
 }
 
 function seenRate(): number {

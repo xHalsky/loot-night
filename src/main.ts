@@ -34,7 +34,7 @@ import { musicOn, toggleMusic, wipePrefs, pointerPref, togglePointerPref, launch
 import { nightHeld, nudgeLetsGo, nudgeAge, letsGoHint } from './ui/hold';
 import * as hold from './ui/hold';
 import { HOTKEYS, HERO_NAME, HERO_CLASS, HERO_COLORS, heroRole } from './data/heroes';
-import { queueAbility, abilityUnlocked, abilitiesLocked, smashAnswer } from './systems/battle';
+import { queueAbility, abilityUnlocked, abilitiesLocked } from './systems/battle';
 import { ptrInit, ptrTick, ptrRefused, ptrInfo, ptrModeChanged, ptrSheet, ptrSprite, type PtrZone, type PtrBase } from './ui/pointer';
 import { clickBagSlot, closeSelection, equipOn, dropSelected, useSelected, setHeroTab, equipItemOn, unequip, trashItem, discardItem, discardYes, discardKeep } from './systems/bag';
 import { skipDrop, rollBattleDrops, genItem, genAscendant, itemEntry, mapEntry, toggleLock, isLocked, takeDrop, lootSpace } from './systems/loot';
@@ -99,9 +99,10 @@ import { herRead, boysRead } from './systems/messages';
 import { answer as lapAnswer, startLap } from './systems/lap';
 import { triggerDog, triggerUnplug, petStroke, plugIn } from './systems/pets';
 import { wakeUp } from './systems/tired';
-import { triggerVisitNow, takePlate, chatAnswer, cuddleAnswer, hideCans, comingBabe, setBedPic, bedPicUp, bedPicClose } from './systems/visits';
+import { triggerVisitNow, takePlate, chatAnswer, cuddleAnswer, hideCans, gKey, comingBabe, setBedPic, bedPicUp, bedPicClose } from './systems/visits';
 import { takeAsk, startAsk } from './systems/asks';
-import { turnAnswer, townLocked, turnWindowUp, turnPress } from './systems/turn';
+import { turnAnswer, spotOpens, turnWindowUp, turnPress } from './systems/turn';
+import { keysHeld, handsFree } from './systems/keys';
 import { lapSitAnswer, onLap } from './systems/lapsit';
 import { quipAnswer, startQuip } from './systems/asides';
 import { openPhoto, openShot, isShot, closePhoto, sendSelfie } from './systems/selfies';
@@ -181,7 +182,7 @@ import { addMood } from './systems/meters';
 import { tutBody, tutPage, setTutScene, setTutTargetOn, tutorialBlocked, tutClear, tutHint, tutGhostStop, queue as tutQueue, tutFlag, tutHolds, tutLog, setTutLive, setTutChime, setTutBlock, setTutHand, tutCur, tutClose, tutGot, tutTargetHovered, tutRecord, tutReset, tutToggle, tutIsOff, tutPending, tutDid, banked, tutLive, tutFlagged, setTutArrow, tutArrow, tutPin, tutTargetSeen, tutWrong, tutNudgeY, tutHelp, tutGhost, tutKeycapPressed, tutDead, setTutNudgeSound, tutDeadLog, tut } from './systems/tutorial';
 import { CONDITIONS } from './data/routes';
 import { TUT, RECORD_TILES, targetLine } from './data/tutorial';
-import { keysHero } from './systems/tutwatch';   // the tutorial's triggers (#195, #196)
+import './systems/tutwatch';   // the tutorial's triggers (#195, #196)
 import { pcSound } from './ui/pcsound';
 import { layerDefs, layersSync, layerStack, layerTable, escPress, escLog } from './ui/layers';
 import { shopBuy, owns } from './systems/shop';
@@ -665,8 +666,7 @@ const actions: Record<string, (arg: string) => void> = {
   townSpot: a => {
     const n = N();
     if (a === 'portal') { openCathedral(); return; }   // the cathedral (#210): its doors open, then the run
-    if (townLocked()) return;   // the first Monday before the first run: the boys are waiting (#272)
-    if ((a === 'forge' || a === 'appraiser' || a === 'auction') && !on(a)) return;   // O3 (#459): dark until its night
+    if (!spotOpens(a)) return;   // the first Monday before the first run (#272), or dark until its night (O3, #459)
     if (a === 'forge' || a === 'merchant' || a === 'appraiser' || a === 'auction') { openService(a); return; }
     n.townTab = 'town'; n.svc = null; n.plotHot = a; sfx.ui();
   },
@@ -1337,17 +1337,14 @@ window.addEventListener('keydown', ev => {
   if (caughtT(performance.now()) >= 0 && !g.paused) { ev.preventDefault(); caughtEnd(performance.now()); return; }   // her screen takes the key (V7)
   if (g.howto) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (g.voice) voiceOk(); else actions.howtoClose(''); } return; }   // Esc is the same through the stack (T6)   // the boys' chat: Let's go (Enter, Space or Esc); the night waits
   if (g.paused) return;
-  if (n.switching) { ev.preventDefault(); return; }
-  if (n.pre) { ev.preventDefault(); return; }     // busy with a pre-emptive action: hands full
-  if (wakeUp()) { ev.preventDefault(); return; }
+  if (keysHeld()) { ev.preventDefault(); if (keysHeld() === 'lids') wakeUp(); return; }   // mid switch, hands full (a pre-emptive action), or his eyes are shut: the key opens them
   if (handsUi?.now()) { ev.preventDefault(); return; }   // #634: the mouse only
   if (towelOn()) { ev.preventDefault(); if ((ev.key === ' ' || ev.key === 'Enter') && !ev.repeat) towelKey(); return; }   // #629
   if (rubOn()) { ev.preventDefault(); if ((ev.key === ' ' || ev.key === 'Enter') && !ev.repeat) { const was = rubNow()!.mode; rubKey(); if (rubNow()?.mode !== was) sfx.click(); } return; }   // he is with her (#621): the desk's keys are out of reach
   if (teaseOn() && ev.key !== 'Tab' && ev.key !== ' ' && !Object.values(HOTKEYS).some(h => h.indexOf(ev.key.toLowerCase()) > 0)) { ev.preventDefault(); if (ev.key === 'Enter' && !ev.repeat) teasePress(); return; }   // a desk tease (#602): the raid's own keys work (the skills, Space for a drop), nothing opens over her
   if (ev.key === 'Tab') { ev.preventDefault(); teaseBreak(); altTab(); return; }
   const k = ev.key.toLowerCase();
-  const handsFree = !n.game || (n.game.kind === 'phone' && !!n.game.speaker);   // a call on speaker keeps your hands free
-  if (k === 'h' && handsFree && on('headset')) { toggleHeadset(); return; }
+  if (k === 'h' && handsFree() && on('headset')) { toggleHeadset(); return; }
   if (k === 'g' && !n.game) { monsterKey(); return; }   // Goblin Fuel: the Drink button on the YOU card, its G keycap (V3)
   if (k === 'l' && hover.key && n.monitor !== 'excel') { const [kind, a, b] = hover.key.split(':'); const id = kind === 'bag' ? a : S.g.heroes[Number(a)]?.gear[b as 'weapon']?.id; if (id) toggleLock(id); return; }
   if (k === 't' && n.monitor !== 'excel' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {   // T: discard the hovered item (#257); on the confirm card, T again discards
@@ -1364,7 +1361,7 @@ window.addEventListener('keydown', ev => {
   }
   // The phone is touch only (#54, 3.2): no keys answer it. A call on speaker leaves your hands free, so the skill
   // keys and the rest still work while it lasts.
-  if (n.game && !(n.game.kind === 'phone' && n.game.speaker)) {
+  if (n.game && !handsFree()) {
     const gm = n.game;
     if (gm.kind === 'monster' && (ev.key === ' ' || ev.code === 'Space')) { ev.preventDefault(); monsterTilt(true); return; }   // Space tilts the can, wherever it is (#61, #62)
     return;
@@ -1397,11 +1394,9 @@ window.addEventListener('keydown', ev => {
 void sfx;
 /** M: drink a Monster; while her footsteps are on and the cans are out, hide them instead. */
 function monsterKey() {
-  const n = N();
-  if (!on('fuel')) return;   // Thursday on (#56)
-  const coming = n.visit.stage !== 'idle' && n.visit.stage !== 'passing' && n.visit.stage !== 'in';
-  if (coming && S.g.monsters > 0 && !n.cansHidden) hideCans();
-  else if (!n.pre) drinkOrInspect();
+  const does = gKey();
+  if (does === 'hide') hideCans();
+  else if (does) drinkOrInspect();
 }
 /** The first reach for the drink shows what it is first (V11): Drink G in the window goes on to the break. */
 function drinkOrInspect() {
@@ -2081,7 +2076,7 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'portal': return live(h => h.act === 'townSpot' && h.arg === 'portal') ?? panel(h => h.act === 'portal');
     case 'skill1': return live(h => h.act === 'ability' && h.arg === `${hero('knight')},1`);
     case 'pickPlate': return live(h => h.act === 'rpOpen');   // run picks: the PICK plate
-    case 'windupSkill': return live(h => h.act === 'ability' && h.arg === arg) ?? live(h => h.act === 'ability');
+    case 'windupSkill': case 'keysSkill': { const [id, s] = arg.split(','); return live(h => h.act === 'ability' && h.arg === `${hero(id)},${s}`); }   // #651: the skill picked as the step opened ('knight,1')
     case 'drop': return live(h => h.act === 'lootTake' && h.arg === arg);
     case 'bagItem': return panel(h => h.act === 'bagCell' && h.arg === arg);
     case 'wearer': {   // #475 (gear's drag variant): the party card of the hero who can wear the item, in the side panel: where it is dropped
@@ -2104,7 +2099,6 @@ function tutRect(key: string, arg: string): R4 | null {
     case 'forge': return live(h => h.act === 'townSpot' && h.arg === 'forge');   // O6 (§7): Tuesday's town
     case 'appraiser': return live(h => h.act === 'townSpot' && h.arg === 'appraiser');
     case 'auction': return live(h => h.act === 'townSpot' && h.arg === 'auction');
-    case 'keysSkill': { const h = keysHero(); return h ? live(x => x.act === 'ability' && x.arg === `${S.g.heroes.indexOf(h)},1`) : null; }   // O6 (§7): the first skill of a hero who isn't Dutch
     case 'flow': return frameOf('rpgArea', 334, 232, [3, 17, 72, 9]);
     case 'statusRl': return live(h => h.arg === 'status:rl');   // #430: the status row's real-life icons
     case 'partyBar': return live(h => h.act === 'heroTab');   // O2: the zone step rings the party bar (drag him back there)
@@ -2152,8 +2146,8 @@ function tutRect(key: string, arg: string): R4 | null {
 }
 /** A callout's lines, filled in for now: its words as picked when it showed (T5: a variant, its slots), then the old fills. */
 function tutLines(id: string): string[] {
-  const n = N(), c = tutCur(), body = c && c.id === id ? c.body : TUT[id].body;
-  const fill = (s: string) => s.replace('{target}', targetLine(S.g.day ?? 0)).replace(/\{floor\}/g, String(n.deepTarget)).replace('{windup}', windupLine()).replace('{keys}', keysLine()).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
+  const n = N(), c = tutCur() ?? tutGhost(), body = c && c.id === id ? c.body : TUT[id].body, arg = c && c.id === id ? c.arg : '';
+  const fill = (s: string) => s.replace('{target}', targetLine(S.g.day ?? 0)).replace(/\{floor\}/g, String(n.deepTarget)).replace('{windup}', windupLine(arg)).replace('{keys}', keysLine(arg)).replace('{sleep}', rules().end ? `Ends the night. Tonight it ends by itself at ${fmtClock(rules().end)}.` : 'Ends the night and banks the run.');
   return fill(body).split(' / ');
 }
 /** A do step's own thought (O5, §2): the box's top, in parentheses; none: only the gold strip. */
@@ -2161,18 +2155,18 @@ function tutThought(id: string): string | undefined {
   const c = tutCur(), t = c && c.id === id ? c.thought : TUT[id].thought;
   return t ? t.replace(/\{floor\}/g, String(N().deepTarget)) : undefined;
 }
-/** Tuesday's `keys` step (O6, §7): the hero it names and his key. */
-function keysLine(): string {
-  const h = keysHero();
-  return h ? `Press [${HOTKEYS[h.id][1].toUpperCase()}] to use ${HERO_NAME[h.id]}'s skill.` : 'Press a hero\'s key to use his skill.';
+/** Tuesday's `keys` step (O6, §7): the hero it was opened on and his key. */
+function keysLine(arg: string): string {
+  const id = arg.split(',')[0] as HeroId;
+  return id ? `Press [${HOTKEYS[id][1].toUpperCase()}] to use ${HERO_NAME[id]}'s skill.` : 'Press a hero\'s key to use his skill.';
 }
-/** The wind-up's line names the best answer the player owns, with its key (B1, #492: Bash on key 1 from Monday; its key from HOTKEYS). */
-function windupLine(): string {
-  const e = N().enemies.find(x => x.hp > 0 && (x.wind ?? 0) > 0), a = smashAnswer(e);
-  if (!a) return 'Enemy is charging a big attack. Brace for it.';
-  const h = S.g.heroes[a[0]], key = HOTKEYS[h.id][a[1]].toUpperCase();
-  if (h.id === 'knight' && a[1] === 1) return `Enemy is charging an attack. Press [${key}] to stop it before this bar fills.`;
-  if (h.id === 'knight') return `Press [${key}] before the bar fills. Taunt pulls it onto Dutch.`;
+/** The wind-up's line names the answer picked as the step opened, with its key (B1, #492: Bash on key 1 from Monday; its key from HOTKEYS).
+ *  Nothing to press means no step (#651). */
+function windupLine(arg: string): string {
+  const [id, s] = arg.split(',') as [HeroId, string]; if (!id) return '';
+  const key = HOTKEYS[id][Number(s)].toUpperCase();
+  if (id === 'knight' && s === '1') return `Enemy is charging an attack. Press [${key}] to stop it before this bar fills.`;
+  if (id === 'knight') return `Press [${key}] before the bar fills. Taunt pulls it onto Dutch.`;
   return `This attack hits your party. Press [${key}] to Ward: a shield absorbs part of the damage.`;
 }
 let lastTut: { id: string; rect: number[]; arrow: unknown; target: number[] | null; shape: number[] | null; fallback: boolean; overflow: boolean; rows: number; goldRows: number } | null = null;   // for the tests: the callout, its arrow and its target
