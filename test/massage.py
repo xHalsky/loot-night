@@ -8,10 +8,11 @@ EV = "js=>{const L=window.__lootnight, S=L.S, g=S.g, n=g.night, r=L.rub.now(), P
 def check(ok, what): print(('ok   ' if ok else 'FAIL ') + what, flush=True); ok or fails.append(what)
 GO = re.search(r'^GO = "(.*)"$', open('test/launch.py').read(), re.M).group(1)
 # the close picture drawn from a state of our own, as 640 x 360 bytes: what a change of the state changes on the screen
-DRAW = """window.__rubDraw = (o) => { const L = window.__lootnight, v = L.rub.view(), r = {...v.r, mode: 'play', react: null, lt: 0, taught: 9, press: 0, sole: 0, ra: 0, pop: 9, glow: 0, warm: 0, T: 0, ft: 9, fet: 9, face: 'watch', feet: 'base', hard: 0, x: 40, y: 300, ax: 40, ay: 300, ...o};
-  const c = L.pk.massage({...v, r, fade: 0, close: true}), D = c.getContext('2d').getImageData(17, 15, 606, 330).data, a = new Uint32Array(D.buffer.slice(0)); return a; };
+DRAW = """window.__rubDraw = (o) => { const L = window.__lootnight, v = L.rub.view(), r = {...v.r, mode: 'play', react: null, lt: 0, taught: 9, press: 0, ra: 0, pop: 9, glow: 0, warm: 0, T: 0, ft: 9, fet: 9, face: 'watch', feet: 'base', hard: 0, x: 40, y: 300, ax: 40, ay: 300, ...o};
+  const c = L.pk.massage({...v, r, fade: 0, close: true, now: true, ring: o.ring ?? v.ring}), D = c.getContext('2d').getImageData(17, 15, 606, 330).data, a = new Uint32Array(D.buffer.slice(0)); return a; };
 window.__rubDiff = (a, b) => { const A = window.__rubDraw(a), B = window.__rubDraw(b); let n = 0, x0 = 999, y0 = 999, x1 = -1, y1 = -1; const at = []; for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) { n++; const x = i % 606, y = i / 606 | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); at.push([x, y]); } return { n, box: [x0, y0, x1, y1], at }; };"""
 G = {s: Image.open(f'src/assets/scenes/placeholder/rub_{s}_give.png').convert('RGB') for s in ('bed', 'bath') if os.path.exists(f'src/assets/scenes/placeholder/rub_{s}_give.png')}
+TOED = {'bed': [('base', range(1, 11), 0), ('curlu', range(6, 11), 1), ('curll', range(1, 6), 2)], 'bath': [('base', range(1, 6), 0), ('curl', range(1, 6), 1)]}
 async def main():
     url = 'file://' + os.path.abspath('dist/index.html')
     async with async_playwright() as p:
@@ -36,11 +37,19 @@ async def main():
                 await shot(f'{s}_ask', False); await pg.mouse.click(*scr(300, 160)); check(await until("r.mode === 'zoom'", 1), f'{s}: a click goes to her'); await pg.wait_for_timeout(700); await shot(f'{s}_zoom', False); check(await until("r.mode === 'play'", 4), 'the close picture'); await pg.wait_for_timeout(250); await shot(f'{s}_play', False)
                 spots = json.loads(await ev("JSON.stringify(r.spots)")); d = json.loads(await ev("JSON.stringify({spots: L.rub.view().def.spots, toes: L.rub.view().def.toes})"))
                 # nothing gives a spot away
-                same = await ev("(() => { const D = L.rub.view().def, A = r.spots.map(q => ({...q})), B = [...D.spots.slice(0, 2), D.toes[0]].map(q => ({...q, p: 0, done: false})); return [[40, 300], [300, 60]].concat(D.spots.map(q => [q.x + 30, q.y])).map(([x, y]) => window.__rubDiff({spots: A, x, y, press: 1, sole: 1}, {spots: B, x, y, press: 1, sole: 1}).n); })()"); check(all(v == 0 for v in same), f'{s}: the picture is the same wherever the spots are ({len(same)} places)')
+                same = await ev("(() => { const D = L.rub.view().def, A = r.spots.map(q => ({...q})), B = [...D.spots.slice(0, 2), D.toes[0]].map(q => ({...q, p: 0, done: false})); return [[40, 300], [300, 60]].concat(D.spots.map(q => [q.x + 30, q.y])).map(([x, y]) => window.__rubDiff({spots: A, x, y, press: 1}, {spots: B, x, y, press: 1}).n); })()"); check(all(v == 0 for v in same), f'{s}: the picture is the same wherever the spots are ({len(same)} places)')
                 # the skin gives only on that sole, near his pointer
                 for q in d['spots']:
-                    o = json.dumps({'x': q['x'], 'y': q['y'], 'ax': q['x'] - 8, 'ay': q['y'] + 6}); r2 = await ev(f"window.__rubDiff({{...{o}, press: .031, sole: 1}}, {{...{o}, press: 1, sole: 1}})"); far = [a for a in r2['at'] if math.hypot(a[0] - q['x'], a[1] - q['y']) > 45]
+                    o = json.dumps({'x': q['x'], 'y': q['y'], 'ax': q['x'] - 8, 'ay': q['y'] + 6}); r2 = await ev(f"window.__rubDiff({{...{o}, press: .031}}, {{...{o}, press: 1}})"); far = [a for a in r2['at'] if math.hypot(a[0] - q['x'], a[1] - q['y']) > 45]
                     other = sum(1 for x, y in r2['at'] if G[s].getpixel((x, y))[1 - q['f']] > G[s].getpixel((x, y))[q['f']]); check(r2['n'] > 300 and not far and other == 0, f"{s}: rubbing at {q['x']}, {q['y']}: {r2['n']} pixels give, all within 44, none on the other foot ({len(far)}, {other})")
+                # her toes give one at a time (#647): only the one under his thumb, never its neighbour, never a drawn outline
+                for pose, nums, y0 in TOED[s]:
+                    M = Image.open(f'src/assets/scenes/placeholder/rub_{s}_toes.png').convert('RGB').crop((0, y0 * 330, 668, y0 * 330 + 330)); px = M.load(); tot = []
+                    for num in nums:
+                        a = [(x, y, px[x, y][1]) for y in range(330) for x in range(606) if px[x, y][0] == num * 20]; w = sum(c for *_, c in a); X, Y = round(sum(x * c for x, _, c in a) / w), round(sum(y * c for _, y, c in a) / w); near = min(a, key=lambda c: math.hypot(c[0] - X, c[1] - Y) - (c[2] > 200) * 9); X, Y = near[:2]
+                        for ddx, ddy in ((8, 5), (-6, 8)):
+                            o = json.dumps({'x': X, 'y': Y, 'ax': X - ddx, 'ay': Y - ddy, 'feet': pose, 'ring': -60}); r2 = await ev(f"window.__rubDiff({{...{o}, press: .029, ra: 0}}, {{...{o}, press: 1}})"); at = r2['at']; tot.append((num, len(at), [c for c in at if px[c[0], c[1]][0] != num * 20 or px[c[0], c[1]][1] == 0 or math.hypot(c[0] - X, c[1] - Y) > 31]))
+                    check(not any(t[2] for t in tot) and all(t[1] > 60 for t in tot), f'{s} {pose}: each toe gives alone, its neighbours and every outline stay ({[(t[0], t[1], len(t[2])) for t in tot]})')
                 # the ring
                 ring = "(() => { const c = document.getElementById('teaseArea').getContext('2d').getImageData(17, 15, 606, 330).data; let k = 0; const X = Math.round(r.x), Y = Math.round(r.y); for (let y = Math.max(0, Y - 22); y < Math.min(330, Y + 22); y++) for (let x = Math.max(0, X - 22); x < Math.min(606, X + 22); x++) { const i = (y * 606 + x) * 4; if (c[i] === 0xee && c[i + 1] === 0x66 && c[i + 2] === 0x88) k++; } return k; })()"
                 cold = max(d['spots'], key=lambda q: min(math.hypot(q['x'] - a['x'], q['y'] - a['y']) for a in spots)); lit = 0; await pg.mouse.move(*scr(cold['x'], cold['y'])); await pg.mouse.down()

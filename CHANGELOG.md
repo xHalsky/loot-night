@@ -3,6 +3,14 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.453.2 (2026-12-26)
+
+**The massage: a softer push, and her toes give too** (#647). At full strength the skin's push read as a bent picture, and only the soles had it.
+
+- Paweł: the drag and the pinch at 35% on her soles, and at 60% on her toes. The shading under his thumb is as it was.
+- Each toe has its own area, 0 at its drawn outline: only the toe under his thumb moves. In every pose where he can rub one, in the bedroom and in the bath, where they curl under him.
+- View only: the seeded sims are byte for byte the same, and so are where the sore spots are and what tickles.
+
 ## 0.453.1 (2026-12-26)
 
 **The massage: holding still hurts in under a second** (#646). Any drift counted as rubbing, so a pointer that wiggled one pixel never hurt her and freed a sore spot in 3.2 s.

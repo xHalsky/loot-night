@@ -15,8 +15,8 @@ import { HAND_ART } from './handArt.ts';
 export interface PlaceholderArt { id: string; what: string; placeholder: string; own: string; parked?: string; fallback?: string }
 /** The foot massage's pictures (#621, #622), as data/massage.ts asks for them (test/massage.ts holds the two equal; this file is read by the build alone, so it imports nothing). */
 export const RUB_IDS = {
-  bath: 'base splay half full curl ow1 ow2 f_watch f_closed f_melt f_ouch f_tickle f_closed_1 f_closed_2 f_closed_3 f_melt_1 f_melt_2 f_melt_3 wide open give wine hold'.split(' ').map(k => `rub_bath_${k}`),
-  bed: 'base splay half full curlu curll curlb ow1 ow2 f_watch f_closed f_melt f_ouch f_tickle f_drowsy f_asleep f_closed_1 f_closed_2 f_closed_3 f_melt_1 f_melt_2 f_melt_3 wide open give'.split(' ').map(k => `rub_bed_${k}`),
+  bath: 'base splay half full curl ow1 ow2 f_watch f_closed f_melt f_ouch f_tickle f_closed_1 f_closed_2 f_closed_3 f_melt_1 f_melt_2 f_melt_3 wide open give toes wine hold'.split(' ').map(k => `rub_bath_${k}`),
+  bed: 'base splay half full curlu curll curlb ow1 ow2 f_watch f_closed f_melt f_ouch f_tickle f_drowsy f_asleep f_closed_1 f_closed_2 f_closed_3 f_melt_1 f_melt_2 f_melt_3 wide open give toes'.split(' ').map(k => `rub_bed_${k}`),
 };
 /** The bed ladder's pictures (#625), as data/bedLadder.ts asks for them (test/bedladder.ts holds the two equal). */
 export const BED_IDS = [['night_hair', 'her on the pillow, her hair over her face, the lamp on (606 x 330)'], ['night_awake', 'the same, her hair brushed away'], ['night_lift', 'her lock swinging back, 15 frames of 160 x 134'], ['night_dark', 'the same pillow by moonlight'],

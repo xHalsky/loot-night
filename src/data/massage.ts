@@ -11,7 +11,7 @@ export interface RubDef {
   low: (x: number, y: number) => boolean; toesAt: (x: number, y: number) => boolean; leg: (x: number, y: number) => 'calf' | 'knee' | 'bed';
   hint: string; ask: string; calf: string[]; knee: string; last: string;
   curl: (q: RubSpot, wave: number) => RubFeet; curlAll: RubFeet;
-  feet: RubFeet[]; faces: RubFace[]; gives: RubFeet[];
+  feet: RubFeet[]; faces: RubFace[]; gives: RubFeet[]; toed: RubFeet[];   // gives: the poses whose soles give, toed: those he can rub a toe in, both in their mask's order
   /** The way in: where the close picture lies in the big one (its full-size file's pixels: x, y, width), the row the big one starts on; how far the picture pans for the stretch; her words' box. */
   end: { x: number; y: number; w: number }; y0: number; pan: number; askAt: [number, number];
 }
@@ -25,7 +25,7 @@ export const RUB: Partial<Record<RubScene, RubDef>> = {
     leg: (x, y) => (x < 170 && y < 165 && y > x * 0.9 - 95 && y < x * 1.25 + 100 ? (x < 85 && y < 95 ? 'knee' : 'calf') : 'bed'),
     hint: 'Hold and rub her feet in small circles', ask: 'Babe? My feet are dying. Those heels.', calf: ['Nice. But my feet.', 'Lower, babe.'], knee: 'Easy. Feet.', last: 'Mm. Five more minutes...',
     curl: q => ((q.f === 1) !== !!q.toe ? 'curll' : 'curlu'), curlAll: 'curlb',   // toes he holds can't curl, so her other foot does
-    feet: ['base', 'splay', 'half', 'full', 'curlu', 'curll', 'curlb', 'ow1', 'ow2'], faces: ['watch', 'closed', 'melt', 'ouch', 'tickle', 'drowsy', 'asleep'], gives: ['base', 'curlu', 'curll', 'curlb'],
+    feet: ['base', 'splay', 'half', 'full', 'curlu', 'curll', 'curlb', 'ow1', 'ow2'], faces: ['watch', 'closed', 'melt', 'ouch', 'tickle', 'drowsy', 'asleep'], gives: ['base', 'curlu', 'curll', 'curlb'], toed: ['base', 'curlu', 'curll'],
     end: { x: 1364.07, y: 867.12, w: 1010.93 }, y0: 6, pan: 62, askAt: [430, 75],
   },
   bath: {
@@ -36,7 +36,7 @@ export const RUB: Partial<Record<RubScene, RubDef>> = {
     leg: (x, y) => (x < 115 && y > 286 ? 'knee' : x < 210 && y > 187.5 && y < 300 ? 'calf' : 'bed'),
     hint: 'Hold and rub her foot in small circles', ask: "This one. It's killing me.", calf: ['Nice. But my foot.', 'Other end, babe.'], knee: "Easy. That's a knee.", last: 'Mm. My hero.',
     curl: (q, wave) => (q.toe && wave % 1.25 > 0.6 ? 'base' : 'curl'), curlAll: 'curl',   // on a sore toe they curl in waves, and the spot goes with the toe
-    feet: ['base', 'splay', 'half', 'full', 'curl', 'ow1', 'ow2'], faces: ['watch', 'closed', 'melt', 'ouch', 'tickle'], gives: ['base', 'curl'],
+    feet: ['base', 'splay', 'half', 'full', 'curl', 'ow1', 'ow2'], faces: ['watch', 'closed', 'melt', 'ouch', 'tickle'], gives: ['base', 'curl'], toed: ['base', 'curl'],
     end: { x: 1331, y: 352, w: 1450 }, y0: 0, pan: 32, askAt: [415, 30],
   },
 };
@@ -70,4 +70,4 @@ export const RUB_GOLD = 'Click to help her';
 /** The boys, once she is asleep. */
 export const RUB_BOYS = ['The Boys', 'dutch??'] as const;
 /** Every picture a scene needs. */
-export const rubPics = (s: RubScene): string[] => { const d = RUB[s]; return d ? [...d.feet, ...d.faces.map(f => `f_${f}`), ...['closed', 'melt'].flatMap(f => [1, 2, 3].map(i => `f_${f}_${i}`)), 'wide', 'open', 'give', ...(d.first === 'wine' ? ['wine', 'hold'] : [])].map(k => `rub_${s}_${k}`) : []; };
+export const rubPics = (s: RubScene): string[] => { const d = RUB[s]; return d ? [...d.feet, ...d.faces.map(f => `f_${f}`), ...['closed', 'melt'].flatMap(f => [1, 2, 3].map(i => `f_${f}_${i}`)), 'wide', 'open', 'give', 'toes', ...(d.first === 'wine' ? ['wine', 'hold'] : [])].map(k => `rub_${s}_${k}`) : []; };

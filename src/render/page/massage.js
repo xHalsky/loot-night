@@ -23,12 +23,27 @@ function fmNear(set, r, g, b) {
   const R = r <= 0 ? 0 : r >= 255 ? 63 : r >> 2, G = g <= 0 ? 0 : g >= 255 ? 63 : g >> 2, U = b <= 0 ? 0 : b >= 255 ? 63 : b >> 2, k = R << 12 | G << 6 | U; let v = set.lut[k]; if (v >= 0) return v;
   let best = 1e9; const x = R * 4 + 2, y = G * 4 + 2, z = U * 4 + 2; set.pal.forEach((p, i) => { const e = 2 * (x - p[0]) ** 2 + 4 * (y - p[1]) ** 2 + 3 * (z - p[2]) ** 2; if (e < best) { best = e; v = i; } }); set.lut[k] = v; return v;
 }
+/** The nearest of the set's skin colours: a toe's highlight, darkened, would else land on the tiles' grey. */
+function fmSkin(set, r, g, b) {
+  const T = (set.skin && set.skin.n === set.pal.length ? set.skin : (set.skin = { n: set.pal.length, lut: new Int16Array(1 << 18).fill(-1) })).lut, R = fmC(r, 0, 255) >> 2, G = fmC(g, 0, 255) >> 2, U = fmC(b, 0, 255) >> 2, k = R << 12 | G << 6 | U; if (T[k] >= 0) return T[k];
+  let v = 0, best = 1e9; const x = R * 4 + 2, y = G * 4 + 2, z = U * 4 + 2; set.pal.forEach((p, i) => { if (p[0] - p[2] < 24 || p[1] < p[2]) return; const e = 2 * (x - p[0]) ** 2 + 4 * (y - p[1]) ** 2 + 3 * (z - p[2]) ** 2; if (e < best) { best = e; v = i; } }); T[k] = v; return v;
+}
 /** Every colour of the set under the warm glow, `a` 0..1, per dither step, back in the set. */
 function fmGlow(set, a) {
   const k = Math.round(a * 24); if (k <= 0) return null; let T = set.glow.get(k); if (T) return T; T = new Uint8Array(set.pal.length * 64); const f = k / 24 * 0.55, S = [1, 190 / 255, 150 / 255];
   set.pal.forEach((p, i) => { const q = p.map((c, e) => { const d = c / 255, s = S[e], D = d <= 0.25 ? ((16 * d - 12) * d + 4) * d : Math.sqrt(d), o = s <= 0.5 ? d - (1 - 2 * s) * d * (1 - d) : d + (2 * s - 1) * (D - d); return (d + (o - d) * f) * 255; });
     for (let b = 0; b < 64; b++) { const e = (SF_BAYER[b] / 64 - 0.5) * 7; T[i * 64 + b] = fmNear(set, q[0] + e, q[1] + e, q[2] + e); } });
   set.glow.set(k, T); return T;
+}
+/** What gives under his thumb: her soles, and the one toe he is on (#647). Each comes and goes over about 0.1 s, so nothing jumps from toe to toe, nor when a toe curls under him: it keeps its number. */
+const FM_ON = { r: null, T: 0, sole: 0, toe: new Float32Array(11) };
+function fmOn(v) {
+  const r = v.r, O = FM_ON, at = ((r.y | 0) * FM_PW + (r.x | 0)) * 4, g = v.def.gives.indexOf(r.feet), k = v.def.toed.indexOf(r.feet), G = g >= 0 ? sfRGB(v.art('give')).D : null, Z = k >= 0 ? sfRGB(v.art('toes')).D : null, page = FM_PW * FM_H * 4;
+  if (O.r !== r) { O.r = r; O.T = r.T; O.sole = 0; O.toe.fill(0); }
+  const e = v.now ? 1 : Math.min(1, Math.max(0, r.T - O.T) * v.push.ease),   // now: the tests' own state, at once
+     toe = Z ? Math.round(Z[k * page + at] / 20) : 0, sole = !!G && !toe && (G[g * page + at] || G[g * page + at + 1]); O.T = r.T;
+  O.sole += ((sole ? 1 : 0) - O.sole) * e; for (let i = 1; i < 11; i++) O.toe[i] += ((i === toe ? 1 : 0) - O.toe[i]) * e;
+  return { G, Z, g: g * page, z: k * page, sole: O.sole, toe: O.toe };
 }
 const fmBay = (x, y) => SF_BAYER[(y & 7) * 8 + (x & 7)];
 
@@ -41,14 +56,17 @@ function fmFeet(v, G) {
   const put = (P, k) => { if (k >= 64 && !jx && !jy) { for (let y = 0; y < FM_H; y++) G.set(P.ix.subarray(y * FM_PW + cam, y * FM_PW + cam + FM_W), y * FM_W); return; } for (let y = 0; y < FM_H; y++) for (let x = 0, sy = Math.max(0, Math.min(FM_H - 1, y - jy)); x < FM_W; x++) if (k >= 64 || fmBay(x, y) < k) G[y * FM_W + x] = P.ix[sy * FM_PW + Math.max(0, Math.min(FM_PW - 1, x + cam - jx))]; };
   put(A, 64); if (r.fet < 0.07 && r.mode === 'play') put(fmIx(v.art(r.pfe), set), 64 * (1 - r.fet / 0.07));
   if (r.mode !== 'play') return set;
-  const dent = r.press * r.sole > 0.03 && v.def.gives.includes(r.feet), pal = set.pal, X0 = Math.round(r.x), Y0 = Math.round(r.y);
+  const on = fmOn(v), dent = r.press > 0.03 && !!(on.G || on.Z), pal = set.pal, X0 = Math.round(r.x), Y0 = Math.round(r.y);
   if (dent) {
-    const M = sfRGB(v.art('give')).D, m0 = v.def.gives.indexOf(r.feet) * FM_PW * FM_H, ch = v.def.low(r.x, r.y) ? 1 : 0, P = r.press * r.sole, pin = (0.15 + 0.2 * r.hard) * P, src = A.ix; let dx = r.x - r.ax, dy = r.y - r.ay; const l = Math.hypot(dx, dy); if (l > 10) { dx *= 10 / l; dy *= 10 / l; }
+    const { G: M, Z } = on, U = v.push, ch = v.def.low(r.x, r.y) ? 1 : 0, P = r.press, src = A.ix; let dx = r.x - r.ax, dy = r.y - r.ay; const l = Math.hypot(dx, dy); if (l > 10) { dx *= 10 / l; dy *= 10 / l; }
     for (let y = Math.max(0, Y0 - FM_R); y < Math.min(FM_H, Y0 + FM_R); y++) for (let x = Math.max(0, X0 - FM_R); x < Math.min(FM_W, X0 + FM_R); x++) {
-      const u = x - r.x, w0 = y - r.y, q = Math.sqrt(u * u + w0 * w0) / FM_R; if (q >= 1) continue; const e = M[(m0 + y * FM_PW + x) * 4 + ch] / 255; if (e <= 0) continue;
+      const u = x - r.x, w0 = y - r.y, o = (y * FM_PW + x) * 4, t = Z ? Math.round(Z[on.z + o] / 20) : 0, e = t ? Z[on.z + o + 1] / 255 * on.toe[t] : M ? M[on.g + o + ch] / 255 * on.sole : 0; if (e <= 0.004) continue;
+      const K = t ? U.toe : U.sole, q = Math.sqrt(u * u + w0 * w0) / (t ? U.toeR : U.soleR), pin = (0.15 + 0.2 * r.hard) * K; if (q >= 1) continue;   // softer than it was, the shading as it was: that is what reads as pressing
       const w = (1 - q * q) * (1 - q * q) * e, sh = 1 - (0.16 + 0.14 * r.hard) * P * w + 0.1 * e * P * Math.exp(-(((q - 0.62) / 0.13) ** 2)) * (u + w0 < 0 ? 1 : 0.15);
-      const sx = fmC(x - dx * w * P + u * pin * w, 0, FM_PW - 1.01), sy = fmC(y - dy * w * P + w0 * pin * w, 0, FM_H - 1.01), a = sx | 0, b = sy | 0, fx = sx - a, fy = sy - b, i = b * FM_PW + a, p0 = pal[src[i]], p1 = pal[src[i + 1]], p2 = pal[src[i + FM_PW]], p3 = pal[src[i + FM_PW + 1]], k0 = (1 - fx) * (1 - fy), k1 = fx * (1 - fy), k2 = (1 - fx) * fy, k3 = fx * fy;
-      G[y * FM_W + x] = fmNear(set, (p0[0] * k0 + p1[0] * k1 + p2[0] * k2 + p3[0] * k3) * (1 - (1 - sh) * 0.45), (p0[1] * k0 + p1[1] * k1 + p2[1] * k2 + p3[1] * k3) * sh, (p0[2] * k0 + p1[2] * k1 + p2[2] * k2 + p3[2] * k3) * sh);
+      let sx = fmC(x - dx * K * w * P + u * pin * w * P, 0, FM_PW - 1.01), sy = fmC(y - dy * K * w * P + w0 * pin * w * P, 0, FM_H - 1.01);
+      if (t) for (let j = 0; j < 4; j++) { const m = on.z + (Math.round(sy) * FM_PW + Math.round(sx)) * 4; if (Z[m + 1] && Math.round(Z[m] / 20) === t) break; sx = j < 3 ? (sx + x) / 2 : x; sy = j < 3 ? (sy + y) / 2 : y; }   // a small toe: never its outline, or what is behind it, dragged in over its skin
+      const a = sx | 0, b = sy | 0, fx = sx - a, fy = sy - b, i = b * FM_PW + a, p0 = pal[src[i]], p1 = pal[src[i + 1]], p2 = pal[src[i + FM_PW]], p3 = pal[src[i + FM_PW + 1]], k0 = (1 - fx) * (1 - fy), k1 = fx * (1 - fy), k2 = (1 - fx) * fy, k3 = fx * fy;
+      G[y * FM_W + x] = (t ? fmSkin : fmNear)(set, (p0[0] * k0 + p1[0] * k1 + p2[0] * k2 + p3[0] * k3) * (1 - (1 - sh) * 0.45), (p0[1] * k0 + p1[1] * k1 + p2[1] * k2 + p3[1] * k3) * sh, (p0[2] * k0 + p1[2] * k1 + p2[2] * k2 + p3[2] * k3) * sh);
     }
   }
   for (const q of r.spots) {   // a spot he works on, and one he freed, stays warm; on a toe only while the toe is where it was

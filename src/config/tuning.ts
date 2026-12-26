@@ -940,6 +940,7 @@ export const T = {
   RUB_STILL_PX: 7, RUB_FAST_PX: 450, RUB_BRUSH_PX: 130,   // a second: a press slower than this hasn't begun to rub; faster is scrubbing; over the skin without the button, this fast tickles
   RUB_TICKLE_SEC: 1, RUB_KICKS: 3,        // tickled this long: she kicks; this many times: the cushion (the foam in the bath)
   RUB_HINT_SEC: 4.5,                      // cold rubbing until she says where
+  RUB_PUSH: { sole: 0.35, toe: 0.6, soleR: 44, toeR: 30, ease: 14 },   // the skin under his thumb (#647, Paweł): how much of the first build's drag and pinch, how far round him, how fast it goes from one toe to the next (a second)
   RUB_RING_PX: 12.5,                      // his pointer: a ring
   RUB_IN_SEC: 1.7, RUB_ASK_GUARD_SEC: 0.4, RUB_IDLE_SEC: 12, RUB_LET_SEC: 1.8, RUB_END_SEC: 3, RUB_OUT_SEC: 0.45,   // the way in; a press sooner does nothing; no touch for this long: she lets him go; her last word; the end stays; the dark back to the desk
   // in the week (§4, #623; the design chat's calls)

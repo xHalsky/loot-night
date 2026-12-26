@@ -56,6 +56,7 @@ Spec: `claude/loot-night-massage.md` in the claude.ai Project. The approved refe
 ## How it is drawn (`src/render/page/massage.js`, `src/render/massageView.ts`)
 
 - In the zip's frame, 1:1. Three sets of 48 colours a scene: her feet, her face, the big pictures. The dent, the blushes and the glow are worked out in full colour and put back into her feet's own 48.
+- **The skin's push** (#647, Paweł, 2026-12-25 and 26; `RUB_PUSH`): the drag and the pinch are 35% of the first build's on her soles (at full strength it read as a bent picture), the shading under his thumb as it was. **Her toes give too, at 60%,** within 30 px (the soles 44): each toe has its own area, 0 at its drawn outline, so only the toe under his thumb moves. It comes and goes over about 0.1 s, and a toe keeps its number when it curls, so nothing jumps. Masks: `rub_<s>_toes`, a page for each pose he can rub a toe in (the bedroom's base and the two where the other foot curls; the bath's base and curl), baked by `tools/art/massage_toes_pass.py`, the toes' places set by hand for these pictures. The build's calls: a toe never drags its outline or the background in over its skin, and its shaded pixels stay in the set's skin colours.
 - The way in samples the big picture for every grid pixel, so no pixel is ever bigger than another.
 - Against the prototype: she breathes by one whole pixel instead of a slow zoom, her lean-in at the stretch has three baked steps, and short fades are dithered. Same moments, whole pixels.
 - What she covers is drawn once a second.

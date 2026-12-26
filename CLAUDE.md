@@ -175,6 +175,7 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     npx tsx test/massage.ts          # the foot massage (#621) and the wine (#622) as rules: the approved prototype's recorded hands give the same poses, faces and lines at the same moments; where the spots may be, the stretch once, leaving, what holds
     python3 test/massage.py [2 3] [bed bath]  # the same in Chrome (and Firefox) with the real mouse: the way in, three spots freed, the ring pink only on a spot, the picture gives none away, the skin gives only on that sole, the frame rate; stills test/shots/massage/
     python3 tools/art/massage_pass.py <ready_2x>  # its pictures from Paweł's massage.zip; python3 tools/sfx/massage.py: its sounds
+    python3 -I tools/art/massage_toes_pass.py  # where her toes give under his thumb (#647), a mask a pose, off the baked pictures (run after massage_pass.py)
     npx tsx test/towel.ts            # the towel (#629) as rules: given, given after one tease, teased twice, each with its own lines on the right face; left alone, only clicks, held still, Space, Esc; the party down
     python3 test/towel.py [2 3] [release]  # the same in Chrome (and Firefox) with the real mouse: 1:1 in its own colours, the swing, the yank, the water, the frame rate, the panel's buttons; stills test/shots/towel/
     npx tsx test/towelweek.ts        # when she asks for it (#630): Saturday's massage done, ignored, left, the party down, missed: once, in the right bath, before the Eclipse; ignored; a reload; later ones as built; a release

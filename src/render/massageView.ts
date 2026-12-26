@@ -18,6 +18,6 @@ setRubFoot((s, x, y) => (feetOf(s)?.[(y | 0) * 668 + (x | 0)] ?? 0) > 120);
 
 export function rubView() {
   const r = rubNow(); if (!r) return null; const d = rubDef(r), pics = rubPics(r.scene), pre = `rub_${r.scene}_`;
-  return { r, def: d, art: (k: string) => stillImage(pre + k), warm: r.mode === 'ask' ? pics.map(p => p.slice(pre.length)) : null, close: r.from === 'play' || r.from === 'peak', gold: RUB_GOLD, boys: RUB_BOYS, ring: T.RUB_RING_PX,
+  return { r, def: d, art: (k: string) => stillImage(pre + k), warm: r.mode === 'ask' ? pics.map(p => p.slice(pre.length)) : null, close: r.from === 'play' || r.from === 'peak', gold: RUB_GOLD, boys: RUB_BOYS, ring: T.RUB_RING_PX, push: T.RUB_PUSH,
     say: r.mode === 'wine' || r.mode === 'given' ? RUB_WINE.at : d.askAt, opt: r.mode === 'wine' && r.t > 2 * T.RUB_ASK_GUARD_SEC ? { words: RUB_WINE.answer, ...RUB_WINE.opt, on: rubOnOpt(r) } : null, typed: Math.floor(r.ls * T.PROLOGUE_CPS), fade: r.out >= 0 ? r.out / T.RUB_OUT_SEC : Math.max(0, 1 - r.T / T.TEASE_STEP_SEC) };
 }

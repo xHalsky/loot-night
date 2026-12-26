@@ -17,7 +17,7 @@ type Spot = RubSpot & { p: number; done: boolean };
 export interface Rub {
   scene: RubScene; mode: RubMode; t: number; T: number; spots: Spot[]; n: number; x: number; y: number; px: number; py: number; down: boolean; v: number; press: number; hard: number; ax: number; ay: number;
   tick: number; kicks: number; react: RubReact; rt: number; face: RubFace; pf: RubFace; ft: number; feet: RubFeet; pfe: RubFeet; fet: number; cam: number; line: string; lt: number; lk: string; ls: number;
-  cold: number; taught: number; glow: number; warm: number; cushIn: number; cush: number; splat: number; wave: number; sole: number; ring: number; ra: number; pop: number; cx: number; cy: number;
+  cold: number; taught: number; glow: number; warm: number; cushIn: number; cush: number; splat: number; wave: number; ring: number; ra: number; pop: number; cx: number; cy: number;
   hx: number; hy: number; still: number; went: boolean;   // the anchor (#646): where his pointer last moved on from while he holds, seconds since (-1: not holding), and whether it has moved on at all since the press
   z: boolean; buzz: boolean; rub: number; idle: number; out: number; how: '' | 'won' | 'left' | 'fell' | 'bored'; rng: number; snd: RubSound[]; dev: boolean; from: RubMode;
 }
@@ -50,7 +50,7 @@ function pickSpots(r: Rub): Spot[] {
 export function rubStart(scene: RubScene, dev = false, ask?: string) {
   if (!RUB[scene]) return;
   const r: Rub = { scene, mode: 'ask', t: 0, T: 0, spots: [], n: 0, x: 350, y: 260, px: 350, py: 260, down: false, v: 0, press: 0, hard: 0, ax: 350, ay: 260, tick: 0, kicks: 0, react: null, rt: 0, face: 'watch', pf: 'watch', ft: 9,
-    feet: 'base', pfe: 'base', fet: 9, cam: 0, line: '', lt: 0, lk: '', ls: 0, cold: 0, taught: 0, glow: 0, warm: 0, cushIn: 0, cush: -1, splat: -1, wave: 0, sole: 0, ring: 0, ra: 0, pop: 9, cx: 0, cy: 0, z: false, buzz: false,
+    feet: 'base', pfe: 'base', fet: 9, cam: 0, line: '', lt: 0, lk: '', ls: 0, cold: 0, taught: 0, glow: 0, warm: 0, cushIn: 0, cush: -1, splat: -1, wave: 0, ring: 0, ra: 0, pop: 9, cx: 0, cy: 0, z: false, buzz: false,
     hx: 0, hy: 0, still: -1, went: false, rub: 0, idle: 0, out: -1, how: '', rng: (0x51ab37c9 ^ Math.imul(++plays, 0x9e3779b1) ^ Math.imul((S.g.day ?? 0) + 1, 0x85ebca6b)) >>> 0, snd: [], dev, from: 'ask' };
   r.spots = pickSpots(r); N().rub = r; if (rubDef(r).first === 'wine') { r.mode = 'wine'; say(r, ask ?? RUB_WINE.ask, 'ask', 99); } else say(r, ask ?? rubDef(r).ask, 'ask', 99); snd(r, 'mm'); plog('rub', { s: scene, how: 'on' });
 }
@@ -110,7 +110,6 @@ export function updateRub(dt: number) {
     const on = rubWhere(r, r.x, r.y), skin = on === 'sole' || on === 'toes', press = r.down && !r.react;
     r.press += ((press ? 1 : 0) - r.press) * Math.min(1, dt * (press ? 14 : 9));
     if (!press) r.still = -1; else if (r.still < 0 || Math.hypot(r.x - r.hx, r.y - r.hy) > T.RUB_HOLD_PX) { r.went = r.still >= 0; r.hx = r.x; r.hy = r.y; r.still = 0; } else r.still += dt;
-    r.sole += ((on === 'sole' ? 1 : 0) - r.sole) * Math.min(1, dt * 14);
     const pull = 1 - 0.84 ** (dt * 60); r.ax += (r.x - r.ax) * pull; r.ay += (r.y - r.ay) * pull;   // the skin follows his thumb a little behind it
     if (r.react) {
       r.rt += dt; const k = r.react;
