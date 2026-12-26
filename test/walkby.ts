@@ -12,7 +12,7 @@ let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
 const night = (mood: number) => {
   S.g = initialState(); S.g.day = 4; startNight(); const n = N();   // Friday: she goes to bed at 00:00 (#56)
-  n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9;
+  n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.location = 'dungeon';   // in town, looking at it, time stands still (#644)
   n.clock = rules().bed + 1; n.mood = mood; n.monitor = 'rpg'; n.apt.t = 0.01; n.apt.lastVisitEnd = -999; n.apt.moving = 0;
   let kinds: string[] = [];
   for (let i = 0; i < 60 * 30; i++) { const before = n.visit.stage; updateVisits(1 / 60); if (before === 'idle' && n.visit.stage !== 'idle') kinds.push(n.visit.kind); }

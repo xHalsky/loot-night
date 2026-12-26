@@ -48,7 +48,7 @@ ok(trickLine(s) === `TRICK POUR ${s.score.toLocaleString('en-US')}: GOBLIN MODE.
 const s3 = newTrick(); s3.score = 18240; s3.tier = 3; ok(trickLine(s3) === 'TRICK POUR 18,240: CHUG. Extra fizz, Sharp ears, Clean burn.', 'the spec\'s example line');
 
 // --- the bonuses (rules)
-const night = () => { S.g = initialState(); S.g.day = 4; startNight(); /* Friday: Goblin Fuel (O4) */ S.g.howto = false; const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.apt.lastVisitEnd = 1e9; S.g.monsters = 3; return n; };
+const night = () => { S.g = initialState(); S.g.day = 4; startNight(); /* Friday: Goblin Fuel (O4) */ S.g.howto = false; const n = N(); n.location = 'dungeon'; /* in town time stands still (#644) */ n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.apt.lastVisitEnd = 1e9; S.g.monsters = 3; return n; };
 let n = night(); openMonster(); n.game!.kind === 'monster' && ((n.game as any).stage = 'drink');
 n.noise = 10; monsterCough(); const coughed = n.noise;
 n.noise = 10; trickTier(0); monsterCough(); monsterClank(1);

@@ -118,7 +118,7 @@ function taskbar98(st, t, screen) {
   if (st.music !== false) { glyph('waves', tx + 9, y0 + 5, P.u1); glyph('waves2', tx + 12, y0 + 5, P.u3); }
   else glyph('mutex', tx + 10, y0 + 7, P.crimson);
   text(zs, tx + 4 + sk, y0 + 6, 'tiny', P.g3);
-  text(cs, tx + tw - 4, y0 + 6, 'tiny', st.still ? P.u5 : st.witching ? P.crimson : P.u1, { align: 'r' });   // quieter while it stands still (#644)
+  text(cs, tx + tw - 4, y0 + 6, 'tiny', st.still ? P.u4 : st.witching ? P.crimson : P.u1, { align: 'r' });   // quieter while it stands still (#644)
   // Sleep: a button with the power glyph, greyed until 23:00
   const on = st.sleepOk ?? (st.clock < '20' && st.clock >= '00' ? true : st.clock >= '23');
   const sl = on ? 'Sleep' : 'Sleep (23:00+)', sw = measure(sl, 'tiny') + 17, sx = tx - sw - 3;

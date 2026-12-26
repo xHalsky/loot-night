@@ -1,5 +1,6 @@
 import { T } from '../config/tuning';
-import { S, N } from '../core/state';
+import { S } from '../core/state';
+import { viewSec } from './standstill';
 import { toast } from '../core/fx';
 import { TIPS, type TipId } from '../data/tips';
 
@@ -14,5 +15,5 @@ export function tip(id: TipId) {
 
 /** Her opening line, a little into the first night. */
 export function updateTips(_dt: number) {
-  if (N().threat >= T.TIP_HER_AT) tip('her_show');
+  if (viewSec() >= T.TIP_HER_AT) tip('her_show');   // also while he looks at the town (#644): the first Monday's opening, as built
 }

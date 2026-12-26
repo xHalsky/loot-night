@@ -1230,7 +1230,8 @@ function rerollPage(X0, PW, y, S0) {
   const name = wrapTiny(R.name, PW - 8)[0];
   text(name, X0 + 4, y, 'tiny', P[RARITY_TEXT[R.rarity]] || P.u6, { shadow: P.void });
   const rows = R.options || R.lines;
-  text(R.options ? 'Keep one:' : `Reroll a stat: ${R.cost} g, ${R.min} min${R.times ? ` (rerolled ${R.times}x)` : ''}`, X0 + 4, y + 8, 'tiny', R.options || R.ok ? P.u6 : P.u4, { shadow: P.void });
+  const ask = `Reroll a stat: ${R.cost} g, ${R.min} min`, more = R.times ? ` (rerolled ${R.times}x)` : '', fits = measure(ask + more, 'tiny') <= PW - 8;   // a dear one: the count alone
+  text(R.options ? 'Keep one:' : ask + (fits ? more : ` (${R.times}x)`), X0 + 4, y + 8, 'tiny', R.options || R.ok ? P.u6 : P.u4, { shadow: P.void });
   rows.forEach((r, k) => {
     const yy = y + 17 + k * 13, ok = R.options ? true : R.ok;
     plateU(X0 + 3, yy, PW - 6, 12, ok ? { top: 0.34, bot: 0.18, hi: 0.6 } : { top: 0.2, bot: 0.12, hi: 0.3, lo: 0.06 });

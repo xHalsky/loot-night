@@ -20,7 +20,7 @@ let fails = 0;
 const ok = (c: boolean, m: string) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 const fresh = (day = 1) => {
   S.g = initialState(); S.g.day = day; startNight(); S.g.howto = false; S.g.voice = null;
-  const n = N(); n.turn = null; n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.seal = false;
+  const n = N(); n.turn = null; n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.seal = false; n.location = 'dungeon';   // the town's time stands still (#644)
   return n;
 };
 const put = (act: ActivityId) => { const a = N().apt; a.activity = act; a.room = ACT_BY_ID[act].room; a.moving = 0; a.asleep = false; a.calm = 0; a.calmHard = false; a.t = 30; a.cued = false; };

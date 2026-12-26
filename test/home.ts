@@ -19,7 +19,7 @@ let fails = 0;
 const ok = (c: boolean, msg: string) => { console.log((c ? 'ok   ' : 'FAIL ') + msg); if (!c) fails++; };
 const night = (day = 10, act: ActivityId = 'tv', room?: Room) => {
   S.g = initialState(); S.g.day = day; S.g.owned.push('vacuum', 'speaker', 'tv', 'seal'); startNight(); S.g.howto = false;
-  const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.apt.lastVisitEnd = 1e9;
+  const n = N(); n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.apt.lastVisitEnd = 1e9; n.location = 'dungeon';   // in town, looking at it, time stands still (#644)
   n.apt.activity = act; n.apt.room = room ?? ACT_BY_ID[act].room; n.apt.moving = 0; n.apt.t = 999; n.apt.asleep = false;
   return n;
 };
