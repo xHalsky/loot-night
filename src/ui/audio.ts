@@ -12,7 +12,7 @@ let aptBus: GainNode | null = null;     // her side of the door
 let doorLP: BiquadFilterNode | null = null, doorGain: GainNode | null = null;   // the door: shut, it muffles her
 let roomBus: GainNode | null = null;    // your side of the door
 let hsIn: GainNode | null = null, hsFilter: BiquadFilterNode | null = null;   // the headset over both
-let gameBus: GainNode | null = null;
+let gameBus: GainNode | null = null, pcOut: GainNode | null = null;   // pcOut: everything from the PC, on its way out (#648)
 let aojIn: GainNode | null = null, aojSfx: GainNode | null = null;   // Age of Judgment: one machine playing (#161)
 let aojGap: GainNode | null = null, aojHit: GainNode | null = null;   // Bash's blow (#562): the fight and its music drop out round it, and it lands past the glue
 let aojOut: GainNode | null = null;   // its window's sound: shut while Excel is in front (#164)
@@ -136,7 +136,7 @@ export function initAudio() {
     aptBus.connect(doorLP); doorLP.connect(doorGain); doorGain.connect(hsIn);
     roomBus = ctx.createGain(); roomBus.gain.value = 1; roomBus.connect(hsIn);
     doorNow = 0; doorTo = { lowpass: T.DOOR_SHUT_LOWPASS, gain: T.DOOR_SHUT_GAIN };
-    gameBus = ctx.createGain(); gameBus.gain.value = 1; gameBus.connect(master); titleDuck = null;
+    gameBus = ctx.createGain(); gameBus.gain.value = 1; pcOut = ctx.createGain(); pcOut.gain.value = 1; gameBus.connect(pcOut); pcOut.connect(master); titleDuck = null;
     // Age of Judgment's own (#161): its music and its effects through one output, the console's top end and a gentle
     // glue, so they sound like one machine playing; the effects trimmed under the music
     aojIn = ctx.createGain(); aojIn.gain.value = 1;
@@ -549,6 +549,16 @@ export function setAojSound(open: number) {
   aojOpen = open;
   aojOut.gain.setTargetAtTime(open, ctx.currentTime, T.AOJ_MUTE_SEC / 3);
 }
+let pcOpen = true;
+/** He is out of the room (#648): nothing from his PC is heard, Age of Judgment, its chimes, the desk's music and his fist on the desk alike. It all plays on, silent. */
+export function setPcSound(open: boolean) {
+  if (!ctx || !pcOut || open === pcOpen) return;
+  const g = pcOut.gain, t = ctx.currentTime; pcOpen = open; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(open ? 1 : 0, t + T.PC_AWAY_SEC);
+}
+export const pcSoundNow = () => pcOpen;
+/** For tests: how loud the PC alone comes out (dB full scale; -120 silent). */
+let pcMeter: AnalyserNode | null = null;
+export function pcLevel(): number { if (!ctx || !pcOut) return -120; if (!pcMeter) { pcMeter = ctx.createAnalyser(); pcMeter.fftSize = 8192; pcOut.connect(pcMeter); } const d = new Float32Array(8192); pcMeter.getFloatTimeDomainData(d); let e = 0; for (const v of d) e += v * v; return 10 * Math.log10(e / d.length + 1e-12); }
 /** For tests: how loud the game comes out right now (RMS of the master, dB full scale; -120 silent). */
 let meterNode: AnalyserNode | null = null;
 export function outputLevel(): number {
@@ -920,7 +930,7 @@ export const sfx = {
   enrage(k = 0) { play('enrage', { bus: 'loud', variant: k, pan: PAN_FOE }) || tone(80, 0.8, 'sawtooth', 0.2, 0, 60, 'loud'); },
   /** The party has fallen (#234): the wipe's dirge from FALLEN.dirge, and on its last chord he slams the desk (the Noise echo:
    *  real life, the desk slam). */
-  fallen(B: { dirge: number; slam: number } = T.FALLEN) { for (const k of [...winds.keys()]) windStop(k, 0.1); if (!play('wipe', { when: B.dirge })) [233, 220, 208, 196].forEach((f, i) => tone(f, 0.3, 'sawtooth', 0.12, B.dirge + i * 0.3)); play('slam', { bus: 'loud', when: B.slam, vol: 0.8 }); },
+  fallen(B: { dirge: number; slam: number } = T.FALLEN) { for (const k of [...winds.keys()]) windStop(k, 0.1); if (!play('wipe', { when: B.dirge })) [233, 220, 208, 196].forEach((f, i) => tone(f, 0.3, 'sawtooth', 0.12, B.dirge + i * 0.3)); if (pcOpen) play('slam', { bus: 'loud', when: B.slam, vol: 0.8 }); },   // his fist on the desk: not while he is out of the room (#648)
   /** The Gaoler throws you out (#256): his voice (a growl through his muzzle; far off when he isn't on the floor), his keys,
    *  the turnkeys' boots and the drag, far thunder over the still. */
   gaolerSay(k: number, near: boolean) { play('rpg_gaoler_say', { variant: k, vol: near ? 1 : 0.5, lowpass: near ? undefined : 1400 }) || tone(70, 0.6, 'sawtooth', 0.12, 0, 55); },
@@ -972,8 +982,7 @@ export const sfx = {
   teaseCloser() { play('stepsoft', { bus: 'loud', vol: 0.45, rate: 0.85 }); },
   teaseTouch() { play('tap', { bus: 'loud', vol: 0.6, rate: 0.7 }); },
   /** The foot massage (#621): what she and his hand sound like. 'mm' is her own murmur; a stroke a time while he rubs, `v` 0..1 how fast. */
-  rub(k: string) { const L = { bus: 'loud' as const }; if (k === 'mm') play('her_ask', { ...L, rate: 0.9 }); else if (k === 'buzz') sfx.vibCall(); else if (k === 'thump') play('rub_cushion', L); else if (k === 'splash') play('rub_foam', L); else if (k === 'clink') play('rub_glass', L); else play('rub_' + k, L); },
-  rubStroke(v: number) { play('rub_stroke', { bus: 'loud', vol: 0.45 + 0.55 * v, rate: 0.85 + 0.35 * v }); },
+  rub(k: string) { const L = { bus: 'loud' as const }; if (k === 'mm') play('her_ask', { ...L, rate: 0.9 }); else if (k === 'buzz') play('buzz', L); else if (k === 'thump') play('rub_cushion', L); else if (k === 'splash') play('rub_foam', L); else if (k === 'clink') play('rub_glass', L); else play('rub_' + k, L); },
   /** The clasp (#631): the hooks, the band, the lace; her voice is the massage's and the towel's. */
   clasp(k: string) { const L = { bus: 'loud' as const }; if (k === 'hm') play('her_ask', { ...L, rate: 0.98 }); else if (k === 'ow') play('rub_ow', L); else if (k === 'laugh') play('towel_laugh', L); else if (k === 'what') play('towel_what', L); else if (k === 'cloth') play('towel_cloth', L); else play('clasp_' + k, L); },
   /** The towel (#629): her, the cloth and the water. 'hm' and 'mm' are her own murmur. */

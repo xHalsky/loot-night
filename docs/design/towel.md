@@ -13,7 +13,7 @@ Spec: `claude/loot-night-towel.md` in the Project (it wins). Approved by Paweł 
 - **Her old line is gone at every cut.** No line sits on the wrong face.
 - **No hand is drawn,** a ring cursor. The whole picture of her on the rim is never shown, and only what the camera passes over is baked.
 - **Nobody gets stuck.** After 9 s she says her arm is tired, after 20 s she has it herself. A click that does nothing counts as 2 s of that wait. Esc gives it to her; Esc again goes back to the raid. So does a click once she has said her last line.
-- **He is away.** The raid runs on and is heard low. No Noise, no visit, no phone, no dog while he is with her. If the party falls before she has it: "Go. They need you."
+- **He is away.** The raid runs on, unheard: out of the room his PC is silent (#648, massage.md). No Noise, no visit, no phone, no dog while he is with her. If the party falls before she has it: "Go. They need you."
 
 ## In the weekend (`src/systems/towelweek.ts`)
 

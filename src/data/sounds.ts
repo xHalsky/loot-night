@@ -10,7 +10,7 @@ export const MIX: Record<string, number> = {
   bed_rustle: 0.35, bed_hair: 0.3, bed_ha: 0.8, bed_mine: 0.9, bed_strain: 0.6, bed_lamp: 0.5, bed_kiss: 0.7, bed_thump: 0.9, bed_blow: 0.5, bed_sleep: 0.35, bed_mumble: 0.7,   // the bed ladder (tools/sfx/bed.py, #625): placeholders, tune by ear
   clasp_slack: 0.5, clasp_snap: 0.9, clasp_pop: 0.6, clasp_twang: 0.9, clasp_whoosh: 0.6, clasp_pat: 0.7, clasp_pull: 0.6, clasp_ooh: 0.8,   // the clasp (tools/sfx/clasp.py, #631): placeholders, tune by ear
   towel_cloth: 0.35, towel_clothup: 0.5, towel_rise: 0.9, towel_splash: 1.3, towel_up: 0.8, towel_drip: 0.3, towel_what: 0.8, towel_got: 0.85, towel_laugh: 0.8,   // the towel (tools/sfx/towel.py, #629): placeholders, tune by ear
-  rub_stroke: 0.5, rub_gasp: 0.4, rub_ahh: 0.9, rub_giggle: 0.8, rub_ow: 0.9, rub_peak: 1, rub_sleep: 0.35, rub_cushion: 1.1, rub_foam: 0.8, rub_glass: 0.6,   // the foot massage and the wine (tools/sfx/massage.py, #621, #622): placeholders, tune by ear
+  rub_gasp: 0.4, rub_ahh: 0.9, rub_giggle: 0.8, rub_ow: 0.9, rub_peak: 1, rub_sleep: 0.35, rub_cushion: 1.1, rub_foam: 0.8, rub_glass: 0.6,   // the foot massage and the wine (tools/sfx/massage.py, #621, #622): placeholders, tune by ear
   intro_home: 1.5, intro_heel: 1.6, intro_coat: 1.6, intro_bare: 0.8,   // she comes home (tools/sfx/intro.py, #615): CC0 recordings; tune by ear
   zip_step: 1.5, zip_hit: 1.5, zip_snag: 1.1, zip_end: 1.4,   // her dress zip (tools/sfx/zip.py): tune by ear
   step: 0.75, stepsoft: 0.55, latch: 0.55, door: 0.5, doorclose: 0.45, plate: 0.35, hum: 0.4,

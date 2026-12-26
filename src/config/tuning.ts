@@ -953,7 +953,6 @@ export const T = {
   RUB_BATH_SURE: 23 * 60,                 // her wine is due and no bath yet: from here her next thing is the bath
   RUB_ECL_FROM: 20 * 60 + 15, RUB_ECL_TO: 21 * 60 + 5, RUB_ECL_HOLD_MIN: 8, RUB_ECL_WRAP_SEC: 4,   // the Eclipse's Sunday: before it, between these; a bath waits this much longer; she wraps up what she is doing
   RUB_MOOD: 10, RUB_QUIET_MIN: 60,        // finished: her Mood, this much better; no visit for this long on the night's clock
-  RUB_AOJ_VOL: 0.35,                      // the raid, heard from her room
   // Monday's zip, before the couch (claude/loot-night-big-teases.md §4): start values, the feel is Paweł's to judge
   ZIP_PX_SEC: 170,                // the pull follows the hand at most this fast (grid px a second; all the way is 155)
   ZIP_LAST: 1,                    // how far she lets him: 1 past her waist, to the end of the zip; 0 her waist is the end (if it is too much)
@@ -1044,6 +1043,7 @@ export const T = {
   // Bash's sound (#562): the fight and its music fall to `gap` of their level by the contact, stay there holdSec after it, come back over backSec
   BASH_SND: { gap: 0.3, holdSec: 0.14, backSec: 0.4 },
   HITSTOP_SEC: { hit: 0, crit: 0.06, hurt: 0, cast: 0.05, ult: 0.11, stab: 0.06, exec: 0.08 } as Record<string, number>,
+  PC_AWAY_SEC: 0.5,               // he leaves the room (#648): his PC goes silent over this, and comes back over it with the desk's picture
   AOJ_MUTE_SEC: 0.25,             // Excel in front: Age of Judgment's sound shuts over this (#164)
   DESK_MUSIC_FADE_IN_SEC: 0.8,    // Excel's music comes up as Excel is in front (#164)...
   DESK_MUSIC_FADE_OUT_SEC: 0.3,   // ...and goes as you switch back

@@ -7,7 +7,7 @@
 // quietly, picking up where it was left (tools/sfx/excel_music.py).
 // The speaker in the PC's tray (#167) turns both off: the tracks hold their place silently, the effects play on.
 import { S } from '../core/state';
-import { music, deskMusic, setAojSound } from './audio';
+import { music, deskMusic, setAojSound, setPcSound } from './audio';
 import { plugDark } from '../render/caughtView';
 import { launchHolds } from '../systems/launch';
 import { musicOn } from './prefs';
@@ -52,6 +52,9 @@ export function aojHidden(): boolean {
   return g.screen === 'night' && !!n && (n.monitor === 'excel' || n.switching?.to === 'excel' || (n.monitorOff > 0 && !n.unplugged) || plugDark());   // the monitor off (her 3rd catch) or the PC (the plug): its sound with it
 }
 
+/** He is out of the room (#648, Paweł): his hands on her feet, her wine, the towel, the waiting scenes, bringing her something. Charging the phone is in the room. Back in it with the desk's picture. */
+export const outOfRoom = () => S.g.screen === 'night' && !!S.g.night && (withHer() || !!S.g.night.pre?.withHer);
+
 /** Every frame. */
 export function updateMusic() {
   const g = S.g;
@@ -69,5 +72,6 @@ export function updateMusic() {
   else if (cue === null && g.night?.tp) music(null, level, { fadeOut: T.TP_MUSIC_OUT_SEC });   // out by about a second (#309)
   else music(cue, level);
   deskMusic(deskMusicFor(), g.paused || !on || fuelMusicHolds() ? 0 : 1);
-  setAojSound(aojHidden() || bedOn() ? 0 : withHer() ? T.RUB_AOJ_VOL : teaseOn() ? T.TEASE_AOJ_VOL : 1);   // under a desk tease the raid is lower (#602)
+  setPcSound(!outOfRoom());
+  setAojSound(aojHidden() || bedOn() ? 0 : teaseOn() ? T.TEASE_AOJ_VOL : 1);   // under a desk tease the raid is lower (#602)
 }

@@ -19,7 +19,7 @@ export interface Rub {
   tick: number; kicks: number; react: RubReact; rt: number; face: RubFace; pf: RubFace; ft: number; feet: RubFeet; pfe: RubFeet; fet: number; cam: number; line: string; lt: number; lk: string; ls: number;
   cold: number; taught: number; glow: number; warm: number; cushIn: number; cush: number; splat: number; wave: number; ring: number; ra: number; pop: number; cx: number; cy: number;
   hx: number; hy: number; still: number; went: boolean;   // the anchor (#646): where his pointer last moved on from while he holds, seconds since (-1: not holding), and whether it has moved on at all since the press
-  z: boolean; buzz: boolean; rub: number; idle: number; out: number; how: '' | 'won' | 'left' | 'fell' | 'bored'; rng: number; snd: RubSound[]; dev: boolean; from: RubMode;
+  z: boolean; buzz: boolean; idle: number; out: number; how: '' | 'won' | 'left' | 'fell' | 'bored'; rng: number; snd: RubSound[]; dev: boolean; from: RubMode;
 }
 export const rubNow = (): Rub | null => S.g.night?.rub ?? null;
 export const rubOn = () => !!rubNow();
@@ -51,7 +51,7 @@ export function rubStart(scene: RubScene, dev = false, ask?: string) {
   if (!RUB[scene]) return;
   const r: Rub = { scene, mode: 'ask', t: 0, T: 0, spots: [], n: 0, x: 350, y: 260, px: 350, py: 260, down: false, v: 0, press: 0, hard: 0, ax: 350, ay: 260, tick: 0, kicks: 0, react: null, rt: 0, face: 'watch', pf: 'watch', ft: 9,
     feet: 'base', pfe: 'base', fet: 9, cam: 0, line: '', lt: 0, lk: '', ls: 0, cold: 0, taught: 0, glow: 0, warm: 0, cushIn: 0, cush: -1, splat: -1, wave: 0, ring: 0, ra: 0, pop: 9, cx: 0, cy: 0, z: false, buzz: false,
-    hx: 0, hy: 0, still: -1, went: false, rub: 0, idle: 0, out: -1, how: '', rng: (0x51ab37c9 ^ Math.imul(++plays, 0x9e3779b1) ^ Math.imul((S.g.day ?? 0) + 1, 0x85ebca6b)) >>> 0, snd: [], dev, from: 'ask' };
+    hx: 0, hy: 0, still: -1, went: false, idle: 0, out: -1, how: '', rng: (0x51ab37c9 ^ Math.imul(++plays, 0x9e3779b1) ^ Math.imul((S.g.day ?? 0) + 1, 0x85ebca6b)) >>> 0, snd: [], dev, from: 'ask' };
   r.spots = pickSpots(r); N().rub = r; if (rubDef(r).first === 'wine') { r.mode = 'wine'; say(r, ask ?? RUB_WINE.ask, 'ask', 99); } else say(r, ask ?? rubDef(r).ask, 'ask', 99); snd(r, 'mm'); plog('rub', { s: scene, how: 'on' });
 }
 const snd = (r: Rub, k: RubSound) => { r.snd.push(k); };
@@ -88,9 +88,9 @@ export function rubUp() { const r = rubNow(); if (r) r.down = false; }
 export function rubKey() { const r = rubNow(); if (r?.mode === 'wine' && r.out < 0) pour(r); else if (r && (r.mode === 'ask' || r.mode === 'end')) rubDown(); }
 /** Esc: back to the raid, nothing lost. The wine can't be skipped once he stands there: Esc gives it to her too. */
 export function rubLeave() { const r = rubNow(); if (!r || r.out >= 0 || r.mode === 'given') return; if (r.mode === 'wine') pour(r); else leave(r, r.mode === 'end' || r.mode === 'drift' ? 'won' : 'left'); }
-function leave(r: Rub, how: Rub['how']) { r.how = how; r.out = 0; r.down = false; r.rub = 0; }
+function leave(r: Rub, how: Rub['how']) { r.how = how; r.out = 0; r.down = false; }
 /** She lets him go: her word, then the desk. */
-function letGo(r: Rub, how: 'fell' | 'bored') { if (r.mode === 'let' || r.out >= 0 || r.mode === 'drift' || r.mode === 'end') return; r.how = how; r.from = r.mode; r.react = null; r.down = false; r.rub = 0; go(r, 'let'); r.lk = ''; say(r, RUB_LINES[how], how, 9); snd(r, 'mm'); }
+function letGo(r: Rub, how: 'fell' | 'bored') { if (r.mode === 'let' || r.out >= 0 || r.mode === 'drift' || r.mode === 'end') return; r.how = how; r.from = r.mode; r.react = null; r.down = false; go(r, 'let'); r.lk = ''; say(r, RUB_LINES[how], how, 9); snd(r, 'mm'); }
 
 /** Every step of the night. */
 export function updateRub(dt: number) {
@@ -98,7 +98,7 @@ export function updateRub(dt: number) {
   if (r.out >= 0) { r.out += dt; if (r.out >= T.RUB_OUT_SEC) { n.rub = null; n.lastDemand = n.threat; plog('rub', { s: r.scene, how: r.how, sec: Math.round(r.T), n: r.n }); if (!r.dev) paid(r.scene, r.how === 'won' || r.how === 'fell' ? r.how : 'left'); } return; }
   r.t += dt; r.T += dt; r.ft += dt; r.fet += dt; r.lt -= dt; r.pop += dt; r.ls += dt;
   if (r.react || r.mode !== 'play') r.ra *= Math.exp(-dt * 14);
-  r.glow *= Math.exp(-dt * 1.3); r.rub = 0;
+  r.glow *= Math.exp(-dt * 1.3);
   if (n.fallen && !r.dev) letGo(r, 'fell');
   const d = rubDef(r), sp = Math.hypot(r.x - r.px, r.y - r.py) / dt; r.v += (sp - r.v) * Math.min(1, dt * 9); r.px = r.x; r.py = r.y;
   if (r.mode === 'let') { r.press += -r.press * Math.min(1, dt * 10); r.warm *= 0.95; face(r, 'watch'); feet(r, 'base'); if (r.t > T.RUB_LET_SEC) leave(r, r.how); return; }
@@ -145,7 +145,7 @@ function rubbing(r: Rub, dt: number, on: string, skin: boolean, press: boolean) 
   r.warm += ((press ? warm : 0) - r.warm) * Math.min(1, dt * 5);
   const hit = press && skin && bd < T.RUB_SPOT_PX && !!best; if (hit) r.ring = best!.p; r.ra += ((hit ? 1 : 0) - r.ra) * Math.min(1, dt * (hit ? 16 : 7));
   if (press && skin && best) {
-    r.taught += moving ? dt : 0; r.rub = moving ? 1 : 0;
+    r.taught += moving ? dt : 0;
     r.hard = moving ? Math.max(0, r.hard - dt * 2.5) : r.hard + (held ? dt / (T.RUB_OW_SEC - T.RUB_HOLD_SEC) : 0);   // pressing in one place digs in
     if (r.hard >= 1) react(r, 'ow');
     r.tick = Math.max(0, r.tick + (r.v > T.RUB_FAST_PX ? dt * 2 : on === 'toes' && moving && warm < 0.15 ? dt * 1.1 : -dt));   // scrubbing far too fast tickles, and so do toes that aren't sore

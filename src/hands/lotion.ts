@@ -10,7 +10,7 @@ const B = LOTION_BOX, BW = B.w, BH = B.h;
 export const lotionSkin = { cream: new Float32Array(BW * BH), oil: new Float32Array(BW * BH), n: 0 };
 /** `len` how much of the bottle is on her, in pixels of line; `still` seconds since he last squeezed; `cover` 0..1 how much of her back he has rubbed; `rubT` how long he has kept at it, `moving` time left of his last stroke; `low` he has
  *  been at her lower back; `lx`, `ly` the light on her skin; `sx`, `sy`, `vx`, `vy` his pointer once it slides; `miss` how often he missed the button; `sq` the squeeze on the bottle. */
-export interface LotionD { len: number; still: number; cover: number; wet: Record<number, number>; rubT: number; moving: number; stroke: number; blob: number; low: boolean; lx: number; ly: number; sx: number; sy: number; vx: number; vy: number; miss: number; sq: number }
+export interface LotionD { len: number; still: number; cover: number; wet: Record<number, number>; rubT: number; moving: number; blob: number; low: boolean; lx: number; ly: number; sx: number; sy: number; vx: number; vy: number; miss: number; sq: number }
 export type LotionHand = Hand<LotionD>;
 export const LOTION_LINES = {
   ask: ['My back is so dry. Be generous.', "Don't be stingy. Winter skin."], cold: ['Cold! Cold cold cold.'], what: ['...What are you drawing?'], knows: ['I know what you drew.'], rub: ['Now rub it in. All of it.', 'Evidence. Rub it in.'],
@@ -47,7 +47,7 @@ function zone(h: LotionHand) {
   else if (x > 252 && x < 345 && y > 239 && y < 280) once(h, 'side', () => { look(h, 'knows', 1.8); say(h, L.side, 2); snd(h, 'what'); }); else if (x > 100 && x < 225 && y > 100 && y < 215) once(h, 'hair', () => { look(h, 'cold', 1); say(h, L.hair, 1.6); snd(h, 'ow'); });
 }
 addHand<LotionD>('lotion', {
-  start: h => { lotionSkin.cream.fill(0); lotionSkin.oil.fill(0); lotionSkin.n++; return { len: 0, still: 0, cover: 0, wet: {}, rubT: 0, moving: 0, stroke: 0, blob: 0, low: false, lx: 300, ly: 190, sx: h.x, sy: h.y, vx: 0, vy: 0, miss: 0, sq: 0 }; },
+  start: h => { lotionSkin.cream.fill(0); lotionSkin.oil.fill(0); lotionSkin.n++; return { len: 0, still: 0, cover: 0, wet: {}, rubT: 0, moving: 0, blob: 0, low: false, lx: 300, ly: 190, sx: h.x, sy: h.y, vx: 0, vy: 0, miss: 0, sq: 0 }; },
   update(h, dt) {
     const d = h.d, m = h.mode; d.sq = Math.max(0, d.sq - dt);
     { const on = m === 'rub' && h.down; d.lx = mix(d.lx, on ? h.x : 340 + Math.sin(h.T * 0.9) * 145, on ? 0.25 : 0.05); d.ly = mix(d.ly, on ? h.y : 190, 0.2); }
@@ -71,7 +71,7 @@ addHand<LotionD>('lotion', {
   move(h, ox, oy) {
     if (!h.down) return; const d = h.d, l = Math.hypot(h.x - ox, h.y - oy);
     if (h.mode === 'draw') { const n = Math.max(1, Math.ceil(l / 2)); for (let i = 1; i <= n && squeezing(h); i++) squeeze(h, mix(ox, h.x, i / n), mix(oy, h.y, i / n), l / n); }
-    else if (h.mode === 'rub' && h.t > 0.35) { h.idle = 0; const n = Math.max(1, Math.ceil(l / 6)); for (let i = 1; i <= n; i++) rubAt(h, mix(ox, h.x, i / n), mix(oy, h.y, i / n), Math.min(1, l / n / 4.5)); d.moving = 0.18; if ((d.stroke += l) > 60) { d.stroke = 0; snd(h, 'slick'); } zone(h); }
+    else if (h.mode === 'rub' && h.t > 0.35) { h.idle = 0; const n = Math.max(1, Math.ceil(l / 6)); for (let i = 1; i <= n; i++) rubAt(h, mix(ox, h.x, i / n), mix(oy, h.y, i / n), Math.min(1, l / n / 4.5)); d.moving = 0.18; zone(h); }
   },
   down(h) {
     const d = h.d; if (h.mode === 'draw') { if (squeezing(h)) squeeze(h, h.x, h.y, 3); } else if (h.mode === 'rub') zone(h); else if (h.mode === 'end') lastClick(h);

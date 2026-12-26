@@ -28,7 +28,7 @@ def breath(sec, inn):
 def stroke(k):   # oil under a thumb: soft, low, one small swell
     n = int(.3 * SR); b = rng.standard_normal(n); x = lp(reson(b, 520 + 90 * k, 420) + .35 * reson(b, 1500 + 150 * k, 900), 2300); return hp(x, 160) * np.sin(np.linspace(0, np.pi, n)) ** 1.6
 if __name__ == '__main__':
-    for k in range(4): save(f'rub_stroke_{k}', stroke(k), .6)
+    for k in range(4): stroke(k)   # the rubbing is silent (#648, Paweł, 2026-12-26: no rubbing sound at all); still drawn, so the others' dice stay where they were
     save('rub_gasp', breath(.32, True), .5)
     for k, (a, b) in enumerate(((330, 233), (311, 220))): save(f'rub_ahh_{k}', mix(1.6, (0, say(1.05, [(0, a * .92), (.12, a), (1, b)], [(0, .2), (.15, 1), (.8, .8), (1, .2)], .08, .45, .12, .5), 1), (.62, breath(.9, False), .28)))
     for k, (a, c) in enumerate(((440, 5), (466, 4))): save(f'rub_giggle_{k}', mix(.16 * c + .35, (0, breath(.14, True), .35), *[(.1 + i * .135, say(.12, [(0, a - i * 22), (.3, a - i * 16), (1, a * .86 - i * 22)], [(0, .5), (.2, 1), (1, .6)], .012, .07, .3, .7), 1 - .09 * i) for i in range(c)]))

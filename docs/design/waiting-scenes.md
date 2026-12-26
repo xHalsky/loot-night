@@ -2,7 +2,7 @@
 
 Three scenes of his hands with Jessie that nothing in the game starts yet: take my picture (#634), the tights (#635), the lotion (#636). Paweł gives them nights after the playtest. Spec: `claude/loot-night-lotion-photos-tights.md`.
 
-- **Only the dev panel starts them:** Real life, "Waiting for a night". No night, no trigger, no pay, no Mood, no Goodwill, nothing saved. The raid runs on by itself and is heard low, and her side of the flat holds, as in the towel. If the party falls, the scene goes on: there is no night's rule for it yet.
+- **Only the dev panel starts them:** Real life, "Waiting for a night". No night, no trigger, no pay, no Mood, no Goodwill, nothing saved. The raid runs on by itself, unheard (#648: out of the room his PC is silent), and her side of the flat holds, as in the towel. If the party falls, the scene goes on: there is no night's rule for it yet.
 - **A release build has none of it.** The code is in `src/hands` and `src/render/hands`, the pictures and sounds in `src/assets/hands`, the numbers in `HANDS` (`tuning.ts`), the list of placeholders in `config/handArt.ts`. `vite.config.ts` leaves all of them out in release mode; `python3 test/hands.py release` looks for traces.
 - **What they share** (`src/hands/shell.ts`): one scene at a time, her lines, the cuts, her last word (3.2 s, or a click), Esc back to the raid at any time. The mouse only.
 - **Drawn as the massage, the towel and the clasp:** 1:1 on the grid, in one set of 48 colours a scene, what lies over it in her 16.

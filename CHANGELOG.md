@@ -3,6 +3,15 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.453.3 (2026-12-26)
+
+**Out of the room the PC is silent, and rubbing makes no sound** (#648).
+
+- Paweł: no rubbing sound at all, in both massages and with the lotion. Her voice, the bottle, the cushion, the foam and the glass stay.
+- Paweł: out of the room Age of Judgment is not heard: while he rubs her feet, in the bath with her wine, with the towel, in the waiting scenes and while he brings her something. Nothing from the PC is: the chimes, the desk's music and the wipe's slam neither. It fades out as he leaves and comes back with the desk's picture.
+- The desk teases and the clasp keep the raid lower but heard, charging the phone changes nothing, and the boys' buzz on his phone stays.
+- Sound only: the seeded sims are byte for byte the same.
+
 ## 0.453.2 (2026-12-26)
 
 **The massage: a softer push, and her toes give too** (#647). At full strength the skin's push read as a bent picture, and only the soles had it.
