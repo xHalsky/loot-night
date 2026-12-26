@@ -37,7 +37,7 @@ async def main():
                     await go('skipIntro'); await pg.wait_for_timeout(250)
                 await ev("L.launch.skip(); 1"); await pg.wait_for_timeout(300); return await ev("g.screen === 'night'")
             await pg.reload(); await until("L.pk.ready() && L.bed.ready()"); await pg.wait_for_timeout(900); await go('continue'); await pg.wait_for_timeout(500); check(await nextnight(), 'a reload in the morning, then Continue: the next night')
-            check(await ev("g.screen === 'night' && !!n.bedQuiet"), 'the next evening starts quiet'); await go('skipIntro'); await ev("g.howto = false; g.voice = null; 0"); check(await until("(g.herThread || []).some(l => l.text.startsWith('Slept so well'))", 25), 'her text'); await pg.wait_for_timeout(700); await shot('text'); await go('portal'); await until("n.location === 'dungeon' && n.phase === 'battle'", 40)
+            check(await ev("g.screen === 'night' && !!n.bedQuiet"), 'the next evening starts quiet'); await go('skipIntro'); await ev("g.howto = false; g.voice = null; 0"); await go('portal'); check(await until("(g.herThread || []).some(l => l.text.startsWith('Slept so well'))", 25), 'her text, once he is out of town (#644)'); await pg.wait_for_timeout(700); await shot('text'); await until("n.location === 'dungeon' && n.phase === 'battle'", 40)
             await pg.mouse.move(481 * K, 18 * K); await pg.wait_for_timeout(500); await shot('icon'); check(await ev("n.clock < 1260"), 'before 21:00')
             # late, very late, red
             await bed(26 * 60); check(await until("b?.mode === 'duvet'", 2), 'Sleep at 02:00: the duvet'); await pg.wait_for_timeout(1500); await shot('late')

@@ -179,7 +179,7 @@ Filled in as J1 to J6 land.
 - **The trade** lands at the launch: warm `startNight(EVENING_WARM_DELAY_MIN)` and Goodwill `EVENING_WARM_GOODWILL` ("Your
   evening with her"); rude `ANSWER_RUDE_MOOD` (cause "A rude answer") and a rude answer in her memory; quick nothing. The night's
   toast says the real start ("Tuesday, 20:15.").
-- **What 20:15 does.** The game clock runs in the dungeon only, 128 s a game hour: the night loses 15 game minutes, about 32 s
+- **What 20:15 does.** The game clock stands still in town, 128 s a game hour: the night loses 15 game minutes, about 32 s
   of dungeon time. Her routine keeps its own times (shower 21:30, blouse till 21:00, pajamas from 23:30, tiredness from 22:00,
   the phone's windows, Friday and the weekend's bedtimes, the mask, the Witching Hour, earliest sleep, dawn), so they come
   32 s sooner after Let's go; what runs on real seconds (her visits, the phone's first 45 s, the dog, the boys, her asides)

@@ -18,7 +18,7 @@ async def main():
                 await pg.goto('file://' + os.path.abspath('dist/index.html')); await pg.wait_for_timeout(700); await go('newGame'); await pg.wait_for_timeout(1500)
                 if await pg.query_selector('#skipIntro'): await pg.click('#skipIntro')
                 await pg.wait_for_timeout(2500)
-                await ev("g.tutOff = true; g.howto = false; g.voice = null; n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.apt.calm = 900; n.apt.calmHard = true; g.gold = 3000; g.record = 9; 0"); await pg.wait_for_timeout(400)
+                await ev("g.tutOff = true; g.howto = false; g.voice = null; n.phoneScript = []; n.friendsLeft = 0; n.dog.next = 1e9; n.apt.calm = 900; Object.assign(n.apt, { activity: 'tv', room: 'living', moving: 0, t: 300, dur: 400, cued: false }); n.apt.calmHard = true; g.gold = 3000; g.record = 9; 0"); await pg.wait_for_timeout(400)
                 async def hover():   # the real mouse on the taskbar clock, and what its tooltip says
                     pos = await pg.evaluate("()=>{const h=window.__lnTips.hits().desk.find(x=>x.tip==='clock'), r=document.getElementById('rsArea').getBoundingClientRect(); return [r.left+(h.x+h.w/2)/492*r.width, r.top+(h.y+h.h/2)/360*r.height]}")
                     await pg.mouse.move(*pos); await pg.wait_for_timeout(1200); return await pg.evaluate("()=>JSON.stringify(window.__lnTips.now().real)")
@@ -28,7 +28,8 @@ async def main():
                 words = await hover(); await shot(f'd{day}_tip'); await pg.mouse.move(5, 5)
                 check(('runs in the dungeon and in Excel. Town' if day else 'runs in the dungeon. Town') in words.replace('\\n', ' ') and "stands still while you're in town" in words.replace('\\n', ' '), say + f'its tooltip: {words!r}')
                 if day:
-                    await go('showExcel'); await pg.wait_for_timeout(2600); a = await ev("n.clock"); await pg.wait_for_timeout(1500); check(await ev("n.clock") > a, say + 'Excel in front: it runs'); await shot(f'd{day}_runs'); await go('showRpg'); await pg.wait_for_timeout(2600)
+                    snd = lambda: ev("(L.audio.ambienceNow() || {}).cue || null"); check(await snd() is None, say + 'the town in front: none of her loops hangs')
+                    await go('showExcel'); await pg.wait_for_timeout(2600); a = await ev("n.clock"); await pg.wait_for_timeout(1500); check(await ev("n.clock") > a, say + 'Excel in front: it runs'); await shot(f'd{day}_runs'); check(await snd() is not None, say + f'...and her sound is back ({await snd()})'); await go('showRpg'); await pg.wait_for_timeout(2600); check(await snd() is None, say + 'quiet again in town')
                     await go('townSpot', 'merchant'); await go('svcMode', 'gamble'); await pg.wait_for_timeout(500); await shot(f'd{day}_gamble')
                     for _ in range(14):
                         await go('gamble', 'ring'); await pg.wait_for_timeout(60)

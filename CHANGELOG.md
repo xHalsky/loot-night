@@ -3,6 +3,16 @@
 One entry per build. Newest first. The design bible describes the current game; this file records how it got there.
 Versions before 0.14.0 predate the repository (they exist only as published artifact versions and zips).
 
+## 0.453.0 (2026-12-26)
+
+**Time stands still in town, for her too** (#644). The clock stopped in town whatever window was in front, so Excel opened from there was free; and her visits and Mood ran on while it stood, so a player who only looked at the town was unplugged at 20:00.
+
+- **The rule:** time stands still only while he looks at the town, and then for her too. In Excel, at the door and in the dungeon it runs. Nothing new starts, anything started finishes: he can't duck into town to dodge her.
+- **Told:** the clock's digits go quieter while it stands. Its tooltip, the cathedral's and the `portal` step's record say when it runs. Gamble and Reroll show their minutes on the page.
+- The playtest log keeps, per night, the seconds in town and the seconds in Excel opened from there.
+- **Sims before and after:** the good bot, seeds 1 to 18, 3 nights each: depth 6.0 to 6.2, stars 2.96 to 2.98, visits 4.6 to 4.5, wipes 0.41 to 0.39, cash $184 to $167 (all inside the noise). A bot typing in Excel from town reaches 01:00 in 10.7 minutes and dawn in 21.3, with 9 to 12 visits.
+- Not fixed here: what an evening of nothing but typing pays (#645).
+
 ## 0.452.0 (2026-12-26)
 
 **The night's end in the morning's look, one question a screen** (#643). A sheet of numbers stood between two pictures of her, and both screens told the stars, the debt and the rewards.

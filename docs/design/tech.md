@@ -78,7 +78,7 @@ nothing for the save (no photo marked sent, no fakeout spent); Mood, Goodwill an
 only, nothing is sent: `localStorage` key `lootnight.log`, one JSON object per line, each with `n` (the night), `c` (the
 night clock, minutes), `f` (the dungeon floor, 0 elsewhere), `s` (real seconds into the night) and `e` (the event). Kept across
 sessions (flushed every few real seconds, the oldest lines go first when it grows) until the tester sends it back: **Export
-log** in the pause card downloads `loot-night-log-<date>.jsonl`. The events: `newgame`, `night`, `night_end` (also `fullSec`: seconds in the dungeon with a full bag; `leftFull`: drops lost or left on the floor while it was full; `refused`: manual takes the full bag refused, #477), `bal` (the balances),
+log** in the pause card downloads `loot-night-log-<date>.jsonl`. The events: `newgame`, `night`, `night_end` (also `fullSec`: seconds in the dungeon with a full bag; `leftFull`: drops lost or left on the floor while it was full; `refused`: manual takes the full bag refused, #477; `townSec`: seconds with the party in town; `townXl`: of those, with Excel in front, #644), `bal` (the balances),
 `unplug`, `run`, `run_end` (banked or wiped, items and gold lost or kept), the run picks' `rp_ready`, `rp_offer`, `rp_pick`, `rp_skip`,
 `rp_reroll`, `rp_end` (the cards taken, picks left waiting), `rp_check` (a loud card's check), `rp_relic_offer`, `rp_relic`, `boss`, `boss_end` (attempt number, win or wipe, length),
 `wipe` (cause, the last move, heroes down in order, away or not and how long), `down`, `away` (Excel, phone, door; its length),

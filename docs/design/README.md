@@ -102,8 +102,8 @@ be done at a time, so the skill is triage.
 | Term | Meaning |
 |---|---|
 | Night | One play session, 20:00 to dawn. One night = one RPG run. |
-| Night clock | In-game time. Runs in the dungeon, stops in town. |
-| Threat time | Real time that drives her and the interrupts. Never stops during a night. |
+| Night clock | In-game time. Runs in the dungeon and in Excel, stands still while you look at the town. |
+| Threat time | Real time that drives her and the interrupts. Stands still with the clock while you look at the town (#644), never otherwise. |
 | Monitor | The centre screen: the RPG or Excel. |
 | Flow | RPG damage and loot multiplier that builds while the RPG is on screen. |
 | Zone | Headset-on bonus that fills over time; empties when the headset comes off. |

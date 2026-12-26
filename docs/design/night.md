@@ -174,8 +174,24 @@ Tests: `npx tsx test/week.ts`, `python3 test/week.py` (screens `test/shots/week_
 
 | Clock | Runs | Stops | Drives |
 |---|---|---|---|
-| Night clock | In the dungeon: 1 in-game hour per `SEC_PER_GAME_HOUR` (128 s since 0.188.0, A1 of `balance-targets.md`; it was 96), and a trip to or from the dungeon costs `COST_TRAVEL_MIN` (4 min, was 15), so a night to bedtime is about 8 real minutes of play and the stay to dawn about 18 (the clock's other minutes go to trips and builds). Her routine, the phone script, Tiredness, Sleep, bedtime and dawn run on this clock and moved with it; the pressure (the gaps between her visits, the dog, the phone) is in real seconds and did not. At `MENU_CLOCK_SPEED` (25%) while the floor map is open (the party waits at the stairs). | In the city; city actions cost fixed minutes instead (`COST_*_MIN`). | Bedtime, dawn, sleep debt, Tiredness. |
-| Threat time | Always while a night runs, on every screen. | Only the pause menu. | Her, interrupts, the dog, Mood drift, buff timers. |
+| Night clock | In the dungeon, and in Excel or at the door from the town too (#644): 1 in-game hour per `SEC_PER_GAME_HOUR` (128 s since 0.188.0, A1 of `balance-targets.md`; it was 96), and a trip to or from the dungeon costs `COST_TRAVEL_MIN` (4 min, was 15), so a night to bedtime is about 8 real minutes of play and the stay to dawn about 18 (the clock's other minutes go to trips and builds). Her routine, the phone script, Tiredness, Sleep, bedtime and dawn run on this clock and moved with it; the pressure (the gaps between her visits, the dog, the phone) is in real seconds and did not. At `MENU_CLOCK_SPEED` (25%) while the floor map is open (the party waits at the stairs). | While you look at the town (see *Time stands still in town*); city actions cost fixed minutes instead (`COST_*_MIN`). | Bedtime, dawn, sleep debt, Tiredness. |
+| Threat time | While a night runs, on every screen but the town. | The pause menu, and while you look at the town. | Her, interrupts, the dog, Mood drift, buff timers. |
+
+**Time stands still in town, for her too** (#644, 0.453.0; `src/systems/standstill.ts`, `timeStands`; Paweł approved the rule on
+2026-12-25 for the playtest, not for good). It stands only while he looks at the town: the party in town, the game in front,
+nothing of real life under way. Then the clock and `threat` wait, and with them her routine, her visits, her Mood's drift, her
+Noise bar's drain, new requests, calls and texts, the dog, the devices, the doorbell, Excel's macros and Hustle. Her loops go
+quiet (the first Monday's hour keeps her TV). In Excel, from anywhere, in the switch to it and back, and at the door it runs.
+
+- **Nothing new starts, anything started finishes.** Her walk to the door, a visit, a question, a scene, a ringing call or a waiting
+  text, a text he is sending and her answer, the dog, a minigame, the drop beat, the first Monday's question: time runs till it is over.
+- **The phone in his hand** leaves it standing (the design chat's call). What the town itself does goes on: the strangers' chat, the party, the music, the shops, the trees.
+- **What is only drawn** (a Noise chip, his shout, his blink) counts by `viewSec`, which never stops, so nothing hangs on screen.
+- **Told:** the taskbar clock's digits go to a quieter Graphite (`u4`), its tooltip and the cathedral's say when it runs, the `portal` step's
+  record too; Gamble and Reroll show their minutes on their page. The playtest log's `night_end` has `townSec` and `townXl`.
+- **As built still:** the floor map's quarter speed, with Excel in front too. What an evening of typing pays is #645.
+- Why: Excel opened from town was free (a typing bot earned about $215,000 in a real hour), and a player who only looked at the town was
+  unplugged in 6 to 9 minutes with the clock at 20:00. Now typing from town reaches 01:00 in 10.7 minutes and dawn in 21.3.
 
 An item window or the full-bag popup slows nothing (#49): gearing is part of the juggle, done with the fight in
 view, and her threats keep full speed either way.
@@ -295,7 +311,7 @@ end card.
 
 **Tiredness.** The live form of sleep debt, a 0 to 100 meter on the YOU card (desk, bottom right).
 - Start: `TIRED_BASE` + `TIRED_PER_DEBT` × sleep debt (10 + 3 per point).
-- After 22:00 it rises `TIRED_PER_GAME_MIN` per in-game minute, only while the dungeon clock runs.
+- After 22:00 it rises `TIRED_PER_GAME_MIN` per in-game minute, only while the night's clock runs.
   A rested player reaches microsleeps around 00:30; one who stayed up to dawn starts the next night near 70.
 
 | Tiredness | Effect (debuff icon I / II / III) |
@@ -512,7 +528,7 @@ happening.
   then asks, and you lie. **The allowance** is 20:00 to `TURN_AT` (21:00): her TV on the couch, her routine, her visits,
   her requests and her Mood held (`turnHolds`), Excel not there yet (no taskbar button, Tab does nothing), her panel whole
   from the first frame (P4, #283: Jessie and a happy Mood pill, "TV · now", her note "On the couch with her show.",
-  Patience and Caught full, Goodwill 0, Noise 0; her stats rest still until 21:00). The game's clock runs only in the dungeon, so
+  Patience and Caught full, Goodwill 0, Noise 0; her stats rest still until 21:00). The clock stands still while he looks at the town and there is no Excel yet, so
   the hour is about 128 s of it; a still holds it. The town is lit at the cathedral only: the other eight buildings are dimmed,
   unclickable, "Later. The boys are waiting." (`townLocked`, until the party has been down once). If the party is still in
   town `NUDGE_SEC` (15 s) after Let's go, Mike says "hello?? cathedral." (the text bubble over the phone, once).

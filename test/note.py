@@ -42,7 +42,7 @@ async def main():
             check(await ev("L.plog.lines().some(l => l.e === 'note_read')") and await ev("L.plog.lines().some(l => l.e === 'note')"), 'logged: shown and read')
             await pg.screenshot(path=f'test/shots/note_card_x{k}.png')
             # the night runs under it
-            c0 = await ev("n.threat"); await pg.wait_for_timeout(600); check(await ev("n.threat") > c0 and not await ev("g.paused"), 'the night runs under the card')
+            c0 = await ev("n.threat + (n.stood || 0)"); await pg.wait_for_timeout(600); check(await ev("n.threat + (n.stood || 0)") > c0 and not await ev("g.paused"), 'the night runs under the card')
             if k == 2:
                 # a click on the dungeon button closes the card and does nothing else
                 loc0 = await ev("n.location")

@@ -43,6 +43,8 @@ A browser game heading for a Steam release (it started as a birthday gift): a lo
     python3 test/scripts/lines_stills.py [2 3] [--only=chat,texts,...]  # those lines and what Jessie knows (#552) where the game shows them, in Chrome at x2 and x3 (test/shots/lines/; about 5 min a scale)
     npx tsx test/atlas.ts            # text atlas: PNG = JSON = the game's bits, layout rules, the browser's widths (#247)
     npx tsx test/autopilot.ts        # reckless autopilot: present vs 40 s away (wipes, party HP)
+    npx tsx test/towntime.ts         # time stands still in town (#644): ten minutes of looking, an evening of typing from town, macros, she sets out first, everything under way or not, nothing hangs, the words
+    python3 test/towntime.py [2 3]   # the same in Chrome (and Firefox) with the real mouse: the clock's digits and tooltip, Monday without Excel, her loops, Gamble and Reroll's minutes; stills test/shots/towntime/
     npx tsx test/bagfull.ts          # a full bag the player can see (#477): the row's entry on and off with the spec's words, every bag kind counts, a refused take keeps the drop and flies "Bag full", the log's fullSec, leftFull and refused
     npx tsx test/weekstars.ts        # the scene frame's week strip (#539): each night's stars this week, a reload, an unplugged night and its replay, week two, an old save
     npx tsx test/itemtips.ts         # the item tooltips' words (#599): every slot, rarity, special, legendary and set, a map, the feather, the shard: every character is in its face, "Power N"
